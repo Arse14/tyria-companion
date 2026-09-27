@@ -349,3 +349,31 @@ table.data tbody tr:hover td { background: rgba(255,255,255,.02); }
   background: var(--muted); box-shadow: 0 0 0 2px #0f131a;
 }
 [data-theme="light"] .rail-game.soon::after { box-shadow: 0 0 0 2px #f6f1e7; }
+
+/* ---------- Carte : vue globale fixe ---------- */
+.map-box.map-fixed { cursor: default; background: #0a0d12; }
+.map-stage { position: absolute; overflow: hidden; }
+.map-stage .map-layer img.tile { position: absolute; image-rendering: auto; pointer-events: none; user-select: none; }
+.dot {
+  position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.75); transition: transform .12s; z-index: 1;
+}
+.dot:hover { transform: scale(2); z-index: 3; }
+.dot.waypoint, .mk-sample.waypoint { background: #4fe6d6; }
+.dot.task, .mk-sample.task { background: #f0b429; }
+.dot.landmark, .mk-sample.landmark { background: #e8dcc0; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; }
+.dot.vista, .mk-sample.vista { background: #b07ef0; }
+.dot.skill, .mk-sample.skill { background: #7fc37a; }
+.dot.mastery, .mk-sample.mastery { background: #e5673c; border-radius: 1px; transform: rotate(45deg); }
+.dot.mastery:hover { transform: rotate(45deg) scale(2); }
+.dot.pulse { z-index: 4; animation: dotpulse 1.2s ease-out infinite; }
+@keyframes dotpulse { 0% { box-shadow: 0 0 0 1px #000, 0 0 0 0 rgba(229,180,90,.9); } 100% { box-shadow: 0 0 0 1px #000, 0 0 0 14px rgba(229,180,90,0); } }
+.mk-sample { display: inline-block; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+.mk-sample.mastery { border-radius: 1px; transform: rotate(45deg); background: #e5673c; }
+.map-label.small-region { font-size: 15px; letter-spacing: .05em; pointer-events: none; }
+.map-hl { position: absolute; border: 2px solid var(--gold-soft); background: rgba(229,180,90,.12); border-radius: 4px; box-shadow: 0 0 18px rgba(229,180,90,.45); pointer-events: none; }
+.map-hl span { position: absolute; left: 50%; top: -24px; transform: translateX(-50%); white-space: nowrap; font-family: var(--font-display); font-weight: 700; font-size: 15px; color: #fff; text-shadow: 0 0 4px #000, 0 0 2px #000; }
+.map-pop { z-index: 6; }
+.map-pop.below { transform: translate(-50%, 14px); }
+.map-wrap { height: calc(100vh - 160px); min-height: 480px; }
+@media (max-width: 900px) { .map-wrap { height: auto; } .map-box.map-fixed { height: 72vh; } }
