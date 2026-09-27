@@ -39,7 +39,7 @@ const MODULES = [
   // Guild Wars 1 (CDCF GW1 — lot 1 : socle & grimoire, lot 2 : builds)
   { id: 'gw1-skills', games: ['gw1'], load: () => import('./modules/gw1-grimoire.js') },
   { id: 'gw1-builds', games: ['gw1'], load: () => import('./modules/gw1-builds.js') },
-  { id: 'gw1-heroes', games: ['gw1'], soon: 2 },
+  { id: 'gw1-heroes', games: ['gw1'], load: () => import('./modules/gw1-heroes.js') },
   { id: 'gw1-map', games: ['gw1'], load: () => import('./modules/gw1-map.js') },
   { id: 'gw1-progress', games: ['gw1'], soon: 4 },
   { id: 'gw1-trade', games: ['gw1'], soon: 4 },

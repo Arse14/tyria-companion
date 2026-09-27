@@ -15,3 +15,5 @@ Les icônes et textes du jeu sont © ArenaNet / NCSOFT.
 - `bosses.json` : boss et compétences d'élite de [build-wars/gw1-database](https://github.com/build-wars/gw1-database) (MIT),
   positions recalées sur le repère de that_shaman (ajustement affine par continent sur les avant-postes communs,
   écart médian ≈ 12 px au zoom maximal ; zones souterraines exclues).
+- Héros (`js/gw1/heroes.js`) : textes français d'après [GWiki](https://www.gwiki.fr/wiki/H%C3%A9ros), liste à jour
+  (héros de Guild Wars Reforged) et sources des armures d'après le [Guild Wars Wiki](https://wiki.guildwars.com/wiki/Hero_armor).
