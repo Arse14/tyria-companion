@@ -110,6 +110,28 @@ async fn hom_lookup(name: String) -> Result<String, String> {
     res.text().await.map_err(|e| e.to_string())
 }
 
+/// Guild Wars 3 : lecture des sources de veille (site officiel, actualités ArenaNet, flux YouTube).
+/// Seuls ces hôtes sont autorisés ; les sites refusent les appels directs depuis l'interface (CORS).
+#[tauri::command]
+async fn fetch_text(url: String) -> Result<String, String> {
+    use tauri_plugin_http::reqwest;
+    const ALLOWED: [&str; 3] = ["www.guildwars3.com", "www.guildwars2.com", "www.youtube.com"];
+    let u = reqwest::Url::parse(&url).map_err(|e| e.to_string())?;
+    if u.scheme() != "https" || !ALLOWED.contains(&u.host_str().unwrap_or("")) {
+        return Err("adresse non autorisée".into());
+    }
+    let client = reqwest::Client::builder()
+        .user_agent("TyriaCompanion")
+        .timeout(std::time::Duration::from_secs(20))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let res = client.get(u).send().await.map_err(|e| e.to_string())?;
+    if !res.status().is_success() {
+        return Err(format!("HTTP {}", res.status().as_u16()));
+    }
+    res.text().await.map_err(|e| e.to_string())
+}
+
 fn toggle_main_window(app: &tauri::AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let visible = w.is_visible().unwrap_or(false);
@@ -153,7 +175,8 @@ pub fn run() {
             set_compact,
             set_shortcut,
             open_url,
-            hom_lookup
+            hom_lookup,
+            fetch_text
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de Tyria Companion");

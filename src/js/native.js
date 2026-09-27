@@ -60,6 +60,15 @@ export async function homLookup(name) {
   try { return JSON.parse(txt); } catch { throw new Error('réponse invalide'); }
 }
 
+// Guild Wars 3 : lecture d'une source de veille (site officiel, actualités, flux YouTube).
+// Bureau : partie native (pas de CORS, hôtes autorisés uniquement) ; navigateur (aperçu) : essai direct.
+export async function fetchText(url) {
+  if (isDesktop) return invoke('fetch_text', { url });
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.text();
+}
+
 export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);

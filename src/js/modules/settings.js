@@ -44,6 +44,7 @@ export async function mount(root) {
           <label class="row">${esc(t('timers.alertLead'))}
             <select class="input" id="st-lead">${[5, 10, 15].map((m) => `<option value="${m}">${m} min</option>`).join('')}</select></label>
           <label class="row"><input type="checkbox" id="st-notify" ${s.alertNotify ? 'checked' : ''}> ${esc(t('settings.systemNotif'))}</label>
+          <label class="row"><input type="checkbox" id="st-gw3" ${s.gw3Notify !== false ? 'checked' : ''}> ${esc(t('settings.gw3Notif'))}</label>
           <label class="row"><input type="checkbox" id="st-sound" ${s.alertSound ? 'checked' : ''}> ${esc(t('settings.sound'))}</label>
           <label class="row">${esc(t('settings.volume'))} <input type="range" id="st-vol" min="0" max="1" step="0.05" value="${s.alertVolume}" style="flex:1">
             <button class="btn" id="st-test">${esc(t('settings.test'))}</button></label>
@@ -99,6 +100,7 @@ export async function mount(root) {
     $('#st-theme').addEventListener('change', (e) => state.set('theme', e.target.value));
     $('#st-lead').addEventListener('change', (e) => state.set('alertMinutes', Number(e.target.value)));
     $('#st-notify').addEventListener('change', (e) => state.set('alertNotify', e.target.checked));
+    $('#st-gw3').addEventListener('change', (e) => state.set('gw3Notify', e.target.checked));
     $('#st-sound').addEventListener('change', (e) => state.set('alertSound', e.target.checked));
     $('#st-vol').addEventListener('input', (e) => state.set('alertVolume', Number(e.target.value)));
     $('#st-test').addEventListener('click', () => { native.beep(state.get('alertVolume')); if (state.get('alertNotify')) native.notify('Tyria Companion', t('settings.testNotif')); });

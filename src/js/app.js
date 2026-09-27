@@ -8,6 +8,7 @@ import { $, esc, pad } from './util.js';
 import { toast } from './ui.js';
 import { startAlertEngine, renderCompact } from './modules/timers.js';
 import { startAlertWatch as startTradeAlerts } from './gw1/trade.js';
+import { startWatch as startGw3Watch } from './gw3/feed.js';
 
 // Icônes (trait fin)
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -25,6 +26,13 @@ const ICONS = {
   'gw1-map': svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'),
   'gw1-titles': svg('<path d="M6 3h12v4a6 6 0 01-12 0z"/><path d="M12 13v4M8 21h8M9 17h6"/>'),
   'gw1-hom': svg('<path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M2 10l10-6 10 6z"/>'),
+  'gw3-home': svg('<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
+  'gw3-news': svg('<path d="M5 4h11v16H5z"/><path d="M16 8h3v10a2 2 0 01-2 2M8 8h5M8 12h5M8 16h3"/>'),
+  'gw3-videos': svg('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>'),
+  'gw3-sites': svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>'),
+  'gw3-species': svg('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0112 0M14 20a4 4 0 017 0"/>'),
+  'gw3-lore': svg('<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M9 7h6"/>'),
+  'gw3-gallery': svg('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-6-6-8 9"/>'),
   'gw1-trade': svg('<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
   settings: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),
 };
@@ -46,19 +54,27 @@ const MODULES = [
   { id: 'gw1-titles', games: ['gw1'], load: () => import('./modules/gw1-titles.js') },
   { id: 'gw1-hom', games: ['gw1'], load: () => import('./modules/gw1-hom.js') },
   { id: 'gw1-trade', games: ['gw1'], load: () => import('./modules/gw1-trade.js') },
-  { id: 'settings', games: ['gw2', 'gw1'], load: () => import('./modules/settings.js') },
+  // Guild Wars 3 (CDCF GW3 : veille, vidéos, annuaire, espèces, lore, galerie)
+  { id: 'gw3-home', games: ['gw3'], load: () => import('./modules/gw3-home.js') },
+  { id: 'gw3-news', games: ['gw3'], load: () => import('./modules/gw3-news.js') },
+  { id: 'gw3-videos', games: ['gw3'], load: () => import('./modules/gw3-videos.js') },
+  { id: 'gw3-sites', games: ['gw3'], load: () => import('./modules/gw3-sites.js') },
+  { id: 'gw3-species', games: ['gw3'], load: () => import('./modules/gw3-species.js') },
+  { id: 'gw3-lore', games: ['gw3'], load: () => import('./modules/gw3-lore.js') },
+  { id: 'gw3-gallery', games: ['gw3'], load: () => import('./modules/gw3-gallery.js') },
+  { id: 'settings', games: ['gw2', 'gw1', 'gw3'], load: () => import('./modules/settings.js') },
 ];
 const modulesOf = (game) => MODULES.filter((m) => m.games.includes(game));
-const HOME = { gw2: 'timers', gw1: 'gw1-skills' };
+const HOME = { gw2: 'timers', gw1: 'gw1-skills', gw3: 'gw3-home' };
 
 // Jeux de la licence : seul GW2 est disponible pour l'instant (onglets GW1 / GW3 prévus)
 // icon : icône officielle du jeu (© ArenaNet, via les wikis officiels) ; sans icône, le texte court s'affiche.
 const GAMES = [
   { id: 'gw1', short: 'GW1', name: 'Guild Wars', icon: 'assets/games/gw1.webp' },
   { id: 'gw2', short: 'GW2', name: 'Guild Wars 2', icon: 'assets/games/gw2.webp' },
-  { id: 'gw3', short: 'GW3', name: 'Guild Wars 3', soon: true, icon: null },
+  { id: 'gw3', short: 'GW3', name: 'Guild Wars 3', icon: 'assets/games/gw3.webp' },
 ];
-let currentGame = ['gw1', 'gw2'].includes(state.get('game')) ? state.get('game') : 'gw2';
+let currentGame = ['gw1', 'gw2', 'gw3'].includes(state.get('game')) ? state.get('game') : 'gw2';
 
 let current = { id: null, cleanup: null };
 
@@ -190,6 +206,7 @@ function boot() {
 
   startAlertEngine();
   startTradeAlerts(); // alertes Kamadan Trade actives même quand l'onglet est fermé
+  startGw3Watch(); // Guild Wars 3 : vérification des nouveautés au démarrage puis toutes les 30 min (GW3-09)
   initSession();
   route();
 }
