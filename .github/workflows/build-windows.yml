@@ -8,6 +8,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -26,5 +29,20 @@ jobs:
         with:
           name: tyria-companion-windows
           path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/tyria-companion.exe
+      # Publie l'installeur et la version portable dans l'onglet "Releases" du dépôt
+      - name: Version
+        id: ver
+        shell: bash
+        run: echo "v=$(node -p "require('./src-tauri/tauri.conf.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.v }}
+          name: Tyria Companion ${{ steps.ver.outputs.v }}
+          body: |
+            Téléchargez **Tyria.Companion_${{ steps.ver.outputs.v }}_x64-setup.exe** (installeur) ou **tyria-companion.exe** (version portable, sans installation).
+            Au premier lancement, Windows SmartScreen peut afficher un avertissement : « Informations complémentaires » → « Exécuter quand même ».
+          files: |
             src-tauri/target/release/bundle/nsis/*.exe
             src-tauri/target/release/tyria-companion.exe
