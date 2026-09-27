@@ -7,9 +7,12 @@ const DEFAULTS = {
   lang: (navigator.language || 'fr').startsWith('fr') ? 'fr' : 'en',
   theme: 'dark',
   // Timers
-  timersView: 'list',
+  timersView: 'timeline',
+  tlSpan: 2,
+  tlDayNight: true,
+  tlCollapsed: [],
   hiddenExt: [],
-  cats: ['boss', 'hardcore', 'meta'],
+  cats: ['boss', 'hardcore', 'meta', 'other'],
   favorites: [],
   alerts: [],            // ids d'événements avec alerte
   alertMinutes: 5,       // 5, 10 ou 15 (TIM-08)

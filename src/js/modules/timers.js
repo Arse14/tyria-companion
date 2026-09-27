@@ -5,10 +5,11 @@ import * as api from '../api.js';
 import * as native from '../native.js';
 import { t, tr } from '../i18n.js';
 import { esc, fmtDuration, fmtLocalTime, fmtUtcTime, poiIdFromChatLink, debounce } from '../util.js';
-import { EVENTS, EXTENSIONS, CATEGORIES, status, occurrences } from '../data/events.js';
+import { EVENTS, EXTENSIONS, CATEGORIES, status } from '../data/events.js';
 import { copyWithToast, toast } from '../ui.js';
 import { session, has, onSession } from '../session.js';
 import { poiIndex } from '../mapdata.js';
+import { createRegionTimeline } from './timeline-view.js';
 
 // ---------------------------------------------------------------- données partagées
 let doneToday = new Set();      // ids /v2/account/worldbosses
@@ -128,7 +129,7 @@ export async function mount(root) {
   root.querySelector('#tm-search').addEventListener('input', debounce((ev) => { search = ev.target.value; renderBody(); }, 80));
 
   function renderChips() {
-    root.querySelector('#tm-views').innerHTML = ['list', 'timeline', 'grid'].map((v) =>
+    root.querySelector('#tm-views').innerHTML = ['timeline', 'list', 'grid'].map((v) =>
       `<button class="chip ${view() === v ? 'on' : ''}" data-view="${v}">${esc(t(`timers.view.${v}`))}</button>`).join('');
     const cats = new Set(state.get('cats'));
     root.querySelector('#tm-cats').innerHTML = CATEGORIES.map((c) =>
@@ -172,7 +173,7 @@ export async function mount(root) {
         </div>
         <div class="ev-main">
           <div class="ev-name">${esc(tr(e.name))}
-            <span class="badge" style="background:${x.color}33;color:${x.color}">${esc(e.ext)}</span>
+            <span class="badge" style="background:${x.color}33;color:${x.color}">${esc(tr(x))}</span>
             ${e.cat === 'hardcore' ? `<span class="badge">${esc(t('timers.cat.hardcore'))}</span>` : ''}
             ${done ? `<span class="done-mark" title="${esc(t('timers.doneToday'))}">✔ ${esc(t('timers.doneShort'))}</span>` : ''}
           </div>
@@ -209,49 +210,11 @@ export async function mount(root) {
     });
   }
 
-  // ---- vue Frise (TIM-03)
-  const WIN_BEFORE = 30, WIN_AFTER = 150; // minutes
-  function renderTimeline() {
-    const now = Date.now();
-    const from = now - WIN_BEFORE * 60000, to = now + WIN_AFTER * 60000;
-    const span = to - from;
-    const pct = (ts) => ((ts - from) / span) * 100;
-    const list = visibleEvents(search);
-    // Graduations toutes les 15 minutes (heure locale)
-    const firstTick = Math.ceil(from / 900000) * 900000;
-    let ticks = '';
-    for (let ts = firstTick; ts < to; ts += 900000) ticks += `<span style="left:${pct(ts)}%">${fmtLocalTime(ts)}</span>`;
-    let rows = '';
-    EXTENSIONS.forEach((x) => {
-      const evs = list.filter((e) => e.ext === x.key);
-      if (!evs.length) return;
-      rows += `<div class="tl-section" style="background:${x.color}">${esc(tr(x))}</div>`;
-      evs.forEach((e) => {
-        const blocks = occurrences(e, from, to).map((o) => {
-          const l = Math.max(0, pct(o.start)), r = Math.min(100, pct(o.end));
-          const active = o.start <= now && now < o.end;
-          return `<div class="tl-block ${active ? 'active' : ''}" style="left:${l}%;width:${Math.max(0.5, r - l)}%" title="${esc(tr(e.name))} — ${fmtLocalTime(o.start)}–${fmtLocalTime(o.end)}" ${e.wp ? `data-copy="${e.id}"` : ''}>${esc(fmtLocalTime(o.start))} ${esc(tr(e.name))}</div>`;
-        }).join('');
-        rows += `<div class="tl-row"><div class="tl-label" title="${esc(tr(e.map))}">${esc(tr(e.name))}</div><div class="tl-track">${blocks}</div></div>`;
-      });
-    });
-    body.innerHTML = `
-      <div class="card tl"><div class="tl-grid">
-        <div class="tl-head"><div class="small muted" style="padding:4px 8px">${esc(t('timers.localTime'))}</div><div class="ticks">${ticks}</div></div>
-        <div style="position:relative">
-          ${rows || `<div class="notice">${esc(t('timers.none'))}</div>`}
-          <div style="position:absolute;top:0;bottom:0;left:200px;right:0;pointer-events:none"><div class="tl-now" style="left:${pct(now)}%" title="${esc(t('timers.now'))}"></div></div>
-        </div>
-      </div></div>
-      <p class="small muted">${esc(t('timers.timelineHint'))}</p>`;
-  }
-  // Les blocs de la frise sont des <div> : on relaie le clic vers la copie du point de passage
-  body.addEventListener('click', async (ev) => {
-    const blk = ev.target.closest('.tl-block[data-copy]');
-    if (!blk) return;
-    const e = EVENTS.find((x) => x.id === blk.dataset.copy);
-    const info = wpInfo(e);
-    await copyWithToast(e.wp, info && !info.invalid ? `${info.name} — ${info.mapName}` : '');
+  // ---- vue Frise par région (TIM-03) — voir timeline-view.js
+  const regionTl = createRegionTimeline(body, {
+    getSearch: () => search,
+    doneToday: () => doneToday,
+    alerts: () => state.get('alerts'),
   });
 
   // ---- vue Grille compacte (TIM-09)
@@ -264,7 +227,7 @@ export async function mount(root) {
           <tr data-ev="${e.id}" class="${s.state}">
             <td>${s.state === 'active' ? '<span class="dot ok"></span> ' : ''}${esc(tr(e.name))}${e.apiId && doneToday.has(e.apiId) ? ' <span class="done-mark">✔</span>' : ''}</td>
             <td class="muted">${esc(tr(e.map))}</td>
-            <td><span class="badge">${esc(e.ext)}</span></td>
+            <td><span class="badge">${esc(tr(extOf(e.ext)))}</span></td>
             <td class="mono">${fmtLocalTime(s.start)}</td>
             <td class="num mono" data-count>${s.state === 'active' ? '▶ ' : ''}${fmtDuration(s.secs)}</td>
             <td>${e.wp ? `<button class="icon-btn" data-copy="${e.id}" title="${esc(t('timers.copyWp'))}">📋</button>` : ''}</td>
@@ -273,7 +236,7 @@ export async function mount(root) {
   }
 
   function renderBody() {
-    if (view() === 'timeline') renderTimeline();
+    if (view() === 'timeline') regionTl.render();
     else if (view() === 'grid') renderGrid();
     else renderList();
   }
@@ -293,7 +256,7 @@ export async function mount(root) {
       const rows = sortByNext(visibleEvents(search));
       if (rows.map((r) => r.e.id + r.s.state).join() !== lastOrder) renderGrid();
       else rows.forEach(({ e, s }) => { const c = body.querySelector(`[data-ev="${e.id}"] [data-count]`); if (c) c.textContent = `${s.state === 'active' ? '▶ ' : ''}${fmtDuration(s.secs)}`; });
-    } else if (n % 15 === 0) renderTimeline();
+    } else regionTl.tick();
   }, 1000);
 
   return () => clearInterval(timer);
