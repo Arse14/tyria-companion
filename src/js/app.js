@@ -31,10 +31,11 @@ const MODULES = [
 ];
 
 // Jeux de la licence : seul GW2 est disponible pour l'instant (onglets GW1 / GW3 prévus)
+// icon : icône officielle téléchargée à la compilation (scripts/fetch-game-icons.mjs) ; sinon le texte court s'affiche.
 const GAMES = [
-  { id: 'gw1', short: 'GW1', name: 'Guild Wars', soon: true },
-  { id: 'gw2', short: 'GW2', name: 'Guild Wars 2' },
-  { id: 'gw3', short: 'GW3', name: 'Guild Wars 3', soon: true },
+  { id: 'gw1', short: 'GW1', name: 'Guild Wars', soon: true, icon: 'assets/games/gw1.png' },
+  { id: 'gw2', short: 'GW2', name: 'Guild Wars 2', icon: 'assets/games/gw2.png' },
+  { id: 'gw3', short: 'GW3', name: 'Guild Wars 3', soon: true, icon: null },
 ];
 let currentGame = 'gw2';
 
@@ -45,7 +46,9 @@ function renderRail() {
     <a class="rail-logo" href="#/timers" aria-label="Tyria Companion">T</a>
     <span class="rail-sep"></span>
     ${GAMES.map((g) => `<button class="rail-game ${g.id === currentGame ? 'active' : ''} ${g.soon ? 'soon' : ''}" data-game="${g.id}"
-      title="${esc(g.name)}${g.soon ? ` — ${esc(t('games.soon'))}` : ''}" aria-label="${esc(g.name)}">${g.short}</button>`).join('')}`;
+      title="${esc(g.name)}${g.soon ? ` — ${esc(t('games.soon'))}` : ''}" aria-label="${esc(g.name)}">${g.icon ? `<img src="${g.icon}" alt="">` : ''}<span class="rail-txt">${g.short}</span></button>`).join('')}`;
+  // Icône absente (hors connexion lors de la compilation) : on garde le texte
+  $('#rail').querySelectorAll('img').forEach((img) => img.addEventListener('error', () => img.remove()));
   $('#game-label').textContent = GAMES.find((g) => g.id === currentGame).name;
 }
 

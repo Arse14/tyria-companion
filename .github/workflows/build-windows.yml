@@ -24,6 +24,13 @@ jobs:
         with:
           workspaces: src-tauri
       - run: npm install
+      - name: Icônes officielles des jeux
+        run: node scripts/fetch-game-icons.mjs
+      - name: Vérifier les icônes
+        id: icons
+        continue-on-error: true
+        shell: bash
+        run: ls -l src/assets/games && test -s src/assets/games/gw1.png && test -s src/assets/games/gw2.png
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:

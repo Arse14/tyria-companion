@@ -1,10 +1,12 @@
 {
   "name": "tyria-companion",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "description": "Application compagnon Guild Wars 2 (Tauri)",
   "scripts": {
+    "predev": "node scripts/fetch-game-icons.mjs",
     "dev": "tauri dev",
+    "prebuild": "node scripts/fetch-game-icons.mjs",
     "build": "tauri build",
     "preview": "npx --yes http-server src -p 5173 -c-1"
   },
