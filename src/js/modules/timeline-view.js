@@ -109,10 +109,15 @@ export function createRegionTimeline(body, { getSearch, doneToday, alerts }) {
             const cls = ['rt-seg', idle ? 'idle' : '', active ? 'now' : '', past ? 'past' : '', hit ? 'hit' : '', wp ? 'wp' : '', isDone ? 'done' : '', m.type === 'daynight' ? 'dn' : ''].join(' ');
             // Largeur en % de la frise : on adapte le contenu pour éviter les chevauchements
             const cd = active ? `<span class="rt-cd" data-end="${s.end}">${fmtDuration((s.end - now) / 1000)}</span>` : '';
+            // Icône de point de passage : clic = copie du code à coller dans le chat du jeu
+            const wpBtn = wp && !idle && w >= 2.2
+              ? `<button class="rt-wp" data-wp="${esc(wp)}" data-name="${esc(name)}" title="${esc(t('timeline.copyCode'))} ${esc(wp)}" aria-label="${esc(t('timeline.copyCode'))} ${esc(name)}"><img src="assets/waypoint.png" alt="" width="18" height="18"></button>`
+              : '';
             let label = '';
-            if (!idle && w >= 14) label = `<span class="rt-time">${fmtLocalTime(s.start)}</span><span class="rt-name">${alertSet.has(id) ? '🔔 ' : ''}${isDone ? '✔ ' : ''}${esc(name)}</span>${cd}`;
-            else if (!idle && active) label = cd;
-            else if (!idle && w >= 6) label = `<span class="rt-name">${isDone ? '✔ ' : ''}${esc(name)}</span>`;
+            if (!idle && w >= 14) label = `${wpBtn}<span class="rt-time">${fmtLocalTime(s.start)}</span><span class="rt-name">${alertSet.has(id) ? '🔔 ' : ''}${isDone ? '✔ ' : ''}${esc(name)}</span>${cd}`;
+            else if (!idle && active) label = `${w >= 9 ? wpBtn : ''}${cd}`;
+            else if (!idle && w >= 6) label = `${wpBtn}<span class="rt-name">${isDone ? '✔ ' : ''}${esc(name)}</span>`;
+            else if (!idle) label = wpBtn;
             return `<div class="${cls}" style="left:${l}%;width:${w}%;background:${bg(color)};color:${ink(color)}" title="${esc(tip)}" ${wp && !idle ? `data-wp="${esc(wp)}" data-name="${esc(name)}"` : ''}>${label}</div>`;
           }).join('');
           html += `<div class="rt-row ${m.type}">
@@ -168,6 +173,8 @@ export function createRegionTimeline(body, { getSearch, doneToday, alerts }) {
   }
 
   body.addEventListener('click', (ev) => {
+    const wpb = ev.target.closest('.rt-wp');
+    if (wpb) { ev.stopPropagation(); copyWithToast(wpb.dataset.wp, wpb.dataset.name); wpb.classList.add('copied'); setTimeout(() => wpb.classList.remove('copied'), 900); return; }
     const seg = ev.target.closest('.rt-seg[data-wp]');
     if (seg) { copyWithToast(seg.dataset.wp, seg.dataset.name); return; }
     const head = ev.target.closest('[data-region]');

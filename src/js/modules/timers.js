@@ -184,7 +184,7 @@ export async function mount(root) {
         <div class="ev-time">
           <div class="ev-state" data-state>${esc(stateLabel(s))}</div>
           <div class="ev-count" data-count>${fmtDuration(s.secs)}</div>
-          ${e.wp ? `<button class="icon-btn small" data-copy="${e.id}" title="${esc(wpTitle)}">📋 ${esc(t('timers.wp'))}${info && info.invalid ? ' ⚠' : ''}</button>` : `<span class="small muted" title="${esc(t('timers.noWp'))}">—</span>`}
+          ${e.wp ? `<button class="icon-btn small" data-copy="${e.id}" title="${esc(wpTitle)}"><img class="wp-ico" src="assets/waypoint.png" alt="" width="18" height="18"> ${esc(t('timers.wp'))}${info && info.invalid ? ' ⚠' : ''}</button>` : `<span class="small muted" title="${esc(t('timers.noWp'))}">—</span>`}
         </div>
       </div>`;
   }
@@ -232,7 +232,7 @@ export async function mount(root) {
             <td><span class="badge">${esc(tr(extOf(e.ext)))}</span></td>
             <td class="mono">${fmtLocalTime(s.start)}</td>
             <td class="num mono" data-count>${s.state === 'active' ? '▶ ' : ''}${fmtDuration(s.secs)}</td>
-            <td>${e.wp ? `<button class="icon-btn" data-copy="${e.id}" title="${esc(t('timers.copyWp'))}">📋</button>` : ''}</td>
+            <td>${e.wp ? `<button class="icon-btn" data-copy="${e.id}" title="${esc(t('timers.copyWp'))}"><img class="wp-ico" src="assets/waypoint.png" alt="" width="18" height="18"></button>` : ''}</td>
           </tr>`).join('')}</tbody></table></div>`;
     lastOrder = rows.map((r) => r.e.id + r.s.state).join();
   }
