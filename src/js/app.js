@@ -18,28 +18,44 @@ const ICONS = {
   endgame: svg('<path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 21h8M9 18h6"/>'),
   masteries: svg('<path d="M12 2l2.2 5.3 5.8.5-4.4 3.8 1.3 5.6L12 14.3 7.1 17.2l1.3-5.6L4 7.8l5.8-.5z"/><path d="M8 21h8"/>'),
   builds: svg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v8M8 12h8"/>'),
+  'gw1-skills': svg('<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M9 7h6M9 11h6"/>'),
+  'gw1-builds': svg('<rect x="3" y="8" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="8" rx="1"/><rect x="17" y="8" width="4" height="8" rx="1"/><path d="M3 4h18M3 20h18"/>'),
+  'gw1-heroes': svg('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.8-3.5 3.2-5.5 6-5.5s5.2 2 6 5.5M15 15c2.8 0 4.6 1.6 5.5 4.5"/>'),
+  'gw1-map': svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'),
+  'gw1-progress': svg('<path d="M6 3h12v4a6 6 0 01-12 0z"/><path d="M12 13v4M8 21h8M9 17h6"/>'),
+  'gw1-trade': svg('<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
   settings: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),
 };
 
+// Modules par jeu. « soon » : prévu au cahier des charges (lot à venir), affiché grisé.
 const MODULES = [
-  { id: 'timers', load: () => import('./modules/timers.js') },
-  { id: 'map', load: () => import('./modules/map.js') },
-  { id: 'armory', load: () => import('./modules/armory.js') },
-  { id: 'account', load: () => import('./modules/account.js') },
-  { id: 'masteries', load: () => import('./modules/masteries.js') },
-  { id: 'endgame', load: () => import('./modules/endgame.js') },
-  { id: 'builds', load: () => import('./modules/builds.js') },
-  { id: 'settings', load: () => import('./modules/settings.js') },
+  { id: 'timers', games: ['gw2'], load: () => import('./modules/timers.js') },
+  { id: 'map', games: ['gw2'], load: () => import('./modules/map.js') },
+  { id: 'armory', games: ['gw2'], load: () => import('./modules/armory.js') },
+  { id: 'account', games: ['gw2'], load: () => import('./modules/account.js') },
+  { id: 'masteries', games: ['gw2'], load: () => import('./modules/masteries.js') },
+  { id: 'endgame', games: ['gw2'], load: () => import('./modules/endgame.js') },
+  { id: 'builds', games: ['gw2'], load: () => import('./modules/builds.js') },
+  // Guild Wars 1 (CDCF GW1 — lot 1 : socle & grimoire, lot 2 : builds)
+  { id: 'gw1-skills', games: ['gw1'], load: () => import('./modules/gw1-grimoire.js') },
+  { id: 'gw1-builds', games: ['gw1'], load: () => import('./modules/gw1-builds.js') },
+  { id: 'gw1-heroes', games: ['gw1'], soon: 2 },
+  { id: 'gw1-map', games: ['gw1'], soon: 3 },
+  { id: 'gw1-progress', games: ['gw1'], soon: 4 },
+  { id: 'gw1-trade', games: ['gw1'], soon: 4 },
+  { id: 'settings', games: ['gw2', 'gw1'], load: () => import('./modules/settings.js') },
 ];
+const modulesOf = (game) => MODULES.filter((m) => m.games.includes(game));
+const HOME = { gw2: 'timers', gw1: 'gw1-skills' };
 
 // Jeux de la licence : seul GW2 est disponible pour l'instant (onglets GW1 / GW3 prévus)
 // icon : icône officielle du jeu (© ArenaNet, via les wikis officiels) ; sans icône, le texte court s'affiche.
 const GAMES = [
-  { id: 'gw1', short: 'GW1', name: 'Guild Wars', soon: true, icon: 'assets/games/gw1.webp' },
+  { id: 'gw1', short: 'GW1', name: 'Guild Wars', icon: 'assets/games/gw1.webp' },
   { id: 'gw2', short: 'GW2', name: 'Guild Wars 2', icon: 'assets/games/gw2.webp' },
   { id: 'gw3', short: 'GW3', name: 'Guild Wars 3', soon: true, icon: null },
 ];
-let currentGame = 'gw2';
+let currentGame = ['gw1', 'gw2'].includes(state.get('game')) ? state.get('game') : 'gw2';
 
 let current = { id: null, cleanup: null };
 
@@ -55,8 +71,9 @@ function renderRail() {
 }
 
 function renderNav() {
-  $('#nav').innerHTML = MODULES.map((m) =>
-    `<a href="#/${m.id}" data-id="${m.id}"><span class="ico">${ICONS[m.id]}</span>${esc(t(`nav.${m.id}`))}</a>`).join('');
+  $('#nav').innerHTML = modulesOf(currentGame).map((m) => (m.soon
+    ? `<span class="nav-soon" title="${esc(t('games.lot', { n: m.soon }))}"><span class="ico">${ICONS[m.id]}</span>${esc(t(`nav.${m.id}`))}<small>${esc(t('games.lotShort', { n: m.soon }))}</small></span>`
+    : `<a href="#/${m.id}" data-id="${m.id}"><span class="ico">${ICONS[m.id]}</span>${esc(t(`nav.${m.id}`))}</a>`)).join('');
   highlightNav();
 }
 function highlightNav() {
@@ -64,8 +81,11 @@ function highlightNav() {
 }
 
 async function route() {
-  const id = (location.hash.match(/^#\/(\w+)/) || [])[1] || 'timers';
-  const mod = MODULES.find((m) => m.id === id) || MODULES[0];
+  const id = (location.hash.match(/^#\/([\w-]+)/) || [])[1] || HOME[currentGame];
+  const mod = MODULES.find((m) => m.id === id && !m.soon) || MODULES.find((m) => m.id === HOME[currentGame]);
+  // Le jeu affiché suit le module (un module commun, comme les réglages, garde le jeu en cours)
+  if (!mod.games.includes(currentGame)) { currentGame = mod.games[0]; renderRail(); renderNav(); }
+  document.body.dataset.game = currentGame;
   if (current.cleanup) { try { current.cleanup(); } catch (e) { console.error(e); } }
   current = { id: mod.id, cleanup: null };
   highlightNav();
@@ -137,7 +157,11 @@ function boot() {
     const b = e.target.closest('[data-game]');
     if (!b) return;
     const g = GAMES.find((x) => x.id === b.dataset.game);
-    if (g.soon) toast(`<b>${esc(g.name)}</b> — ${esc(t('games.soonLong'))}`);
+    if (g.soon) { toast(`<b>${esc(g.name)}</b> — ${esc(t('games.soonLong'))}`); return; }
+    if (g.id === currentGame) return;
+    currentGame = g.id; state.set('game', g.id);
+    renderRail(); renderNav();
+    location.hash = `#/${HOME[g.id]}`;
   });
   $('#btn-compact').addEventListener('click', () => setCompact(true));
   $('#btn-compact').title = t('display.compact');

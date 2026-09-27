@@ -1,0 +1,12 @@
+# Données Guild Wars 1 — sources
+
+- `skills.json`, `skills-en.json`, icônes `skills/*.webp` : dérivés de
+  [gw1tools/gw1builds](https://github.com/gw1tools/gw1builds) (licence MIT, données Guild Wars Reforged, juillet 2026).
+- `skills-fr.json`, référentiels de `js/gw1/constants.js` : dérivés de
+  [build-wars/gw-skilldata](https://github.com/build-wars/gw-skilldata) (licence MIT).
+- `professions/*.webp` : [haliphax/gwskillbar](https://github.com/haliphax/gwskillbar) (licence MIT).
+- `ui/*.png` : icônes de coûts, via gw1builds (MIT).
+- `pvx-builds.json` : builds recensés sur [PvXwiki](https://gwpvx.fandom.com) (CC BY-NC-SA), extraits par gw1builds.
+- Format des Template Codes : https://wiki.guildwars.com/wiki/Skill_template_format
+
+Les icônes et textes du jeu sont © ArenaNet / NCSOFT.

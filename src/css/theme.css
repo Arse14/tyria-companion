@@ -479,3 +479,135 @@ table.data tbody tr:hover td { background: rgba(255,255,255,.02); }
 .mk-tip b { font-weight: 700; }
 .mk-tip i { color: #c9bfa8; }
 .mk-tip small { display: block; font-family: var(--font-body, inherit); font-size: 11.5px; color: #9d9582; font-style: normal; margin-top: 1px; }
+
+/* =====================================================================
+   v0.6.0 — Guild Wars 1
+   ===================================================================== */
+#nav .nav-soon { display: flex; align-items: center; gap: 12px; padding: 9px 12px; white-space: nowrap; overflow: hidden; border-radius: 10px; color: var(--muted); opacity: .55; cursor: default; font-size: 14px; }
+#nav .nav-soon .ico { width: 20px; height: 20px; display: grid; place-items: center; }
+#nav .nav-soon .ico svg { width: 19px; height: 19px; }
+#nav .nav-soon small { margin-left: auto; flex: none; white-space: nowrap; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; border: 1px solid var(--border-strong); border-radius: 999px; padding: 0 6px; }
+
+/* Ambiance GW1 : métal sombre et or pâle (sans toucher au thème GW2) */
+body[data-game="gw1"] { --gold: #d9c48c; --gold-soft: #eadcae; }
+[data-theme="light"] body[data-game="gw1"] { --gold: #8a6d2a; --gold-soft: #6f5620; }
+
+/* Bandeau des professions */
+.gw1-prof-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.gw1-prof {
+  display: flex; align-items: center; gap: 6px; padding: 5px 10px 5px 6px; border-radius: 999px; cursor: pointer;
+  background: var(--panel); border: 1px solid var(--border); color: var(--text-2); font: inherit; font-size: 13px;
+}
+.gw1-prof img { width: 24px; height: 24px; }
+.gw1-prof .gw1-all { width: 24px; text-align: center; color: var(--gold); }
+.gw1-prof:hover { border-color: var(--border-strong); }
+.gw1-prof.on { border-color: var(--pc); background: color-mix(in srgb, var(--pc) 16%, transparent); color: var(--text); }
+.gw1-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; padding: 10px 12px; }
+.gw1-filters #g-q { flex: 2; min-width: 200px; }
+.gw1-filters select { flex: 1; min-width: 150px; }
+.gw1-rank { display: flex; align-items: center; gap: 6px; }
+.gw1-rank input { width: 120px; }
+.gw1-rank b { min-width: 42px; }
+
+/* Grimoire */
+.gw1-grim { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+@media (max-width: 1100px) { .gw1-grim { grid-template-columns: 1fr; } .gw1-pin { position: static !important; } }
+.gw1-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.gw1-card {
+  display: flex; gap: 9px; align-items: center; text-align: left; padding: 6px; cursor: pointer; font: inherit; color: inherit;
+  background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--pc); border-radius: 8px;
+}
+.gw1-card:hover { border-color: var(--border-strong); border-left-color: var(--pc); }
+.gw1-card.on { background: color-mix(in srgb, var(--pc) 14%, transparent); border-color: var(--pc); }
+.gw1-card-txt { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.gw1-card-txt b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gw1-card-txt small { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gw1-pin { position: sticky; top: 8px; min-height: 120px; }
+
+/* Icône de compétence : bordure noire, cadre doré pour les élites (comme en jeu) */
+.gw1-skill { width: 44px; height: 44px; flex: none; border: 1px solid #000; box-shadow: 0 0 0 1px rgba(255,255,255,.14); border-radius: 2px; }
+.gw1-skill.elite { border: 2px solid #d9b646; box-shadow: 0 0 0 1px #000, 0 0 8px rgba(217,182,70,.55); }
+
+/* Coûts */
+.gw1-costs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.gw1-costs.mini { justify-content: flex-start; gap: 6px; margin-top: 2px; }
+.gw1-cost { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 700; color: #f2f2f2; font-family: Verdana, Tahoma, sans-serif; }
+.gw1-costs.mini .gw1-cost { font-size: 11px; color: var(--text-2); font-weight: 600; }
+.gw1-cost img { width: 16px; height: 16px; }
+.gw1-costs.mini .gw1-cost img { width: 13px; height: 13px; }
+
+/* Infobulle au style de Guild Wars 1 : noir translucide, filet gris, texte clair, valeurs variables en vert */
+.gw1-tip { background: rgba(0,0,0,.9); border: 1px solid #7a7a7a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 8px 24px rgba(0,0,0,.55);
+  color: #e6e6e6; padding: 10px 12px; font-family: Verdana, Tahoma, "Segoe UI", sans-serif; font-size: 12.5px; line-height: 1.45; border-radius: 2px; }
+.gw1-tip-head { display: flex; gap: 10px; align-items: flex-start; }
+.gw1-tip-head .gw1-skill { width: 56px; height: 56px; }
+.gw1-tip-title { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.gw1-tip-title b { font-size: 14.5px; color: #fff; }
+.gw1-tip.elite .gw1-tip-title b { color: #f0d270; }
+.gw1-tip-desc { margin: 8px 0 6px; }
+.gw1-var { color: #7ee06a; font-weight: 700; }
+.gw1-dull { color: #9a9a9a; }
+.gw1-tip-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; color: #a9a9a9; font-size: 11.5px; border-top: 1px solid #3a3a3a; padding-top: 6px; }
+.gw1-tip-meta b { color: #fff; }
+.gw1-elite-tag { color: #f0d270; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.gw1-pvp { color: #7fb0ff; font-weight: 700; }
+.gw1-tip-warn { margin-top: 6px; color: #e8c06a; font-size: 11.5px; }
+.gw1-float { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; width: 360px; }
+.gw1-float .gw1-tip { box-shadow: 0 10px 30px rgba(0,0,0,.7); }
+
+/* Builds */
+.gw1-import { margin-bottom: 14px; }
+.gw1-import input { flex: 1; font-family: ui-monospace, Consolas, monospace; }
+.gw1-bgrid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+@media (max-width: 1100px) { .gw1-bgrid { grid-template-columns: 1fr; } }
+.gw1-profsel { gap: 8px; align-items: center; margin-bottom: 12px; }
+.gw1-profsel select { width: auto; }
+.gw1-picon { width: 30px; height: 30px; }
+.gw1-profname { font-family: var(--font-display); font-weight: 700; font-size: 20px; margin-left: 6px; }
+.gw1-bar { display: grid; grid-template-columns: repeat(8, 64px); gap: 6px; padding: 8px; background: rgba(0,0,0,.55); border: 1px solid #555; border-radius: 3px; width: max-content; max-width: 100%; overflow-x: auto; }
+.gw1-slot { width: 64px; height: 64px; position: relative; display: grid; place-items: center; cursor: pointer;
+  background: linear-gradient(#1b1b1b, #0c0c0c); border: 1px solid #3c3c3c; color: #555; font-weight: 700; }
+.gw1-slot:hover { border-color: #888; }
+.gw1-slot.picking { outline: 2px solid var(--gold); outline-offset: 1px; }
+.gw1-slot .gw1-skill { width: 62px; height: 62px; }
+.gw1-x { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid #000; background: #b33; color: #fff; font-size: 12px; line-height: 1; cursor: pointer; display: none; padding: 0; }
+.gw1-slot:hover .gw1-x { display: block; }
+.gw1-barnames { display: grid; grid-template-columns: repeat(8, 64px); gap: 6px; padding: 4px 8px 0; font-size: 10.5px; color: var(--muted); max-width: 100%; }
+.gw1-barnames span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.gw1-picker { margin-top: 12px; padding: 10px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--panel); }
+.gw1-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px; margin-top: 8px; max-height: 340px; overflow: auto; }
+.gw1-pick { display: flex; align-items: center; gap: 8px; padding: 3px; background: none; border: 1px solid transparent; border-radius: 6px; cursor: pointer; color: inherit; font: inherit; font-size: 12.5px; text-align: left; }
+.gw1-pick:hover { border-color: var(--border-strong); background: var(--card-2); }
+.gw1-pick .gw1-skill { width: 32px; height: 32px; }
+.gw1-attrs { margin-top: 14px; display: flex; flex-direction: column; gap: 4px; max-width: 460px; }
+.gw1-attr { display: grid; grid-template-columns: 1fr 28px 28px 28px; align-items: center; gap: 4px; padding: 2px 0; }
+.gw1-attr.pri span { color: var(--gold); font-weight: 600; }
+.gw1-attr b { text-align: center; font-variant-numeric: tabular-nums; }
+.gw1-step { width: 28px; height: 26px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--card-2); color: var(--text); cursor: pointer; }
+.gw1-step:disabled { opacity: .35; cursor: default; }
+.gw1-codebox { margin-top: 14px; }
+.gw1-codebox code { flex: 1; font-size: 14px; padding: 7px 10px; background: rgba(0,0,0,.35); border: 1px solid var(--border); border-radius: 8px; word-break: break-all; }
+.err { color: var(--err, #e5534b); }
+.gw1-saved { display: grid; grid-template-columns: 28px 1fr auto auto; gap: 6px; align-items: center; padding: 6px 0; border-top: 1px solid var(--border); }
+.gw1-saved > img { width: 26px; height: 26px; }
+.gw1-saved span { display: flex; flex-direction: column; min-width: 0; }
+.gw1-saved b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gw1-saved small { display: flex; gap: 2px; margin-top: 2px; }
+.gw1-saved small img { width: 18px; height: 18px; border: 1px solid #000; }
+.gw1-pvxf { gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.gw1-pvxf select { width: auto; }
+.gw1-pvx { display: flex; flex-direction: column; }
+.gw1-pvxrow { border-top: 1px solid var(--border); }
+.gw1-pvxhead { width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 4px; background: none; border: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.gw1-pvxhead:hover { background: var(--panel); }
+.gw1-pvxhead > img { width: 26px; height: 26px; }
+.gw1-pvxname { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.gw1-pvxname b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gw1-pvxname small { color: var(--muted); font-size: 11px; }
+.gw1-status { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--muted); }
+.gw1-status.great { color: #7ee06a; border-color: rgba(126,224,106,.5); }
+.gw1-status.good { color: #8fc3e8; border-color: rgba(143,195,232,.5); }
+.gw1-mini { display: flex; gap: 2px; }
+.gw1-mini img, .gw1-mini i { width: 24px; height: 24px; border: 1px solid #000; display: block; background: #111; }
+.gw1-pvxbars { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 4px 10px 40px; }
+@media (max-width: 760px) { .gw1-mini { display: none; } }
