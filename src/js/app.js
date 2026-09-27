@@ -7,21 +7,33 @@ import { t, setLang } from './i18n.js';
 import { $, esc, pad } from './util.js';
 import { startAlertEngine, renderCompact } from './modules/timers.js';
 
+// Icônes dorées (trait fin, style médaillon du jeu)
+const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  timers: svg('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/>'),
+  map: svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'),
+  armory: svg('<path d="M14.5 3.5l6 0 0 6-10 10-3-3z"/><path d="M5 15l4 4M3 21l3-3M15 5l4 4"/>'),
+  account: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
+  endgame: svg('<path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 21h8M9 18h6"/>'),
+  builds: svg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v8M8 12h8"/>'),
+  settings: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),
+};
+
 const MODULES = [
-  { id: 'timers', icon: '⏱', load: () => import('./modules/timers.js') },
-  { id: 'map', icon: '🗺', load: () => import('./modules/map.js') },
-  { id: 'armory', icon: '⚔', load: () => import('./modules/armory.js') },
-  { id: 'account', icon: '👤', load: () => import('./modules/account.js') },
-  { id: 'endgame', icon: '🏆', load: () => import('./modules/endgame.js') },
-  { id: 'builds', icon: '🛡', load: () => import('./modules/builds.js') },
-  { id: 'settings', icon: '⚙', load: () => import('./modules/settings.js') },
+  { id: 'timers', load: () => import('./modules/timers.js') },
+  { id: 'map', load: () => import('./modules/map.js') },
+  { id: 'armory', load: () => import('./modules/armory.js') },
+  { id: 'account', load: () => import('./modules/account.js') },
+  { id: 'endgame', load: () => import('./modules/endgame.js') },
+  { id: 'builds', load: () => import('./modules/builds.js') },
+  { id: 'settings', load: () => import('./modules/settings.js') },
 ];
 
 let current = { id: null, cleanup: null };
 
 function renderNav() {
   $('#nav').innerHTML = MODULES.map((m) =>
-    `<a href="#/${m.id}" data-id="${m.id}"><span class="ico">${m.icon}</span>${esc(t(`nav.${m.id}`))}</a>`).join('');
+    `<a href="#/${m.id}" data-id="${m.id}"><span class="ico">${ICONS[m.id]}</span>${esc(t(`nav.${m.id}`))}</a>`).join('');
   highlightNav();
 }
 function highlightNav() {
@@ -34,7 +46,7 @@ async function route() {
   if (current.cleanup) { try { current.cleanup(); } catch (e) { console.error(e); } }
   current = { id: mod.id, cleanup: null };
   highlightNav();
-  $('#page-title').textContent = t(`nav.${mod.id}`);
+  $('#page-title').innerHTML = `<span class="title-medal">${ICONS[mod.id]}</span>${esc(t(`nav.${mod.id}`))}`;
   $('#sidebar').classList.remove('open');
   const view = $('#view');
   view.innerHTML = `<div class="loading"><span class="spinner"></span>${esc(t('common.loading'))}</div>`;
