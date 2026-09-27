@@ -10,7 +10,7 @@
 import * as state from '../state.js';
 import { t, tr } from '../i18n.js';
 import { esc, debounce } from '../util.js';
-import { floor, continentInfo, CONTINENT, FLOOR } from '../mapdata.js';
+import { worldData, continentInfo, CONTINENT, FLOOR } from '../mapdata.js';
 import { loading, errorBox, copyWithToast } from '../ui.js';
 import * as api from '../api.js';
 import { has } from '../session.js';
@@ -37,9 +37,11 @@ const iconFor = (p) => (p.type === 'mastery' ? masteryIcon(p.region) : MAP_ICONS
 
 export async function mount(root) {
   root.innerHTML = loading(t('map.loading'));
-  let info, fl;
+  let info, fl, types;
   try {
-    [info, fl] = await Promise.all([continentInfo(), floor()]);
+    let world;
+    [info, world] = await Promise.all([continentInfo(), worldData()]);
+    fl = world.floor; types = world.types;
   } catch (e) {
     root.innerHTML = errorBox(e) + `<p class="muted">${esc(t('map.needNetwork'))}</p>`;
     return;
@@ -57,17 +59,22 @@ export async function mount(root) {
     const rMaps = [];
     Object.values(r.maps || {}).forEach((m) => {
       if (!m.name) return;
+      // Seules les cartes ouvertes (type « Public » de /v2/maps) : les instances d'histoire, de JcJ, etc.
+      // occupent la même zone et empilaient leurs noms et leurs points par-dessus ceux de la carte.
+      if (types && types.get(m.id) !== 'Public') return;
       const rect = m.continent_rect;
       const center = m.label_coord || [(rect[0][0] + rect[1][0]) / 2, (rect[0][1] + rect[1][1]) / 2];
-      const entry = { id: m.id, name: m.name, rect, center, levels: `${m.min_level}–${m.max_level}`, region: r.name };
+      const lv = !m.min_level ? '' : m.min_level === m.max_level ? `${m.max_level}` : `${m.min_level} – ${m.max_level}`;
+      const sectors = Object.values(m.sectors || {}).filter((sc) => sc.name && sc.coord).map((sc) => ({ name: sc.name, x: sc.coord[0], y: sc.coord[1] }));
+      const entry = { id: m.id, name: m.name, rect, center, lv, sectors, area: (rect[1][0] - rect[0][0]) * (rect[1][1] - rect[0][1]), levels: `${m.min_level}–${m.max_level}`, region: r.name };
       rMaps.push(entry); mapsList.push(entry);
       Object.values(m.points_of_interest || {}).forEach((p) => {
         if (!p.coord) return;
         const type = p.type === 'waypoint' ? 'waypoint' : p.type === 'vista' ? 'vista' : 'landmark';
-        points.push({ type, x: p.coord[0], y: p.coord[1], name: p.name || t(`map.layer.${type}`), code: p.chat_link, map: m.name });
+        points.push({ type, x: p.coord[0], y: p.coord[1], name: p.name || t(`map.kind.${type}`), code: p.chat_link, map: m.name });
       });
       Object.values(m.tasks || {}).forEach((tk) => points.push({ type: 'task', x: tk.coord[0], y: tk.coord[1], name: tk.objective, sub: `${t('map.level')} ${tk.level}`, code: tk.chat_link, map: m.name }));
-      (m.skill_challenges || []).forEach((s) => s.coord && points.push({ type: 'skill', x: s.coord[0], y: s.coord[1], name: t('map.layer.skill'), map: m.name }));
+      (m.skill_challenges || []).forEach((s) => s.coord && points.push({ type: 'skill', x: s.coord[0], y: s.coord[1], name: t('map.kind.skill'), map: m.name }));
       // Points de maîtrise : uniquement ceux dont l'API donne la position exacte (coord).
       (m.mastery_points || []).forEach((mp) => {
         if (!Array.isArray(mp.coord)) return;
@@ -193,7 +200,7 @@ export async function mount(root) {
   // ---------------- rendu
   let rafFull = 0, rafPan = 0;
   function scheduleFull() { cancelAnimationFrame(rafFull); rafFull = requestAnimationFrame(() => { applyTransform(); drawTiles(); draw(); }); }
-  function schedulePan() { cancelAnimationFrame(rafPan); rafPan = requestAnimationFrame(() => { applyTransform(); drawTiles(); }); }
+  function schedulePan() { cancelAnimationFrame(rafPan); rafPan = requestAnimationFrame(() => { applyTransform(); drawTiles(); redrawLabels(); }); }
 
   // Tuiles visibles seulement, au palier juste au-dessus de l'échelle (net), conservées d'un rendu à l'autre.
   const tileEls = new Map();
@@ -235,17 +242,7 @@ export async function mount(root) {
     const rel = s / sMin();
     const size = rel < 1.6 ? 14 : rel < 4 ? 18 : rel < 10 ? 22 : 26;
     marksEl.style.setProperty('--mk', `${size}px`);
-    // Régions, puis noms des cartes quand on est assez près
-    let labels = regions.map((r) => {
-      const [x, y] = toStage(r.label[0], r.label[1]);
-      return `<div class="map-label region small-region" style="left:${x}px;top:${y}px">${esc(r.name)}</div>`;
-    }).join('');
-    mapsList.forEach((m) => {
-      if ((m.rect[1][0] - m.rect[0][0]) * s < 170) return;
-      const [x, y] = toStage(m.center[0], m.center[1]);
-      labels += `<div class="map-label map" style="left:${x}px;top:${y}px">${esc(m.name)}</div>`;
-    });
-    labelsEl.innerHTML = labels;
+    labelsEl.innerHTML = labelsHtml(rel);
     if (highlight) {
       const [x0, y0] = toStage(highlight.rect[0][0], highlight.rect[0][1]);
       const [x1, y1] = toStage(highlight.rect[1][0], highlight.rect[1][1]);
@@ -257,10 +254,81 @@ export async function mount(root) {
       if (p.x < VIEW[0][0] || p.x > VIEW[1][0] || p.y < VIEW[0][1] || p.y > VIEW[1][1]) return;
       const [x, y] = toStage(p.x, p.y);
       const got = p.type === 'mastery' && gotMastery.has(p.mid);
-      marks += `<img class="mk ${p.type}${got ? ' got' : ''}${pulse === i ? ' pulse' : ''}" data-i="${i}" src="${iconFor(p)}" alt="" draggable="false" style="left:${x}px;top:${y}px" title="${esc(p.name)}${p.sub && p.type === 'mastery' ? ` (${esc(p.sub)})` : ''} — ${esc(p.map)}">`;
+      marks += `<img class="mk ${p.type}${got ? ' got' : ''}${pulse === i ? ' pulse' : ''}" data-i="${i}" src="${iconFor(p)}" alt="" draggable="false" style="left:${x}px;top:${y}px">`;
     });
     marksEl.innerHTML = marks + (popup !== null ? popupHtml() : '');
   }
+
+  // ---------------- noms sur la carte, comme dans le jeu
+  // vue d'ensemble : régions · zoom moyen : cartes + tranche de niveaux · zoom fort : secteurs.
+  // Aucun nom ne peut en recouvrir un autre : on place les plus importants d'abord et on saute ceux qui chevauchent.
+  function labelsHtml(rel) {
+    const placed = [];
+    const vx0 = -tx - 200, vy0 = -ty - 100, vx1 = -tx + W + 200, vy1 = -ty + H + 100;
+    const fits = (x, y, w, h) => {
+      if (x + w / 2 < vx0 || x - w / 2 > vx1 || y + h / 2 < vy0 || y - h / 2 > vy1) return false;
+      const b = [x - w / 2 - 6, y - h / 2 - 3, x + w / 2 + 6, y + h / 2 + 3];
+      if (placed.some((o) => b[0] < o[2] && o[0] < b[2] && b[1] < o[3] && o[1] < b[3])) return false;
+      placed.push(b); return true;
+    };
+    const textW = (str, px) => str.length * px * 0.5;
+    let html = '';
+    const showMaps = rel >= 1.9;
+    const showSectors = rel >= 7;
+    // Régions (grandes lettres) tant que les noms de cartes ne sont pas tous lisibles
+    if (rel < 5) {
+      const px = rel < 1.9 ? 20 : 17;
+      regions.forEach((r) => {
+        const [x, y] = toStage(r.label[0], r.label[1]);
+        if (!fits(x, y, textW(r.name, px), px * 1.2)) return;
+        html += `<div class="map-label region${showMaps ? ' faded' : ''}" style="left:${x}px;top:${y}px;font-size:${px}px">${esc(r.name)}</div>`;
+      });
+    }
+    if (showMaps) {
+      const px = rel < 4 ? 14 : rel < 10 ? 16 : 18;
+      [...mapsList].sort((a, b) => b.area - a.area).forEach((m) => {
+        const wpx = (m.rect[1][0] - m.rect[0][0]) * s;
+        if (wpx < 90) return; // carte trop petite à ce zoom
+        const [x, y] = toStage(m.center[0], m.center[1]);
+        const h = m.lv ? px * 2.2 : px * 1.25;
+        if (!fits(x, y, Math.max(textW(m.name, px), 40), h)) return;
+        html += `<div class="map-label map" style="left:${x}px;top:${y}px;font-size:${px}px">${esc(m.name)}${m.lv ? `<small>${esc(m.lv)}</small>` : ''}</div>`;
+      });
+    }
+    if (showSectors) {
+      const px = rel < 14 ? 12 : 13;
+      mapsList.forEach((m) => m.sectors.forEach((sc) => {
+        if (sc.name === m.name) return;
+        const [x, y] = toStage(sc.x, sc.y);
+        if (!fits(x, y, textW(sc.name, px), px * 1.3)) return;
+        html += `<div class="map-label sector" style="left:${x}px;top:${y}px;font-size:${px}px">${esc(sc.name)}</div>`;
+      }));
+    }
+    return html;
+  }
+  function redrawLabels() { labelsEl.innerHTML = labelsHtml(s / sMin()); }
+
+  // ---------------- bulle au survol d'une icône (style sombre, comme les cartes de la communauté)
+  const tip = document.createElement('div');
+  tip.className = 'mk-tip'; tip.hidden = true;
+  box.appendChild(tip);
+  function showTip(el) {
+    const p = points[Number(el.dataset.i)];
+    if (!p) return;
+    const kind = p.type === 'mastery' ? (p.sub || '') : t(`map.kind.${p.type}`);
+    tip.innerHTML = `<img src="${iconFor(p)}" alt=""><span><b>${esc(p.name)}</b>${kind && kind !== p.name ? ` <i>— ${esc(kind)}</i>` : ''}<small>${esc(p.map)}${p.sub && p.type === 'task' ? ` · ${esc(p.sub)}` : ''}</small></span>`;
+    const rb = box.getBoundingClientRect(), re = el.getBoundingClientRect();
+    tip.hidden = false;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = re.left - rb.left + re.width / 2 - w / 2;
+    let y = re.top - rb.top - h - 8;
+    if (y < 6) y = re.bottom - rb.top + 8;
+    x = Math.max(6, Math.min(rb.width - w - 6, x));
+    tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  }
+  const hideTip = () => { tip.hidden = true; };
+  marksEl.addEventListener('pointerover', (ev) => { const el = ev.target.closest('.mk'); if (el && !drag) showTip(el); });
+  marksEl.addEventListener('pointerout', (ev) => { if (ev.target.closest('.mk')) hideTip(); });
 
   // ---------------- info-bulle (CAR-05)
   function popupHtml() {
@@ -279,6 +347,7 @@ export async function mount(root) {
   // Molette : zoom de la carte uniquement (la page ne défile pas).
   box.addEventListener('wheel', (ev) => {
     ev.preventDefault();
+    hideTip();
     ev.stopPropagation();
     const r = box.getBoundingClientRect();
     const steps = Math.max(-3, Math.min(3, -ev.deltaY / 100));
@@ -294,7 +363,7 @@ export async function mount(root) {
     if (!drag) return;
     const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
     if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
-    if (!drag.moved) { drag.moved = true; box.setPointerCapture(drag.id); box.classList.add('dragging'); }
+    if (!drag.moved) { drag.moved = true; hideTip(); box.setPointerCapture(drag.id); box.classList.add('dragging'); }
     tx = drag.tx + dx; ty = drag.ty + dy; clampView(); schedulePan();
   });
   const endDrag = () => {
