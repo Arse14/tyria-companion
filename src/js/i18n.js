@@ -67,7 +67,7 @@ const DICT = {
     'map.layer.extra': 'Marchands, routes de récolte, courses', 'map.toProvide': 'données à fournir',
     'map.extraNote': "Ces données ne sont pas fournies par l'API : il faut les ajouter au référentiel interne.",
     'map.zoomHint': 'Molette : zoom · glisser : déplacer · double-clic : zoomer. Les marqueurs apparaissent en zoomant.',
-    'map.globalHint': 'Vue globale de la Tyrie. Cliquez sur un point pour ses détails et son code ; choisissez une carte dans la liste pour la surligner.', 'map.zoomIn': 'Zoomer', 'map.zoomOut': 'Dézoomer', 'map.home': 'Vue d’ensemble', 'map.level': 'Niveau',
+    'map.globalHint': 'Molette ou + / − : zoom · glisser : déplacer · double-clic : zoomer · ⌂ : vue d’ensemble. Cliquez sur un point pour ses détails et son code.', 'map.zoomIn': 'Zoomer', 'map.zoomOut': 'Dézoomer', 'map.home': 'Vue d’ensemble', 'map.level': 'Niveau',
 
     'armory.loadingCatalog': 'Chargement du catalogue légendaire…', 'armory.loadingTree': 'Analyse des recettes…',
     'armory.search': 'Filtrer…', 'armory.pick': 'Choisissez un objet légendaire dans la liste.',
@@ -204,7 +204,7 @@ const DICT = {
     'map.layer.extra': 'Vendors, farm routes, races', 'map.toProvide': 'data needed',
     'map.extraNote': 'This data is not provided by the API: it must be added to the internal data files.',
     'map.zoomHint': 'Wheel: zoom · drag: move · double-click: zoom in. Markers appear when zooming in.',
-    'map.globalHint': 'Global view of Tyria. Click a point for details and its code; pick a map in the list to highlight it.', 'map.zoomIn': 'Zoom in', 'map.zoomOut': 'Zoom out', 'map.home': 'Overview', 'map.level': 'Level',
+    'map.globalHint': 'Wheel or + / −: zoom · drag: move · double-click: zoom in · ⌂: overview. Click a point for details and its code.', 'map.zoomIn': 'Zoom in', 'map.zoomOut': 'Zoom out', 'map.home': 'Overview', 'map.level': 'Level',
 
     'armory.loadingCatalog': 'Loading legendary catalog…', 'armory.loadingTree': 'Resolving recipes…',
     'armory.search': 'Filter…', 'armory.pick': 'Pick a legendary item in the list.',

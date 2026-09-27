@@ -1,5 +1,6 @@
 // Module 4.2 — Carte interactive (CAR-01 à CAR-06).
-// Vue globale fixe de la Tyrie (pas de zoom ni de déplacement), tuiles officielles tiles.guildwars2.com.
+// Carte de la Tyrie qui remplit son cadre (pas de bandes noires), zoom molette / boutons, déplacement à la souris.
+// Les interactions (molette, glisser) sont captées par la carte seule : la page ne défile pas.
 //
 // Référence de positionnement (identique à la carte du wiki : wiki-fr.guildwars2.com/wiki/Carte_du_monde) :
 // les coordonnées "continent" de l'API correspondent aux pixels du ZOOM 7 (L.CRS.Simple + unproject(coord, 7)),
@@ -87,13 +88,19 @@ export async function mount(root) {
             </details>`).join('')}</div>
         </div>
       </div>
-      <div class="map-box map-fixed" id="mp-box" aria-label="${esc(t('nav.map'))}">
+      <div class="map-box map-zoom" id="mp-box" tabindex="0" aria-label="${esc(t('nav.map'))}">
         <div class="map-stage" id="mp-stage">
           <div class="map-layer" id="mp-tiles"></div>
           <div class="map-layer" id="mp-hl"></div>
           <div class="map-layer" id="mp-labels"></div>
           <div class="map-layer" id="mp-marks"></div>
         </div>
+        <div class="map-ctrl">
+          <button id="mp-in" title="${esc(t('map.zoomIn'))}" aria-label="${esc(t('map.zoomIn'))}">+</button>
+          <button id="mp-out" title="${esc(t('map.zoomOut'))}" aria-label="${esc(t('map.zoomOut'))}">−</button>
+          <button id="mp-home" title="${esc(t('map.home'))}" aria-label="${esc(t('map.home'))}">⌂</button>
+        </div>
+        <div class="map-zoomlvl" id="mp-zoomlvl"></div>
         <svg class="compass" width="54" height="54" viewBox="-27 -27 54 54" aria-hidden="true">
           <circle r="24" fill="#121316cc" stroke="#d4af37" stroke-width="1.5"/>
           <path d="M0-20 L5 0 L0 -3 L-5 0Z" fill="#d4af37"/><path d="M0 20 L5 0 L0 3 L-5 0Z" fill="#888"/>
@@ -109,62 +116,110 @@ export async function mount(root) {
   const labelsEl = root.querySelector('#mp-labels');
   const marksEl = root.querySelector('#mp-marks');
 
-  // ---------------- géométrie de la vue globale
-  let s = 1, ox = 0, oy = 0, stageW = 0, stageH = 0; // s = pixels écran par unité continent
-  const toScreen = (x, y) => [(x - VIEW[0][0]) * s, (y - VIEW[0][1]) * s];
+  // ---------------- géométrie
+  // Les positions des points ne changent pas : toStage(x, y) = (coord − origine de la vue) × échelle.
+  // La "scène" (stage) a la taille du monde à l'échelle s ; on la déplace par translation (tx, ty).
+  const VW = VIEW[1][0] - VIEW[0][0], VH = VIEW[1][1] - VIEW[0][1];
+  const MAX_TILE_ZOOM = Math.max(NATIVE_ZOOM, info.max_zoom || NATIVE_ZOOM);
+  const S_MAX = 2 ** (MAX_TILE_ZOOM - NATIVE_ZOOM) * 1.5;   // zoom maximal (≈ détail des tuiles les plus fines)
+  let s = 1, tx = 0, ty = 0, W = 0, H = 0;
+  const sMin = () => Math.max(W / VW, H / VH);             // "couvrir" : jamais de bandes noires
+  const toStage = (x, y) => [(x - VIEW[0][0]) * s, (y - VIEW[0][1]) * s];
   let popup = null;        // index du point dont l'info-bulle est ouverte
   let highlight = null;    // carte surlignée (rectangle)
   let pulse = null;        // point mis en évidence par la recherche
 
-  function layout() {
-    const W = box.clientWidth, H = box.clientHeight;
-    if (!W || !H) return;
-    const vw = VIEW[1][0] - VIEW[0][0], vh = VIEW[1][1] - VIEW[0][1];
-    s = Math.min(W / vw, H / vh);
-    stageW = vw * s; stageH = vh * s;
-    ox = (W - stageW) / 2; oy = (H - stageH) / 2;
-    stage.style.width = `${stageW}px`; stage.style.height = `${stageH}px`;
-    stage.style.left = `${ox}px`; stage.style.top = `${oy}px`;
-    drawTiles(); draw();
+  function clampView() {
+    s = Math.min(S_MAX, Math.max(sMin(), s));
+    tx = Math.min(0, Math.max(W - VW * s, tx));
+    ty = Math.min(0, Math.max(H - VH * s, ty));
+  }
+  function applyTransform() {
+    stage.style.width = `${VW * s}px`; stage.style.height = `${VH * s}px`;
+    stage.style.transform = `translate(${tx}px, ${ty}px)`;
+  }
+  function home() { s = sMin(); tx = (W - VW * s) / 2; ty = (H - VH * s) / 2; clampView(); }
+  function zoomAt(factor, px = W / 2, py = H / 2) {
+    const old = s;
+    s = Math.min(S_MAX, Math.max(sMin(), s * factor));
+    if (s === old) return;
+    // garde le point sous le curseur immobile
+    tx = px - (px - tx) * (s / old);
+    ty = py - (py - ty) * (s / old);
+    clampView(); scheduleFull();
+  }
+  function fitRect(rect, pad = 0.15) {
+    const rw = (rect[1][0] - rect[0][0]) * (1 + pad), rh = (rect[1][1] - rect[0][1]) * (1 + pad);
+    s = Math.min(S_MAX, Math.max(sMin(), Math.min(W / rw, H / rh)));
+    const [cx, cy] = toStage((rect[0][0] + rect[1][0]) / 2, (rect[0][1] + rect[1][1]) / 2);
+    tx = W / 2 - cx; ty = H / 2 - cy; clampView(); scheduleFull();
+  }
+  function centerOn(x, y, minScale) {
+    s = Math.min(S_MAX, Math.max(sMin(), s, minScale));
+    const [cx, cy] = toStage(x, y);
+    tx = W / 2 - cx; ty = H / 2 - cy; clampView(); scheduleFull();
   }
 
-  // Tuiles : on prend le palier de zoom juste au-dessus de l'échelle affichée (image nette), réduit en CSS.
+  // ---------------- rendu
+  let rafFull = 0, rafPan = 0;
+  function scheduleFull() { cancelAnimationFrame(rafFull); rafFull = requestAnimationFrame(() => { applyTransform(); drawTiles(); draw(); }); }
+  function schedulePan() { cancelAnimationFrame(rafPan); rafPan = requestAnimationFrame(() => { applyTransform(); drawTiles(); }); }
+
+  // Tuiles visibles seulement, au palier juste au-dessus de l'échelle (net), conservées d'un rendu à l'autre.
+  const tileEls = new Map();
+  let tileZ = -1;
   function drawTiles() {
     const zNeeded = NATIVE_ZOOM + Math.log2(s * (window.devicePixelRatio || 1));
-    const z = Math.max(0, Math.min(NATIVE_ZOOM, Math.ceil(zNeeded)));
+    const z = Math.max(0, Math.min(MAX_TILE_ZOOM, Math.ceil(zNeeded)));
+    if (z !== tileZ) { tileEls.forEach((img) => img.remove()); tileEls.clear(); tileZ = z; }
     const unitsPerTile = TILE * 2 ** (NATIVE_ZOOM - z);
     const px = unitsPerTile * s;
-    const tx0 = Math.floor(VIEW[0][0] / unitsPerTile), tx1 = Math.ceil(VIEW[1][0] / unitsPerTile) - 1;
-    const ty0 = Math.floor(VIEW[0][1] / unitsPerTile), ty1 = Math.ceil(VIEW[1][1] / unitsPerTile) - 1;
-    let html = '';
-    for (let tx = tx0; tx <= tx1; tx++) {
-      for (let ty = ty0; ty <= ty1; ty++) {
-        const [sx, sy] = toScreen(tx * unitsPerTile, ty * unitsPerTile);
-        html += `<img class="tile" alt="" draggable="false" style="left:${sx}px;top:${sy}px;width:${Math.ceil(px) + 1}px;height:${Math.ceil(px) + 1}px" src="https://tiles.guildwars2.com/${CONTINENT}/${FLOOR}/${z}/${tx}/${ty}.jpg" onerror="this.style.visibility='hidden'">`;
+    const ux0 = VIEW[0][0] + -tx / s, uy0 = VIEW[0][1] + -ty / s;
+    const ux1 = ux0 + W / s, uy1 = uy0 + H / s;
+    const needed = new Set();
+    for (let x = Math.floor(ux0 / unitsPerTile); x <= Math.floor(ux1 / unitsPerTile); x++) {
+      for (let y = Math.floor(uy0 / unitsPerTile); y <= Math.floor(uy1 / unitsPerTile); y++) {
+        if (x < 0 || y < 0) continue;
+        const key = `${z}/${x}/${y}`;
+        needed.add(key);
+        let img = tileEls.get(key);
+        if (!img) {
+          img = new Image(); img.className = 'tile'; img.alt = ''; img.draggable = false;
+          img.onerror = () => { img.style.visibility = 'hidden'; };
+          img.src = `https://tiles.guildwars2.com/${CONTINENT}/${FLOOR}/${z}/${x}/${y}.jpg`;
+          tilesEl.appendChild(img); tileEls.set(key, img);
+        }
+        const [sx, sy] = toStage(x * unitsPerTile, y * unitsPerTile);
+        img.style.cssText = `left:${sx}px;top:${sy}px;width:${px + 1}px;height:${px + 1}px`;
       }
     }
-    tilesEl.innerHTML = html;
+    tileEls.forEach((img, key) => { if (!needed.has(key)) { img.remove(); tileEls.delete(key); } });
+    root.querySelector('#mp-zoomlvl').textContent = `×${(s / sMin()).toFixed(1)}`;
   }
 
   function draw() {
     const on = layersOn();
-    // Noms des régions
-    labelsEl.innerHTML = regions.map((r) => {
-      const [x, y] = toScreen(r.label[0], r.label[1]);
+    // Régions, puis noms des cartes quand on est assez près
+    let labels = regions.map((r) => {
+      const [x, y] = toStage(r.label[0], r.label[1]);
       return `<div class="map-label region small-region" style="left:${x}px;top:${y}px">${esc(r.name)}</div>`;
     }).join('');
-    // Carte surlignée
+    mapsList.forEach((m) => {
+      if ((m.rect[1][0] - m.rect[0][0]) * s < 170) return;
+      const [x, y] = toStage(m.center[0], m.center[1]);
+      labels += `<div class="map-label map" style="left:${x}px;top:${y}px">${esc(m.name)}</div>`;
+    });
+    labelsEl.innerHTML = labels;
     if (highlight) {
-      const [x0, y0] = toScreen(highlight.rect[0][0], highlight.rect[0][1]);
-      const [x1, y1] = toScreen(highlight.rect[1][0], highlight.rect[1][1]);
+      const [x0, y0] = toStage(highlight.rect[0][0], highlight.rect[0][1]);
+      const [x1, y1] = toStage(highlight.rect[1][0], highlight.rect[1][1]);
       hlEl.innerHTML = `<div class="map-hl" style="left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px"><span>${esc(highlight.name)}</span></div>`;
     } else hlEl.innerHTML = '';
-    // Points (tous visibles en vue globale, filtrés par calque)
     let marks = '';
     points.forEach((p, i) => {
       if (!on[p.type]) return;
       if (p.x < VIEW[0][0] || p.x > VIEW[1][0] || p.y < VIEW[0][1] || p.y > VIEW[1][1]) return;
-      const [x, y] = toScreen(p.x, p.y);
+      const [x, y] = toStage(p.x, p.y);
       marks += `<div class="dot ${p.type}${pulse === i ? ' pulse' : ''}" data-i="${i}" style="left:${x}px;top:${y}px${p.color ? `;background:${p.color}` : ''}" title="${esc(p.name)} — ${esc(p.map)}"></div>`;
     });
     marksEl.innerHTML = marks + (popup !== null ? popupHtml() : '');
@@ -173,22 +228,70 @@ export async function mount(root) {
   // ---------------- info-bulle (CAR-05)
   function popupHtml() {
     const p = points[popup];
-    const [x, y] = toScreen(p.x, p.y);
-    const below = y < 110;
-    return `<div class="map-pop ${below ? 'below' : ''}" style="left:${Math.max(100, Math.min(stageW - 100, x))}px;top:${y}px">
+    const [x, y] = toStage(p.x, p.y);
+    const below = y + ty < 120;
+    return `<div class="map-pop ${below ? 'below' : ''}" style="left:${x}px;top:${y}px">
       <div><b>${esc(p.name)}</b></div>
       <div class="small muted">${esc(t(`map.layer.${p.type}`))} · ${esc(p.map)}${p.sub ? ` · ${esc(p.sub)}` : ''}</div>
       ${p.code ? `<div class="row" style="margin-top:6px"><code class="small">${esc(p.code)}</code><button class="btn" data-copycode="${esc(p.code)}"><img class="wp-ico" src="assets/waypoint.png" alt="" width="16" height="16"> ${esc(t('common.copy'))}</button></div>` : ''}
     </div>`;
   }
+
+  // ---------------- interactions, limitées à la carte
+  // Molette : zoom de la carte uniquement (la page ne défile pas).
+  box.addEventListener('wheel', (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const r = box.getBoundingClientRect();
+    const steps = Math.max(-3, Math.min(3, -ev.deltaY / 100));
+    zoomAt(1.25 ** steps, ev.clientX - r.left, ev.clientY - r.top);
+  }, { passive: false });
+  // Glisser-déplacer (le clic simple reste disponible pour les points)
+  let drag = null;
+  box.addEventListener('pointerdown', (ev) => {
+    if (ev.button !== 0 || ev.target.closest('.map-ctrl, .map-pop')) return;
+    drag = { x: ev.clientX, y: ev.clientY, tx, ty, moved: false, id: ev.pointerId };
+  });
+  box.addEventListener('pointermove', (ev) => {
+    if (!drag) return;
+    const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+    if (!drag.moved) { drag.moved = true; box.setPointerCapture(drag.id); box.classList.add('dragging'); }
+    tx = drag.tx + dx; ty = drag.ty + dy; clampView(); schedulePan();
+  });
+  const endDrag = () => {
+    if (drag && drag.moved) { box.classList.remove('dragging'); box.dataset.justDragged = '1'; setTimeout(() => { delete box.dataset.justDragged; }, 0); }
+    drag = null;
+  };
+  box.addEventListener('pointerup', endDrag);
+  box.addEventListener('pointercancel', endDrag);
+  box.addEventListener('dblclick', (ev) => {
+    if (ev.target.closest('.map-ctrl, .map-pop')) return;
+    const r = box.getBoundingClientRect(); zoomAt(2, ev.clientX - r.left, ev.clientY - r.top);
+  });
+  box.addEventListener('keydown', (ev) => {
+    const k = { ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] }[ev.key];
+    if (k) { tx += k[0]; ty += k[1]; clampView(); schedulePan(); ev.preventDefault(); }
+    if (ev.key === '+' || ev.key === '=') { zoomAt(1.5); ev.preventDefault(); }
+    if (ev.key === '-') { zoomAt(1 / 1.5); ev.preventDefault(); }
+    if (ev.key === '0' || ev.key === 'Home') { home(); scheduleFull(); ev.preventDefault(); }
+  });
+  root.querySelector('#mp-in').addEventListener('click', () => zoomAt(1.5));
+  root.querySelector('#mp-out').addEventListener('click', () => zoomAt(1 / 1.5));
+  root.querySelector('#mp-home').addEventListener('click', () => { home(); highlight = null; popup = null; scheduleFull(); });
+
   marksEl.addEventListener('click', (ev) => {
+    if (box.dataset.justDragged) return;
     const c = ev.target.closest('[data-copycode]');
     if (c) { copyWithToast(c.dataset.copycode, points[popup]?.name || ''); return; }
     const d = ev.target.closest('.dot');
     if (d) { popup = Number(d.dataset.i); pulse = null; draw(); return; }
     if (!ev.target.closest('.map-pop')) { popup = null; draw(); }
   });
-  box.addEventListener('click', (ev) => { if (ev.target === box || ev.target === stage) { popup = null; draw(); } });
+  box.addEventListener('click', (ev) => {
+    if (box.dataset.justDragged) return;
+    if (ev.target === box || ev.target === stage || ev.target.closest('#mp-tiles')) { popup = null; draw(); }
+  });
 
   // ---------------- panneau latéral
   root.querySelectorAll('[data-layer]').forEach((cb) => cb.addEventListener('change', () => {
@@ -197,14 +300,15 @@ export async function mount(root) {
   }));
   root.querySelector('.map-side').addEventListener('click', (ev) => {
     const a = ev.target.closest('[data-map]');
-    if (a) { highlight = mapsList.find((x) => x.id === Number(a.dataset.map)) || null; popup = null; draw(); }
+    if (a) { highlight = mapsList.find((x) => x.id === Number(a.dataset.map)) || null; popup = null; if (highlight) fitRect(highlight.rect); else draw(); }
     const pt = ev.target.closest('[data-pt]');
     if (pt) {
       const i = Number(pt.dataset.pt);
       const p = points[i];
       if (!layersOn()[p.type]) state.set('mapLayersGlobal', { ...layersOn(), [p.type]: true });
       root.querySelector(`[data-layer="${p.type}"]`).checked = true;
-      popup = i; pulse = i; highlight = mapsList.find((m) => m.name === p.map) || null; draw();
+      popup = i; pulse = i; highlight = mapsList.find((m) => m.name === p.map) || null;
+      centerOn(p.x, p.y, highlight ? Math.min(W / ((highlight.rect[1][0] - highlight.rect[0][0]) * 1.3), H / ((highlight.rect[1][1] - highlight.rect[0][1]) * 1.3)) : 0);
     }
   });
   root.querySelector('#mp-search').addEventListener('input', debounce((ev) => {
@@ -220,9 +324,15 @@ export async function mount(root) {
     </div>` : `<div class="small muted">${esc(t('common.noResult'))}</div>`;
   }, 120));
 
-  const ro = new ResizeObserver(() => layout());
+  // Taille du cadre : la vue s'adapte (et reste "couvrante") si la fenêtre change
+  let first = true;
+  const ro = new ResizeObserver(() => {
+    W = box.clientWidth; H = box.clientHeight;
+    if (!W || !H) return;
+    if (first) { first = false; home(); } else clampView();
+    scheduleFull();
+  });
   ro.observe(box);
-  layout();
 
-  return () => { ro.disconnect(); };
+  return () => { ro.disconnect(); cancelAnimationFrame(rafFull); cancelAnimationFrame(rafPan); };
 }

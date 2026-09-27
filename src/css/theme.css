@@ -377,3 +377,18 @@ table.data tbody tr:hover td { background: rgba(255,255,255,.02); }
 .map-pop.below { transform: translate(-50%, 14px); }
 .map-wrap { height: calc(100vh - 160px); min-height: 480px; }
 @media (max-width: 900px) { .map-wrap { height: auto; } .map-box.map-fixed { height: 72vh; } }
+
+/* ---------- Carte zoomable (v0.4.5) ---------- */
+.map-box.map-zoom {
+  cursor: grab; background: #0a0d12; overflow: hidden;
+  overscroll-behavior: contain; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.map-box.map-zoom.dragging { cursor: grabbing; }
+.map-box.map-zoom:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.map-zoom .map-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; overflow: visible; }
+.map-zoom .map-layer { position: absolute; inset: 0; }
+.map-zoom img.tile { position: absolute; pointer-events: none; }
+.map-zoom .map-ctrl { left: 12px; top: 12px; }
+.map-zoom .map-ctrl button { width: 36px; height: 36px; font-size: 20px; display: grid; place-items: center; }
+.map-zoomlvl { position: absolute; left: 12px; bottom: 10px; z-index: 5; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 0 4px #000; }
+.map-zoom .map-label.map { font-size: 13px; pointer-events: none; }
