@@ -17,3 +17,4 @@ Les icônes et textes du jeu sont © ArenaNet / NCSOFT.
   écart médian ≈ 12 px au zoom maximal ; zones souterraines exclues).
 - Héros (`js/gw1/heroes.js`) : textes français d'après [GWiki](https://www.gwiki.fr/wiki/H%C3%A9ros), liste à jour
   (héros de Guild Wars Reforged) et sources des armures d'après le [Guild Wars Wiki](https://wiki.guildwars.com/wiki/Hero_armor).
+- Kamadan Trade : flux public de https://kamadan.decltype.org (WebSocket `wss://kamadan.decltype.org/ws/notify/`).

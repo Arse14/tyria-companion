@@ -651,3 +651,38 @@ body[data-game="gw1"] { --gold: #d9c48c; --gold-soft: #eadcae; }
 .gw1-hero-body p { margin: 6px 0; }
 .gw1-armor-list { margin: 4px 0; padding-left: 18px; }
 .gw1-armor-list li { margin-bottom: 4px; }
+
+/* ---------- v0.9.0 : Kamadan Trade ---------- */
+.gw1-tradebar { display: flex; align-items: center; gap: 12px; padding: 10px 12px; flex-wrap: wrap; }
+.gw1-live { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--muted); white-space: nowrap; }
+.gw1-live::before { content: '●'; margin-right: 6px; }
+.gw1-live.on { color: #7ee06a; border-color: rgba(126,224,106,.45); }
+.gw1-live.on::before { animation: livepulse 1.6s ease-in-out infinite; }
+.gw1-live.connecting { color: #e8c06a; }
+.gw1-live.off { color: #e5534b; }
+@keyframes livepulse { 50% { opacity: .3; } }
+.gw1-trade { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+@media (max-width: 1100px) { .gw1-trade { grid-template-columns: 1fr; } }
+/* Fenêtre de discussion au style du jeu : fond noir translucide, canal Commerce en rose */
+.gw1-chat { background: rgba(0,0,0,.82); border: 1px solid #555; border-radius: 3px; padding: 6px 0; height: calc(100vh - 290px); min-height: 360px; overflow-y: auto;
+  font-family: Verdana, Tahoma, "Segoe UI", sans-serif; font-size: 12.5px; line-height: 1.45; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
+.gw1-chat.loading { opacity: .5; }
+.gw1-line { display: grid; grid-template-columns: 42px auto 1fr 22px; gap: 6px; align-items: baseline; padding: 3px 10px; color: #f4b6e0; border-left: 2px solid transparent; }
+.gw1-line:hover { background: rgba(255,255,255,.05); }
+.gw1-line.sell { border-left-color: rgba(126,224,106,.5); }
+.gw1-line.buy { border-left-color: rgba(143,195,232,.55); }
+.gw1-line.fresh { animation: freshin 1.8s ease-out; }
+@keyframes freshin { from { background: rgba(240,210,112,.18); } to { background: transparent; } }
+.gw1-ts { color: #8a8a8a; font-size: 11px; }
+.gw1-who { background: none; border: none; padding: 0; font: inherit; font-weight: 700; color: #f7d0ec; cursor: pointer; white-space: nowrap; }
+.gw1-who::after { content: ':'; }
+.gw1-who:hover { text-decoration: underline; }
+.gw1-msg { word-break: break-word; }
+.gw1-kw { color: #fff; }
+.gw1-price { color: #f0d270; }
+.gw1-copy { visibility: hidden; background: none; border: none; color: #999; cursor: pointer; padding: 0; }
+.gw1-line:hover .gw1-copy { visibility: visible; }
+.gw1-empty { color: #999; padding: 20px; text-align: center; }
+.gw1-side { font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding-top: 8px !important; }
+.gw1-side.sell { color: #7ee06a; } .gw1-side.buy { color: #8fc3e8; }
+.gw1-alert { gap: 6px; font-size: 13px; }

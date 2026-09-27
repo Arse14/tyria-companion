@@ -7,6 +7,7 @@ import { t, setLang } from './i18n.js';
 import { $, esc, pad } from './util.js';
 import { toast } from './ui.js';
 import { startAlertEngine, renderCompact } from './modules/timers.js';
+import { startAlertWatch as startTradeAlerts } from './gw1/trade.js';
 
 // Icônes (trait fin)
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -42,7 +43,7 @@ const MODULES = [
   { id: 'gw1-heroes', games: ['gw1'], load: () => import('./modules/gw1-heroes.js') },
   { id: 'gw1-map', games: ['gw1'], load: () => import('./modules/gw1-map.js') },
   { id: 'gw1-progress', games: ['gw1'], soon: 4 },
-  { id: 'gw1-trade', games: ['gw1'], soon: 4 },
+  { id: 'gw1-trade', games: ['gw1'], load: () => import('./modules/gw1-trade.js') },
   { id: 'settings', games: ['gw2', 'gw1'], load: () => import('./modules/settings.js') },
 ];
 const modulesOf = (game) => MODULES.filter((m) => m.games.includes(game));
@@ -186,6 +187,7 @@ function boot() {
   if (state.get('compact')) native.setCompactWindow(true).catch(() => {});
 
   startAlertEngine();
+  startTradeAlerts(); // alertes Kamadan Trade actives même quand l'onglet est fermé
   initSession();
   route();
 }
