@@ -1,0 +1,182 @@
+// Client de l'API officielle Guild Wars 2 (v2) — CDCF § 6.2.
+// - Régulateur de débit (seau à jetons) + nombre de requêtes simultanées limité.
+// - Requêtes groupées par 200 identifiants.
+// - Cache local avec durée de validité par type de donnée ; en cas d'erreur réseau,
+//   la dernière valeur connue est renvoyée (mode hors connexion, § 5.4).
+
+import * as cache from './cache.js';
+import * as state from './state.js';
+import { chunk, uniq } from './util.js';
+
+const BASE = 'https://api.guildwars2.com';
+export const TTL = {
+  STATIC: 7 * 24 * 3600e3,  // objets, recettes, cartes, succès...
+  DAILY: 3600e3,            // données qui changent au reset (fractales du jour...)
+  PRICES: 5 * 60e3,         // comptoir
+  ACCOUNT: 2 * 60e3,        // compte du joueur
+};
+
+// ---------- Régulation du débit ----------
+// ArenaNet limite le nombre de requêtes par minute ; on reste volontairement prudent.
+// Valeur à ajuster si besoin (voir documentation de l'API).
+const RATE = { capacity: 100, refillPerSec: 5, maxConcurrent: 6 };
+let tokens = RATE.capacity;
+let lastRefill = Date.now();
+let running = 0;
+const queue = [];
+
+function refill() {
+  const now = Date.now();
+  tokens = Math.min(RATE.capacity, tokens + ((now - lastRefill) / 1000) * RATE.refillPerSec);
+  lastRefill = now;
+}
+function pump() {
+  refill();
+  while (queue.length && running < RATE.maxConcurrent && tokens >= 1) {
+    tokens -= 1;
+    running++;
+    const job = queue.shift();
+    job().finally(() => { running--; pump(); });
+  }
+  if (queue.length) setTimeout(pump, 200);
+}
+function schedule(fn) {
+  return new Promise((resolve, reject) => {
+    queue.push(() => fn().then(resolve, reject));
+    pump();
+  });
+}
+
+// ---------- Clé API ----------
+let apiKey = null;
+let keyHash = 'anon';
+export function setKey(k) {
+  apiKey = k || null;
+  // Empreinte courte de la clé pour séparer les caches de plusieurs comptes (jamais la clé elle-même).
+  let hsh = 0;
+  for (const c of apiKey || '') hsh = (Math.imul(31, hsh) + c.charCodeAt(0)) | 0;
+  keyHash = apiKey ? (hsh >>> 0).toString(36) : 'anon';
+}
+export const hasKey = () => !!apiKey;
+
+export class ApiError extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+
+// ---------- Métadonnées de synchronisation (affichées à l'utilisateur) ----------
+const syncInfo = new Map(); // clé de cache -> { t, stale }
+export const lastSync = (path) => {
+  let best = null;
+  syncInfo.forEach((v, k) => { if (k.includes(path) && (!best || v.t > best.t)) best = v; });
+  return best;
+};
+
+function buildUrl(path, params, { auth, lang }) {
+  const u = new URL(BASE + path);
+  Object.entries(params || {}).forEach(([k, v]) => v !== undefined && u.searchParams.set(k, v));
+  if (lang && !u.searchParams.has('lang')) u.searchParams.set('lang', state.get('lang'));
+  u.searchParams.set('v', 'latest');
+  const cacheKey = (auth ? `acct:${keyHash}:` : 'pub:') + u.pathname + u.search;
+  // Clé transmise en paramètre (et non en en-tête) : évite une requête CORS préalable.
+  if (auth) u.searchParams.set('access_token', apiKey);
+  return { url: u.toString(), cacheKey };
+}
+
+async function rawFetch(url) {
+  return schedule(async () => {
+    const res = await fetch(url);
+    if (res.status === 404) {
+      const body = await res.json().catch(() => ({}));
+      if (/all ids provided are invalid/i.test(body.text || '')) return [];
+      throw new ApiError(404, body.text || 'not found');
+    }
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new ApiError(res.status, body.text || res.statusText);
+    }
+    return res.json();
+  });
+}
+
+/**
+ * GET générique.
+ * @param {string} path  ex. '/v2/account'
+ * @param {object} opt   { params, auth, ttl, lang, force }
+ */
+export async function get(path, opt = {}) {
+  const { params = {}, auth = false, ttl = TTL.STATIC, lang = true, force = false } = opt;
+  if (auth && !apiKey) throw new ApiError(401, 'no-key');
+  const { url, cacheKey } = buildUrl(path, params, { auth, lang });
+  const cached = await cache.getEntry(cacheKey);
+  if (cached && !force && Date.now() - cached.t < ttl) {
+    syncInfo.set(cacheKey, { t: cached.t, stale: false });
+    return cached.d;
+  }
+  try {
+    const data = await rawFetch(url);
+    await cache.put(cacheKey, data);
+    syncInfo.set(cacheKey, { t: Date.now(), stale: false });
+    return data;
+  } catch (e) {
+    if (cached && !(e instanceof ApiError && (e.status === 401 || e.status === 403))) {
+      syncInfo.set(cacheKey, { t: cached.t, stale: true });
+      return cached.d; // hors connexion : dernière valeur connue
+    }
+    throw e;
+  }
+}
+
+/**
+ * Récupère une liste d'objets par identifiants (items, recettes, succès...),
+ * avec un cache par identifiant et des requêtes groupées par 200.
+ */
+export async function getMany(path, ids, opt = {}) {
+  const { ttl = TTL.STATIC, lang = true, auth = false, langCode = null } = opt;
+  ids = uniq(ids.filter((x) => x !== null && x !== undefined));
+  if (!ids.length) return new Map();
+  const l = langCode || (lang ? state.get('lang') : '-');
+  const prefix = (auth ? `acct:${keyHash}:` : 'pub:') + `${path}#${l}#`;
+  const cached = await cache.getMany(ids.map((id) => prefix + id));
+  const out = new Map();
+  const missing = [];
+  ids.forEach((id) => {
+    const e = cached.get(prefix + id);
+    if (e && Date.now() - e.t < ttl) out.set(id, e.d); else missing.push(id);
+  });
+  const results = await Promise.allSettled(chunk(missing, 200).map(async (part) => {
+    const params = { ids: part.join(',') };
+    if (langCode) params.lang = langCode;
+    const { url } = buildUrl(path, params, { auth, lang });
+    const list = await rawFetch(url);
+    const pairs = [];
+    list.forEach((obj) => { out.set(obj.id, obj); pairs.push([prefix + obj.id, obj]); });
+    await cache.putMany(pairs);
+  }));
+  // Repli sur les valeurs périmées si le réseau échoue
+  if (results.some((r) => r.status === 'rejected')) {
+    missing.forEach((id) => { if (!out.has(id) && cached.get(prefix + id)) out.set(id, cached.get(prefix + id).d); });
+    if (!out.size) throw results.find((r) => r.status === 'rejected').reason;
+  }
+  return out;
+}
+
+// Raccourcis pratiques
+export const items = (ids) => getMany('/v2/items', ids);
+export const prices = (ids) => getMany('/v2/commerce/prices', ids, { ttl: TTL.PRICES, lang: false });
+export const account = (path, opt = {}) => get(path, { auth: true, ttl: TTL.ACCOUNT, ...opt });
+
+export const REQUIRED_PERMISSIONS = ['account', 'inventories', 'characters', 'wallet', 'unlocks', 'progression', 'builds'];
+
+/** Vérifie une clé : renvoie { name, permissions, missing } ou lève une erreur. */
+export async function checkKey(key) {
+  const url = `${BASE}/v2/tokeninfo?access_token=${encodeURIComponent(key)}&v=latest`;
+  const info = await rawFetch(url);
+  const acc = await rawFetch(`${BASE}/v2/account?access_token=${encodeURIComponent(key)}&v=latest`);
+  const missing = REQUIRED_PERMISSIONS.filter((p) => !(info.permissions || []).includes(p));
+  return { tokenName: info.name, account: acc.name, permissions: info.permissions || [], missing };
+}
+
+export async function clearCache(scope = 'all') {
+  if (scope === 'account') return cache.clear('acct:');
+  return cache.clear('');
+}

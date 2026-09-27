@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tyria Companion</title>
+  <link rel="icon" href="assets/logo.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar">
+      <div class="brand">
+        <img src="assets/logo.png" alt="" width="28" height="28">
+        <span>Tyria <b>Companion</b></span>
+      </div>
+      <nav id="nav"></nav>
+      <div class="sidebar-foot">
+        <div id="api-status" class="api-status"></div>
+      </div>
+    </aside>
+    <main id="main">
+      <header id="topbar">
+        <button id="btn-menu" class="icon-btn only-narrow" aria-label="Menu">☰</button>
+        <h1 id="page-title"></h1>
+        <div class="topbar-right">
+          <div id="clock" class="clock" title=""></div>
+          <button id="btn-compact" class="icon-btn" aria-label="Compact">⇲</button>
+        </div>
+      </header>
+      <section id="view"></section>
+    </main>
+  </div>
+  <div id="compact-view" hidden></div>
+  <div id="toast-zone" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

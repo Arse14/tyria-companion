@@ -1,0 +1,121 @@
+// Réglages : clé API (CPT-01), langue, thème, alertes, affichage (AFF-01..03), cache, mentions légales.
+
+import * as state from '../state.js';
+import * as api from '../api.js';
+import * as native from '../native.js';
+import { t } from '../i18n.js';
+import { esc } from '../util.js';
+import { toast } from '../ui.js';
+import { session, activate, remove, onSession } from '../session.js';
+
+export async function mount(root) {
+  const render = () => {
+    const s = state.all();
+    const statusLine = {
+      none: t('key.none'), checking: t('key.checking'), invalid: `${t('key.invalid')} (${session.error || ''})`,
+      offline: t('key.offline'), ok: `${t('key.connected')} : ${session.account}`,
+    }[session.status];
+    root.innerHTML = `
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+        <div class="card stack">
+          <h2>🔑 ${esc(t('settings.apiKey'))}</h2>
+          <p class="small muted">${esc(t('settings.apiKeyHelp'))} <a href="https://account.arena.net/applications" target="_blank" rel="noopener">account.arena.net/applications</a></p>
+          <p class="small">${esc(t('settings.permissions'))} : <code>${api.REQUIRED_PERMISSIONS.join(', ')}</code></p>
+          <div class="row">
+            <input class="input" id="st-key" type="password" placeholder="XXXXXXXX-XXXX-...." style="flex:1" autocomplete="off" spellcheck="false">
+            <button class="btn primary" id="st-save">${esc(t('settings.saveKey'))}</button>
+          </div>
+          <div class="row small"><span class="dot ${session.status === 'ok' ? 'ok' : session.status === 'invalid' ? 'err' : session.status === 'none' ? '' : 'warn'}"></span>${esc(statusLine)}</div>
+          ${session.status === 'ok' && session.missing.length ? `<div class="notice warn small">${esc(t('key.missing'))} : <b>${esc(session.missing.join(', '))}</b></div>` : ''}
+          ${session.key ? `<div class="row"><button class="btn danger" id="st-del">${esc(t('settings.deleteKey'))}</button></div>` : ''}
+          <p class="small muted">${esc(native.isDesktop ? t('settings.keyStorageDesktop') : t('settings.keyStorageBrowser'))}</p>
+        </div>
+
+        <div class="card stack">
+          <h2>🌐 ${esc(t('settings.general'))}</h2>
+          <label class="row">${esc(t('settings.language'))}
+            <select class="input" id="st-lang"><option value="fr">Français</option><option value="en">English</option></select></label>
+          <label class="row">${esc(t('settings.theme'))}
+            <select class="input" id="st-theme"><option value="dark">${esc(t('settings.dark'))}</option><option value="light">${esc(t('settings.light'))}</option></select></label>
+        </div>
+
+        <div class="card stack">
+          <h2>🔔 ${esc(t('settings.alerts'))}</h2>
+          <label class="row">${esc(t('timers.alertLead'))}
+            <select class="input" id="st-lead">${[5, 10, 15].map((m) => `<option value="${m}">${m} min</option>`).join('')}</select></label>
+          <label class="row"><input type="checkbox" id="st-notify" ${s.alertNotify ? 'checked' : ''}> ${esc(t('settings.systemNotif'))}</label>
+          <label class="row"><input type="checkbox" id="st-sound" ${s.alertSound ? 'checked' : ''}> ${esc(t('settings.sound'))}</label>
+          <label class="row">${esc(t('settings.volume'))} <input type="range" id="st-vol" min="0" max="1" step="0.05" value="${s.alertVolume}" style="flex:1">
+            <button class="btn" id="st-test">${esc(t('settings.test'))}</button></label>
+          <p class="small muted">${esc(t('settings.alertsHelp'))}</p>
+        </div>
+
+        <div class="card stack">
+          <h2>🖥 ${esc(t('settings.display'))}</h2>
+          <label class="row"><input type="checkbox" id="st-compact" ${s.compact ? 'checked' : ''}> ${esc(t('display.compact'))}</label>
+          <label class="row"><input type="checkbox" id="st-top" ${s.onTop ? 'checked' : ''} ${native.isDesktop ? '' : 'disabled'}> ${esc(t('settings.onTop'))}</label>
+          <label class="row">${esc(t('settings.transparency'))}
+            <input type="range" id="st-op" min="0.2" max="1" step="0.05" value="${s.opacity}" style="flex:1" ${native.isDesktop ? '' : ''}>
+            <span class="mono small" id="st-op-v">${Math.round((1 - s.opacity) * 100)} %</span></label>
+          <label class="row">${esc(t('settings.shortcut'))}
+            <input class="input" id="st-sc" value="${esc(s.shortcut)}" style="width:140px" ${native.isDesktop ? '' : 'disabled'}>
+            <button class="btn" id="st-sc-save" ${native.isDesktop ? '' : 'disabled'}>${esc(t('common.apply'))}</button></label>
+          <p class="small muted">${esc(t('settings.shortcutHelp'))}</p>
+          ${native.isDesktop ? '' : `<p class="small muted">${esc(t('settings.desktopOnly'))}</p>`}
+        </div>
+
+        <div class="card stack">
+          <h2>🗄 ${esc(t('settings.data'))}</h2>
+          <p class="small muted">${esc(t('settings.cacheHelp'))}</p>
+          <div class="row">
+            <button class="btn" id="st-clear">${esc(t('settings.clearCache'))}</button>
+            <button class="btn danger" id="st-reset">${esc(t('settings.resetAll'))}</button>
+          </div>
+        </div>
+
+        <div class="card stack">
+          <h2>ℹ ${esc(t('settings.about'))}</h2>
+          <p class="small">Tyria Companion 0.1.0 — ${esc(t('settings.aboutText'))}</p>
+          <p class="small muted">${esc(t('settings.legal'))}</p>
+        </div>
+      </div>`;
+
+    const $ = (id) => root.querySelector(id);
+    $('#st-lang').value = s.lang;
+    $('#st-theme').value = s.theme;
+    $('#st-lead').value = String(s.alertMinutes);
+
+    $('#st-save').addEventListener('click', async () => {
+      const key = $('#st-key').value.trim();
+      if (!key) return;
+      $('#st-save').disabled = true;
+      await activate(key);
+      if (session.status === 'ok') toast(`✔ ${esc(t('key.connected'))} : <b>${esc(session.account)}</b>`);
+      else if (session.status === 'invalid') toast(esc(t('key.invalid')), 'error');
+      else toast(esc(t('key.offline')), 'error');
+    });
+    $('#st-del')?.addEventListener('click', async () => { await remove(); toast(esc(t('settings.keyDeleted'))); });
+    $('#st-lang').addEventListener('change', (e) => state.set('lang', e.target.value));
+    $('#st-theme').addEventListener('change', (e) => state.set('theme', e.target.value));
+    $('#st-lead').addEventListener('change', (e) => state.set('alertMinutes', Number(e.target.value)));
+    $('#st-notify').addEventListener('change', (e) => state.set('alertNotify', e.target.checked));
+    $('#st-sound').addEventListener('change', (e) => state.set('alertSound', e.target.checked));
+    $('#st-vol').addEventListener('input', (e) => state.set('alertVolume', Number(e.target.value)));
+    $('#st-test').addEventListener('click', () => { native.beep(state.get('alertVolume')); if (state.get('alertNotify')) native.notify('Tyria Companion', t('settings.testNotif')); });
+    $('#st-compact').addEventListener('change', async (e) => { const { setCompact } = await import('../app.js'); setCompact(e.target.checked); });
+    $('#st-top').addEventListener('change', async (e) => { state.set('onTop', e.target.checked); await native.setAlwaysOnTop(e.target.checked).catch((err) => toast(esc(String(err)), 'error')); });
+    $('#st-op').addEventListener('input', (e) => { state.set('opacity', Number(e.target.value)); $('#st-op-v').textContent = `${Math.round((1 - e.target.value) * 100)} %`; });
+    $('#st-sc-save').addEventListener('click', async () => {
+      const v = $('#st-sc').value.trim() || 'Alt+G';
+      try { await native.setShortcut(v); state.set('shortcut', v); toast(`${esc(t('settings.shortcutSaved'))} <b>${esc(v)}</b>`); } catch (err) { toast(`${esc(t('settings.shortcutError'))} (${esc(String(err))})`, 'error'); }
+    });
+    $('#st-clear').addEventListener('click', async () => { await api.clearCache(); toast(esc(t('settings.cacheCleared'))); });
+    $('#st-reset').addEventListener('click', async () => {
+      if (!window.confirm(t('settings.resetConfirm'))) return;
+      await remove(); await api.clearCache(); state.resetAll(); toast(esc(t('settings.resetDone')));
+    });
+  };
+  render();
+  const off = onSession(render);
+  return off;
+}

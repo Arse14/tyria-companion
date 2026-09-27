@@ -1,0 +1,125 @@
+//! Partie native de Tyria Companion.
+//!
+//! Tout le fonctionnel (timers, carte, armurerie...) est dans l'interface web (dossier `src/`).
+//! Ce fichier ne fournit que ce qu'un navigateur ne sait pas faire :
+//!   - stocker la clé API chiffrée dans le coffre du système (Windows : Gestionnaire
+//!     d'identifiants, chiffré par DPAPI) — CDCF § 5.5 ;
+//!   - notifications système — TIM-08 ;
+//!   - fenêtre toujours au premier plan, mode compact — AFF-01 / AFF-02 ;
+//!   - raccourci clavier global (Alt+G par défaut) — AFF-03.
+
+use tauri::{LogicalSize, Manager, Size};
+use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+use tauri_plugin_notification::NotificationExt;
+
+const KEYRING_SERVICE: &str = "tyria-companion";
+const KEYRING_USER: &str = "gw2-api-key";
+const DEFAULT_SHORTCUT: &str = "Alt+G";
+
+fn entry() -> Result<keyring::Entry, String> {
+    keyring::Entry::new(KEYRING_SERVICE, KEYRING_USER).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn save_api_key(key: String) -> Result<(), String> {
+    entry()?.set_password(&key).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn load_api_key() -> Result<Option<String>, String> {
+    match entry()?.get_password() {
+        Ok(k) => Ok(Some(k)),
+        Err(keyring::Error::NoEntry) => Ok(None),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+#[tauri::command]
+fn delete_api_key() -> Result<(), String> {
+    match entry()?.delete_credential() {
+        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+#[tauri::command]
+fn notify(app: tauri::AppHandle, title: String, body: String) -> Result<(), String> {
+    app.notification()
+        .builder()
+        .title(title)
+        .body(body)
+        .show()
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn set_always_on_top(window: tauri::WebviewWindow, on: bool) -> Result<(), String> {
+    window.set_always_on_top(on).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn set_compact(window: tauri::WebviewWindow, on: bool) -> Result<(), String> {
+    let size = if on {
+        LogicalSize::new(480.0, 620.0)
+    } else {
+        LogicalSize::new(1280.0, 800.0)
+    };
+    window.set_size(Size::Logical(size)).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn set_shortcut(app: tauri::AppHandle, accelerator: String) -> Result<(), String> {
+    let gs = app.global_shortcut();
+    gs.unregister_all().map_err(|e| e.to_string())?;
+    let acc = if accelerator.trim().is_empty() {
+        DEFAULT_SHORTCUT.to_string()
+    } else {
+        accelerator
+    };
+    gs.register(acc.as_str()).map_err(|e| e.to_string())
+}
+
+fn toggle_main_window(app: &tauri::AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let visible = w.is_visible().unwrap_or(false);
+        let minimized = w.is_minimized().unwrap_or(false);
+        if visible && !minimized {
+            let _ = w.hide();
+        } else {
+            let _ = w.show();
+            let _ = w.unminimize();
+            let _ = w.set_focus();
+        }
+    }
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, _shortcut, event| {
+                    if event.state() == ShortcutState::Pressed {
+                        toggle_main_window(app);
+                    }
+                })
+                .build(),
+        )
+        .setup(|app| {
+            // Le raccourci choisi par l'utilisateur est ré-appliqué par l'interface au démarrage.
+            let _ = app.global_shortcut().register(DEFAULT_SHORTCUT);
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            save_api_key,
+            load_api_key,
+            delete_api_key,
+            notify,
+            set_always_on_top,
+            set_compact,
+            set_shortcut
+        ])
+        .run(tauri::generate_context!())
+        .expect("erreur au lancement de Tyria Companion");
+}

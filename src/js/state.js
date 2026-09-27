@@ -1,0 +1,69 @@
+// Réglages et préférences de l'utilisateur (non sensibles) — stockés localement.
+// La clé API n'est PAS stockée ici : voir native.js (coffre du système).
+
+const KEY = 'tc.settings.v1';
+
+const DEFAULTS = {
+  lang: (navigator.language || 'fr').startsWith('fr') ? 'fr' : 'en',
+  theme: 'dark',
+  // Timers
+  timersView: 'list',
+  hiddenExt: [],
+  cats: ['boss', 'hardcore', 'meta'],
+  favorites: [],
+  alerts: [],            // ids d'événements avec alerte
+  alertMinutes: 5,       // 5, 10 ou 15 (TIM-08)
+  alertSound: true,
+  alertVolume: 0.5,
+  alertNotify: true,
+  // Affichage (AFF)
+  compact: false,
+  onTop: false,
+  opacity: 1,
+  shortcut: 'Alt+G',
+  // Carte
+  mapLayers: { waypoint: true, landmark: true, vista: true, task: true, skill: true, mastery: true },
+  // Armurerie
+  priceMode: 'sell',     // 'sell' = achat immédiat, 'buy' = ordre d'achat
+  useInventory: true,
+  // Endgame
+  agonyTarget: 150,
+  strikes: { resetAt: 0, done: [] },
+};
+
+let settings = load();
+const listeners = new Set();
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return structuredClone(DEFAULTS);
+    return { ...structuredClone(DEFAULTS), ...JSON.parse(raw) };
+  } catch {
+    return structuredClone(DEFAULTS);
+  }
+}
+
+export function get(k) { return settings[k]; }
+export function all() { return settings; }
+
+export function set(k, v) {
+  settings[k] = v;
+  try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* stockage indisponible */ }
+  listeners.forEach((fn) => fn(k, v));
+}
+
+export function toggleInList(k, value) {
+  const list = new Set(settings[k] || []);
+  list.has(value) ? list.delete(value) : list.add(value);
+  set(k, [...list]);
+  return list.has(value);
+}
+
+export function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+
+export function resetAll() {
+  settings = structuredClone(DEFAULTS);
+  try { localStorage.removeItem(KEY); } catch { /* ignore */ }
+  listeners.forEach((fn) => fn('*'));
+}

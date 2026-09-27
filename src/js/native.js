@@ -1,0 +1,71 @@
+// Pont vers la partie native (Tauri). Chaque fonction a un repli "navigateur"
+// pour pouvoir prévisualiser l'interface sans l'application de bureau.
+
+const tauri = window.__TAURI__;
+export const isDesktop = !!(tauri && tauri.core && tauri.core.invoke);
+const invoke = (cmd, args) => tauri.core.invoke(cmd, args);
+
+const DEV_KEY = 'tc.devApiKey'; // repli navigateur uniquement (aperçu), jamais utilisé dans l'exécutable
+
+export async function loadApiKey() {
+  if (isDesktop) return (await invoke('load_api_key')) || null;
+  try { return sessionStorage.getItem(DEV_KEY); } catch { return null; }
+}
+export async function saveApiKey(key) {
+  if (isDesktop) return invoke('save_api_key', { key });
+  try { sessionStorage.setItem(DEV_KEY, key); } catch { /* ignore */ }
+}
+export async function deleteApiKey() {
+  if (isDesktop) return invoke('delete_api_key');
+  try { sessionStorage.removeItem(DEV_KEY); } catch { /* ignore */ }
+}
+
+export async function notify(title, body) {
+  try {
+    if (isDesktop) return await invoke('notify', { title, body });
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'default') await Notification.requestPermission();
+    if (Notification.permission === 'granted') new Notification(title, { body });
+  } catch (e) {
+    console.warn('Notification impossible', e);
+  }
+}
+
+export async function setAlwaysOnTop(on) { if (isDesktop) return invoke('set_always_on_top', { on }); }
+export async function setCompactWindow(on) { if (isDesktop) return invoke('set_compact', { on }); }
+export async function setShortcut(accelerator) { if (isDesktop) return invoke('set_shortcut', { accelerator }); }
+
+export async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  }
+}
+
+// Son d'alerte discret, généré (pas de fichier audio) — volume réglable (TIM-08).
+let audioCtx = null;
+export function beep(volume = 0.5) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioCtx.currentTime;
+    [0, 0.18].forEach((offset, i) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = i ? 1046 : 784;
+      g.gain.setValueAtTime(0, now + offset);
+      g.gain.linearRampToValueAtTime(0.25 * volume, now + offset + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.35);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(now + offset);
+      o.stop(now + offset + 0.4);
+    });
+  } catch { /* audio indisponible */ }
+}
