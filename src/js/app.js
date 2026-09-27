@@ -5,9 +5,10 @@ import * as native from './native.js';
 import { session, init as initSession, onSession } from './session.js';
 import { t, setLang } from './i18n.js';
 import { $, esc, pad } from './util.js';
+import { toast } from './ui.js';
 import { startAlertEngine, renderCompact } from './modules/timers.js';
 
-// Icônes dorées (trait fin, style médaillon du jeu)
+// Icônes (trait fin)
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICONS = {
   timers: svg('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/>'),
@@ -29,7 +30,24 @@ const MODULES = [
   { id: 'settings', load: () => import('./modules/settings.js') },
 ];
 
+// Jeux de la licence : seul GW2 est disponible pour l'instant (onglets GW1 / GW3 prévus)
+const GAMES = [
+  { id: 'gw1', short: 'GW1', name: 'Guild Wars', soon: true },
+  { id: 'gw2', short: 'GW2', name: 'Guild Wars 2' },
+  { id: 'gw3', short: 'GW3', name: 'Guild Wars 3', soon: true },
+];
+let currentGame = 'gw2';
+
 let current = { id: null, cleanup: null };
+
+function renderRail() {
+  $('#rail').innerHTML = `
+    <a class="rail-logo" href="#/timers" aria-label="Tyria Companion">T</a>
+    <span class="rail-sep"></span>
+    ${GAMES.map((g) => `<button class="rail-game ${g.id === currentGame ? 'active' : ''} ${g.soon ? 'soon' : ''}" data-game="${g.id}"
+      title="${esc(g.name)}${g.soon ? ` — ${esc(t('games.soon'))}` : ''}" aria-label="${esc(g.name)}">${g.short}</button>`).join('')}`;
+  $('#game-label').textContent = GAMES.find((g) => g.id === currentGame).name;
+}
 
 function renderNav() {
   $('#nav').innerHTML = MODULES.map((m) =>
@@ -46,7 +64,8 @@ async function route() {
   if (current.cleanup) { try { current.cleanup(); } catch (e) { console.error(e); } }
   current = { id: mod.id, cleanup: null };
   highlightNav();
-  $('#page-title').innerHTML = `<span class="title-medal">${ICONS[mod.id]}</span>${esc(t(`nav.${mod.id}`))}`;
+  $('#page-title').textContent = t(`nav.${mod.id}`);
+  $('#page-eyebrow').textContent = `${GAMES.find((g) => g.id === currentGame).name} · ${t(`sub.${mod.id}`)}`;
   $('#sidebar').classList.remove('open');
   const view = $('#view');
   view.innerHTML = `<div class="loading"><span class="spinner"></span>${esc(t('common.loading'))}</div>`;
@@ -65,15 +84,16 @@ async function route() {
 function renderApiStatus() {
   const el = $('#api-status');
   const map = {
-    none: ['', t('key.none')],
-    checking: ['warn', t('key.checking')],
-    ok: ['ok', session.account || ''],
-    invalid: ['err', t('key.invalid')],
-    offline: ['warn', t('key.offline')],
+    none: ['', t('key.none'), t('key.add')],
+    checking: ['warn', '…', t('key.checking')],
+    ok: ['ok', session.account || '', session.missing.length ? `${t('key.missing')} : ${session.missing.join(', ')}` : t('key.connectedShort')],
+    invalid: ['err', t('key.invalid'), t('key.goSettingsShort')],
+    offline: ['warn', session.account || t('key.offline'), t('key.offline')],
   };
-  const [cls, label] = map[session.status] || map.none;
-  const warn = session.status === 'ok' && session.missing.length ? ` <span title="${esc(t('key.missing'))}: ${esc(session.missing.join(', '))}">⚠</span>` : '';
-  el.innerHTML = `<span class="dot ${cls}"></span><a href="#/settings" style="color:inherit;text-decoration:none">${esc(label)}</a>${warn}`;
+  const [cls, name, sub] = map[session.status] || map.none;
+  const initial = (session.account || '?').trim().charAt(0).toUpperCase();
+  el.innerHTML = `<span class="avatar">${esc(initial)}</span><span class="acc-text"><span class="acc-name">${esc(name)}</span><span class="acc-sub ${cls}">${esc(sub)}</span></span>`;
+  el.title = t('nav.settings');
 }
 
 function tickClock() {
@@ -101,12 +121,19 @@ export async function setCompact(on) {
 function boot() {
   setLang(state.get('lang'));
   applyDisplay();
+  renderRail();
   renderNav();
   renderApiStatus();
   tickClock();
   setInterval(tickClock, 1000);
 
   $('#btn-menu').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+  $('#rail').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-game]');
+    if (!b) return;
+    const g = GAMES.find((x) => x.id === b.dataset.game);
+    if (g.soon) toast(`<b>${esc(g.name)}</b> — ${esc(t('games.soonLong'))}`);
+  });
   $('#btn-compact').addEventListener('click', () => setCompact(true));
   $('#btn-compact').title = t('display.compact');
   $('#compact-view').addEventListener('click', (e) => { if (e.target.closest('[data-expand]')) setCompact(false); });
@@ -120,7 +147,7 @@ function boot() {
     if (['account', 'builds', 'endgame', 'armory'].includes(current.id)) route();
   });
   state.onChange((k) => {
-    if (k === 'lang' || k === '*') { setLang(state.get('lang')); renderNav(); route(); }
+    if (k === 'lang' || k === '*') { setLang(state.get('lang')); renderRail(); renderNav(); renderApiStatus(); route(); }
     if (['theme', 'opacity', 'compact', '*'].includes(k)) applyDisplay();
   });
 

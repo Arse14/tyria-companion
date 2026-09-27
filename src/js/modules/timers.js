@@ -107,9 +107,10 @@ export async function mount(root) {
 
   root.innerHTML = `
     <div class="stack">
+      <div class="tm-summary" id="tm-summary"></div>
       <div class="row">
         <input class="input" id="tm-search" type="search" placeholder="${esc(t('timers.search'))}" style="flex:1;min-width:180px" autocomplete="off">
-        <div class="chips" id="tm-views"></div>
+        <div class="segmented" id="tm-views"></div>
       </div>
       <div class="row">
         <div class="chips" id="tm-cats"></div>
@@ -130,7 +131,7 @@ export async function mount(root) {
 
   function renderChips() {
     root.querySelector('#tm-views').innerHTML = ['timeline', 'list', 'grid'].map((v) =>
-      `<button class="chip ${view() === v ? 'on' : ''}" data-view="${v}">${esc(t(`timers.view.${v}`))}</button>`).join('');
+      `<button class="seg ${view() === v ? 'on' : ''}" data-view="${v}">${esc(t(`timers.view.${v}`))}</button>`).join('');
     const cats = new Set(state.get('cats'));
     root.querySelector('#tm-cats').innerHTML = CATEGORIES.map((c) =>
       `<button class="chip ${cats.has(c) ? 'on' : ''}" data-cat="${c}">${esc(t(`timers.cat.${c}`))}</button>`).join('');
@@ -152,6 +153,7 @@ export async function mount(root) {
       renderBody();
     } else if (b.dataset.copy) {
       const e = EVENTS.find((x) => x.id === b.dataset.copy);
+      if (!e || !e.wp) return;
       const info = wpInfo(e);
       await copyWithToast(e.wp, info && !info.invalid ? `${info.name} — ${info.mapName}` : '');
     }
@@ -241,6 +243,48 @@ export async function mount(root) {
     else renderList();
   }
 
+  // ---- Cartes de synthèse : en cours / prochain World Boss / mon alerte
+  const summaryEl = root.querySelector('#tm-summary');
+  let summaryKey = '';
+  function pickSummary(now) {
+    const rows = EVENTS.map((e) => ({ e, s: status(e, now) }));
+    const rank = { hardcore: 0, boss: 1, meta: 2, other: 3 };
+    const active = rows.filter((r) => r.s.state === 'active' && r.e.cat !== 'other')
+      .sort((a, b) => rank[a.e.cat] - rank[b.e.cat] || a.s.end - b.s.end)[0];
+    const upcoming = rows.filter((r) => r.s.state !== 'active').sort((a, b) => a.s.start - b.s.start);
+    const nextBoss = upcoming.find((r) => r.e.cat === 'boss' || r.e.cat === 'hardcore');
+    const alertIds = new Set(state.get('alerts'));
+    const mine = upcoming.find((r) => alertIds.has(r.e.id));
+    const third = mine ? { ...mine, label: t('summary.alert') } : { ...upcoming.find((r) => r.e.cat === 'meta'), label: t('summary.nextMeta') };
+    return [
+      active && { ...active, label: t('summary.active'), hot: true },
+      nextBoss && { ...nextBoss, label: t('summary.nextBoss') },
+      third.e && third,
+    ].filter(Boolean);
+  }
+  const clockOf = (secs) => {
+    secs = Math.max(0, Math.floor(secs));
+    const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60), sec = secs % 60;
+    return h ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  };
+  function renderSummary() {
+    const now = Date.now();
+    const cards = pickSummary(now);
+    const key = cards.map((c) => c.e.id + c.s.start).join();
+    if (key !== summaryKey) {
+      summaryKey = key;
+      summaryEl.innerHTML = cards.map((c, i) => `
+        <button class="sum-card ${c.hot ? 'hot' : ''}" data-copy="${c.e.id}" title="${esc(c.e.wp ? t('summary.clickCopy') : '')}">
+          <span class="eyebrow">${esc(c.label)}</span>
+          <span class="sum-name">${esc(tr(c.e.name))}</span>
+          <span class="sum-foot"><span class="sum-where">${c.hot ? '' : `${fmtLocalTime(c.s.start)} · `}${esc(tr(c.e.map))}</span><span class="sum-count" data-sum="${i}">${clockOf(c.s.secs)}</span></span>
+        </button>`).join('');
+    } else {
+      cards.forEach((c, i) => { const el = summaryEl.querySelector(`[data-sum="${i}"]`); if (el) el.textContent = clockOf(c.s.secs); });
+    }
+  }
+  renderSummary();
+
   renderChips();
   renderBody();
 
@@ -251,6 +295,7 @@ export async function mount(root) {
   let n = 0;
   const timer = setInterval(() => {
     n++;
+    renderSummary();
     if (view() === 'list') tickList();
     else if (view() === 'grid') {
       const rows = sortByNext(visibleEvents(search));

@@ -52,6 +52,7 @@ export function createRegionTimeline(body, { getSearch, doneToday, alerts }) {
     let ticks = '';
     for (let ts = from; ts <= to; ts += step() * 60000) {
       const hour = new Date(ts).getMinutes() === 0;
+      if (pct(ts) < 3 || pct(ts) > 97) continue; // pas de libellé coupé aux bords
       ticks += `<span class="rt-tick ${hour ? 'hour' : ''}" style="left:${pct(ts)}%">${fmtLocalTime(ts)}</span>`;
     }
     let grid = '';

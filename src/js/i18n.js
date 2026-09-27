@@ -17,6 +17,12 @@ export function t(key, vars = {}, fallback) {
 
 const DICT = {
   fr: {
+    'sub.timers': 'Événements du monde', 'sub.map': 'Cartographie de la Tyrie', 'sub.armory': 'Fabrication légendaire',
+    'sub.account': 'Mon compte', 'sub.endgame': 'Fractales, raids & missions', 'sub.builds': 'Personnages', 'sub.settings': 'Application',
+    'games.soon': 'bientôt', 'games.soonLong': 'cet onglet arrivera dans une prochaine version.',
+    'key.add': 'Ajouter une clé API', 'key.connectedShort': 'Clé API connectée', 'key.goSettingsShort': 'Vérifier dans les Réglages',
+    'summary.active': 'En cours · fin dans', 'summary.nextBoss': 'Prochain World Boss', 'summary.alert': 'Mon alerte', 'summary.nextMeta': 'Prochain méta-événement',
+    'summary.clickCopy': 'Clic : copier le point de passage',
     'nav.timers': 'Timers', 'nav.map': 'Carte', 'nav.armory': 'Armurerie légendaire', 'nav.account': 'Compte',
     'nav.endgame': 'Endgame', 'nav.builds': 'Builds & équipement', 'nav.settings': 'Réglages',
 
@@ -121,7 +127,7 @@ const DICT = {
     'settings.keyDeleted': 'Clé supprimée.',
     'settings.keyStorageDesktop': 'La clé est chiffrée et stockée uniquement sur ce PC (Gestionnaire d’identifiants Windows). Elle n’est envoyée qu’à l’API officielle.',
     'settings.keyStorageBrowser': 'Mode aperçu navigateur : la clé est gardée pour cette session seulement. Dans l’application installée, elle est chiffrée par Windows.',
-    'settings.general': 'Général', 'settings.language': 'Langue', 'settings.theme': 'Thème', 'settings.dark': 'Tyrie (sombre)', 'settings.light': 'Parchemin (clair)',
+    'settings.general': 'Général', 'settings.language': 'Langue', 'settings.theme': 'Thème', 'settings.dark': 'Nuit (sombre)', 'settings.light': 'Ivoire (clair)',
     'settings.alerts': 'Alertes', 'settings.systemNotif': 'Notification système', 'settings.sound': 'Son', 'settings.volume': 'Volume',
     'settings.test': 'Tester', 'settings.testNotif': 'Ceci est une alerte de test.',
     'settings.alertsHelp': 'Activez l’alerte d’un événement avec 🔔 dans les Timers. Les alertes fonctionnent tant que l’application est ouverte (même réduite).',
@@ -148,6 +154,12 @@ const DICT = {
     'slot.HelmAquatic': 'Respirateur', 'slot.WeaponAquaticA': 'Arme aquatique 1', 'slot.WeaponAquaticB': 'Arme aquatique 2',
   },
   en: {
+    'sub.timers': 'World events', 'sub.map': 'Map of Tyria', 'sub.armory': 'Legendary crafting',
+    'sub.account': 'My account', 'sub.endgame': 'Fractals, raids & strikes', 'sub.builds': 'Characters', 'sub.settings': 'Application',
+    'games.soon': 'coming soon', 'games.soonLong': 'this tab will come in a future version.',
+    'key.add': 'Add an API key', 'key.connectedShort': 'API key connected', 'key.goSettingsShort': 'Check in Settings',
+    'summary.active': 'Active · ends in', 'summary.nextBoss': 'Next world boss', 'summary.alert': 'My alert', 'summary.nextMeta': 'Next meta event',
+    'summary.clickCopy': 'Click: copy waypoint',
     'nav.timers': 'Timers', 'nav.map': 'Map', 'nav.armory': 'Legendary armory', 'nav.account': 'Account',
     'nav.endgame': 'Endgame', 'nav.builds': 'Builds & gear', 'nav.settings': 'Settings',
 
@@ -252,7 +264,7 @@ const DICT = {
     'settings.keyDeleted': 'Key deleted.',
     'settings.keyStorageDesktop': 'The key is encrypted and stored only on this PC (Windows Credential Manager). It is only sent to the official API.',
     'settings.keyStorageBrowser': 'Browser preview: the key is kept for this session only. In the installed app, Windows encrypts it.',
-    'settings.general': 'General', 'settings.language': 'Language', 'settings.theme': 'Theme', 'settings.dark': 'Tyria (dark)', 'settings.light': 'Parchment (light)',
+    'settings.general': 'General', 'settings.language': 'Language', 'settings.theme': 'Theme', 'settings.dark': 'Night (dark)', 'settings.light': 'Ivory (light)',
     'settings.alerts': 'Alerts', 'settings.systemNotif': 'System notification', 'settings.sound': 'Sound', 'settings.volume': 'Volume',
     'settings.test': 'Test', 'settings.testNotif': 'This is a test alert.',
     'settings.alertsHelp': 'Enable an event alert with 🔔 in Timers. Alerts work while the app is open (even minimized).',

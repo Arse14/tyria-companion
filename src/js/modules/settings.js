@@ -18,7 +18,7 @@ export async function mount(root) {
     root.innerHTML = `
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
         <div class="card stack">
-          <h2>🔑 ${esc(t('settings.apiKey'))}</h2>
+          <h2>${esc(t('settings.apiKey'))}</h2>
           <p class="small muted">${esc(t('settings.apiKeyHelp'))} <a href="https://account.arena.net/applications" target="_blank" rel="noopener">account.arena.net/applications</a></p>
           <p class="small">${esc(t('settings.permissions'))} : <code>${api.REQUIRED_PERMISSIONS.join(', ')}</code></p>
           <div class="row">
@@ -32,7 +32,7 @@ export async function mount(root) {
         </div>
 
         <div class="card stack">
-          <h2>🌐 ${esc(t('settings.general'))}</h2>
+          <h2>${esc(t('settings.general'))}</h2>
           <label class="row">${esc(t('settings.language'))}
             <select class="input" id="st-lang"><option value="fr">Français</option><option value="en">English</option></select></label>
           <label class="row">${esc(t('settings.theme'))}
@@ -40,7 +40,7 @@ export async function mount(root) {
         </div>
 
         <div class="card stack">
-          <h2>🔔 ${esc(t('settings.alerts'))}</h2>
+          <h2>${esc(t('settings.alerts'))}</h2>
           <label class="row">${esc(t('timers.alertLead'))}
             <select class="input" id="st-lead">${[5, 10, 15].map((m) => `<option value="${m}">${m} min</option>`).join('')}</select></label>
           <label class="row"><input type="checkbox" id="st-notify" ${s.alertNotify ? 'checked' : ''}> ${esc(t('settings.systemNotif'))}</label>
@@ -51,7 +51,7 @@ export async function mount(root) {
         </div>
 
         <div class="card stack">
-          <h2>🖥 ${esc(t('settings.display'))}</h2>
+          <h2>${esc(t('settings.display'))}</h2>
           <label class="row"><input type="checkbox" id="st-compact" ${s.compact ? 'checked' : ''}> ${esc(t('display.compact'))}</label>
           <label class="row"><input type="checkbox" id="st-top" ${s.onTop ? 'checked' : ''} ${native.isDesktop ? '' : 'disabled'}> ${esc(t('settings.onTop'))}</label>
           <label class="row">${esc(t('settings.transparency'))}
@@ -65,7 +65,7 @@ export async function mount(root) {
         </div>
 
         <div class="card stack">
-          <h2>🗄 ${esc(t('settings.data'))}</h2>
+          <h2>${esc(t('settings.data'))}</h2>
           <p class="small muted">${esc(t('settings.cacheHelp'))}</p>
           <div class="row">
             <button class="btn" id="st-clear">${esc(t('settings.clearCache'))}</button>
@@ -74,8 +74,8 @@ export async function mount(root) {
         </div>
 
         <div class="card stack">
-          <h2>ℹ ${esc(t('settings.about'))}</h2>
-          <p class="small">Tyria Companion 0.3.0 — ${esc(t('settings.aboutText'))}</p>
+          <h2>${esc(t('settings.about'))}</h2>
+          <p class="small">Tyria Companion 0.4.0 — ${esc(t('settings.aboutText'))}</p>
           <p class="small muted">${esc(t('settings.legal'))}</p>
         </div>
       </div>`;
