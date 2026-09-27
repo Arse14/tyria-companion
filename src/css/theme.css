@@ -686,3 +686,90 @@ body[data-game="gw1"] { --gold: #d9c48c; --gold-soft: #eadcae; }
 .gw1-side { font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding-top: 8px !important; }
 .gw1-side.sell { color: #7ee06a; } .gw1-side.buy { color: #8fc3e8; }
 .gw1-alert { gap: 6px; font-size: 13px; }
+
+/* ===================================================== v0.10.0 — GW1 : Titres */
+.ti-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; margin-bottom: 18px; align-items: start; }
+.ti-card { padding: 10px 12px; }
+.ti-card.open { grid-column: 1 / -1; }
+.ti-card.maxed { border-color: rgba(126,224,106,.45); }
+.ti-card.retired { opacity: .75; }
+.ti-head { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; }
+.ti-name { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.ti-name small { font-size: 11.5px; }
+.ti-segs { display: flex; gap: 3px; margin: 8px 0 6px; }
+.ti-seg { flex: 1; height: 7px; border-radius: 3px; background: var(--border); overflow: hidden; }
+.ti-seg i { display: block; height: 100%; background: var(--gold); }
+.ti-seg.done i { background: #7ee06a; }
+.ti-now { color: var(--muted); }
+.ti-now b { color: var(--text); }
+.ti-body { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
+.ti-how { line-height: 1.5; margin-bottom: 6px; }
+.ti-meta { margin-bottom: 8px; }
+.ti-input { margin: 6px 0 4px; }
+.ti-lh { margin: 12px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.ti-ladder { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ti-step { display: grid; grid-template-columns: 30px 1fr auto 110px; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--radius-sm, 6px); background: var(--panel); }
+.ti-step.done { border-left-color: #7ee06a; }
+.ti-step.next { border-left-color: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold-soft) inset; }
+.ti-step.todo { opacity: .8; }
+.ti-step-n { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-strong); font-weight: 700; font-size: 12px; }
+.ti-step.done .ti-step-n { background: #7ee06a; color: #10200c; border-color: #7ee06a; }
+.ti-step.next .ti-step-n { border-color: var(--gold); color: var(--gold); }
+.ti-step-name { display: flex; flex-direction: column; min-width: 0; }
+.ti-step-name small { font-size: 11px; }
+.ti-step-th { text-align: right; white-space: nowrap; display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; }
+.ti-step-th small { font-size: 10.5px; }
+.ti-step-st { text-align: right; color: #7ee06a; font-weight: 700; }
+.btn.tiny { padding: 2px 8px; font-size: 11.5px; min-height: 0; }
+@media (max-width: 640px) { .ti-grid { grid-template-columns: 1fr; } .ti-step { grid-template-columns: 26px 1fr; } .ti-step-th, .ti-step-st { grid-column: 2; text-align: left; align-items: flex-start; } }
+
+/* ===================================================== v0.10.0 — GW1 : Panthéon des Hauts Faits */
+.hom-score { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.hom-big { display: flex; align-items: baseline; gap: 4px; font-family: var(--font-display, inherit); }
+.hom-big b { font-size: 48px; line-height: 1; color: var(--gold); }
+.hom-big span { color: var(--muted); font-size: 18px; }
+.hom-bar { position: relative; height: 12px; border-radius: 6px; background: var(--border); margin: 10px 0 6px; overflow: visible; }
+.hom-bar > div { height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--gold), #7ee06a); }
+.hom-bar i { position: absolute; top: -3px; width: 2px; height: 18px; margin-left: -1px; background: var(--border-strong); }
+.hom-bar i.on { background: #7ee06a; }
+.hom-tiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.hom-tier { border: 1px solid var(--border); border-top-width: 4px; border-radius: var(--radius-sm, 6px); padding: 10px; background: var(--panel); }
+.hom-tier.done { border-top-color: #7ee06a; }
+.hom-tier.next { border-color: var(--gold); border-top-color: var(--gold); box-shadow: 0 0 0 1px var(--gold-soft) inset; }
+.hom-tier.todo { opacity: .78; }
+.hom-tier-h { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+.hom-tier-h > div { display: flex; flex-direction: column; }
+.hom-tier-h small { color: var(--muted); font-size: 11.5px; }
+.hom-tier.done .hom-tier-h small { color: #7ee06a; }
+.hom-tier.next .hom-tier-h small { color: var(--gold); font-weight: 600; }
+.hom-tier-n { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--border-strong); font-weight: 800; }
+.hom-tier.done .hom-tier-n { background: #7ee06a; border-color: #7ee06a; color: #10200c; }
+.hom-tier.next .hom-tier-n { border-color: var(--gold); color: var(--gold); }
+.hom-tier ul { list-style: none; margin: 0; padding: 0; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }
+.hom-tier li { color: var(--muted); }
+.hom-tier li b { display: inline-block; min-width: 20px; color: var(--text); }
+.hom-tier li.ok { color: var(--text); }
+.hom-tier li.ok::after { content: ' ✓'; color: #7ee06a; }
+.hom-steps { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.hom-steps b { color: var(--gold); }
+.hom-import { margin-bottom: 10px; }
+.hom-mons { display: flex; flex-direction: column; gap: 10px; }
+.hom-mon { padding: 10px 12px; }
+.hom-mon-h { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 0; }
+.hom-mon-h small { display: block; }
+.hom-mon-pts { font-size: 13px; color: var(--muted); min-width: 52px; }
+.hom-mon-pts b { font-size: 22px; color: var(--gold); }
+.hom-mini-bar { width: 120px; height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+.hom-mini-bar span { display: block; height: 100%; background: var(--gold); }
+.hom-rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.hom-rules li { display: grid; grid-template-columns: 40px 1fr auto; gap: 8px; align-items: center; padding: 3px 6px; border-radius: 4px; }
+.hom-rules li.ok { background: rgba(126,224,106,.08); }
+.hom-rules li.ok span:last-child { color: #7ee06a; }
+.hom-rp { font-weight: 700; color: var(--gold); }
+.hom-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 3px 12px; margin-top: 10px; font-size: 12.5px; }
+.hom-items label.on { color: #7ee06a; }
+.hom-dev { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-top: 10px; }
+.hom-dev label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+.hom-rw { columns: 2; font-size: 12.5px; margin: 8px 0 0; }
+.hom-rw li.ok { color: #7ee06a; }
+@media (max-width: 640px) { .hom-rw { columns: 1; } .hom-mini-bar { display: none; } }

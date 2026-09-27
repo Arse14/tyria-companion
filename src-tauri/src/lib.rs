@@ -92,6 +92,24 @@ fn open_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+/// Panthéon des Hauts Faits : interroge le calculateur officiel d'ArenaNet pour un personnage
+/// Guild Wars 1 (le site n'autorise pas l'appel direct depuis l'interface : pas de CORS).
+#[tauri::command]
+async fn hom_lookup(name: String) -> Result<String, String> {
+    use tauri_plugin_http::reqwest;
+    let name = name.trim().to_string();
+    if name.is_empty() || name.len() > 40 {
+        return Err("nom invalide".into());
+    }
+    let mut url = reqwest::Url::parse("https://hom.guildwars2.com/character/").map_err(|e| e.to_string())?;
+    url.path_segments_mut()
+        .map_err(|_| "url".to_string())?
+        .pop_if_empty()
+        .push(&name);
+    let res = reqwest::get(url).await.map_err(|e| e.to_string())?;
+    res.text().await.map_err(|e| e.to_string())
+}
+
 fn toggle_main_window(app: &tauri::AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let visible = w.is_visible().unwrap_or(false);
@@ -111,6 +129,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_http::init())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, _shortcut, event| {
@@ -133,7 +152,8 @@ pub fn run() {
             set_always_on_top,
             set_compact,
             set_shortcut,
-            open_url
+            open_url,
+            hom_lookup
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de Tyria Companion");

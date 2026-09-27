@@ -23,7 +23,8 @@ const ICONS = {
   'gw1-builds': svg('<rect x="3" y="8" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="8" rx="1"/><rect x="17" y="8" width="4" height="8" rx="1"/><path d="M3 4h18M3 20h18"/>'),
   'gw1-heroes': svg('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.8-3.5 3.2-5.5 6-5.5s5.2 2 6 5.5M15 15c2.8 0 4.6 1.6 5.5 4.5"/>'),
   'gw1-map': svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'),
-  'gw1-progress': svg('<path d="M6 3h12v4a6 6 0 01-12 0z"/><path d="M12 13v4M8 21h8M9 17h6"/>'),
+  'gw1-titles': svg('<path d="M6 3h12v4a6 6 0 01-12 0z"/><path d="M12 13v4M8 21h8M9 17h6"/>'),
+  'gw1-hom': svg('<path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M2 10l10-6 10 6z"/>'),
   'gw1-trade': svg('<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
   settings: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),
 };
@@ -42,7 +43,8 @@ const MODULES = [
   { id: 'gw1-builds', games: ['gw1'], load: () => import('./modules/gw1-builds.js') },
   { id: 'gw1-heroes', games: ['gw1'], load: () => import('./modules/gw1-heroes.js') },
   { id: 'gw1-map', games: ['gw1'], load: () => import('./modules/gw1-map.js') },
-  { id: 'gw1-progress', games: ['gw1'], soon: 4 },
+  { id: 'gw1-titles', games: ['gw1'], load: () => import('./modules/gw1-titles.js') },
+  { id: 'gw1-hom', games: ['gw1'], load: () => import('./modules/gw1-hom.js') },
   { id: 'gw1-trade', games: ['gw1'], load: () => import('./modules/gw1-trade.js') },
   { id: 'settings', games: ['gw2', 'gw1'], load: () => import('./modules/settings.js') },
 ];

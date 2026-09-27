@@ -50,6 +50,16 @@ document.addEventListener('click', (ev) => {
   openUrl(a.href);
 });
 
+// Panthéon des Hauts Faits : calculateur officiel (hom.guildwars2.com/character/<nom>), interrogé par la
+// partie native car le site n'autorise pas les appels depuis une autre origine (pas de CORS).
+// Réponse : { legacy_bits } ou { reason } ; dans un navigateur (aperçu), essai direct.
+export async function homLookup(name) {
+  const txt = isDesktop
+    ? await invoke('hom_lookup', { name })
+    : await fetch(`https://hom.guildwars2.com/character/${encodeURIComponent(name)}`).then((r) => r.text());
+  try { return JSON.parse(txt); } catch { throw new Error('réponse invalide'); }
+}
+
 export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
