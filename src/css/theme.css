@@ -829,14 +829,15 @@ body[data-game="gw3"] h1, body[data-game="gw3"] h2 { letter-spacing: .01em; }
 .gw3-item { display: flex; flex-direction: column; border-radius: var(--radius-sm); overflow: hidden; cursor: pointer; background: var(--card); border: 1px solid var(--border);
   transition: transform .15s, border-color .15s, box-shadow .15s; outline: none; }
 .gw3-item:hover, .gw3-item:focus-visible { transform: translateY(-2px); border-color: var(--gold); box-shadow: 0 10px 26px rgba(0, 0, 0, .35); }
-.gw3-thumb { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(135deg, #3a1638, #1b0f24); overflow: hidden; }
+.gw3-thumb { position: relative; aspect-ratio: 16 / 9; background: var(--nw-thumb); overflow: hidden; }
 .gw3-item.big .gw3-thumb { aspect-ratio: auto; flex: 1; min-height: 220px; }
 .gw3-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .gw3-kind, .gw3-new { position: absolute; top: 8px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
 .gw3-kind { left: 8px; background: rgba(15, 6, 20, .78); color: #f3eef7; }
-.gw3-item.video .gw3-kind { background: rgba(196, 38, 94, .9); }
-.gw3-new { right: 8px; background: var(--gold); color: #230a17; }
-.gw3-play { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(196, 38, 94, .9); box-shadow: 0 4px 16px rgba(0, 0, 0, .5); }
+.gw3-item.video .gw3-kind { background: var(--nw-accent); }
+.gw3-kind.notes { background: var(--gold); color: var(--gold-ink); }
+.gw3-new { right: 8px; background: var(--gold); color: var(--gold-ink); }
+.gw3-play { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: var(--nw-accent); box-shadow: 0 4px 16px rgba(0, 0, 0, .5); }
 .gw3-play::after { content: ''; position: absolute; left: 21px; top: 16px; border-left: 17px solid #fff; border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
 .gw3-item-body { padding: 10px 12px 12px; }
 .gw3-meta { font-size: 11.5px; color: var(--muted); }
@@ -986,3 +987,31 @@ tr.cr-ok td { opacity: .5; }
 .sc-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 tr.sc-diff td { background: rgba(229, 102, 90, .06); }
 @media (max-width: 1000px) { .sc-split { grid-template-columns: 1fr; } #sc-list { max-height: 360px; } }
+
+/* ===================================================== v0.13.0 — Fils d'actualité GW1 / GW2 (même moteur que GW3, thème propre à chaque jeu) */
+:root { --nw-accent: rgba(200, 69, 47, .92); --nw-thumb: linear-gradient(135deg, #2a2f3a, #12161d); }
+body[data-game="gw1"] { --nw-accent: rgba(150, 38, 28, .92); --nw-thumb: linear-gradient(135deg, #34302a, #151310); }
+body[data-game="gw3"] { --nw-accent: rgba(196, 38, 94, .9); --nw-thumb: linear-gradient(135deg, #3a1638, #1b0f24); }
+.news-hero { position: relative; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; padding: 22px 26px; border-radius: var(--radius); overflow: hidden; }
+.news-logo { width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .6)); }
+.news-hero-txt { flex: 1; min-width: 260px; }
+.news-hero h2 { margin: 0; font-size: 30px; }
+.news-hero p { margin: 4px 0 12px; color: var(--text-2); }
+.news-last { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.news-last-i { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: rgba(0, 0, 0, .22); color: inherit; font: inherit; cursor: pointer; }
+.news-last-i:hover { border-color: var(--gold); }
+.news-last-i span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--gold); }
+.news-last-i b { font-size: 13.5px; line-height: 1.3; }
+.news-last-i small { color: var(--muted); font-size: 11.5px; }
+/* GW2 : nuit et or, liseré rouge du logo */
+.news-hero.gw2 { border: 1px solid var(--border-strong); border-left: 4px solid #c8452f;
+  background: radial-gradient(600px 260px at 100% 0%, rgba(229, 180, 90, .18), transparent 70%), radial-gradient(500px 240px at 0% 100%, rgba(200, 69, 47, .2), transparent 70%), var(--card); }
+.news-hero.gw2 h2 { color: var(--gold-soft); }
+/* GW1 : pierre sombre et cadre de métal pâle, comme l'interface du jeu */
+.news-hero.gw1 { border: 1px solid rgba(217, 196, 140, .45); box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .55), inset 0 0 0 4px rgba(217, 196, 140, .25);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .04), transparent 40%), repeating-linear-gradient(45deg, rgba(255, 255, 255, .012) 0 2px, transparent 2px 6px), linear-gradient(135deg, #2b2821, #16140f); }
+.news-hero.gw1 h2 { font-variant: small-caps; letter-spacing: .06em; color: #e6d7a8; text-shadow: 0 2px 0 #000; }
+.news-hero.gw1 .news-last-i { background: rgba(0, 0, 0, .35); border-color: rgba(217, 196, 140, .25); }
+[data-theme="light"] .news-hero.gw1 { background: linear-gradient(135deg, #efe6cf, #ddd0ae); }
+[data-theme="light"] .news-hero.gw1 h2 { color: #5a4516; text-shadow: none; }
+[data-theme="light"] .news-last-i { background: rgba(255, 255, 255, .5); }

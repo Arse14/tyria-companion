@@ -92,7 +92,8 @@ export function parseGw2News(txt) {
   return [...xml(txt).getElementsByTagName('item')].map((it) => {
     const link = txtOf(it, 'link').replace(/\?.*$/, '');
     const html = txtOf(it, 'content:encoded') || txtOf(it, 'description');
-    const img = (html.match(/<img[^>]+src="([^"]+)"/) || [])[1] || null;
+    let img = (html.match(/<img[^>]+src="([^"]+)"/) || [])[1] || null;
+    if (img && img.startsWith('//')) img = `https:${img}`;
     const title = txtOf(it, 'title');
     const summary = strip(txtOf(it, 'description')).replace(/\s*(Lire la suite|Read more).*$/i, '').slice(0, 280);
     const cats = [...it.getElementsByTagName('category')].map((c) => c.textContent).join(' ');

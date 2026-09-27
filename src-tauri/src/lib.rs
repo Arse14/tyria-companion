@@ -116,7 +116,7 @@ async fn hom_lookup(name: String) -> Result<String, String> {
 #[tauri::command]
 async fn fetch_text(url: String) -> Result<String, String> {
     use tauri_plugin_http::reqwest;
-    const ALLOWED: [&str; 5] = ["www.guildwars3.com", "www.guildwars2.com", "www.youtube.com", "gw2crafts.net", "snowcrows.com"];
+    const ALLOWED: [&str; 7] = ["www.guildwars3.com", "www.guildwars2.com", "www.youtube.com", "gw2crafts.net", "snowcrows.com", "api.steampowered.com", "en-forum.guildwars2.com"];
     let u = reqwest::Url::parse(&url).map_err(|e| e.to_string())?;
     if u.scheme() != "https" || !ALLOWED.contains(&u.host_str().unwrap_or("")) {
         return Err("adresse non autorisée".into());

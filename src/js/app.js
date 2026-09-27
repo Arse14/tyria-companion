@@ -9,6 +9,7 @@ import { toast } from './ui.js';
 import { startAlertEngine, renderCompact } from './modules/timers.js';
 import { startAlertWatch as startTradeAlerts } from './gw1/trade.js';
 import { startWatch as startGw3Watch } from './gw3/feed.js';
+import { news } from './news.js';
 
 // Icônes (trait fin)
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -26,6 +27,8 @@ const ICONS = {
   'gw1-map': svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'),
   'gw1-titles': svg('<path d="M6 3h12v4a6 6 0 01-12 0z"/><path d="M12 13v4M8 21h8M9 17h6"/>'),
   'gw1-hom': svg('<path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M2 10l10-6 10 6z"/>'),
+  'gw2-news': svg('<path d="M4 5h13v14H6a2 2 0 01-2-2z"/><path d="M17 9h3v8a2 2 0 01-2 2M8 9h5M8 13h5"/>'),
+  'gw1-news': svg('<path d="M4 5h13v14H6a2 2 0 01-2-2z"/><path d="M17 9h3v8a2 2 0 01-2 2M8 9h5M8 13h5"/>'),
   crafting: svg('<path d="M14 6l4 4-9 9H5v-4z"/><path d="M13 7l4 4M16 3l5 5-2 2-5-5z"/>'),
   trading: svg('<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/><path d="M4 9l6-4 6 7 5-5"/>'),
   'gw3-home': svg('<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
@@ -41,6 +44,7 @@ const ICONS = {
 
 // Modules par jeu. « soon » : prévu au cahier des charges (lot à venir), affiché grisé.
 const MODULES = [
+  { id: 'gw2-news', games: ['gw2'], load: () => import('./modules/gw2-news.js') },
   { id: 'timers', games: ['gw2'], load: () => import('./modules/timers.js') },
   { id: 'map', games: ['gw2'], load: () => import('./modules/map.js') },
   { id: 'armory', games: ['gw2'], load: () => import('./modules/armory.js') },
@@ -51,6 +55,7 @@ const MODULES = [
   { id: 'endgame', games: ['gw2'], load: () => import('./modules/endgame.js') },
   { id: 'builds', games: ['gw2'], load: () => import('./modules/builds.js') },
   // Guild Wars 1 (CDCF GW1 — lot 1 : socle & grimoire, lot 2 : builds)
+  { id: 'gw1-news', games: ['gw1'], load: () => import('./modules/gw1-news.js') },
   { id: 'gw1-skills', games: ['gw1'], load: () => import('./modules/gw1-grimoire.js') },
   { id: 'gw1-builds', games: ['gw1'], load: () => import('./modules/gw1-builds.js') },
   { id: 'gw1-heroes', games: ['gw1'], load: () => import('./modules/gw1-heroes.js') },
@@ -69,7 +74,7 @@ const MODULES = [
   { id: 'settings', games: ['gw2', 'gw1', 'gw3'], load: () => import('./modules/settings.js') },
 ];
 const modulesOf = (game) => MODULES.filter((m) => m.games.includes(game));
-const HOME = { gw2: 'timers', gw1: 'gw1-skills', gw3: 'gw3-home' };
+const HOME = { gw2: 'gw2-news', gw1: 'gw1-news', gw3: 'gw3-home' };
 
 // Jeux de la licence : seul GW2 est disponible pour l'instant (onglets GW1 / GW3 prévus)
 // icon : icône officielle du jeu (© ArenaNet, via les wikis officiels) ; sans icône, le texte court s'affiche.
@@ -215,6 +220,8 @@ function boot() {
 
   startAlertEngine();
   startTradeAlerts(); // alertes Kamadan Trade actives même quand l'onglet est fermé
+  news('gw2').startWatch(3000); // fils d'actualité GW2 et GW1 : vérification au démarrage puis toutes les 30 min
+  news('gw1').startWatch(5000);
   startGw3Watch(); // Guild Wars 3 : vérification des nouveautés au démarrage puis toutes les 30 min (GW3-09)
   initSession();
   route();

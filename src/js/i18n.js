@@ -274,6 +274,11 @@ const DICT = {
     'sc.stat': 'stats', 'sc.upgrade': 'amélioration', 'sc.badStat': 'Statistiques différentes', 'sc.badUpgrade': 'Rune, cachet ou relique différent',
     'sc.cmpNote': 'Onglet d’équipement actif du personnage. Collez le code de modèle en jeu (fenêtre des aptitudes) pour appliquer aptitudes et compétences.',
     'sc.syncList': 'Lecture du catalogue : {prof}…', 'sc.syncBuild': 'Mise à jour {i}/{n} : {name}', 'sc.synced': 'SnowCrows synchronisé : {n} build(s) mis à jour sur {total}', 'sc.syncError': 'Synchronisation impossible, le catalogue intégré reste utilisé',
+    'nav.gw2-news': 'Fil d’actualité', 'nav.gw1-news': 'Fil d’actualité', 'sub.gw2-news': 'Actualités de Guild Wars 2', 'sub.gw1-news': 'Actualités de Guild Wars Reforged',
+    'settings.gw2Notif': 'Notifier les actualités Guild Wars 2', 'settings.gw1Notif': 'Notifier les actualités Guild Wars Reforged',
+    'news.more': 'Afficher plus', 'news.count': '{n} nouveautés dans le fil d’actualité', 'news.kind.article': 'nouvel article', 'news.kind.video': 'nouvelle vidéo', 'news.kind.notes': 'Mise à jour',
+    'news.filter.all': 'Tout', 'news.filter.article': 'Articles', 'news.filter.notes': 'Mises à jour du jeu', 'news.filter.video': 'Vidéos',
+    'news.last.notes': 'Dernière mise à jour', 'news.last.article': 'Dernier article', 'news.last.video': 'Dernière vidéo',
   },
   en: {
     'sub.timers': 'World events', 'sub.map': 'Map of Tyria', 'sub.armory': 'Legendary crafting',
@@ -525,5 +530,10 @@ const DICT = {
     'sc.stat': 'stats', 'sc.upgrade': 'upgrade', 'sc.badStat': 'Different stats', 'sc.badUpgrade': 'Different rune, sigil or relic',
     'sc.cmpNote': 'Active equipment tab of the character. Paste the template code in game (Hero panel) to apply traits and skills.',
     'sc.syncList': 'Reading catalogue: {prof}…', 'sc.syncBuild': 'Updating {i}/{n}: {name}', 'sc.synced': 'SnowCrows synced: {n} build(s) updated out of {total}', 'sc.syncError': 'Sync failed, the built-in catalogue is still used',
+    'nav.gw2-news': 'News feed', 'nav.gw1-news': 'News feed', 'sub.gw2-news': 'Guild Wars 2 news', 'sub.gw1-news': 'Guild Wars Reforged news',
+    'settings.gw2Notif': 'Notify Guild Wars 2 news', 'settings.gw1Notif': 'Notify Guild Wars Reforged news',
+    'news.more': 'Show more', 'news.count': '{n} new items in the news feed', 'news.kind.article': 'new article', 'news.kind.video': 'new video', 'news.kind.notes': 'Update',
+    'news.filter.all': 'All', 'news.filter.article': 'Articles', 'news.filter.notes': 'Game updates', 'news.filter.video': 'Videos',
+    'news.last.notes': 'Latest update', 'news.last.article': 'Latest article', 'news.last.video': 'Latest video',
   },
 };
