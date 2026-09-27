@@ -10,3 +10,8 @@
 - Format des Template Codes : https://wiki.guildwars.com/wiki/Skill_template_format
 
 Les icônes et textes du jeu sont © ArenaNet / NCSOFT.
+- Carte (`map.json`, tuiles et icônes affichées en ligne) : carte interactive de that_shaman,
+  https://www.thatshaman.com/tools/gw1map/ (données des lieux reprises telles quelles, repère des pixels au zoom 4).
+- `bosses.json` : boss et compétences d'élite de [build-wars/gw1-database](https://github.com/build-wars/gw1-database) (MIT),
+  positions recalées sur le repère de that_shaman (ajustement affine par continent sur les avant-postes communs,
+  écart médian ≈ 12 px au zoom maximal ; zones souterraines exclues).

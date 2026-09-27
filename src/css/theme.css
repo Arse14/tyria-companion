@@ -611,3 +611,27 @@ body[data-game="gw1"] { --gold: #d9c48c; --gold-soft: #eadcae; }
 .gw1-mini img, .gw1-mini i { width: 24px; height: 24px; border: 1px solid #000; display: block; background: #111; }
 .gw1-pvxbars { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 4px 10px 40px; }
 @media (max-width: 760px) { .gw1-mini { display: none; } }
+
+/* ---------- v0.7.0 : carte GW1 ---------- */
+.gw1-conts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.gw1-mapbox { background: #0b0b0c; }
+.gw1-dot { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; border: 1px solid rgba(0,0,0,.85); cursor: pointer; z-index: 2; }
+.gw1-dot.white { background: #f2f2f2; } .gw1-dot.grey { background: #9a9a9a; } .gw1-dot.gold { background: #e8c35a; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; }
+.gw1-dot.static { position: static; display: inline-block; margin: 0 4px; }
+.gw1-dot:hover { transform: scale(1.8); }
+.map-layer img.gw1-ico { filter: drop-shadow(0 1px 2px rgba(0,0,0,.9)); }
+.map-layer img.gw1-ico.outpost, .map-layer img.gw1-ico.dungeon { width: calc(var(--mk) * .8); height: calc(var(--mk) * .8); }
+.map-layer img.gw1-boss { width: calc(var(--mk) * .9); height: calc(var(--mk) * .9); border: 2px solid #d9b646; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 6px rgba(217,182,70,.6); z-index: 3; }
+.map-zoom .map-label.gw1-area { font-family: var(--font-display); font-style: italic; font-weight: 700; color: #f1e3b8; letter-spacing: .02em; }
+.map-zoom .map-label.gw1-loc { font-family: Verdana, Tahoma, sans-serif; font-style: normal; font-size: 11px; font-weight: 700; color: #fff; line-height: 1.25; }
+.mk-ico.gw1-a { display: inline-grid; place-items: center; width: 18px; font-family: var(--font-display); font-style: italic; font-weight: 700; color: var(--gold); }
+.gw1-pop { width: 340px; }
+.gw1-pop .gw1-tip { margin-top: 6px; }
+.gw1-capture { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px; }
+.gw1-capture h3 { margin: 0 0 6px; }
+.gw1-cap { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: center; padding: 4px 0; }
+.gw1-cap img { width: 22px; height: 22px; }
+.gw1-cap span { display: flex; flex-direction: column; min-width: 0; }
+.gw1-cap small { color: var(--muted); font-size: 11px; }
+.map-pop img { position: static; transform: none; }
+.map-pop .gw1-tip-head .gw1-skill { width: 52px; height: 52px; }

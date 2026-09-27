@@ -1,0 +1,357 @@
+// Guild Wars 1 — Carte interactive (CAR-01 à CAR-06).
+// Fond de carte, icônes et positions des lieux : carte interactive de that_shaman
+// (https://www.thatshaman.com/tools/gw1map/), tuiles tirées des cartes du jeu.
+// Convention (identique à ce site) : Leaflet CRS.Simple, zoom 0 à 4 ; les coordonnées sont les pixels du zoom 4.
+// Boss d'élite (capture de compétences) : build-wars/gw1-database (MIT), recalés sur ce repère par
+// ajustement affine sur les avant-postes communs (écart médian ≈ 12 px au zoom maximal).
+
+import * as state from '../state.js';
+import { t, getLang } from '../i18n.js';
+import { esc, debounce } from '../util.js';
+import { loading, errorBox } from '../ui.js';
+import { PROFESSIONS, profIcon, skillIcon } from '../gw1/constants.js';
+import { loadSkills, skillTooltip, norm } from '../gw1/skills.js';
+
+const BASE = 'https://www.thatshaman.com/tools/gw1map/';
+const TILE = 256;
+const NATIVE_ZOOM = 4;
+const CONTINENTS = [1, 2, 3, 0, 4, 5]; // ordre du menu
+const LAYERS = ['locations', 'areas', 'bosses'];
+
+// Couleur des points en vue d'ensemble (CAR-03 : petits points comme dans l'interface du jeu)
+const dotClass = (type) => (/^city|^challenge|zaishen|vortex|gate_of/.test(type) ? 'gold' : /^mission/.test(type) ? 'gold' : /^outpost|guildhall/.test(type) ? 'white' : 'grey');
+const iconUrl = (type) => `${BASE}resources/icons/${type}.png`;
+const wikiUrl = (w) => `https://wiki.guildwars.com/wiki/${encodeURIComponent(w).replace(/%2F/g, '/')}`;
+
+let dataCache = null;
+async function loadData() {
+  if (!dataCache) {
+    dataCache = Promise.all([
+      fetch('assets/gw1/map.json').then((r) => r.json()),
+      fetch('assets/gw1/bosses.json').then((r) => r.json()),
+    ]).catch((e) => { dataCache = null; throw e; });
+  }
+  return dataCache;
+}
+
+export async function mount(root) {
+  root.innerHTML = loading();
+  let conts, bossRows, db;
+  try { [[conts, bossRows], db] = await Promise.all([loadData(), loadSkills()]); } catch (e) { root.innerHTML = errorBox(e); return; }
+  const L = (o) => (o ? o[getLang() === 'en' ? 'en' : 'fr'] : '');
+
+  // Point à afficher en arrivant (depuis le Grimoire : « voir sur la carte »)
+  const focus = state.get('gw1MapFocus');
+  if (focus) state.set('gw1MapFocus', null);
+  let cid = focus?.c ?? (CONTINENTS.includes(state.get('gw1MapCont')) ? state.get('gw1MapCont') : 1);
+  const layersOn = () => ({ locations: true, areas: true, bosses: false, ...(state.get('gw1MapLayers') || {}) });
+  if (focus?.boss) state.set('gw1MapLayers', { ...layersOn(), bosses: true });
+
+  root.innerHTML = `
+    <div class="gw1-conts" id="m-conts"></div>
+    <div class="map-wrap">
+      <div class="map-side card stack">
+        <input class="input" id="m-q" type="search" placeholder="${esc(t('gw1m.search'))}" autocomplete="off">
+        <div id="m-results"></div>
+        <div><h3>${esc(t('map.layers'))}</h3><div class="layer-list" id="m-layers"></div>
+          <p class="small muted">${esc(t('map.globalHint'))}</p></div>
+        <div><h3>${esc(t('map.regions'))}</h3><div class="region-list" id="m-regions"></div></div>
+        <p class="small muted">${esc(t('gw1m.credit'))} <a href="https://www.thatshaman.com/tools/gw1map/" target="_blank" rel="noopener">thatshaman.com</a></p>
+      </div>
+      <div class="map-box map-zoom gw1-mapbox" id="m-box" tabindex="0">
+        <div class="map-stage" id="m-stage">
+          <div class="map-layer" id="m-tiles"></div>
+          <div class="map-layer" id="m-labels"></div>
+          <div class="map-layer" id="m-marks"></div>
+        </div>
+        <div class="map-ctrl">
+          <button id="m-in" title="${esc(t('map.zoomIn'))}">+</button>
+          <button id="m-out" title="${esc(t('map.zoomOut'))}">−</button>
+          <button id="m-home" title="${esc(t('map.home'))}">⌂</button>
+        </div>
+        <div class="map-zoomlvl" id="m-zoomlvl"></div>
+      </div>
+    </div>`;
+  const $ = (s) => root.querySelector(s);
+  const box = $('#m-box'), stage = $('#m-stage'), tilesEl = $('#m-tiles'), labelsEl = $('#m-labels'), marksEl = $('#m-marks');
+
+  // ---------------- données du continent courant
+  let C, points, areas, regions;
+  function buildContinent() {
+    C = conts.find((c) => c.id === cid) || conts[1];
+    points = []; areas = []; regions = [];
+    C.regions.forEach((r) => {
+      const locs = [];
+      r.locations.forEach(([type, x, y, name, wiki, label]) => {
+        const p = { kind: 'loc', type, x, y, name, label: label || name, wiki: wiki || name.replace(/ /g, '_'), region: r.name };
+        points.push(p); locs.push(p);
+      });
+      r.areas.forEach(([x, y, name, wiki]) => areas.push({ x, y, name, wiki: wiki || name.replace(/ /g, '_'), region: r.name }));
+      if (locs.length || r.areas.length) regions.push({ name: r.name, locs, areas: r.areas.length });
+    });
+    bossRows.filter((b) => b[0] === C.id).forEach(([, name, prof, elite, x, y, region]) => {
+      const s = db.byId.get(elite);
+      points.push({ kind: 'boss', type: 'boss', x, y, name, prof, elite, skill: s, region, wiki: name.replace(/ /g, '_') });
+    });
+  }
+
+  // ---------------- géométrie (même moteur que la carte GW2)
+  let W0, H0, s = 1, tx = 0, ty = 0, W = 0, H = 0, popup = null, pulse = null;
+  const S_MAX = 1;
+  const sMin = () => Math.max(W / W0, H / H0);
+  const toStage = (x, y) => [x * s, y * s];
+  function clampView() { s = Math.min(S_MAX, Math.max(sMin(), s)); tx = Math.min(0, Math.max(W - W0 * s, tx)); ty = Math.min(0, Math.max(H - H0 * s, ty)); }
+  function applyTransform() { stage.style.width = `${W0 * s}px`; stage.style.height = `${H0 * s}px`; stage.style.transform = `translate(${tx}px, ${ty}px)`; }
+  function home() { s = sMin(); tx = (W - W0 * s) / 2; ty = (H - H0 * s) / 2; clampView(); }
+  function zoomAt(f, px = W / 2, py = H / 2) {
+    const old = s; s = Math.min(S_MAX, Math.max(sMin(), s * f)); if (s === old) return;
+    tx = px - (px - tx) * (s / old); ty = py - (py - ty) * (s / old); clampView(); scheduleFull();
+  }
+  function centerOn(x, y, scale) { s = Math.min(S_MAX, Math.max(sMin(), scale ?? s)); tx = W / 2 - x * s; ty = H / 2 - y * s; clampView(); scheduleFull(); }
+
+  let rafF = 0, rafP = 0;
+  function scheduleFull() { cancelAnimationFrame(rafF); rafF = requestAnimationFrame(() => { applyTransform(); drawTiles(); draw(); }); }
+  function schedulePan() { cancelAnimationFrame(rafP); rafP = requestAnimationFrame(() => { applyTransform(); drawTiles(); drawLabels(); }); }
+
+  const tileEls = new Map(); let tileZ = -1;
+  function drawTiles() {
+    const z = Math.max(0, Math.min(NATIVE_ZOOM, Math.ceil(NATIVE_ZOOM + Math.log2(s * (window.devicePixelRatio || 1)))));
+    if (z !== tileZ) { tileEls.forEach((i) => i.remove()); tileEls.clear(); tileZ = z; }
+    const u = TILE * 2 ** (NATIVE_ZOOM - z), px = u * s;
+    const ux0 = -tx / s, uy0 = -ty / s, ux1 = ux0 + W / s, uy1 = uy0 + H / s;
+    const need = new Set();
+    for (let x = Math.max(0, Math.floor(ux0 / u)); x <= Math.floor(ux1 / u); x++) {
+      for (let y = Math.max(0, Math.floor(uy0 / u)); y <= Math.floor(uy1 / u); y++) {
+        if (x * u >= W0 || y * u >= H0) continue;
+        const k = `${z}/${x}/${y}`; need.add(k);
+        let img = tileEls.get(k);
+        if (!img) {
+          img = new Image(); img.className = 'tile'; img.alt = ''; img.draggable = false;
+          img.onerror = () => { img.dataset.failed = '1'; img.style.visibility = 'hidden'; };
+          img.src = `${BASE}tiles/${C.id}/${z}/${x}/${y}.jpg`;
+          tilesEl.appendChild(img); tileEls.set(k, img);
+        }
+        img.style.cssText = `left:${x * px}px;top:${y * px}px;width:${px + 1}px;height:${px + 1}px${img.dataset.failed ? ';visibility:hidden' : ''}`;
+      }
+    }
+    tileEls.forEach((img, k) => { if (!need.has(k)) { img.remove(); tileEls.delete(k); } });
+    $('#m-zoomlvl').textContent = `×${(s / sMin()).toFixed(1)}`;
+    $('#m-in').disabled = s >= S_MAX - 1e-9; $('#m-out').disabled = s <= sMin() + 1e-9;
+  }
+
+  // Noms : zones explorables au zoom moyen, noms des lieux au zoom fort, sans chevauchement
+  function drawLabels() {
+    const on = layersOn();
+    const rel = s / sMin();
+    const placed = [];
+    const vx0 = -tx - 150, vy0 = -ty - 80, vx1 = -tx + W + 150, vy1 = -ty + H + 80;
+    const fits = (x, y, w, h) => {
+      if (x + w / 2 < vx0 || x - w / 2 > vx1 || y + h / 2 < vy0 || y - h / 2 > vy1) return false;
+      const b = [x - w / 2 - 4, y - h / 2 - 2, x + w / 2 + 4, y + h / 2 + 2];
+      if (placed.some((o) => b[0] < o[2] && o[0] < b[2] && b[1] < o[3] && o[1] < b[3])) return false;
+      placed.push(b); return true;
+    };
+    let html = '';
+    // Les icônes réservent leur place d'abord
+    if (on.locations && rel >= 1.8) points.forEach((p) => { if (p.kind === 'loc') { const [x, y] = toStage(p.x, p.y); placed.push([x - 11, y - 11, x + 11, y + 11]); } });
+    if (on.areas && rel >= 1.5) {
+      const px = rel < 3 ? 13 : 15;
+      areas.forEach((a) => {
+        const [x, y] = toStage(a.x, a.y);
+        if (!fits(x, y, a.name.length * px * 0.5, px * 1.3)) return;
+        html += `<div class="map-label gw1-area" style="left:${x}px;top:${y}px;font-size:${px}px">${esc(a.name)}</div>`;
+      });
+    }
+    if (on.locations && rel >= 3) {
+      points.forEach((p) => {
+        if (p.kind !== 'loc') return;
+        const [x, y] = toStage(p.x, p.y);
+        const lines = p.label.split('\n');
+        const w = Math.max(...lines.map((l) => l.length)) * 6.3, h = 15 * lines.length;
+        if (!fits(x, y + 14 + h / 2, w, h)) return;
+        html += `<div class="map-label gw1-loc" style="left:${x}px;top:${y + 14 + h / 2}px">${lines.map(esc).join('<br>')}</div>`;
+      });
+    }
+    labelsEl.innerHTML = html;
+  }
+
+  function draw() {
+    const on = layersOn();
+    const rel = s / sMin();
+    const dots = rel < 1.8; // CAR-03 : points en vue éloignée
+    const size = rel < 3 ? 18 : rel < 6 ? 24 : 30;
+    marksEl.style.setProperty('--mk', `${size}px`);
+    let html = '';
+    points.forEach((p, i) => {
+      if (p.kind === 'loc' && !on.locations) return;
+      if (p.kind === 'boss' && !on.bosses) return;
+      const [x, y] = toStage(p.x, p.y);
+      if (p.kind === 'boss') {
+        html += `<img class="mk gw1-boss${pulse === i ? ' pulse' : ''}" data-i="${i}" src="${skillIcon(p.elite)}" alt="" draggable="false" style="left:${x}px;top:${y}px">`;
+      } else if (dots) {
+        html += `<span class="gw1-dot ${dotClass(p.type)}${pulse === i ? ' pulse' : ''}" data-i="${i}" style="left:${x}px;top:${y}px"></span>`;
+      } else {
+        html += `<img class="mk gw1-ico ${p.type}${pulse === i ? ' pulse' : ''}" data-i="${i}" src="${iconUrl(p.type)}" alt="" draggable="false" style="left:${x}px;top:${y}px">`;
+      }
+    });
+    marksEl.innerHTML = html + (popup !== null ? popupHtml() : '');
+    drawLabels();
+  }
+
+  function popupHtml() {
+    const p = points[popup];
+    const [x, y] = toStage(p.x, p.y);
+    const below = y + ty < 220;
+    if (p.kind === 'boss') {
+      return `<div class="map-pop gw1-pop ${below ? 'below' : ''}" style="left:${x}px;top:${y}px">
+        <div class="row" style="gap:8px"><img src="${profIcon(p.prof)}" alt="" width="22" height="22"><b>${esc(p.name)}</b></div>
+        <div class="small muted">${esc(t('gw1m.boss'))} · ${esc(L(PROFESSIONS[p.prof]))} · ${esc(p.region)}</div>
+        ${p.skill ? skillTooltip(p.skill) : ''}
+        <div class="row" style="gap:6px;margin-top:6px"><a class="btn" href="${wikiUrl(p.wiki)}" target="_blank" rel="noopener">${esc(t('gw1.wiki'))}</a>
+        <span class="small muted">${esc(t('gw1m.approx'))}</span></div></div>`;
+    }
+    return `<div class="map-pop ${below ? 'below' : ''}" style="left:${x}px;top:${y}px">
+      <div class="row" style="gap:8px"><img src="${iconUrl(p.type)}" alt="" width="22" height="22"><b>${esc(p.name)}</b></div>
+      <div class="small muted">${esc(t(`gw1m.type.${p.type.split('_')[0]}`, {}, p.type))} · ${esc(p.region)}</div>
+      <div style="margin-top:6px"><a class="btn" href="${wikiUrl(p.wiki)}" target="_blank" rel="noopener">${esc(t('gw1.wiki'))}</a></div></div>`;
+  }
+
+  // ---------------- bulle au survol
+  const tip = document.createElement('div'); tip.className = 'mk-tip'; tip.hidden = true; box.appendChild(tip);
+  function showTip(el) {
+    const p = points[Number(el.dataset.i)]; if (!p) return;
+    tip.innerHTML = p.kind === 'boss'
+      ? `<img src="${skillIcon(p.elite)}" alt=""><span><b>${esc(p.name)}</b> <i>— ${esc(p.skill?.name || '')}</i><small>${esc(L(PROFESSIONS[p.prof]))} · ${esc(p.region)}</small></span>`
+      : `<img src="${iconUrl(p.type)}" alt=""><span><b>${esc(p.name)}</b> <i>— ${esc(t(`gw1m.type.${p.type.split('_')[0]}`, {}, p.type))}</i><small>${esc(p.region)}</small></span>`;
+    const rb = box.getBoundingClientRect(), re = el.getBoundingClientRect();
+    tip.hidden = false;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = re.left - rb.left + re.width / 2 - w / 2, y = re.top - rb.top - h - 8;
+    if (y < 6) y = re.bottom - rb.top + 8;
+    tip.style.transform = `translate(${Math.round(Math.max(6, Math.min(rb.width - w - 6, x)))}px, ${Math.round(y)}px)`;
+  }
+  const hideTip = () => { tip.hidden = true; };
+  marksEl.addEventListener('pointerover', (ev) => { const el = ev.target.closest('[data-i]'); if (el && !drag) showTip(el); });
+  marksEl.addEventListener('pointerout', (ev) => { if (ev.target.closest('[data-i]')) hideTip(); });
+
+  // ---------------- interactions (limitées à la carte)
+  box.addEventListener('wheel', (ev) => {
+    ev.preventDefault(); ev.stopPropagation(); hideTip();
+    const r = box.getBoundingClientRect();
+    zoomAt(1.25 ** Math.max(-3, Math.min(3, -ev.deltaY / 100)), ev.clientX - r.left, ev.clientY - r.top);
+  }, { passive: false });
+  let drag = null;
+  box.addEventListener('pointerdown', (ev) => { if (ev.button !== 0 || ev.target.closest('.map-ctrl, .map-pop')) return; drag = { x: ev.clientX, y: ev.clientY, tx, ty, moved: false, id: ev.pointerId }; });
+  box.addEventListener('pointermove', (ev) => {
+    if (!drag) return;
+    const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+    if (!drag.moved) { drag.moved = true; hideTip(); box.setPointerCapture(drag.id); box.classList.add('dragging'); }
+    tx = drag.tx + dx; ty = drag.ty + dy; clampView(); schedulePan();
+  });
+  const endDrag = () => { if (drag?.moved) { box.classList.remove('dragging'); box.dataset.justDragged = '1'; setTimeout(() => { delete box.dataset.justDragged; }, 0); } drag = null; };
+  box.addEventListener('pointerup', endDrag); box.addEventListener('pointercancel', endDrag);
+  box.addEventListener('dblclick', (ev) => { if (ev.target.closest('.map-ctrl, .map-pop')) return; const r = box.getBoundingClientRect(); zoomAt(2, ev.clientX - r.left, ev.clientY - r.top); });
+  box.addEventListener('keydown', (ev) => {
+    const k = { ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] }[ev.key];
+    if (k) { tx += k[0]; ty += k[1]; clampView(); schedulePan(); ev.preventDefault(); }
+    if (ev.key === '+' || ev.key === '=') zoomAt(1.5);
+    if (ev.key === '-') zoomAt(1 / 1.5);
+    if (ev.key === '0' || ev.key === 'Home') { home(); scheduleFull(); }
+  });
+  $('#m-in').addEventListener('click', () => zoomAt(1.5));
+  $('#m-out').addEventListener('click', () => zoomAt(1 / 1.5));
+  $('#m-home').addEventListener('click', () => { home(); popup = null; scheduleFull(); });
+  marksEl.addEventListener('click', (ev) => {
+    if (box.dataset.justDragged) return;
+    const d = ev.target.closest('[data-i]');
+    if (d) { popup = Number(d.dataset.i); pulse = null; hideTip(); draw(); return; }
+    if (!ev.target.closest('.map-pop')) { popup = null; draw(); }
+  });
+  box.addEventListener('click', (ev) => {
+    if (box.dataset.justDragged) return;
+    if (ev.target === box || ev.target === stage || ev.target.closest('#m-tiles')) { popup = null; draw(); }
+  });
+
+  // ---------------- panneau latéral
+  function renderSide() {
+    $('#m-conts').innerHTML = CONTINENTS.map((id) => {
+      const c = conts.find((x) => x.id === id);
+      return `<button class="chip ${id === cid ? 'on' : ''}" data-cont="${id}">${esc(t(`gw1m.cont.${id}`, {}, c?.name || id))}</button>`;
+    }).join('');
+    const on = layersOn();
+    const nLoc = points.filter((p) => p.kind === 'loc').length, nBoss = points.filter((p) => p.kind === 'boss').length;
+    $('#m-layers').innerHTML = LAYERS.map((l) => `<label><input type="checkbox" data-layer="${l}" ${on[l] ? 'checked' : ''} ${l === 'bosses' && !nBoss ? 'disabled' : ''}>
+      ${l === 'locations' ? `<img class="mk-ico" src="${iconUrl('outpost')}" alt="">` : l === 'bosses' ? '<span class="gw1-dot gold static"></span>' : '<span class="mk-ico gw1-a">A</span>'}
+      ${esc(t(`gw1m.layer.${l}`))} <span class="muted small">(${l === 'locations' ? nLoc : l === 'areas' ? areas.length : nBoss})</span></label>`).join('');
+    $('#m-regions').innerHTML = regions.map((r) => `<details><summary>${esc(r.name)} <span class="muted small">(${r.locs.length})</span></summary>
+      ${r.locs.map((p) => `<a data-pt="${points.indexOf(p)}"><img class="mk-ico" src="${iconUrl(p.type)}" alt=""> ${esc(p.name)}</a>`).join('')}</details>`).join('');
+  }
+  function goTo(i) {
+    const p = points[i];
+    const on = layersOn();
+    if (p.kind === 'boss' && !on.bosses) { state.set('gw1MapLayers', { ...on, bosses: true }); renderSide(); }
+    popup = i; pulse = i; centerOn(p.x, p.y, Math.max(s, sMin() * 5));
+  }
+  $('#m-conts').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-cont]'); if (!b) return;
+    cid = Number(b.dataset.cont); state.set('gw1MapCont', cid);
+    switchContinent();
+  });
+  root.querySelector('.map-side').addEventListener('change', (ev) => {
+    const cb = ev.target.closest('[data-layer]'); if (!cb) return;
+    state.set('gw1MapLayers', { ...layersOn(), [cb.dataset.layer]: cb.checked }); draw();
+  });
+  root.querySelector('.map-side').addEventListener('click', (ev) => {
+    const a = ev.target.closest('[data-pt]'); if (a) goTo(Number(a.dataset.pt));
+  });
+  $('#m-q').addEventListener('input', debounce((ev) => {
+    const q = norm(ev.target.value.trim()); const out = $('#m-results');
+    if (q.length < 2) { out.innerHTML = ''; return; }
+    // recherche sur tous les continents : lieux, zones, boss et compétences d'élite
+    const hits = [];
+    conts.forEach((c) => c.regions.forEach((r) => r.locations.forEach(([type, , , name]) => { if (norm(name).includes(q)) hits.push({ c: c.id, name, type, sub: r.name }); })));
+    bossRows.forEach(([c, name, , elite, , , region]) => {
+      const sk = db.byId.get(elite);
+      if (norm(name).includes(q) || (sk && norm(`${sk.name} ${sk.nameEn}`).includes(q))) hits.push({ c, name, boss: true, elite, sub: `${sk?.name || ''} · ${region}` });
+    });
+    out.innerHTML = hits.length ? `<div class="region-list">${hits.slice(0, 30).map((h) => {
+      if (h.c !== cid) return `<a data-go="${h.c}:${-1}" data-name="${esc(h.name)}">${h.boss ? `<img class="mk-ico" src="${skillIcon(h.elite)}" alt="">` : `<img class="mk-ico" src="${iconUrl(h.type)}" alt="">`} ${esc(h.name)} <span class="small">${esc(t(`gw1m.cont.${h.c}`))} · ${esc(h.sub)}</span></a>`;
+      const i = points.findIndex((p) => p.name === h.name && (h.boss ? p.kind === 'boss' && p.elite === h.elite : p.kind === 'loc'));
+      return `<a data-pt="${i}">${h.boss ? `<img class="mk-ico" src="${skillIcon(h.elite)}" alt="">` : `<img class="mk-ico" src="${iconUrl(h.type)}" alt="">`} ${esc(h.name)} <span class="small">${esc(h.sub)}</span></a>`;
+    }).join('')}</div>` : `<div class="small muted">${esc(t('common.noResult'))}</div>`;
+    // liens vers un autre continent : on résout l'index après changement
+    out.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const c = Number(a.dataset.go.split(':')[0]);
+      cid = c; state.set('gw1MapCont', cid); switchContinent();
+      const i = points.findIndex((p) => p.name === a.dataset.name);
+      if (i >= 0) goTo(i);
+    }));
+  }, 150));
+
+  function switchContinent() {
+    buildContinent();
+    [W0, H0] = C.dims;
+    tileEls.forEach((i) => i.remove()); tileEls.clear(); tileZ = -1;
+    popup = null; pulse = null;
+    renderSide();
+    if (W && H) { home(); scheduleFull(); }
+  }
+
+  let first = true;
+  const ro = new ResizeObserver(() => {
+    W = box.clientWidth; H = box.clientHeight; if (!W || !H) return;
+    if (first) {
+      first = false; home();
+      if (focus) {
+        const i = points.findIndex((p) => p.name === focus.name && (focus.boss ? p.kind === 'boss' : true));
+        if (i >= 0) goTo(i);
+      }
+    } else clampView();
+    scheduleFull();
+  });
+  switchContinent();
+  ro.observe(box);
+  return () => { ro.disconnect(); cancelAnimationFrame(rafF); cancelAnimationFrame(rafP); };
+}

@@ -21,6 +21,9 @@ export async function mount(root) {
     elite: false, pvp: false, q: '', rank: state.get('gw1Rank') ?? null,
   };
   let pinned = null, showEn = false, limit = PAGE;
+  // Boss porteurs des compétences d'élite (capture, BLD-03)
+  let bosses = [];
+  fetch('assets/gw1/bosses.json').then((r) => r.json()).then((b) => { bosses = b; renderPin(); }).catch(() => {});
 
   root.innerHTML = `
     <div class="gw1-prof-bar" id="g-profs"></div>
@@ -87,7 +90,15 @@ export async function mount(root) {
         ${getLang() !== 'en' ? `<button class="btn" id="g-lang">${esc(showEn ? t('gw1.showFr') : t('gw1.showEn'))}</button>` : ''}
         <a class="btn" href="https://wiki.guildwars.com/wiki/${encodeURIComponent(s.nameEn.replace(/ \(PvP\)$/, '').replace(/ /g, '_'))}" target="_blank" rel="noopener">${esc(t('gw1.wiki'))}</a>
         <a class="btn primary" href="#/gw1-builds" data-addbar="${s.id}">${esc(t('gw1.addToBar'))}</a>
-      </div>`;
+      </div>${s.elite ? captureHtml(s) : ''}`;
+  }
+  function captureHtml(s) {
+    const seen = new Set();
+    const list = bosses.filter((b) => b[3] === s.id && !seen.has(b[1] + b[0]) && seen.add(b[1] + b[0]));
+    return `<div class="gw1-capture"><h3>${esc(t('gw1.capture'))}</h3>${list.length ? list.slice(0, 12).map(([c, name, prof, , , , region]) => `
+      <div class="gw1-cap"><img src="${profIcon(prof)}" alt=""><span><b>${esc(name)}</b><small>${esc(t(`gw1m.cont.${c}`))} · ${esc(region)}</small></span>
+        <a class="btn" href="#/gw1-map" data-mapgo="${c}|${esc(name)}">${esc(t('gw1.onMap'))}</a></div>`).join('')
+      : `<div class="small muted">${esc(t('gw1.noBoss'))}</div>`}</div>`;
   }
   const rankLabel = () => { $('#g-rankv').textContent = f.rank === null ? t('gw1.rankNone') : String(f.rank); };
 
@@ -115,6 +126,8 @@ export async function mount(root) {
   $('#g-more').addEventListener('click', (ev) => { if (ev.target.id === 'g-morebtn') { limit += PAGE; renderGrid(); } });
   $('#g-pin').addEventListener('click', (ev) => {
     if (ev.target.id === 'g-lang') { showEn = !showEn; renderPin(); }
+    const mg = ev.target.closest('[data-mapgo]');
+    if (mg) { const [c, name] = mg.dataset.mapgo.split('|'); state.set('gw1MapFocus', { c: Number(c), name, boss: true }); }
     const add = ev.target.closest('[data-addbar]');
     if (add) state.set('gw1AddSkill', Number(add.dataset.addbar));
   });
