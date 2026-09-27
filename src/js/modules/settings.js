@@ -75,7 +75,7 @@ export async function mount(root) {
 
         <div class="card stack">
           <h2>${esc(t('settings.about'))}</h2>
-          <p class="small">Tyria Companion 0.4.5 — ${esc(t('settings.aboutText'))}</p>
+          <p class="small">Tyria Companion 0.4.6 — ${esc(t('settings.aboutText'))}</p>
           <p class="small muted">${esc(t('settings.legal'))}</p>
         </div>
       </div>`;

@@ -120,8 +120,10 @@ export async function mount(root) {
   // Les positions des points ne changent pas : toStage(x, y) = (coord − origine de la vue) × échelle.
   // La "scène" (stage) a la taille du monde à l'échelle s ; on la déplace par translation (tx, ty).
   const VW = VIEW[1][0] - VIEW[0][0], VH = VIEW[1][1] - VIEW[0][1];
-  const MAX_TILE_ZOOM = Math.max(NATIVE_ZOOM, info.max_zoom || NATIVE_ZOOM);
-  const S_MAX = 2 ** (MAX_TILE_ZOOM - NATIVE_ZOOM) * 1.5;   // zoom maximal (≈ détail des tuiles les plus fines)
+  // Les tuiles n'existent que jusqu'au zoom 7 (l'API annonce 8, mais ces tuiles sont absentes) :
+  // le zoom maximal est donc celui où 1 unité de carte = 1 pixel, dernier niveau où la carte est visible.
+  const MAX_TILE_ZOOM = NATIVE_ZOOM;
+  const S_MAX = 1;
   let s = 1, tx = 0, ty = 0, W = 0, H = 0;
   const sMin = () => Math.max(W / VW, H / VH);             // "couvrir" : jamais de bandes noires
   const toStage = (x, y) => [(x - VIEW[0][0]) * s, (y - VIEW[0][1]) * s];
@@ -179,22 +181,24 @@ export async function mount(root) {
     const needed = new Set();
     for (let x = Math.floor(ux0 / unitsPerTile); x <= Math.floor(ux1 / unitsPerTile); x++) {
       for (let y = Math.floor(uy0 / unitsPerTile); y <= Math.floor(uy1 / unitsPerTile); y++) {
-        if (x < 0 || y < 0) continue;
+        if (x < 0 || y < 0 || x * unitsPerTile >= W0 || y * unitsPerTile >= H0) continue;
         const key = `${z}/${x}/${y}`;
         needed.add(key);
         let img = tileEls.get(key);
         if (!img) {
           img = new Image(); img.className = 'tile'; img.alt = ''; img.draggable = false;
-          img.onerror = () => { img.style.visibility = 'hidden'; };
+          img.onerror = () => { img.dataset.failed = '1'; img.style.visibility = 'hidden'; };
           img.src = `https://tiles.guildwars2.com/${CONTINENT}/${FLOOR}/${z}/${x}/${y}.jpg`;
           tilesEl.appendChild(img); tileEls.set(key, img);
         }
         const [sx, sy] = toStage(x * unitsPerTile, y * unitsPerTile);
-        img.style.cssText = `left:${sx}px;top:${sy}px;width:${px + 1}px;height:${px + 1}px`;
+        img.style.cssText = `left:${sx}px;top:${sy}px;width:${px + 1}px;height:${px + 1}px${img.dataset.failed ? ';visibility:hidden' : ''}`;
       }
     }
     tileEls.forEach((img, key) => { if (!needed.has(key)) { img.remove(); tileEls.delete(key); } });
     root.querySelector('#mp-zoomlvl').textContent = `×${(s / sMin()).toFixed(1)}`;
+    root.querySelector('#mp-in').disabled = s >= S_MAX - 1e-9;
+    root.querySelector('#mp-out').disabled = s <= sMin() + 1e-9;
   }
 
   function draw() {
