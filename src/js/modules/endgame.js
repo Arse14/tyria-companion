@@ -1,4 +1,4 @@
-// Module 4.5 — Endgame : fractales, raids, missions d'attaque, agonie (END-01 à END-04).
+// Module 4.5 — Endgame : fractales, raids, missions d'attaque, agonie, monnaies (END-01 à END-05).
 
 import * as api from '../api.js';
 import * as state from '../state.js';
@@ -16,6 +16,14 @@ const STRIKES = [
   { group: 'SotO', list: ['Cosmic Observatory', 'Temple of Febe'] },
 ];
 
+// END-05 : monnaies et jetons end-game (identifiants de /v2/currencies)
+const CURRENCY_GROUPS = [
+  { id: 'fractals', ids: [7, 24, 59] },
+  { id: 'raids', ids: [28, 39, 70] },
+  { id: 'strikes', ids: [52, 53, 57, 56, 55, 54] },
+  { id: 'other', ids: [63, 23, 3, 76, 77, 78, 79, 80, 81, 82, 83, 72, 73, 75] },
+];
+
 const prettify = (id) => id.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
 export async function mount(root) {
@@ -29,7 +37,8 @@ export async function mount(root) {
       <div class="card" id="eg-raids">${loading()}</div>
       <div class="card" id="eg-strikes"></div>
       <div class="card" id="eg-agony">${loading()}</div>
-    </div>`;
+    </div>
+    <div class="card" id="eg-wallet" style="margin-top:14px">${loading()}</div>`;
 
   const tick = () => {
     const now = Date.now();
@@ -43,6 +52,7 @@ export async function mount(root) {
   raids(root.querySelector('#eg-raids'));
   strikes(root.querySelector('#eg-strikes'));
   agony(root.querySelector('#eg-agony'));
+  wallet(root.querySelector('#eg-wallet'));
   return () => clearInterval(timer);
 }
 
@@ -162,5 +172,32 @@ async function agony(el) {
     el.querySelector('#eg-target').addEventListener('change', (e) => { state.set('agonyTarget', Number(e.target.value) || 0); agony(el); });
   } catch (e) {
     el.innerHTML = `<h2>${esc(t('endgame.agony'))}</h2>${errorBox(e)}`;
+  }
+}
+
+// ---------------------------------------------------------------- END-05 monnaies end-game (portefeuille)
+async function wallet(el, force = false) {
+  try {
+    const list = await api.get('/v2/currencies', { params: { ids: 'all' } });
+    const byId = new Map(list.map((c) => [c.id, c]));
+    const gate = keyGate(['wallet']);
+    const owned = gate ? null : new Map((await api.account('/v2/account/wallet', { force, lang: false })).map((w) => [w.id, w.value]));
+    el.innerHTML = `
+      <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <h2 style="margin:0">${esc(t('endgame.wallet'))}</h2>
+        ${owned ? `<button class="btn" id="eg-wal-r">${esc(t('common.refresh'))}</button>` : ''}
+      </div>
+      <p class="small muted" style="margin:4px 0 10px">${esc(t('endgame.walletHint'))}</p>
+      ${gate}
+      <div class="eg-wallet">${CURRENCY_GROUPS.map((g) => `
+        <section><h3>${esc(t(`endgame.cur.${g.id}`))}</h3>
+          ${g.ids.map((id) => byId.get(id)).filter(Boolean).map((c) => `
+            <div class="eg-cur ${owned && !owned.get(c.id) ? 'zero' : ''}" title="${esc(c.description || '')}">
+              <img class="icon" src="${esc(c.icon)}" alt="" loading="lazy"><span>${esc(c.name)}</span>
+              <b class="num">${owned ? (owned.get(c.id) || 0).toLocaleString() : '—'}</b></div>`).join('')}
+        </section>`).join('')}</div>`;
+    el.querySelector('#eg-wal-r')?.addEventListener('click', () => { el.innerHTML = loading(); wallet(el, true); });
+  } catch (e) {
+    el.innerHTML = `<h2>${esc(t('endgame.wallet'))}</h2>${errorBox(e)}`;
   }
 }

@@ -1,4 +1,4 @@
-// Module 4.6 — Builds & équipement (BLD-01 à BLD-03).
+// Module 4.6 — Builds & équipement (BLD-01 à BLD-05) : personnages du compte + builds méta SnowCrows.
 
 import * as api from '../api.js';
 import { t } from '../i18n.js';
@@ -7,13 +7,28 @@ import { loading, errorBox, keyGate, copyWithToast, syncNote } from '../ui.js';
 import { has } from '../session.js';
 import { characters } from '../inventory.js';
 import { encode, decode, traitsFromChoices } from '../buildcode.js';
+import * as state from '../state.js';
+import { renderMeta } from './builds-meta.js';
 
 const SLOTS = ['Helm', 'Shoulders', 'Coat', 'Gloves', 'Leggings', 'Boots', 'WeaponA1', 'WeaponA2', 'WeaponB1', 'WeaponB2',
   'Backpack', 'Accessory1', 'Accessory2', 'Amulet', 'Ring1', 'Ring2', 'Relic', 'HelmAquatic', 'WeaponAquaticA', 'WeaponAquaticB'];
 
 let selectedChar = null;
 
-export async function mount(root) {
+export async function mount(outer) {
+  let view = state.get('buildsView') === 'meta' ? 'meta' : 'mine';
+  outer.innerHTML = `<div class="chips" id="bd-tabs" style="margin-bottom:12px">
+      <button class="chip" data-v="mine">${esc(t('sc.tabMine'))}</button><button class="chip" data-v="meta">${esc(t('sc.tabMeta'))}</button></div><div id="bd-view"></div>`;
+  const show = () => {
+    outer.querySelectorAll('#bd-tabs .chip').forEach((c) => c.classList.toggle('on', c.dataset.v === view));
+    const el = outer.querySelector('#bd-view');
+    if (view === 'meta') renderMeta(el); else mountMine(el);
+  };
+  outer.querySelector('#bd-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; state.set('buildsView', view); show(); } });
+  show();
+}
+
+async function mountMine(root) {
   root.innerHTML = `
     <div class="card stack" style="margin-bottom:14px">
       <h2>${esc(t('builds.import'))}</h2>

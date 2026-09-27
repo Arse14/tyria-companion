@@ -26,6 +26,8 @@ const ICONS = {
   'gw1-map': svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'),
   'gw1-titles': svg('<path d="M6 3h12v4a6 6 0 01-12 0z"/><path d="M12 13v4M8 21h8M9 17h6"/>'),
   'gw1-hom': svg('<path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M2 10l10-6 10 6z"/>'),
+  crafting: svg('<path d="M14 6l4 4-9 9H5v-4z"/><path d="M13 7l4 4M16 3l5 5-2 2-5-5z"/>'),
+  trading: svg('<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/><path d="M4 9l6-4 6 7 5-5"/>'),
   'gw3-home': svg('<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
   'gw3-news': svg('<path d="M5 4h11v16H5z"/><path d="M16 8h3v10a2 2 0 01-2 2M8 8h5M8 12h5M8 16h3"/>'),
   'gw3-videos': svg('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>'),
@@ -42,6 +44,8 @@ const MODULES = [
   { id: 'timers', games: ['gw2'], load: () => import('./modules/timers.js') },
   { id: 'map', games: ['gw2'], load: () => import('./modules/map.js') },
   { id: 'armory', games: ['gw2'], load: () => import('./modules/armory.js') },
+  { id: 'crafting', games: ['gw2'], load: () => import('./modules/crafting.js') },
+  { id: 'trading', games: ['gw2'], load: () => import('./modules/trading.js') },
   { id: 'account', games: ['gw2'], load: () => import('./modules/account.js') },
   { id: 'masteries', games: ['gw2'], load: () => import('./modules/masteries.js') },
   { id: 'endgame', games: ['gw2'], load: () => import('./modules/endgame.js') },
@@ -99,7 +103,9 @@ function highlightNav() {
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.id === current.id));
 }
 
+let routeSeq = 0;
 async function route() {
+  const seq = ++routeSeq;
   const id = (location.hash.match(/^#\/([\w-]+)/) || [])[1] || HOME[currentGame];
   const mod = MODULES.find((m) => m.id === id && !m.soon) || MODULES.find((m) => m.id === HOME[currentGame]);
   // Le jeu affiché suit le module (un module commun, comme les réglages, garde le jeu en cours)
@@ -116,9 +122,12 @@ async function route() {
   view.scrollTop = 0;
   try {
     const m = await mod.load();
-    if (current.id !== mod.id) return; // navigation entre-temps
+    if (seq !== routeSeq) return; // navigation entre-temps
     view.innerHTML = '';
-    current.cleanup = (await m.mount(view)) || null;
+    const cleanup = (await m.mount(view)) || null;
+    // Une autre navigation a eu lieu pendant l'affichage : on arrête tout de suite ce module (minuteries…)
+    if (seq !== routeSeq) { if (typeof cleanup === 'function') try { cleanup(); } catch (e) { console.error(e); } return; }
+    current.cleanup = cleanup;
   } catch (e) {
     console.error(e);
     view.innerHTML = `<div class="notice warn">${esc(t('common.error'))} : ${esc(e.message)}</div>`;

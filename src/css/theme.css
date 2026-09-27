@@ -900,3 +900,89 @@ body[data-game="gw3"] h1, body[data-game="gw3"] h2 { letter-spacing: .01em; }
   .gw3-latest .gw3-item.big { grid-column: auto; grid-row: auto; }
   .gw3-species { grid-template-columns: 1fr; } .gw3-sp, .gw3-lore-s { flex-direction: column; } .gw3-sp-img { flex-basis: 180px; } .gw3-lore-img { min-height: 140px; }
 }
+
+/* ===================================================== v0.12.0 — Endgame : monnaies (END-05) */
+.eg-wallet { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px 20px; }
+.eg-wallet h3 { margin: 0 0 6px; font-size: 14px; color: var(--gold); }
+.eg-cur { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+.eg-cur span { flex: 1; min-width: 0; }
+.eg-cur b { font-variant-numeric: tabular-nums; }
+.eg-cur.zero { opacity: .55; }
+
+/* ===================================================== v0.12.0 — Hôtel des ventes (TP-01 à TP-05) */
+:root { --tp-sell: #bb862b; --tp-buy: #3f8fd0; }
+[data-theme="light"] { --tp-sell: #b27a1f; --tp-buy: #2f78c0; }
+.tp-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; padding: 12px 14px; }
+.tp-filters .input { width: auto; }
+.tp-split { display: grid; grid-template-columns: minmax(360px, 1fr) minmax(380px, 1.1fr); gap: 12px; align-items: start; }
+.tp-results { padding: 10px 12px; max-height: calc(100vh - 250px); overflow: auto; }
+.tp-table tbody tr { cursor: pointer; }
+.tp-table tbody tr:hover, .tp-table tr.sel { background: rgba(229, 180, 90, .08); }
+.tp-star { background: none; border: 0; cursor: pointer; font-size: 16px; color: var(--muted); opacity: .45; padding: 0 2px; }
+.tp-star.on { color: var(--gold); opacity: 1; }
+.tp-trend { font-size: 12px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tp-trend.up { color: var(--ok); } .tp-trend.down { color: var(--err); } .tp-trend.flat { color: var(--muted); }
+.tp-legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--text-2); margin: 4px 0; }
+.tp-legend i, .tp-tip i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.tp-legend i.sell, .tp-tip i.sell { background: var(--tp-sell); } .tp-legend i.buy, .tp-tip i.buy { background: var(--tp-buy); }
+.tp-chart { position: relative; }
+.tp-chart svg { width: 100%; height: 260px; display: block; }
+.tp-chart .grid { stroke: var(--border); stroke-width: 1; }
+.tp-chart .ax { fill: var(--muted); font-size: 11px; font-family: var(--font); }
+.tp-chart .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.tp-chart .ln.sell { stroke: var(--tp-sell); } .tp-chart .ln.buy { stroke: var(--tp-buy); }
+.tp-chart .dot { stroke: rgb(var(--bg)); stroke-width: 2; } .tp-chart .dot.sell { fill: var(--tp-sell); } .tp-chart .dot.buy { fill: var(--tp-buy); }
+.tp-chart .cross { stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 3 3; }
+.tp-chart .hit { fill: transparent; cursor: crosshair; }
+.tp-tip { position: absolute; top: 8px; min-width: 150px; padding: 8px 10px; border-radius: 8px; background: var(--panel-solid, #10141b); border: 1px solid var(--border-strong); font-size: 12px; pointer-events: none; box-shadow: var(--shadow); color: var(--text); }
+[data-theme="light"] .tp-tip { background: #fffdf8; }
+.tp-last { margin-top: 4px; }
+.tp-book { grid-template-columns: 1fr 1fr; gap: 12px; }
+.tp-spark { width: 90px; height: 26px; }
+.tp-spark path { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.tp-spark.up path { stroke: var(--ok); } .tp-spark.down path { stroke: var(--err); }
+@media (max-width: 1000px) { .tp-split { grid-template-columns: 1fr; } .tp-results { max-height: none; } }
+
+/* ===================================================== v0.12.0 — Artisanat (ART-01 à ART-05) */
+.cr-best { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px 18px; }
+.cr-disc { display: flex; gap: 10px; align-items: center; }
+.cr-disc.none { opacity: .55; }
+.cr-ico { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 9px; background: var(--card-2); font-size: 18px; }
+.cr-ico.lg { width: 44px; height: 44px; font-size: 24px; }
+.cr-pill { display: inline-block; padding: 1px 8px; margin: 1px 0; border-radius: 999px; border: 1px solid var(--border-strong); font-size: 12.5px; }
+.cr-rules { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.cr-wiki { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-top: 12px; }
+.cr-card p { margin: 8px 0; line-height: 1.45; }
+.cr-guide-head { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; padding: 12px 14px; }
+.cr-guide-head .input { width: auto; }
+.cr-tier { margin-top: 12px; }
+.cr-tier h2 { margin: 0 0 6px; }
+.cr-tier h3 { margin: 12px 0 4px; font-size: 14px; color: var(--gold); }
+.cr-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.cr-steps li label { display: flex; gap: 8px; align-items: baseline; cursor: pointer; font-size: 13.5px; padding: 2px 4px; border-radius: 4px; }
+.cr-steps li:hover label { background: var(--card-2); }
+.cr-steps li.done span { text-decoration: line-through; opacity: .55; }
+tr.cr-ok td { opacity: .5; }
+.cr-stats { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.cr-stat { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--card); color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.cr-stat small { color: var(--muted); font-size: 11.5px; }
+.cr-stat.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
+.cr-stats .input { width: auto; align-self: center; }
+.cr-checks { display: grid; grid-template-columns: repeat(2, minmax(110px, auto)); gap: 2px 14px; font-size: 13px; }
+.cr-checks.weapons { grid-template-columns: repeat(4, minmax(100px, auto)); }
+.cr-targets { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
+.cr-targets span { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 720px) { .cr-checks.weapons { grid-template-columns: repeat(2, 1fr); } }
+
+/* ===================================================== v0.12.0 — Builds méta SnowCrows (BLD-04, BLD-05) */
+.sc-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 14px; }
+.sc-split { display: grid; grid-template-columns: minmax(300px, 0.9fr) minmax(380px, 1.2fr); gap: 12px; align-items: start; }
+#sc-list { display: flex; flex-direction: column; gap: 4px; max-height: calc(100vh - 290px); overflow: auto; padding-right: 4px; }
+.sc-item { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--card); color: inherit; font: inherit; cursor: pointer; }
+.sc-item.variant { margin-left: 18px; padding: 5px 10px; }
+.sc-item:hover { border-color: var(--border-strong); }
+.sc-item.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
+.sc-name { font-weight: 600; }
+.sc-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+tr.sc-diff td { background: rgba(229, 102, 90, .06); }
+@media (max-width: 1000px) { .sc-split { grid-template-columns: 1fr; } #sc-list { max-height: 360px; } }
