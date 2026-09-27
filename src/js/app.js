@@ -16,6 +16,7 @@ const ICONS = {
   armory: svg('<path d="M14.5 3.5l6 0 0 6-10 10-3-3z"/><path d="M5 15l4 4M3 21l3-3M15 5l4 4"/>'),
   account: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
   endgame: svg('<path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 21h8M9 18h6"/>'),
+  masteries: svg('<path d="M12 2l2.2 5.3 5.8.5-4.4 3.8 1.3 5.6L12 14.3 7.1 17.2l1.3-5.6L4 7.8l5.8-.5z"/><path d="M8 21h8"/>'),
   builds: svg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v8M8 12h8"/>'),
   settings: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),
 };
@@ -25,6 +26,7 @@ const MODULES = [
   { id: 'map', load: () => import('./modules/map.js') },
   { id: 'armory', load: () => import('./modules/armory.js') },
   { id: 'account', load: () => import('./modules/account.js') },
+  { id: 'masteries', load: () => import('./modules/masteries.js') },
   { id: 'endgame', load: () => import('./modules/endgame.js') },
   { id: 'builds', load: () => import('./modules/builds.js') },
   { id: 'settings', load: () => import('./modules/settings.js') },

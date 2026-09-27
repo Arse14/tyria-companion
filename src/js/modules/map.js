@@ -8,20 +8,32 @@
 // couvre 256 × 2^(7-z) unités.
 
 import * as state from '../state.js';
-import { t } from '../i18n.js';
+import { t, tr } from '../i18n.js';
 import { esc, debounce } from '../util.js';
 import { floor, continentInfo, CONTINENT, FLOOR } from '../mapdata.js';
 import { loading, errorBox, copyWithToast } from '../ui.js';
+import * as api from '../api.js';
+import { has } from '../session.js';
+import { MASTERY_REGIONS, REGION_BY_ID, masteryIcon } from '../data/masteries.js';
 
 const TILE = 256;
 const NATIVE_ZOOM = 7; // zoom auquel 1 unité continent = 1 pixel (convention de la carte du wiki)
 // Calques affichés par défaut en vue globale (les autres restent activables)
-const DEFAULT_LAYERS = { waypoint: true, task: true, landmark: false, vista: false, skill: false, mastery: false };
+const DEFAULT_LAYERS = { waypoint: true, task: true, landmark: false, vista: false, skill: false, mastery: true };
 const LAYERS = ['waypoint', 'landmark', 'vista', 'task', 'skill', 'mastery'];
-const MASTERY_COLORS = {
-  Tyria: '#c9a227', Maguuma: '#2f855a', Desert: '#b0409b', Tundra: '#3182ce',
-  Jade: '#0f9c8c', Sky: '#c0392b', Wild: '#d9772b', Magic: '#159a74',
+// Icônes officielles de la carte du jeu (service de rendu officiel, listées par /v2/files).
+// Les points de maîtrise utilisent les icônes officielles « Mastery insight (map icon) » propres à
+// chaque région (couleur de l'extension), intégrées à l'application (assets/map/).
+const RENDER = 'https://render.guildwars2.com/file/';
+export const MAP_ICONS = {
+  waypoint: `${RENDER}32633AF8ADEA696A1EF56D3AE32D617B10D3AC57/157353.png`, // map_waypoint
+  landmark: `${RENDER}25B230711176AB5728E86F5FC5F0BFAE48B32F6E/97461.png`,  // map_poi (site remarquable)
+  vista: `${RENDER}A2C16AF497BA3A0903A0499FFBAF531477566F10/358415.png`,    // map_vista (panorama)
+  task: `${RENDER}B3DEEC72BBEF0C6FC6FEF835A0E275FCB1151BB7/102439.png`,     // map_heart_full (tâche / cœur)
+  skill: `${RENDER}B4EC6BB3FDBC42557C3CAE0CAA9E57EBF9E462E3/156626.png`,    // map_heropoint (défi de héros)
+  mastery: masteryIcon('Tyria'),
 };
+const iconFor = (p) => (p.type === 'mastery' ? masteryIcon(p.region) : MAP_ICONS[p.type]);
 
 export async function mount(root) {
   root.innerHTML = loading(t('map.loading'));
@@ -56,7 +68,12 @@ export async function mount(root) {
       });
       Object.values(m.tasks || {}).forEach((tk) => points.push({ type: 'task', x: tk.coord[0], y: tk.coord[1], name: tk.objective, sub: `${t('map.level')} ${tk.level}`, code: tk.chat_link, map: m.name }));
       (m.skill_challenges || []).forEach((s) => s.coord && points.push({ type: 'skill', x: s.coord[0], y: s.coord[1], name: t('map.layer.skill'), map: m.name }));
-      (m.mastery_points || []).forEach((mp) => mp.coord && points.push({ type: 'mastery', x: mp.coord[0], y: mp.coord[1], name: `${t('map.layer.mastery')} (${mp.region})`, color: MASTERY_COLORS[mp.region] || '#888', map: m.name }));
+      // Points de maîtrise : uniquement ceux dont l'API donne la position exacte (coord).
+      (m.mastery_points || []).forEach((mp) => {
+        if (!Array.isArray(mp.coord)) return;
+        const reg = REGION_BY_ID[mp.region];
+        points.push({ type: 'mastery', mid: mp.id, region: mp.region, x: mp.coord[0], y: mp.coord[1], name: t('map.masteryPoint'), sub: reg ? tr(reg.name) : mp.region, map: m.name });
+      });
     });
     if (rMaps.length) {
       rMaps.sort((a, b) => a.name.localeCompare(b.name));
@@ -65,6 +82,15 @@ export async function mount(root) {
   });
   regions.sort((a, b) => a.name.localeCompare(b.name));
   const counts = Object.fromEntries(LAYERS.map((l) => [l, points.filter((p) => p.type === l).length]));
+  const masteryCounts = MASTERY_REGIONS.map((r) => ({ r, n: points.filter((p) => p.type === 'mastery' && p.region === r.id).length })).filter((x) => x.n);
+  // Points de maîtrise déjà obtenus par le compte (clé API avec la permission « progression »)
+  let gotMastery = new Set();
+  if (has('progression')) {
+    api.account('/v2/account/mastery/points', { lang: false }).then((r) => {
+      gotMastery = new Set(r?.unlocked || []);
+      if (gotMastery.size) draw();
+    }).catch(() => {});
+  }
   const layersOn = () => ({ ...DEFAULT_LAYERS, ...(state.get('mapLayersGlobal') || {}) });
 
   // ---------------- gabarit
@@ -76,8 +102,10 @@ export async function mount(root) {
         <div>
           <h3>${esc(t('map.layers'))}</h3>
           <div class="layer-list">${LAYERS.map((l) => `
-            <label><input type="checkbox" data-layer="${l}" ${layersOn()[l] ? 'checked' : ''}> <span class="mk-sample ${l}"></span> ${esc(t(`map.layer.${l}`))} <span class="muted small">(${counts[l]})</span></label>`).join('')}
+            <label><input type="checkbox" data-layer="${l}" ${layersOn()[l] ? 'checked' : ''}> <img class="mk-ico" src="${esc(MAP_ICONS[l])}" alt=""> ${esc(t(`map.layer.${l}`))} <span class="muted small">(${counts[l]})</span></label>`).join('')}
           </div>
+          <div class="mastery-legend">${masteryCounts.map(({ r, n }) => `
+            <span title="${esc(tr(r.name))}"><img src="${esc(masteryIcon(r.id))}" alt=""> ${n}</span>`).join('')}</div>
           <p class="small muted">${esc(t('map.globalHint'))}</p>
         </div>
         <div>
@@ -203,6 +231,10 @@ export async function mount(root) {
 
   function draw() {
     const on = layersOn();
+    // Taille des icônes selon le zoom : discrètes en vue globale, lisibles de près
+    const rel = s / sMin();
+    const size = rel < 1.6 ? 14 : rel < 4 ? 18 : rel < 10 ? 22 : 26;
+    marksEl.style.setProperty('--mk', `${size}px`);
     // Régions, puis noms des cartes quand on est assez près
     let labels = regions.map((r) => {
       const [x, y] = toStage(r.label[0], r.label[1]);
@@ -224,7 +256,8 @@ export async function mount(root) {
       if (!on[p.type]) return;
       if (p.x < VIEW[0][0] || p.x > VIEW[1][0] || p.y < VIEW[0][1] || p.y > VIEW[1][1]) return;
       const [x, y] = toStage(p.x, p.y);
-      marks += `<div class="dot ${p.type}${pulse === i ? ' pulse' : ''}" data-i="${i}" style="left:${x}px;top:${y}px${p.color ? `;background:${p.color}` : ''}" title="${esc(p.name)} — ${esc(p.map)}"></div>`;
+      const got = p.type === 'mastery' && gotMastery.has(p.mid);
+      marks += `<img class="mk ${p.type}${got ? ' got' : ''}${pulse === i ? ' pulse' : ''}" data-i="${i}" src="${iconFor(p)}" alt="" draggable="false" style="left:${x}px;top:${y}px" title="${esc(p.name)}${p.sub && p.type === 'mastery' ? ` (${esc(p.sub)})` : ''} — ${esc(p.map)}">`;
     });
     marksEl.innerHTML = marks + (popup !== null ? popupHtml() : '');
   }
@@ -235,8 +268,9 @@ export async function mount(root) {
     const [x, y] = toStage(p.x, p.y);
     const below = y + ty < 120;
     return `<div class="map-pop ${below ? 'below' : ''}" style="left:${x}px;top:${y}px">
-      <div><b>${esc(p.name)}</b></div>
+      <div class="row" style="gap:6px"><img class="mk-ico" src="${iconFor(p)}" alt=""><b>${esc(p.name)}</b></div>
       <div class="small muted">${esc(t(`map.layer.${p.type}`))} · ${esc(p.map)}${p.sub ? ` · ${esc(p.sub)}` : ''}</div>
+      ${p.type === 'mastery' && gotMastery.has(p.mid) ? `<div class="small" style="color:var(--ok)">✓ ${esc(t('map.masteryGot'))}</div>` : ''}
       ${p.code ? `<div class="row" style="margin-top:6px"><code class="small">${esc(p.code)}</code><button class="btn" data-copycode="${esc(p.code)}"><img class="wp-ico" src="assets/waypoint.png" alt="" width="16" height="16"> ${esc(t('common.copy'))}</button></div>` : ''}
     </div>`;
   }
@@ -288,7 +322,7 @@ export async function mount(root) {
     if (box.dataset.justDragged) return;
     const c = ev.target.closest('[data-copycode]');
     if (c) { copyWithToast(c.dataset.copycode, points[popup]?.name || ''); return; }
-    const d = ev.target.closest('.dot');
+    const d = ev.target.closest('.mk');
     if (d) { popup = Number(d.dataset.i); pulse = null; draw(); return; }
     if (!ev.target.closest('.map-pop')) { popup = null; draw(); }
   });
@@ -324,7 +358,7 @@ export async function mount(root) {
     points.forEach((p, i) => { if (pts.length < 12 && p.type !== 'skill' && p.type !== 'mastery' && p.name.toLowerCase().includes(q)) pts.push(i); });
     out.innerHTML = (maps.length || pts.length) ? `<div class="region-list">
       ${maps.map((m) => `<a data-map="${m.id}">▭ ${esc(m.name)} <span class="small">${esc(m.region)}</span></a>`).join('')}
-      ${pts.map((i) => `<a data-pt="${i}">${points[i].type === 'waypoint' ? '◆' : '•'} ${esc(points[i].name)} <span class="small">${esc(points[i].map)}</span></a>`).join('')}
+      ${pts.map((i) => `<a data-pt="${i}"><img class="mk-ico" src="${iconFor(points[i])}" alt=""> ${esc(points[i].name)} <span class="small">${esc(points[i].map)}</span></a>`).join('')}
     </div>` : `<div class="small muted">${esc(t('common.noResult'))}</div>`;
   }, 120));
 

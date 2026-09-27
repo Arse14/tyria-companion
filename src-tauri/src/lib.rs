@@ -6,11 +6,13 @@
 //!     d'identifiants, chiffré par DPAPI) — CDCF § 5.5 ;
 //!   - notifications système — TIM-08 ;
 //!   - fenêtre toujours au premier plan, mode compact — AFF-01 / AFF-02 ;
-//!   - raccourci clavier global (Alt+G par défaut) — AFF-03.
+//!   - raccourci clavier global (Alt+G par défaut) — AFF-03 ;
+//!   - ouverture des guides (wiki, Bus Magique) dans le navigateur par défaut.
 
 use tauri::{LogicalSize, Manager, Size};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 use tauri_plugin_notification::NotificationExt;
+use tauri_plugin_opener::OpenerExt;
 
 const KEYRING_SERVICE: &str = "tyria-companion";
 const KEYRING_USER: &str = "gw2-api-key";
@@ -79,6 +81,17 @@ fn set_shortcut(app: tauri::AppHandle, accelerator: String) -> Result<(), String
     gs.register(acc.as_str()).map_err(|e| e.to_string())
 }
 
+/// Ouvre un lien web (http/https uniquement) dans le navigateur par défaut.
+#[tauri::command]
+fn open_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    if !(url.starts_with("https://") || url.starts_with("http://")) {
+        return Err("lien refusé".into());
+    }
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|e| e.to_string())
+}
+
 fn toggle_main_window(app: &tauri::AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let visible = w.is_visible().unwrap_or(false);
@@ -97,6 +110,7 @@ fn toggle_main_window(app: &tauri::AppHandle) {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_opener::init())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, _shortcut, event| {
@@ -118,7 +132,8 @@ pub fn run() {
             notify,
             set_always_on_top,
             set_compact,
-            set_shortcut
+            set_shortcut,
+            open_url
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de Tyria Companion");

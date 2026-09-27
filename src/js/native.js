@@ -35,6 +35,21 @@ export async function setAlwaysOnTop(on) { if (isDesktop) return invoke('set_alw
 export async function setCompactWindow(on) { if (isDesktop) return invoke('set_compact', { on }); }
 export async function setShortcut(accelerator) { if (isDesktop) return invoke('set_shortcut', { accelerator }); }
 
+// Ouvre un lien externe dans le navigateur par défaut (et non dans la fenêtre de l'application).
+export async function openUrl(url) {
+  if (!/^https?:\/\//.test(url)) return;
+  if (isDesktop) { try { await invoke('open_url', { url }); return; } catch (e) { console.warn(e); } }
+  window.open(url, '_blank', 'noopener');
+}
+
+// Tous les liens externes (target=_blank) passent par openUrl.
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest && ev.target.closest('a[target="_blank"]');
+  if (!a || !/^https?:/.test(a.href)) return;
+  ev.preventDefault();
+  openUrl(a.href);
+});
+
 export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
