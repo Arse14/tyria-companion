@@ -1,15 +1,14 @@
 // Armurerie légendaire (CDCF « Légendaires & Montures » LEG-01 à LEG-08, reprend ARM-01 à ARM-06).
 //
-//  - LEG-01 catalogue par sous-menus : armes (Gen 1 / 2 / 3 / récentes), armures (JcE [raids, histoire,
-//    obsidienne] / McM / JcJ, par poids), bijoux, dos, runes, cachets, reliques ;
-//  - LEG-02 comparaison en direct « acheter au comptoir » / « fabriquer » (prix /v2/commerce/prices,
-//    rafraîchis toutes les 2 minutes tant que la fiche est ouverte) ;
-//  - LEG-03 courbe des prix sur 30 jours (DataWars2) de la légendaire ou de ses composants ;
-//  - LEG-04 croisement banque / matériaux / sacs avec la recette (reste à acquérir) ;
-//  - LEG-05 étapes de collection cochées automatiquement (/v2/account/achievements) ;
-//  - LEG-06 guide pas à pas séparant « Succès & collections » et « Fabrication », liens Bus Magique / wiki ;
-//  - LEG-07 (partiel) : chaque étape renvoie à son guide illustré (cartes, PNJ) ;
-//  - LEG-08 tableau de bord « Ce qu'il reste » sur les légendaires choisies comme objectifs.
+// Recettes complètes (fabrication, Forge mystique, marchands et leurs lieux, conteneurs, récompenses de
+// succès, collections, recyclage) : référentiel `assets/gw2/legendary-recipes.json` construit à partir des
+// arbres du calculateur gw2.app ; noms, objectifs et progression : API officielle. Le guide pas à pas est
+// généré dans l'application à partir de ces données (plus besoin de guide externe).
+//
+//  - LEG-01 catalogue par sous-menus ;  LEG-02 achat au comptoir / fabrication en direct (2 min) ;
+//  - LEG-03 prix sur 30 jours ;  LEG-04 inventaire déduit ;  LEG-05 collections cochées automatiquement ;
+//  - LEG-06 guide intégré : prérequis, collections (objectifs détaillés), étapes de fabrication à cocher ;
+//  - LEG-07 lieux des marchands ;  LEG-08 tableau de bord « Ce qu'il reste ».
 
 import * as state from '../state.js';
 import * as api from '../api.js';
@@ -20,9 +19,9 @@ import { loading, errorBox, copyWithToast, syncNote, toast } from '../ui.js';
 import { session, has } from '../session.js';
 import { loadInventory } from '../inventory.js';
 import { FORGE } from '../data/forge.js';
-import { discover, expand, summarize, COIN_CURRENCY } from '../craft.js';
+import { discover, expand, summarize, craftSteps, requirements, vendorInfo, bundleInfo, COIN_CURRENCY } from '../craft.js';
 import { priceChart } from '../chart.js';
-import { classifyLegendary, collectionsFor, guideFor, ACH_GUIDE, wikiFr, wikiEn } from '../data/legendary.js';
+import { classifyLegendary, collectionsFor, wikiFr, wikiEn } from '../data/legendary.js';
 
 const CATS = ['weapon', 'armor', 'trinket', 'back', 'rune', 'sigil', 'relic'];
 const SUBS = {
@@ -33,6 +32,7 @@ const SUBS = {
 const ARMOR_SRC = ['all', 'raid', 'story', 'obsidian'];
 const WEIGHTS = ['all', 'Light', 'Medium', 'Heavy'];
 const LIVE_REFRESH = 120e3;
+const ICON = { craft: '🔨', forge: '🔮', vendor: '🛒', container: '📦', achievement: '🏆', collection: '📜', custom: '♻', unlock: '👕' };
 
 // ---------------------------------------------------------------- catalogue (LEG-01)
 async function loadCatalog() {
@@ -50,7 +50,7 @@ async function loadCatalog() {
   }).filter(Boolean).sort((a, b) => a.item.name.localeCompare(b.item.name));
 }
 
-// ---------------------------------------------------------------- analyse d'une légendaire (LEG-02/04)
+// ---------------------------------------------------------------- données du compte
 let inventoryCache = null;
 async function getInventory(force = false) {
   if (!(state.get('useInventory') && session.status !== 'none' && has('inventories'))) return null;
@@ -59,82 +59,109 @@ async function getInventory(force = false) {
   }
   return inventoryCache;
 }
-
+let unlockCache = null;
+async function getUnlocks() {
+  if (!has('unlocks')) return { skins: null, recipes: null };
+  if (!unlockCache) {
+    const [skins, recipes] = await Promise.all([
+      api.account('/v2/account/skins', { lang: false }).then((l) => new Set(l)).catch(() => null),
+      api.account('/v2/account/recipes', { lang: false }).then((l) => new Set(l)).catch(() => null),
+    ]);
+    unlockCache = { skins, recipes };
+  }
+  return unlockCache;
+}
 const currenciesP = () => api.get('/v2/currencies', { params: { ids: 'all' } }).then((l) => new Map(l.map((c) => [c.id, c]))).catch(() => new Map());
 
+// ---------------------------------------------------------------- analyse d'une légendaire (LEG-02/04/05)
 async function analyze(entry, { forcePrices = false, stock = null, onProgress } = {}) {
   const items = await discover(entry.id, entry, onProgress);
-  const allIds = [...items.keys()];
-  const [priceMap, currencyMap] = await Promise.all([
-    api.getMany('/v2/commerce/prices', allIds, { ttl: forcePrices ? 0 : api.TTL.PRICES, lang: false }).catch(() => new Map()),
+  const related = collectionsFor(entry);
+  const achIds = [...new Set([...(items.achIds || []), ...related])];
+  const [priceMap, currencyMap, achDefs, skinDefs, unlocks, inv] = await Promise.all([
+    api.getMany('/v2/commerce/prices', [...items.keys()], { ttl: forcePrices ? 0 : api.TTL.PRICES, lang: false }).catch(() => new Map()),
     currenciesP(),
+    achIds.length ? api.getMany('/v2/achievements', achIds).catch(() => new Map()) : new Map(),
+    items.skinIds?.length ? api.getMany('/v2/skins', items.skinIds).catch(() => new Map()) : new Map(),
+    getUnlocks(),
+    getInventory(),
   ]);
-  const inv = await getInventory();
+  let ach = new Map();
+  if (achIds.length && has('progression')) {
+    try { (await api.account('/v2/account/achievements', { params: { ids: achIds.join(',') }, lang: false })).forEach((p) => ach.set(p.id, p)); } catch { /* aucun commencé */ }
+  }
+  // Objets des collections (objectifs) : noms des objets absents de l'arbre
+  const bitItemIds = [];
+  achDefs.forEach((a) => (a.bits || []).forEach((b) => { if (b.type === 'Item' && b.id && !items.has(b.id)) bitItemIds.push(b.id); }));
+  if (bitItemIds.length) (await api.items(bitItemIds).catch(() => new Map())).forEach((v, k) => items.set(k, v));
+
   const mode = state.get('priceMode');
   const price = (id) => {
     const p = priceMap.get(id);
     if (!p) return null;
     return (mode === 'buy' ? (p.buys?.unit_price || p.sells?.unit_price) : (p.sells?.unit_price || p.buys?.unit_price)) || null;
   };
+  const base = { price, ach, skins: unlocks.skins, coinCost: true };
   const rootIng = { kind: 'item', id: entry.id, count: 1 };
-  const full = expand({ stock: new Map(), price }, rootIng, 1);
+  const full = expand({ ...base, stock: new Map() }, rootIng, 1);
   const useInv = !!inv;
   const invStock = stock || (inv ? new Map(inv.stock) : null);
-  const tree = invStock ? expand({ stock: invStock, price }, rootIng, 1) : full;
-  const sum = summarize(tree), sumFull = summarize(full);
-  const craftFull = full.cost + sumFull.coinsFromRecipes;
-  const remaining = tree.cost + sum.coinsFromRecipes;
-  const rootTp = priceMap.get(entry.id);
-  return { entry, items, tree, full, sum, sumFull, price, priceMap, currencyMap, useInv, mode, craftFull, remaining, rootTp, at: Date.now() };
+  const tree = invStock ? expand({ ...base, stock: invStock }, rootIng, 1) : full;
+  const sum = summarize(tree);
+  return {
+    entry, items, tree, full, sum, price, priceMap, currencyMap, achDefs, skinDefs, ach, unlocks, useInv, mode,
+    related, craftFull: full.cost, remaining: tree.cost, rootTp: priceMap.get(entry.id), at: Date.now(),
+    steps: craftSteps(tree), reqs: requirements(tree), bundled: !!items.bundled,
+  };
 }
 
-// ---------------------------------------------------------------- collections (LEG-05)
-async function loadCollections(entry) {
-  const ids = collectionsFor(entry);
-  if (!ids.length) return { list: [], withKey: has('progression') };
-  const defs = await api.getMany('/v2/achievements', ids).catch(() => new Map());
-  let prog = new Map();
-  const withKey = has('progression');
-  if (withKey) {
-    try { (await api.account('/v2/account/achievements', { params: { ids: ids.join(',') }, lang: false })).forEach((p) => prog.set(p.id, p)); } catch { /* aucun succès commencé → 404 possible */ }
+// ---------------------------------------------------------------- rendu des nœuds
+function nodeName(d, n, { qty = false } = {}) {
+  const q = qty ? `${fmtNumber(n.need)} × ` : '';
+  if (n.kind === 'item') return itemLabel(d.items.get(n.id) || { name: `#${n.id}` }, qty ? n.need : undefined);
+  if (n.kind === 'currency') {
+    const c = d.currencyMap.get(n.id);
+    if (n.id === COIN_CURRENCY) return `${coins(n.need)}`;
+    return `${c?.icon ? `<img class="icon" src="${esc(c.icon)}" alt="">` : ''}<span>${q}${esc(c?.name || `${t('armory.currency')} #${n.id}`)}</span>`;
   }
-  // Détail des objectifs (bits) : objets, apparences, miniatures
-  const want = { Item: new Set(), Skin: new Set(), Minipet: new Set() };
-  defs.forEach((a) => (a.bits || []).forEach((b) => { if (want[b.type] && b.id) want[b.type].add(b.id); }));
-  const [itemsM, skinsM, minisM] = await Promise.all([
-    want.Item.size ? api.items([...want.Item]).catch(() => new Map()) : new Map(),
-    want.Skin.size ? api.getMany('/v2/skins', [...want.Skin]).catch(() => new Map()) : new Map(),
-    want.Minipet.size ? api.getMany('/v2/minis', [...want.Minipet]).catch(() => new Map()) : new Map(),
-  ]);
-  const bitLabel = (b) => {
-    const o = b.type === 'Item' ? itemsM.get(b.id) : b.type === 'Skin' ? skinsM.get(b.id) : b.type === 'Minipet' ? minisM.get(b.id) : null;
-    return { text: o?.name || b.text || `${b.type} #${b.id ?? ''}`, icon: o?.icon || null, rarity: o?.rarity };
-  };
-  const list = ids.map((id) => {
-    const a = defs.get(id);
-    if (!a) return null;
-    const p = prog.get(id);
-    const bits = (a.bits || []).map((b, i) => ({ ...bitLabel(b), done: !!(p?.bits || []).includes(i) || !!p?.done }));
-    const max = a.tiers?.length ? a.tiers[a.tiers.length - 1].count : bits.length || 1;
-    const current = p?.done ? max : (p?.current ?? bits.filter((b) => b.done).length);
-    return { id, name: a.name, req: a.requirement, desc: a.description, bits, done: !!p?.done, current: Math.min(current, max), max, guide: ACH_GUIDE[id] || null, rewards: a.rewards || [] };
-  }).filter(Boolean);
-  return { list, withKey };
+  if (n.kind === 'achievement') return `<span>🏆 ${esc(d.achDefs.get(n.id)?.name || `#${n.id}`)}</span>`;
+  if (n.kind === 'skin') { const s = d.skinDefs.get(n.id); return `${s?.icon ? `<img class="icon" src="${esc(s.icon)}" alt="">` : '👕 '}<span>${esc(s?.name || `#${n.id}`)}</span>`; }
+  if (n.kind === 'bit') { const b = d.achDefs.get(n.ach)?.bits?.[n.idx]; return `<span>🎯 ${esc(b?.text || '—')}</span>`; }
+  if (n.kind === 'forge') return `<span>🔮 ${q}${esc(tr(FORGE[n.key]?.name || { fr: n.key, en: n.key }))}</span>`;
+  if (n.kind === 'label') return `<span>🎯 ${esc(tr(n.label))}</span>${n.source ? ` <span class="small muted">(${esc(tr(n.source))})</span>` : ''}`;
+  return `<span>${esc(t('armory.guildUpgrade'))} #${n.id}</span>`;
+}
+const plainName = (d, n) => nodeName(d, n).replace(/<[^>]+>/g, '').trim();
+
+function vendorLine(v) {
+  if (!v) return '';
+  const where = v.locations?.length ? ` — 📍 ${v.locations.join(', ')}` : '';
+  return `<a href="${esc(wikiEn(v.wiki || v.name))}" target="_blank" rel="noopener">${esc(v.name)}</a>${esc(where)}`;
 }
 
-// ---------------------------------------------------------------- étapes de fabrication (LEG-06)
-function craftSteps(tree, items) {
-  const steps = new Map();
-  const walk = (n) => {
-    if (n.action !== 'craft' || n.rem <= 0) return;
-    n.children.forEach(walk);
-    const k = n.kind === 'forge' ? `f:${n.key}` : `i:${n.id}`;
-    const s = steps.get(k) || { n, count: 0, forge: n.recipe?.source === 'forge' };
-    s.count += n.rem;
-    steps.set(k, s);
-  };
-  walk(tree);
-  return [...steps.values()].map((s) => ({ ...s, item: s.n.kind === 'item' ? items.get(s.n.id) : null }));
+/** Phrase d'instruction d'une étape (guide intégré). */
+function stepHtml(d, s) {
+  const n = s.node, r = s.recipe || {};
+  const what = n.kind === 'item' ? itemLabel(d.items.get(n.id) || { name: `#${n.id}` }, s.count) : nodeName(d, n);
+  const ingr = n.children.filter((c) => c.rem > 0 || c.action === 'currency').map((c) => `${nodeName(d, c, { qty: c.kind !== 'currency' || c.id !== COIN_CURRENCY })}`).join(' · ');
+  const done = n.children.filter((c) => c.rem === 0 && c.action !== 'currency').length;
+  let head;
+  switch (r.source) {
+    case 'forge': head = t('leg.step.forgeX', { what }); break;
+    case 'vendor': head = t('leg.step.vendorX', { what, vendor: vendorLine(vendorInfo(r.vendor)) || '?' }); break;
+    case 'container': head = t('leg.step.containerX', { what }); break;
+    case 'achievement': head = t('leg.step.rewardX', { what, ach: esc(d.achDefs.get(n.children[0]?.id)?.name || '?') }); break;
+    case 'collection': {
+      const tot = n.children.length, ok = n.children.filter((c) => c.rem === 0).length;
+      head = t('leg.step.collectionX', { what, ok, tot }); break;
+    }
+    case 'custom': head = t(r.custom === 'Salvage' ? 'leg.step.salvageX' : 'leg.step.customX', { what, kind: esc(r.custom || '') }); break;
+    case 'unlock': head = t('leg.step.unlockX', { what }); break;
+    default: head = t(r.rating ? 'leg.step.craftX' : 'leg.step.craftNoLvl', { what, disc: esc((r.disciplines || []).map((x) => t(`craft.${x}`, {}, x)).join(' / ') || t('leg.step.anyDisc')), lvl: r.rating });
+  }
+  const chance = r.chance ? ` <span class="badge" title="${esc(t('leg.step.chanceT'))}">${esc(t('leg.step.chance'))}</span>` : '';
+  return `<div class="leg-step-head">${ICON[r.source] || '🔨'} ${head}${chance}</div>
+    ${ingr ? `<div class="small leg-step-ingr">${esc(t('leg.step.needs'))} ${ingr}${done ? ` <span class="muted">(+${done} ✔)</span>` : ''}</div>` : ''}`;
 }
 
 // ---------------------------------------------------------------- page
@@ -144,13 +171,19 @@ export async function mount(root) {
   try { catalog = await loadCatalog(); } catch (e) { root.innerHTML = errorBox(e); return; }
   const byId = new Map(catalog.map((x) => [x.id, x]));
 
-  const f = { cat: 'weapon', sub: 'all', src: 'all', weight: 'all', q: '', onlyGoals: false };
+  const f = { cat: 'weapon', sub: 'all', src: 'all', weight: 'all', q: '' };
   let view = state.get('legView') === 'dash' ? 'dash' : 'catalog';
   let selected = null;
   let timer = null;
   const goals = () => (state.get('legGoals') || []).filter((id) => byId.has(id));
   const isGoal = (id) => goals().includes(id);
   const toggleGoal = (id) => { const g = goals(); state.set('legGoals', g.includes(id) ? g.filter((x) => x !== id) : [...g, id]); };
+  const stepsDone = (id) => new Set((state.get('legSteps') || {})[id] || []);
+  const setStep = (id, key, on) => {
+    const all = { ...(state.get('legSteps') || {}) };
+    const s = new Set(all[id] || []); if (on) s.add(key); else s.delete(key);
+    all[id] = [...s]; state.set('legSteps', all);
+  };
 
   root.innerHTML = `
     <div class="tabs" id="lg-view">
@@ -234,19 +267,16 @@ export async function mount(root) {
 
     // ---------------------------------------------------------- fiche
     const detail = $('#ar-detail');
-    let current = null, tab = 'summary', chartId = null;
+    let current = null, tab = 'summary', chartId = null, hideDoneSteps = !!state.get('legHideDone');
 
     async function showDetail(entry, { forcePrices = false, silent = false } = {}) {
       current = entry;
       clearInterval(timer);
       if (!silent) detail.innerHTML = loading(t('armory.loadingTree'));
       try {
-        const [d, coll] = await Promise.all([
-          analyze(entry, { forcePrices, onProgress: (n) => { if (!silent && current === entry) detail.innerHTML = loading(`${t('armory.loadingTree')} (${n})`); } }),
-          loadCollections(entry).catch(() => ({ list: [], withKey: false })),
-        ]);
+        const d = await analyze(entry, { forcePrices, onProgress: (n) => { if (!silent && current === entry) detail.innerHTML = loading(`${t('armory.loadingTree')} (${n})`); } });
         if (current !== entry || !detail.isConnected) return;
-        renderDetail(d, coll);
+        renderDetail(d);
         // LEG-02 : prix en direct tant que la fiche reste ouverte
         timer = setInterval(() => { if (current === entry && detail.isConnected && !document.hidden) showDetail(entry, { forcePrices: true, silent: true }); }, LIVE_REFRESH);
       } catch (e) {
@@ -254,69 +284,96 @@ export async function mount(root) {
       }
     }
 
-    function renderDetail(d, coll) {
-      const { entry, items, tree, sum, full, currencyMap, useInv, mode } = d;
+    function renderDetail(d) {
+      const { entry, items, tree, sum, useInv, mode, currencyMap } = d;
       const pct = useInv ? (d.craftFull > 0 ? Math.max(0, Math.min(100, (1 - d.remaining / d.craftFull) * 100)) : 100) : null;
       const tpSell = d.rootTp?.sells?.unit_price || null, tpBuy = d.rootTp?.buys?.unit_price || null;
       const tpPrice = mode === 'buy' ? (tpBuy || tpSell) : (tpSell || tpBuy);
       const diff = tpPrice ? tpPrice - d.craftFull : null;
-      const collDone = coll.list.filter((a) => a.done).length;
       const buyList = [...sum.buy.entries()].map(([id, n]) => ({ id, n, item: items.get(id), unit: d.price(id) })).sort((a, b) => b.unit * b.n - a.unit * a.n);
       const untr = [...sum.untradable.entries()].map(([id, n]) => ({ id, n, item: items.get(id) }));
       const curr = [...sum.currencies.entries()];
-      const chartChoices = [...(tpPrice ? [{ id: entry.id, item: entry.item }] : []), ...buyList.slice(0, 10)];
+      const chartChoices = [...(tpPrice ? [{ id: entry.id, item: entry.item }] : []), ...buyList.slice(0, 12)];
       if (!chartChoices.some((c) => c.id === chartId)) chartId = chartChoices[0]?.id || null;
       const goal = isGoal(entry.id);
-
-      const name = (n) => {
-        if (n.kind === 'item') return itemLabel(items.get(n.id) || { name: `#${n.id}` });
-        if (n.kind === 'forge') return `<span>🔮 ${esc(tr(FORGE[n.key]?.name || { fr: n.key, en: n.key }))}</span>`;
-        if (n.kind === 'label') return `<span>🎯 ${esc(tr(n.label))}</span>${n.source ? ` <span class="small muted">(${esc(tr(n.source))})</span>` : ''}`;
-        if (n.kind === 'currency') { const c = currencyMap.get(n.id); return `${c?.icon ? `<img class="icon" src="${esc(c.icon)}" alt="">` : ''}<span>${esc(c?.name || `${t('armory.currency')} #${n.id}`)}</span>`; }
-        return `<span>${esc(t('armory.guildUpgrade'))} #${n.id}</span>`;
+      const done = stepsDone(entry.id);
+      const steps = d.steps;
+      const nDone = steps.filter((s) => done.has(s.key)).length;
+      // Collections : celles de l'arbre + les collections liées
+      const treeAch = new Map(); const walkA = (n) => { if (n.kind === 'achievement') treeAch.set(n.id, n); n.children.forEach(walkA); }; walkA(d.full);
+      const collIds = [...new Set([...treeAch.keys(), ...d.related])].filter((id) => d.achDefs.has(id));
+      const collState = (id) => {
+        const a = d.achDefs.get(id), p = d.ach.get(id);
+        const max = a.tiers?.length ? a.tiers[a.tiers.length - 1].count : (a.bits || []).length || 1;
+        const cur = p?.done ? max : Math.min(p?.current ?? (p?.bits?.length || 0), max);
+        return { a, p, max, cur, done: !!p?.done };
       };
+      const collLeft = collIds.filter((id) => !collState(id).done);
+      const hasProg = has('progression');
+
       const actionBadge = (n) => ({
         buy: `<span class="badge" title="${esc(t('armory.buyTitle'))}">${esc(t('armory.act.buy'))}</span>`,
-        craft: `<span class="badge">${esc(n.recipe?.source === 'forge' ? t('armory.act.forge') : t('armory.act.craft'))}</span>`,
-        owned: `<span class="badge done">${esc(t('armory.act.owned'))}</span>`,
+        craft: `<span class="badge">${ICON[n.recipe?.source] || ''} ${esc(t(`leg.kind.${n.recipe?.source || 'craft'}`, {}, t('armory.act.craft')))}</span>`,
+        owned: `<span class="badge done">${esc(n.doneByAch ? t('leg.act.doneAch') : t('armory.act.owned'))}</span>`,
         untradable: `<span class="badge" style="color:var(--warn)">${esc(t('armory.act.untradable'))}</span>`,
         obtain: `<span class="badge" style="color:var(--warn)">${esc(t('armory.act.obtain'))}</span>`,
       }[n.action] || '');
       const qty = (n) => {
+        if (n.kind === 'currency' && n.id === COIN_CURRENCY) return '';
         const unit = n.kind === 'item' ? d.price(n.id) : null;
-        const amount = n.kind === 'currency' && n.id === COIN_CURRENCY ? coins(n.rem) : '';
         return `<span class="qty">
-          ${amount ? '' : `<span title="${esc(t('armory.col.need'))}">${fmtNumber(n.need)}</span>`}
+          <span title="${esc(t('armory.col.need'))}">${fmtNumber(n.need)}</span>
           ${useInv && n.kind === 'item' ? `<span class="${n.rem === 0 ? 'done' : 'muted'}" title="${esc(t('armory.col.owned'))}">✔ ${fmtNumber(n.owned)}</span>` : ''}
           ${n.rem > 0 && n.action === 'buy' ? `<span title="${esc(t('armory.col.cost'))}">${coins(n.cost)}</span>` : ''}
-          ${amount}
           ${unit && n.action !== 'buy' ? `<span class="muted small" title="${esc(t('armory.col.unit'))}">@ ${coins(unit)}</span>` : ''}
         </span>`;
       };
       const renderNode = (n, depth = 0) => {
-        const head = `${name(n)} ${actionBadge(n)} ${qty(n)}`;
+        const v = n.recipe?.source === 'vendor' && n.action === 'craft' ? `<span class="small muted"> · 🛒 ${vendorLine(vendorInfo(n.recipe.vendor))}</span>` : '';
+        const head = `${nodeName(d, n)} ${actionBadge(n)} ${qty(n)}${v}`;
         if (!n.children.length) return `<div class="leaf">${head}</div>`;
-        return `<details ${depth < 2 && n.action !== 'buy' ? 'open' : ''}><summary>${head}</summary>${n.children.map((c) => renderNode(c, depth + 1)).join('')}</details>`;
+        return `<details ${depth < 1 && n.action === 'craft' ? 'open' : ''}><summary>${head}</summary>${n.children.map((c) => renderNode(c, depth + 1)).join('')}</details>`;
       };
-      const achRow = (a) => `
-        <details class="leg-ach ${a.done ? 'done' : ''}">
-          <summary>
-            <span class="leg-check">${a.done ? '✔' : ''}</span>
-            <b>${esc(a.name)}</b>
-            <span class="small muted">${coll.withKey ? `${a.current}/${a.max}` : ''}</span>
-            <span class="leg-prog"><span style="width:${a.max ? (a.current / a.max) * 100 : 0}%"></span></span>
-          </summary>
+      // Comment obtenir un objectif de collection : première étape de sa propre recette
+      const howBit = (c) => {
+        if (c.rem === 0) return '';
+        if (c.kind === 'bit') return '';
+        const r = c.recipe;
+        if (c.action === 'buy') return `${esc(t('armory.act.buy'))} ${coins(c.cost)}`;
+        if (!r) return c.action === 'untradable' ? esc(t('leg.how.special')) : '';
+        if (r.source === 'vendor') return `🛒 ${vendorLine(vendorInfo(r.vendor))}`;
+        return `${ICON[r.source] || ''} ${esc(t(`leg.kind.${r.source}`, {}, r.source))}`;
+      };
+      const achCard = (id) => {
+        const { a, max, cur, done: dn } = collState(id);
+        const node = treeAch.get(id);
+        const bits = node ? node.children : [];
+        const inTree = !!node;
+        const bitRows = (a.bits || []).map((b, i) => {
+          const c = bits[i];
+          const ok = dn || (d.ach.get(id)?.bits || []).includes(i);
+          const label = b.type === 'Item' ? itemLabel(items.get(b.id) || { name: b.text || `#${b.id}` }) : b.type === 'Skin' ? `👕 ${esc(d.skinDefs.get(b.id)?.name || b.text || `#${b.id}`)}` : `🎯 ${esc(b.text || '—')}`;
+          const how = c && !ok ? howBit(c) : '';
+          return `<li class="${ok ? 'done' : ''}"><span class="leg-check">${ok ? '✔' : ''}</span><span>${label}${b.type !== 'Text' && b.text ? ` <span class="small muted">— ${esc(b.text)}</span>` : ''}${how ? ` <span class="small leg-how">${how}</span>` : ''}</span></li>`;
+        }).join('');
+        return `<details class="leg-ach ${dn ? 'done' : ''}" ${!dn && inTree && collLeft[0] === id ? 'open' : ''}>
+          <summary><span class="leg-check">${dn ? '✔' : ''}</span><b>${esc(a.name)}</b>
+            <span class="small muted">${hasProg ? `${cur}/${max}` : `${max}`}</span>
+            <span class="leg-prog"><span style="width:${max ? (cur / max) * 100 : 0}%"></span></span></summary>
           <div class="leg-ach-body">
-            ${a.req ? `<p class="small">${esc(a.req.replace(/\s+/g, ' '))}</p>` : ''}
-            ${a.bits.length ? `<ul class="leg-bits">${a.bits.map((b) => `<li class="${b.done ? 'done' : ''}"><span class="leg-check">${b.done ? '✔' : ''}</span>${b.icon ? `<img class="icon" src="${esc(b.icon)}" alt="" loading="lazy">` : ''}<span class="${b.rarity ? `r-${b.rarity}` : ''}">${esc(b.text)}</span></li>`).join('')}</ul>` : ''}
-            <div class="row" style="gap:6px;margin-top:6px">
-              ${a.guide ? `<a class="btn" href="${esc(a.guide)}" target="_blank" rel="noopener">📖 ${esc(t('leg.guide.bus'))}</a>` : ''}
-              <a class="btn" href="${esc(getLang() === 'en' ? wikiEn(a.name) : wikiFr(a.name))}" target="_blank" rel="noopener">🌐 ${esc(t('leg.guide.wiki'))}</a>
-            </div>
-          </div>
-        </details>`;
-      const steps = craftSteps(tree, items);
-      const leftAch = coll.list.filter((a) => !a.done);
+            ${a.description ? `<p class="small muted">${esc(a.description.replace(/<[^>]+>/g, '').replace(/\s+/g, ' '))}</p>` : ''}
+            ${a.requirement ? `<p class="small"><b>${esc(t('leg.coll.goal'))}</b> ${esc(a.requirement.replace(/\s+/g, ' '))}</p>` : ''}
+            ${bitRows ? `<ul class="leg-bits wide">${bitRows}</ul>` : ''}
+          </div></details>`;
+      };
+      const reqRows = d.reqs.map((q) => {
+        if (q.kind === 'achievement') {
+          const a = d.achDefs.get(q.id); const ok = !!d.ach.get(q.id)?.done;
+          return `<li class="${ok ? 'done' : ''}"><span class="leg-check">${ok ? '✔' : ''}</span>🏆 ${esc(t('leg.req.ach'))} <b>${esc(a?.name || `#${q.id}`)}</b>${a?.requirement ? ` <span class="small muted">— ${esc(a.requirement.replace(/\s+/g, ' '))}</span>` : ''}</li>`;
+        }
+        const it = items.get(q.id); const rid = it?.details?.recipe_id; const learned = rid && d.unlocks.recipes ? d.unlocks.recipes.has(rid) : null;
+        return `<li class="${learned ? 'done' : ''}"><span class="leg-check">${learned ? '✔' : ''}</span>📜 ${esc(t('leg.req.recipe'))} ${itemLabel(it || { name: `#${q.id}` })}${learned === null ? '' : learned ? '' : ` <span class="small" style="color:var(--warn)">${esc(t('leg.req.notLearned'))}</span>`}</li>`;
+      }).join('');
 
       detail.innerHTML = `
         <div class="stack">
@@ -339,73 +396,74 @@ export async function mount(root) {
             <div class="card kpi"><div class="l">${esc(t('leg.kpi.craft'))}</div><div class="v">${coins(d.craftFull)}</div><div class="small muted">${esc(t('leg.kpi.craftHint'))}</div></div>
             ${diff != null ? `<div class="card kpi leg-verdict ${diff > 0 ? 'craft' : 'buy'}"><div class="l">${esc(t('leg.kpi.diff'))}</div><div class="v">${coins(Math.abs(diff))}</div><div class="small">${esc(t(diff > 0 ? 'leg.verdict.craft' : 'leg.verdict.buy'))}</div></div>` : ''}
             ${useInv ? `<div class="card kpi"><div class="l">${esc(t('armory.kpi.remaining'))}</div><div class="v">${coins(d.remaining)}</div><div class="progress" style="margin-top:6px"><div style="width:${pct}%"></div></div><div class="small muted">${esc(t('leg.kpi.gathered', { p: pct.toFixed(0) }))}</div></div>` : ''}
-            ${coll.list.length ? `<div class="card kpi"><div class="l">${esc(t('leg.kpi.coll'))}</div><div class="v">${coll.withKey ? `${collDone}/${coll.list.length}` : coll.list.length}</div><div class="small muted">${esc(coll.withKey ? t('leg.kpi.collAuto') : t('leg.kpi.collKey'))}</div></div>` : ''}
+            ${collIds.length ? `<div class="card kpi"><div class="l">${esc(t('leg.kpi.coll'))}</div><div class="v">${hasProg ? `${collIds.length - collLeft.length}/${collIds.length}` : collIds.length}</div><div class="small muted">${esc(hasProg ? t('leg.kpi.collAuto') : t('leg.kpi.collKey'))}</div></div>` : ''}
+            <div class="card kpi"><div class="l">${esc(t('leg.kpi.steps'))}</div><div class="v">${nDone}/${steps.length}</div><div class="progress" style="margin-top:6px"><div style="width:${steps.length ? (nDone / steps.length) * 100 : 100}%"></div></div></div>
           </div>
           <div class="small muted">${esc(t('leg.liveNote', { when: new Date(d.at).toLocaleTimeString(getLang() === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) }))}</div>
           ${!has('inventories') ? `<div class="notice small">${esc(t('armory.noKeyNote'))}</div>` : ''}
           <div class="tabs" id="ar-tabs">
-            ${['summary', 'guide', 'craft', 'chart'].map((k) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${esc(t(`leg.tab.${k}`))}</button>`).join('')}
+            ${['summary', 'guide', 'shop', 'tree', 'chart'].map((k) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${esc(t(`leg.tab.${k}`))}</button>`).join('')}
           </div>
 
           <div data-pane="summary" ${tab === 'summary' ? '' : 'hidden'}>
             <div class="card">
               <h2>${esc(t('leg.left.title'))}</h2>
               <ul class="leg-left">
-                ${leftAch.length ? `<li><b>${esc(t('leg.left.ach', { n: leftAch.length }))}</b> : ${leftAch.slice(0, 6).map((a) => esc(a.name)).join(' · ')}${leftAch.length > 6 ? ' …' : ''}</li>` : coll.list.length && coll.withKey ? `<li class="done">✔ ${esc(t('leg.left.achDone'))}</li>` : ''}
+                ${d.reqs.length ? `<li><b>${esc(t('leg.left.reqs', { n: d.reqs.length }))}</b></li>` : ''}
+                ${collIds.length ? (hasProg ? (collLeft.length ? `<li><b>${esc(t('leg.left.ach', { n: collLeft.length }))}</b> : ${collLeft.slice(0, 6).map((id) => esc(d.achDefs.get(id).name)).join(' · ')}${collLeft.length > 6 ? ' …' : ''}</li>` : `<li class="done">✔ ${esc(t('leg.left.achDone'))}</li>`) : `<li>${esc(t('leg.left.achCount', { n: collIds.length }))}</li>`) : ''}
                 ${buyList.length ? `<li><b>${esc(t('leg.left.buy', { n: buyList.length }))}</b> — ${coins(buyList.reduce((s, b) => s + (b.unit || 0) * b.n, 0))}</li>` : ''}
                 ${sum.coinsFromRecipes ? `<li><b>${esc(t('leg.left.coins'))}</b> — ${coins(sum.coinsFromRecipes)}</li>` : ''}
                 ${curr.map(([id, n]) => { const c = currencyMap.get(id); return `<li>${c?.icon ? `<img class="icon" src="${esc(c.icon)}" alt="">` : ''} ${fmtNumber(n)} × ${esc(c?.name || `#${id}`)}</li>`; }).join('')}
-                ${untr.map((u) => `<li>${itemLabel(u.item || { name: `#${u.id}` }, u.n)} <span class="small muted">(${esc(t('armory.act.untradable'))})</span></li>`).join('')}
-                ${sum.obtain.map((o) => `<li>🎯 ${esc(o.label ? tr(o.label) : `#${o.id}`)} ${o.source ? `<span class="small muted">(${esc(tr(o.source))})</span>` : ''}</li>`).join('')}
-                ${steps.length ? `<li><b>${esc(t('leg.left.craft', { n: steps.length }))}</b></li>` : ''}
-                ${!leftAch.length && !buyList.length && !untr.length && !curr.length && !sum.obtain.length && !steps.length ? `<li class="done">✔ ${esc(t('leg.left.nothing'))}</li>` : ''}
+                ${untr.slice(0, 12).map((u) => `<li>${itemLabel(u.item || { name: `#${u.id}` }, u.n)} <span class="small muted">(${esc(t('armory.act.untradable'))})</span></li>`).join('')}
+                ${sum.obtain.filter((o) => o.kind === 'label').map((o) => `<li>🎯 ${esc(tr(o.label))} ${o.source ? `<span class="small muted">(${esc(tr(o.source))})</span>` : ''}</li>`).join('')}
+                ${steps.length ? `<li><b>${esc(t('leg.left.craft', { n: steps.length - nDone }))}</b></li>` : ''}
+                ${!collLeft.length && !buyList.length && !untr.length && !curr.length && !steps.length ? `<li class="done">✔ ${esc(t('leg.left.nothing'))}</li>` : ''}
               </ul>
-              <div class="row" style="gap:6px;margin-top:8px">
-                <a class="btn" href="${esc(guideFor(entry))}" target="_blank" rel="noopener">📖 ${esc(t('leg.guide.busMain'))}</a>
-                <a class="btn" href="${esc(getLang() === 'en' ? wikiEn(entry.en?.name || entry.item.name) : wikiFr(entry.item.name))}" target="_blank" rel="noopener">🌐 ${esc(t('leg.guide.wiki'))}</a>
-              </div>
+              <p class="small muted" style="margin-top:8px">${esc(t('leg.left.hint'))}</p>
             </div>
           </div>
 
           <div data-pane="guide" ${tab === 'guide' ? '' : 'hidden'}>
+            ${d.reqs.length ? `<div class="card"><h2>1 · ${esc(t('leg.guide.reqs'))}</h2><ul class="leg-bits">${reqRows}</ul></div>` : ''}
             <div class="card">
-              <div class="row"><h2 style="margin:0;flex:1">1 · ${esc(t('leg.guide.ach'))}</h2>
-                ${coll.list.length && !coll.withKey ? `<span class="small muted">${esc(t('leg.kpi.collKey'))}</span>` : ''}</div>
-              ${coll.list.length ? `<div class="stack" style="gap:6px;margin-top:8px">${coll.list.map(achRow).join('')}</div>` : `<p class="small muted">${esc(t('leg.guide.noAch'))}</p>`}
+              <div class="row"><h2 style="margin:0;flex:1">${d.reqs.length ? 2 : 1} · ${esc(t('leg.guide.ach'))}</h2>
+                ${collIds.length && !hasProg ? `<span class="small muted">${esc(t('leg.kpi.collKey'))}</span>` : ''}</div>
+              ${collIds.length ? `<div class="stack" style="gap:6px;margin-top:8px">${collIds.map(achCard).join('')}</div>` : `<p class="small muted">${esc(t('leg.guide.noAch'))}</p>`}
             </div>
             <div class="card">
-              <h2>2 · ${esc(t('leg.guide.craft'))}</h2>
+              <div class="row"><h2 style="margin:0;flex:1">${d.reqs.length ? 3 : 2} · ${esc(t('leg.guide.craft'))} <span class="small muted">(${nDone}/${steps.length})</span></h2>
+                <label class="small"><input type="checkbox" id="ar-hide-done" ${hideDoneSteps ? 'checked' : ''}> ${esc(t('leg.step.hideDone'))}</label></div>
+              ${buyList.length ? `<p class="small">🛒 ${esc(t('leg.step.buyFirst', { n: buyList.length }))}</p>` : ''}
               <ol class="leg-steps">
-                ${buyList.length ? `<li>${esc(t('leg.step.buy', { n: buyList.length }))} <span class="small muted">(${esc(t('leg.tab.craft'))})</span></li>` : ''}
-                ${[...curr.map(([id, n]) => { const c = currencyMap.get(id); return `${fmtNumber(n)} × ${c?.name || `#${id}`}`; }), ...untr.map((u) => `${fmtNumber(u.n)} × ${u.item?.name || `#${u.id}`}`)].length
-                  ? `<li>${esc(t('leg.step.gather'))} ${esc([...curr.map(([id, n]) => { const c = currencyMap.get(id); return `${fmtNumber(n)} × ${c?.name || `#${id}`}`; }), ...untr.map((u) => `${fmtNumber(u.n)} × ${u.item?.name || `#${u.id}`}`)].join(', '))}</li>` : ''}
-                ${sum.obtain.map((o) => `<li>🎯 ${esc(o.label ? tr(o.label) : `#${o.id}`)}${o.source ? ` — ${esc(tr(o.source))}` : ''}</li>`).join('')}
-                ${steps.map((s) => `<li>${esc(s.forge ? t('leg.step.forge') : t('leg.step.craft'))} ${s.item ? itemLabel(s.item, s.count) : `${fmtNumber(s.count)} × 🔮 ${esc(tr(FORGE[s.n.key]?.name || { fr: s.n.key, en: s.n.key }))}`}</li>`).join('')}
-                ${!steps.length && !buyList.length ? `<li class="done">✔ ${esc(t('leg.left.nothing'))}</li>` : ''}
+                ${steps.map((s) => { const ok = done.has(s.key); return `<li class="leg-step ${ok ? 'done' : ''}" ${ok && hideDoneSteps ? 'hidden' : ''}><label><input type="checkbox" data-step="${esc(s.key)}" ${ok ? 'checked' : ''}><div>${stepHtml(d, s)}</div></label></li>`; }).join('')}
+                ${!steps.length ? `<li class="done">✔ ${esc(t('leg.left.nothing'))}</li>` : ''}
               </ol>
               <p class="small muted">${esc(t('leg.guide.craftNote'))}</p>
             </div>
           </div>
 
-          <div data-pane="craft" ${tab === 'craft' ? '' : 'hidden'}>
-            ${(untr.length || curr.length || sum.obtain.length) ? `
-            <div class="card">
-              <h2>${esc(t('armory.nonTradable'))}</h2>
-              <table class="data"><tbody>
-                ${curr.map(([id, n]) => { const c = currencyMap.get(id); return `<tr><td>${c?.icon ? `<img class="icon" src="${esc(c.icon)}" alt="">` : ''} ${esc(c?.name || `#${id}`)}</td><td class="num">${fmtNumber(n)}</td></tr>`; }).join('')}
-                ${untr.map((u) => `<tr><td>${itemLabel(u.item || { name: `#${u.id}` })}</td><td class="num">${fmtNumber(u.n)}</td></tr>`).join('')}
-                ${sum.obtain.map((o) => `<tr><td>🎯 ${esc(o.label ? tr(o.label) : `#${o.id}`)} ${o.source ? `<span class="small muted">(${esc(tr(o.source))})</span>` : ''}</td><td class="num">${fmtNumber(o.rem)}</td></tr>`).join('')}
-              </tbody></table>
-            </div>` : ''}
+          <div data-pane="shop" ${tab === 'shop' ? '' : 'hidden'}>
             <div class="card">
               <div class="row"><h2 style="margin:0;flex:1">${esc(t('armory.shopping'))}</h2><button class="btn" id="ar-copy">📋 ${esc(t('armory.copyList'))}</button></div>
               ${buyList.length ? `<table class="data"><thead><tr><th>${esc(t('armory.col.item'))}</th><th class="num">${esc(t('armory.col.qty'))}</th><th class="num">${esc(t('armory.col.unit'))}</th><th class="num">${esc(t('armory.col.cost'))}</th><th></th></tr></thead><tbody>
                 ${buyList.map((b) => `<tr><td>${itemLabel(b.item || { name: `#${b.id}` })}</td><td class="num">${fmtNumber(b.n)}</td><td class="num">${coins(b.unit)}</td><td class="num">${coins(b.unit * b.n)}</td><td><button class="btn small" data-chart="${b.id}" title="${esc(t('leg.tab.chart'))}">📈</button></td></tr>`).join('')}
               </tbody></table>` : `<div class="small muted">${esc(t('armory.nothingToBuy'))}</div>`}
             </div>
+            ${(untr.length || curr.length || sum.coinsFromRecipes) ? `
+            <div class="card">
+              <h2>${esc(t('armory.nonTradable'))}</h2>
+              <table class="data"><tbody>
+                ${sum.coinsFromRecipes ? `<tr><td>${esc(t('leg.left.coins'))}</td><td class="num">${coins(sum.coinsFromRecipes)}</td></tr>` : ''}
+                ${curr.map(([id, n]) => { const c = currencyMap.get(id); return `<tr><td>${c?.icon ? `<img class="icon" src="${esc(c.icon)}" alt="">` : ''} ${esc(c?.name || `#${id}`)}</td><td class="num">${fmtNumber(n)}</td></tr>`; }).join('')}
+                ${untr.map((u) => `<tr><td>${itemLabel(u.item || { name: `#${u.id}` })}${u.item?.description ? `<div class="small muted">${esc(u.item.description.replace(/<[^>]+>/g, '').slice(0, 160))}</div>` : ''}</td><td class="num">${fmtNumber(u.n)}</td></tr>`).join('')}
+              </tbody></table>
+            </div>` : ''}
+          </div>
+
+          <div data-pane="tree" ${tab === 'tree' ? '' : 'hidden'}>
             <div class="card">
               <h2>${esc(t('armory.tree'))}</h2>
-              <div class="small muted" style="margin-bottom:8px">${esc(t('armory.treeHint'))}</div>
+              <div class="small muted" style="margin-bottom:8px">${esc(t('leg.treeHint'))}</div>
               <div class="tree">${renderNode(tree)}</div>
             </div>
           </div>
@@ -418,7 +476,7 @@ export async function mount(root) {
               <p class="small muted">${esc(t('leg.chart.note'))}</p>
             </div>
           </div>
-          <div class="small">${syncNote('/v2/commerce/prices')}</div>
+          <div class="small muted">${d.bundled ? esc(t('leg.source', { at: bundleInfo()?.at || '' })) : ''} ${syncNote('/v2/commerce/prices')}</div>
         </div>`;
 
       const q = (s) => detail.querySelector(s);
@@ -427,7 +485,7 @@ export async function mount(root) {
         const el = q('#ar-chart'); if (!el) return;
         el.innerHTML = loading();
         try {
-          const h = await TP.history(chartId, 30);
+          const h = [...await TP.history(chartId, 30)];
           if (!el.isConnected) return;
           const live = d.priceMap.get(chartId);
           if (live) h.push({ date: new Date().toISOString(), sell: live.sells?.unit_price || null, buy: live.buys?.unit_price || null, sold: null });
@@ -443,10 +501,12 @@ export async function mount(root) {
       q('#ar-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
       q('#ar-chart-item')?.addEventListener('change', (e) => { chartId = Number(e.target.value); drawChart(); });
       detail.querySelectorAll('[data-chart]').forEach((b) => b.addEventListener('click', () => { chartId = Number(b.dataset.chart); setTab('chart'); const s = q('#ar-chart-item'); if (s) s.value = String(chartId); }));
+      detail.querySelectorAll('[data-step]').forEach((c) => c.addEventListener('change', () => { setStep(entry.id, c.dataset.step, c.checked); renderDetail(d); }));
+      q('#ar-hide-done')?.addEventListener('change', (e) => { hideDoneSteps = e.target.checked; state.set('legHideDone', hideDoneSteps); renderDetail(d); });
       q('#ar-mode').addEventListener('change', (e) => { state.set('priceMode', e.target.value); showDetail(entry); });
       q('#ar-inv').addEventListener('change', (e) => { state.set('useInventory', e.target.checked); showDetail(entry); });
-      q('#ar-refresh').addEventListener('click', () => { inventoryCache = null; showDetail(entry, { forcePrices: true }); });
-      q('#ar-goal').addEventListener('click', () => { toggleGoal(entry.id); root.querySelector('#lg-goal-n').textContent = goals().length || ''; renderList(); renderDetail(d, coll); });
+      q('#ar-refresh').addEventListener('click', () => { inventoryCache = null; unlockCache = null; showDetail(entry, { forcePrices: true }); });
+      q('#ar-goal').addEventListener('click', () => { toggleGoal(entry.id); root.querySelector('#lg-goal-n').textContent = goals().length || ''; renderList(); renderDetail(d); });
       q('#ar-copy')?.addEventListener('click', () => {
         const lines = buyList.map((b) => `${b.n} × ${b.item?.name || `#${b.id}`}`);
         copyWithToast(lines.join('\n') || '-', `${lines.length} ${t('armory.lines')}`);
@@ -469,11 +529,7 @@ export async function mount(root) {
       const inv = await getInventory();
       const stock = inv ? new Map(inv.stock) : null; // stock partagé : un objet possédé n'est compté qu'une fois
       const rows = [];
-      for (const id of ids) {
-        const entry = byId.get(id);
-        const [d, coll] = await Promise.all([analyze(entry, { stock }), loadCollections(entry).catch(() => ({ list: [], withKey: false }))]);
-        rows.push({ entry, d, coll });
-      }
+      for (const id of ids) rows.push({ entry: byId.get(id), d: await analyze(byId.get(id), { stock }) });
       if (view !== 'dash' || !body.isConnected) return;
       const merged = new Map();
       let totalLeft = 0, totalFull = 0;
@@ -482,7 +538,11 @@ export async function mount(root) {
         d.sum.buy.forEach((n, id) => { const m = merged.get(id) || { n: 0, item: d.items.get(id), unit: d.price(id) }; m.n += n; merged.set(id, m); });
       });
       const mergedList = [...merged.entries()].map(([id, m]) => ({ id, ...m })).sort((a, b) => b.unit * b.n - a.unit * a.n);
-      const achLeft = rows.reduce((s, r) => s + r.coll.list.filter((a) => !a.done).length, 0);
+      const collLeftOf = (d) => {
+        const ids2 = new Set(d.related); const w = (n) => { if (n.kind === 'achievement') ids2.add(n.id); n.children.forEach(w); }; w(d.full);
+        return [...ids2].filter((id) => d.achDefs.has(id) && !d.ach.get(id)?.done);
+      };
+      const achLeft = rows.reduce((s, r) => s + collLeftOf(r.d).length, 0);
       body.innerHTML = `
         <div class="stack">
           <p class="muted" style="margin:0">${esc(t('leg.dash.intro'))}</p>
@@ -494,10 +554,11 @@ export async function mount(root) {
           </div>
           ${!inv ? `<div class="notice small">${esc(t('armory.noKeyNote'))}</div>` : ''}
           <div class="leg-dash">
-            ${rows.map(({ entry, d, coll }) => {
-              const left = coll.list.filter((a) => !a.done);
+            ${rows.map(({ entry, d }) => {
+              const left = collLeftOf(d);
               const pct = d.craftFull ? Math.max(0, Math.min(100, (1 - d.remaining / d.craftFull) * 100)) : 0;
-              const untr = [...d.sum.untradable.entries()];
+              const done = stepsDone(entry.id);
+              const nextSteps = d.steps.filter((s) => !done.has(s.key)).slice(0, 3);
               const curr = [...d.sum.currencies.entries()];
               return `<div class="card leg-goal-card">
                 <div class="row"><img class="icon lg" src="${esc(entry.item.icon)}" alt=""><div style="flex:1"><b class="r-${entry.item.rarity}">${esc(entry.item.name)}</b>
@@ -506,11 +567,10 @@ export async function mount(root) {
                 <div class="row small" style="justify-content:space-between;margin-top:8px"><span>${esc(inv ? t('armory.kpi.remaining') : t('leg.kpi.craft'))}</span><b>${coins(inv ? d.remaining : d.craftFull)}</b></div>
                 ${inv ? `<div class="progress" style="margin:4px 0 8px"><div style="width:${pct}%"></div></div>` : ''}
                 <ul class="leg-left small">
-                  ${coll.list.length ? (coll.withKey ? (left.length ? `<li><b>${esc(t('leg.left.ach', { n: left.length }))}</b> : ${left.slice(0, 4).map((a) => `${esc(a.name)} <span class="muted">(${a.current}/${a.max})</span>`).join(' · ')}${left.length > 4 ? ' …' : ''}</li>` : `<li class="done">✔ ${esc(t('leg.left.achDone'))}</li>`) : `<li>${esc(t('leg.left.achCount', { n: coll.list.length }))}</li>`) : ''}
+                  ${has('progression') ? (left.length ? `<li><b>${esc(t('leg.left.ach', { n: left.length }))}</b> : ${left.slice(0, 3).map((id) => esc(d.achDefs.get(id).name)).join(' · ')}${left.length > 3 ? ' …' : ''}</li>` : '') : ''}
                   ${d.sum.buy.size ? `<li>${esc(t('leg.left.buy', { n: d.sum.buy.size }))}</li>` : ''}
                   ${curr.map(([id, n]) => { const c = d.currencyMap.get(id); return `<li>${fmtNumber(n)} × ${esc(c?.name || `#${id}`)}</li>`; }).join('')}
-                  ${untr.slice(0, 5).map(([id, n]) => `<li>${itemLabel(d.items.get(id) || { name: `#${id}` }, n)}</li>`).join('')}
-                  ${d.sum.obtain.map((o) => `<li>🎯 ${esc(o.label ? tr(o.label) : `#${o.id}`)}</li>`).join('')}
+                  ${nextSteps.length ? `<li><b>${esc(t('leg.dash.next'))}</b><ol>${nextSteps.map((s) => `<li>${ICON[s.recipe?.source] || '🔨'} ${esc(plainName(d, s.node))}</li>`).join('')}</ol></li>` : ''}
                 </ul>
               </div>`;
             }).join('')}

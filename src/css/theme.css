@@ -1078,3 +1078,12 @@ body[data-game="gw3"] { --nw-accent: rgba(196, 38, 94, .9); --nw-thumb: linear-g
 #lg-view .badge:empty { display: none; }
 .mnt-hero.noart { grid-template-columns: 1fr; }
 .mnt-art img.fallback { width: 88px; height: 88px; border-radius: 16px; }
+.leg-steps { gap: 4px; }
+.leg-step > label { display: flex; gap: 10px; align-items: flex-start; padding: 6px 8px; border-radius: var(--radius-sm); cursor: pointer; }
+.leg-step > label:hover { background: var(--card-2); }
+.leg-step > label > input { margin-top: 3px; flex: none; }
+.leg-step.done .leg-step-head { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent); }
+.leg-step-ingr { margin-top: 2px; color: var(--text-2); }
+.leg-bits.wide { grid-template-columns: 1fr; }
+.leg-how { color: var(--text-2); }
+.leg-how a, .leg-step-head a { color: var(--gold); }
