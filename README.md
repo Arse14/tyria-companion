@@ -19,15 +19,15 @@ Fini les dizaines d'onglets ouverts sur le Wiki, GW2Efficiency ou Le Bus Magique
 🏛️ Section Guild Wars 1 (Héritage, Farming & Trading)
 Parce que les fondations de la Tyrie sont éternelles, l'application propose un module complet dédié aux joueurs encore actifs sur l'opus original :
 
-Bibliothèque de Builds : Centralisation des méta-builds (focus Derviche), incluant les template codes copiables et les cycles de compétences.
+* Bibliothèque de Builds : Centralisation des méta-builds (focus Derviche), incluant les template codes copiables et les cycles de compétences.
 
-Compositions de Héros : Guides pour équiper et paramétrer vos Héros (synergies) afin de farmer le contenu End-game en solo.
+* Compositions de Héros : Guides pour équiper et paramétrer vos Héros (synergies) afin de farmer le contenu End-game en solo.
 
-Craft Interactif : Simulateur pour la création d'armures de prestige et d'armes rares (liste de matériaux et coûts).
+* Craft Interactif : Simulateur pour la création d'armures de prestige et d'armes rares (liste de matériaux et coûts).
 
-Kamadan Trade : Suivi en direct du chat d'échange de Kamadan pour surveiller l'économie (WTS/WTB).
+* Kamadan Trade : Suivi en direct du chat d'échange de Kamadan pour surveiller l'économie (WTS/WTB).
 
-Suivi des Titres & Panthéon : Outil de suivi pour votre complétion globale (Survivant, Cartographe...) et vos points au Panthéon.
+* Suivi des Titres & Panthéon : Outil de suivi pour votre complétion globale (Survivant, Cartographe...) et vos points au Panthéon.
 
 ## ✨ Fonctionnalités Principales (Guild Wars 2)
 
