@@ -14,7 +14,16 @@ import { STATS, statByKey, ARMOR_SLOTS, WEIGHTS, WEAPONS } from '../data/ascende
 import { loadGuide } from '../gw2crafts.js';
 import { discover, expand, summarize, COIN_CURRENCY } from '../craft.js';
 
-const TABS = ['mine', 'wiki', 'guides', 'assistant'];
+const TABS = ['mine', 'guides', 'assistant'];
+// Icônes officielles des établis (API /v2/files map_crafting_*, © ArenaNet)
+const R = 'https://render.guildwars2.com/file/';
+const STATION = {
+  Armorsmith: '2952B92FA93C03A5281F94D223A4CE4C7E0B0906/102461.png', Leatherworker: '192D1D0D73BA7899F1745F32BAC1634C1B4671BF/102464.png',
+  Tailor: '0EB64958BE48AB9605DD56807713215095B8BEED/102459.png', Weaponsmith: 'AEEF1CF774EE0D5917D5E1CF3AAC269FEE5EC03A/102460.png',
+  Huntsman: '0C91017241F016EF35A2BCCE183CA9F7374023FC/102462.png', Artificer: '0D75999D6DEA1FDFF9DB43BBC2054B62764EB9A0/102463.png',
+  Jeweler: 'F97F4D212B1294052A196734C71BCE42E199735B/102458.png', Chef: '424E410B90DE300CEB4A1DE2AB954A287C7A5419/102465.png',
+  Scribe: 'F95DFA3FBDCC9E9F317551A903E5A2A6DF1CC7E3/1293677.png',
+};
 
 export async function mount(root) {
   const lang = () => (getLang() === 'en' ? 'en' : 'fr');
@@ -24,58 +33,170 @@ export async function mount(root) {
   const statName = (s) => (lang() === 'fr' ? cap(s.fr) : s.en);
   let tab = state.get('craftTab') || 'mine';
   if (!TABS.includes(tab)) tab = 'mine';
+  const station = (id, cls = '') => `<span class="crh-hex ${cls}"><img src="${R}${STATION[id]}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${DISCIPLINES.find((d) => d.id === id)?.icon || ''}'}))"></span>`;
 
   root.innerHTML = `
-    <div class="chips" id="cr-tabs" style="margin-bottom:12px">${TABS.map((k) => `<button class="chip" data-tab="${k}">${esc(t(`cr.tab.${k}`))}</button>`).join('')}</div>
+    <div class="segc cr-tabs" id="cr-tabs">${TABS.map((k) => `<button type="button" data-tab="${k}">${esc(t(`cr.tab.${k}`))}</button>`).join('')}</div>
     <div id="cr-body"></div>`;
   const $ = (s) => root.querySelector(s);
   const body = () => $('#cr-body');
 
-  // ---------------------------------------------------------------- ART-01 récapitulatif du compte
+  // ---------------------------------------------------------------- ART-01 / ART-02 établi par métier
+  let sel = state.get('craftDisc') || null;
+  let inventory = null;
+  let hubRun = 0;
   async function renderMine() {
-    const gate = keyGate(['characters']);
-    if (gate) { body().innerHTML = gate; return; }
+    const run = ++hubRun;
     body().innerHTML = loading();
-    try {
-      const chars = (await characters()).sort((a, b) => b.age - a.age);
-      const best = new Map();
-      chars.forEach((c) => (c.crafting || []).forEach((cr) => {
-        const b = best.get(cr.discipline);
-        if (!b || cr.rating > b.rating) best.set(cr.discipline, { rating: cr.rating, who: c.name });
-      }));
-      body().innerHTML = `
-        <div class="card"><h2>${esc(t('cr.accountBest'))}</h2>
-          <div class="cr-best">${DISCIPLINES.map((d) => { const b = best.get(d.id); const pct = b ? (b.rating / d.max) * 100 : 0; return `
-            <div class="cr-disc ${b ? '' : 'none'}"><span class="cr-ico">${d.icon}</span>
-              <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><b>${esc(discName(d.id))}</b><span class="small">${b ? `${b.rating} / ${d.max}` : '—'}</span></div>
-                <div class="progress"><div style="width:${pct}%"></div></div>
-                <div class="small muted">${b ? esc(b.who) : esc(t('cr.noOne'))}</div></div></div>`; }).join('')}</div></div>
-        <div class="card" style="margin-top:12px"><h2>${esc(t('cr.byChar'))}</h2>
-          <table class="data"><thead><tr><th>${esc(t('account.char.name'))}</th><th>${esc(t('account.char.profession'))}</th><th>${esc(t('cr.active'))}</th><th>${esc(t('cr.inactive'))}</th></tr></thead><tbody>
-          ${chars.map((c) => { const cr = c.crafting || []; const fmt = (x) => `<span class="cr-pill">${esc(discName(x.discipline))} <b>${x.rating}</b></span>`; return `<tr><td><b>${esc(c.name)}</b></td><td class="small">${esc(t(`prof.${c.profession}`, {}, c.profession))} ${c.level}</td>
-            <td>${cr.filter((x) => x.active).map(fmt).join(' ') || '<span class="muted">—</span>'}</td><td class="small muted">${cr.filter((x) => !x.active).map(fmt).join(' ') || '—'}</td></tr>`; }).join('')}
-          </tbody></table></div>`;
-    } catch (e) { body().innerHTML = errorBox(e); }
+    let chars = [];
+    if (session.status !== 'none' && has('characters')) { try { chars = (await characters()).sort((x, y) => y.age - x.age); } catch { chars = []; } }
+    if (run !== hubRun) return;
+    const best = new Map(); const who = new Map();
+    chars.forEach((c) => (c.crafting || []).forEach((cr) => {
+      const b = best.get(cr.discipline);
+      if (!b || cr.rating > b.rating) best.set(cr.discipline, { rating: cr.rating, who: c.name });
+      if (!who.has(cr.discipline)) who.set(cr.discipline, []);
+      who.get(cr.discipline).push({ name: c.name, rating: cr.rating, active: cr.active });
+    }));
+    who.forEach((l) => l.sort((x, y) => y.rating - x.rating));
+    if (!DISCIPLINES.some((d) => d.id === sel)) sel = (DISCIPLINES.find((d) => { const b = best.get(d.id); return b && b.rating < d.max; }) || DISCIPLINES[0]).id;
+    const keyed = chars.length > 0;
+    body().innerHTML = `
+      <div class="crh">
+        <nav class="crh-rail" aria-label="${esc(t('cr.disciplines'))}">
+          <div class="crh-rail-h">${esc(t(keyed ? 'cr.accountBest' : 'cr.disciplines'))}</div>
+          ${DISCIPLINES.map((d) => {
+            const b = best.get(d.id); const lv = b?.rating || 0; const full = lv >= d.max;
+            return `<button type="button" class="crh-disc ${d.id === sel ? 'on' : ''} ${keyed && !b ? 'none' : ''}" data-disc="${d.id}" aria-pressed="${d.id === sel}">
+              ${station(d.id, d.id === sel ? 'on' : '')}
+              <span class="crh-dt"><span class="crh-dl"><b>${esc(discName(d.id))}</b>${keyed ? `<span class="${full ? 'ok' : ''}">${lv} / ${d.max}</span>` : ''}</span>
+                ${keyed ? `<span class="crh-bar ${full ? 'full' : ''}"><span style="width:${(lv / d.max) * 100}%"></span></span><span class="crh-who">${b ? esc(b.who) : esc(t('cr.noOne'))}</span>` : ''}</span>
+            </button>`;
+          }).join('')}
+          <details class="crh-rules"><summary>${esc(t('cr.rules'))}</summary><ul>${RULES.map((r) => `<li>${esc(L(r))}</li>`).join('')}</ul></details>
+        </nav>
+        <div class="crh-main" id="crh-main"></div>
+      </div>
+      ${!keyed ? `<p class="small muted" style="margin-top:10px">${esc(t('cr.noKeyHub'))}</p>` : ''}`;
+    body().querySelector('.crh-rail').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-disc]'); if (!b) return;
+      sel = b.dataset.disc; state.set('craftDisc', sel);
+      body().querySelectorAll('.crh-disc').forEach((x) => { const on = x.dataset.disc === sel; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.querySelector('.crh-hex').classList.toggle('on', on); });
+      renderDisc(best, who, keyed);
+    });
+    renderDisc(best, who, keyed);
   }
 
-  // ---------------------------------------------------------------- ART-02 encyclopédie des métiers
-  function renderWiki() {
-    body().innerHTML = `
-      <div class="card"><h2>${esc(t('cr.rules'))}</h2><ul class="cr-rules">${RULES.map((r) => `<li>${esc(L(r))}</li>`).join('')}</ul></div>
-      <div class="cr-wiki">${DISCIPLINES.map((d) => `
-        <article class="card cr-card"><div class="row" style="gap:10px"><span class="cr-ico lg">${d.icon}</span>
-          <div style="flex:1"><h3 style="margin:0">${esc(discName(d.id))}</h3><div class="small muted">${esc(t('cr.maxLevel', { n: d.max }))}</div></div></div>
-          <p><b>${esc(t('cr.makes'))}</b> ${esc(L(d.makes))}</p>
-          <p class="small">${esc(L(d.tip))}</p>
-          <div class="row" style="gap:6px;flex-wrap:wrap">
-            <button class="btn" data-guide="${d.id}">${esc(t('cr.openGuide'))}</button>
-            <a class="btn" href="https://wiki-fr.guildwars2.com/wiki/${d.wiki}" target="_blank" rel="noopener">${esc(t('cr.wiki'))}</a>
-          </div></article>`).join('')}</div>`;
+  // Guide conseillé selon le niveau atteint
+  function hubSlug(d, lv) {
+    const pref = (state.get('craftHubVar') || {})[d.id];
+    if (d.id === 'Chef') return { slug: pref || (lv >= 400 ? 'cooking_450' : 'cooking_karma_light'), variants: COOKING_GUIDES.map((c) => ({ id: c.slug, name: c.name, slug: c.slug })) };
+    const variants = GUIDE_VARIANTS.filter((v) => guideSlug(d.id, v.id)).map((v) => ({ id: v.id, name: v.name, slug: guideSlug(d.id, v.id) }));
+    const def = lv >= 400 && variants.some((v) => v.id === '400') ? '400' : 'normal';
+    const id = variants.some((v) => v.id === pref) ? pref : def;
+    return { slug: guideSlug(d.id, id), variant: id, variants };
+  }
+
+  function renderDisc(best, who, keyed) {
+    const run = ++hubRun;
+    const d = DISCIPLINES.find((x) => x.id === sel);
+    const main = body().querySelector('#crh-main'); if (!main) return;
+    const lv = best.get(d.id)?.rating || 0; const full = keyed && lv >= d.max;
+    const people = who.get(d.id) || [];
+    const hs = hubSlug(d, lv);
+    main.innerHTML = `
+      <section class="crh-banner">
+        ${station(d.id, 'on lg')}
+        <div class="crh-bt">
+          <h2>${esc(discName(d.id))}</h2>
+          <span>${keyed ? `${esc(t('cr.level'))} <b>${lv}</b> / ${d.max}` : esc(t('cr.maxLevel', { n: d.max }))}${people.length ? ` · ${people.map((p) => `${esc(p.name)} ${p.rating} <span class="${p.active ? 'ok' : 'muted'}">(${esc(t(p.active ? 'cr.activeShort' : 'cr.inactiveShort'))})</span>`).join(' · ')}` : ''}</span>
+          ${keyed ? `<span class="crh-bar lg ${full ? 'full' : ''}"><span style="width:${(lv / d.max) * 100}%"></span></span>` : ''}
+        </div>
+      </section>
+      <div class="crh-grid">
+        <section class="crh-card" id="crh-next">
+          <div class="crh-ch"><h3>${esc(t('cr.hub.continue'))}</h3>
+            ${full ? '' : hs.variants.length > 1 ? (d.id === 'Chef'
+              ? `<select class="input small" id="crh-var">${hs.variants.map((v) => `<option value="${v.id}" ${v.slug === hs.slug ? 'selected' : ''}>${esc(L(v.name))}</option>`).join('')}</select>`
+              : `<div class="segc" id="crh-var">${hs.variants.map((v) => `<button type="button" class="${v.id === hs.variant ? 'on' : ''}" data-v="${v.id}">${esc(L(v.name).replace(/\s*\(.*\)$/, ''))}</button>`).join('')}</div>`) : ''}</div>
+          <div class="crh-body">${full ? `<div class="crh-full">✔ ${esc(t('cr.hub.maxed'))}</div>` : loading(t('cr.loadingGuide'))}</div>
+        </section>
+        <section class="crh-card" id="crh-shop">
+          <div class="crh-ch"><h3>${esc(t('cr.hub.shop'))}</h3><span class="small muted">${esc(t(has('inventories') ? 'cr.hub.invDeducted' : 'cr.noInv'))}</span></div>
+          <div class="crh-body">${full ? `<div class="small muted">${esc(t('armory.nothingToBuy'))}</div>` : loading()}</div>
+        </section>
+        <section class="crh-card wide">
+          <div class="crh-makes">
+            <div class="crh-mk">
+              <h3>${esc(t('cr.hub.makes'))}</h3>
+              <p>${esc(L(d.makes))}</p>
+              <p class="small muted">${esc(L(d.tip))}</p>
+            </div>
+            <div class="crh-mk-actions">
+              <a class="btn" href="https://wiki-fr.guildwars2.com/wiki/${d.wiki}" target="_blank" rel="noopener">${esc(t('cr.wiki'))}</a>
+              ${['Armorsmith', 'Leatherworker', 'Tailor', 'Weaponsmith', 'Huntsman', 'Artificer'].includes(d.id) ? `<button type="button" class="btn" id="crh-asc">${esc(t('cr.hub.ascended'))}</button>` : ''}
+            </div>
+          </div>
+        </section>
+      </div>`;
+    main.querySelector('#crh-asc')?.addEventListener('click', () => show('assistant'));
+    const setVar = (v) => { const all = { ...(state.get('craftHubVar') || {}) }; all[d.id] = v; state.set('craftHubVar', all); renderDisc(best, who, keyed); };
+    main.querySelector('#crh-var')?.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) setVar(b.dataset.v); });
+    main.querySelector('#crh-var')?.addEventListener('change', (e) => { if (e.target.value) setVar(e.target.value); });
+    if (full) return;
+    (async () => {
+      try {
+        const guide = await loadGuide(hs.slug, lang());
+        if (run !== hubRun || !main.isConnected) return;
+        if (has('inventories') && !inventory) { try { inventory = await loadInventory(); } catch { inventory = null; } }
+        if (run !== hubRun || !main.isConnected) return;
+        const done = new Set(state.get(`craftSteps:${hs.slug}`) || []);
+        const flat = []; guide.tiers.forEach((tier) => tier.levels.forEach((l) => l.steps.forEach((st) => flat.push({ ...st, level: l.level }))));
+        const nextIdx = flat.findIndex((_, k) => !done.has(k));
+        const pct = flat.length ? Math.round((done.size / flat.length) * 100) : 0;
+        const levels = [...new Set(flat.map((s) => s.level))];
+        const nx = flat[nextIdx];
+        const after = nx ? flat.slice(nextIdx + 1).filter((s) => s.level === nx.level).slice(0, 2) : [];
+        const lvTo = nx ? levels[levels.indexOf(nx.level) + 1] : null;
+        const goGuide = () => { g.disc = d.id; state.set('craftGuideDisc', g.disc); if (d.id === 'Chef') g.cook = hs.slug; else g.variant = hs.variant; show('guides'); };
+        main.querySelector('#crh-next .crh-body').innerHTML = `
+          ${nx ? `<div class="crh-step">
+            <span class="crh-sk">${esc(t('cr.hub.nextStep'))} · ${esc(t('cr.level'))} ${esc(String(nx.level))}${lvTo != null ? ` → ${esc(String(lvTo))}` : ''}</span>
+            <span class="crh-st r-${esc(nx.rarity)}">${esc(nx.text)}</span>
+            ${nx.ingredients.length ? `<span class="small muted">${esc(nx.ingredients.join(' + '))}</span>` : ''}
+            ${after.length ? `<span class="small muted">${esc(t('cr.hub.then'))} ${after.map((s) => esc(s.text)).join(' · ')}</span>` : ''}
+          </div>` : `<div class="crh-full">✔ ${esc(t('cr.hub.guideDone'))}</div>`}
+          <div class="crh-pl"><span class="muted">${esc(t('cr.hub.followed'))}</span><span><b>${pct} %</b> · ${esc(t('cr.hub.stepsOf', { n: done.size, total: flat.length }))}</span></div>
+          <span class="crh-bar lg"><span style="width:${pct}%"></span></span>
+          <div class="crh-actions"><button type="button" class="btn primary" id="crh-go">${esc(t(done.size ? 'cr.hub.resume' : 'cr.hub.start'))}</button><a class="btn" href="${esc(guide.url)}" target="_blank" rel="noopener">gw2crafts.net</a></div>`;
+        main.querySelector('#crh-go').addEventListener('click', goGuide);
+        // Liste de courses du guide, inventaire déduit
+        const stock = inventory?.stock || new Map();
+        const all = guide.shopping.flatMap((s) => s.items).map((i) => ({ ...i, rem: Math.max(0, i.need - (stock.get(i.id) || 0)) }));
+        const left = all.filter((i) => i.rem > 0).sort((x, y) => y.unit * y.rem - x.unit * x.rem);
+        const total = left.reduce((s, i) => s + i.unit * i.rem, 0);
+        const shown = left.slice(0, 6);
+        main.querySelector('#crh-shop .crh-body').innerHTML = `
+          <ul class="crh-mats">${shown.map((i) => `<li><span class="r-${esc(i.rarity)}">${esc(i.name)}</span><span class="muted">${fmtNumber(i.need - i.rem)} / ${fmtNumber(i.need)}</span><span>${i.unit ? coins(i.unit * i.rem) : '—'}</span></li>`).join('')
+            || `<li class="ok">✔ ${esc(t('armory.nothingToBuy'))}</li>`}</ul>
+          ${left.length > shown.length ? `<div class="small muted">${esc(t('cr.hub.more', { n: left.length - shown.length }))}</div>` : ''}
+          <div class="crh-total"><span>${esc(t(inventory ? 'cr.remainingCost' : 'cr.totalCost'))}</span><b>${coins(total)}</b></div>
+          <div class="crh-actions"><button type="button" class="btn" id="crh-copy">📋 ${esc(t('armory.copyList'))}</button><button type="button" class="btn" id="crh-all">${esc(t('cr.hub.fullList'))}</button></div>`;
+        main.querySelector('#crh-copy').addEventListener('click', () => {
+          const lines = left.map((i) => `${i.rem} × ${i.name}`);
+          copyWithToast(lines.join('\n') || '-', `${lines.length} ${t('armory.lines')}`);
+        });
+        main.querySelector('#crh-all').addEventListener('click', goGuide);
+      } catch (e) {
+        if (run !== hubRun || !main.isConnected) return;
+        main.querySelector('#crh-next .crh-body').innerHTML = `${errorBox(e)}<p class="small"><a href="https://gw2crafts.net/${lang() === 'fr' ? 'fr/' : ''}${esc(hs.slug)}.html" target="_blank" rel="noopener">${esc(t('cr.openSite'))}</a></p>`;
+        main.querySelector('#crh-shop .crh-body').innerHTML = '';
+      }
+    })();
   }
 
   // ---------------------------------------------------------------- ART-03 guides de montée
   const g = { disc: state.get('craftGuideDisc') || 'Armorsmith', variant: 'normal', cook: 'cooking_karma_light' };
-  let inventory = null;
   async function renderGuides() {
     const d = DISCIPLINES.find((x) => x.id === g.disc) || DISCIPLINES[0];
     const variants = d.id === 'Chef' ? [] : GUIDE_VARIANTS.filter((v) => guideSlug(d.id, v.id));
@@ -251,11 +372,12 @@ export async function mount(root) {
 
   function show(k) {
     tab = k; state.set('craftTab', k);
-    root.querySelectorAll('#cr-tabs .chip').forEach((c) => c.classList.toggle('on', c.dataset.tab === k));
-    ({ mine: renderMine, wiki: renderWiki, guides: renderGuides, assistant: renderAssistant })[k]();
+    hubRun++;
+    root.querySelectorAll('#cr-tabs [data-tab]').forEach((c) => c.classList.toggle('on', c.dataset.tab === k));
+    ({ mine: renderMine, guides: renderGuides, assistant: renderAssistant })[k]();
   }
   $('#cr-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) show(b.dataset.tab); });
   body().addEventListener('click', (e) => { const b = e.target.closest('[data-guide]'); if (b) { g.disc = b.dataset.guide; state.set('craftGuideDisc', g.disc); show('guides'); } });
   show(tab);
-  return () => { asstRun++; };
+  return () => { asstRun++; hubRun++; };
 }

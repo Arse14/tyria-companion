@@ -213,9 +213,9 @@ export async function mount(root) {
         <nav class="arv-rail" id="ar-cats" aria-label="${esc(t('armory.cats'))}"></nav>
         <div class="arv-main">
           <div class="arv-tools">
-            <div class="seg" id="ar-subs"></div>
-            <div class="seg" id="ar-src"></div>
-            <div class="seg" id="ar-weight"></div>
+            <div class="segc" id="ar-subs"></div>
+            <div class="segc" id="ar-src"></div>
+            <div class="segc" id="ar-weight"></div>
             <span class="arv-grow"></span>
             <input class="input arv-q" id="ar-q" type="search" placeholder="${esc(t('armory.search'))}" autocomplete="off" value="${esc(f.q)}">
           </div>
