@@ -157,6 +157,9 @@ const DICT = {
     'endgame.agony': "Résistance à l'agonie", 'endgame.target': 'Objectif', 'endgame.gap': 'Écart',
     'endgame.agonyNote': 'Calculée à partir des infusions de l’équipement porté (hors bonus de maîtrise).',
 
+    'sim.profRace': 'Profession / race', 'sim.level': 'niveau {n}', 'sim.levelH': 'Niveau', 'sim.env': 'Environnement', 'sim.code': 'Code du build', 'sim.anchored': 'Profession, race et équipement repris du personnage',
+    'sim.weapon1': 'Arme I', 'sim.weapon2': 'Arme II', 'sim.aquatic': 'Aquatique', 'sim.useSet': 'Utiliser ce jeu d’armes pour le calcul', 'sim.weapons': 'Armes', 'sim.armor': 'Armure', 'sim.trinkets': 'Accessoires',
+    'race.Human': 'Humain', 'race.Charr': 'Charr', 'race.Norn': 'Norn', 'race.Asura': 'Asura', 'race.Sylvari': 'Sylvari',
     'sim.heroTitle': 'Héros — {name}', 'sim.skillsTitle': 'Compétences', 'sim.pickSpec': 'Choisir une spécialisation', 'sim.pickElite': 'Choisir une spécialisation (élite possible)',
     'sim.emptyElite': 'Cliquez sur l’hexagone pour choisir une spécialisation ou une spécialisation d’élite.', 'sim.minor': 'Aptitude mineure (automatique)', 'sim.major': 'Aptitude majeure',
     'sim.tier.0': 'Adepte', 'sim.tier.1': 'Maître', 'sim.tier.2': 'Grand maître', 'sim.eliteSpec': 'Spécialisation d’élite', 'sim.coreSpec': 'Spécialisation de base',
@@ -505,6 +508,9 @@ const DICT = {
     'endgame.agony': 'Agony resistance', 'endgame.target': 'Target', 'endgame.gap': 'Gap',
     'endgame.agonyNote': 'Computed from infusions on equipped gear (mastery bonus excluded).',
 
+    'sim.profRace': 'Profession / race', 'sim.level': 'level {n}', 'sim.levelH': 'Level', 'sim.env': 'Environment', 'sim.code': 'Build code', 'sim.anchored': 'Profession, race and gear taken from the character',
+    'sim.weapon1': 'Weapon I', 'sim.weapon2': 'Weapon II', 'sim.aquatic': 'Aquatic', 'sim.useSet': 'Use this weapon set for the calculation', 'sim.weapons': 'Weapons', 'sim.armor': 'Armor', 'sim.trinkets': 'Trinkets',
+    'race.Human': 'Human', 'race.Charr': 'Charr', 'race.Norn': 'Norn', 'race.Asura': 'Asura', 'race.Sylvari': 'Sylvari',
     'sim.heroTitle': 'Hero — {name}', 'sim.skillsTitle': 'Skills', 'sim.pickSpec': 'Choose a specialization', 'sim.pickElite': 'Choose a specialization (elite allowed)',
     'sim.emptyElite': 'Click the hexagon to choose a specialization or an elite specialization.', 'sim.minor': 'Minor trait (automatic)', 'sim.major': 'Major trait',
     'sim.tier.0': 'Adept', 'sim.tier.1': 'Master', 'sim.tier.2': 'Grandmaster', 'sim.eliteSpec': 'Elite specialization', 'sim.coreSpec': 'Core specialization',

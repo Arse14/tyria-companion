@@ -75,42 +75,70 @@ export async function renderSimulator(el, c, ctx) {
 
     const calc = (lines) => SC.compute({ profession: prof, equipment: equipment(), weaponSet: S.set, traits: activeTraits(lines), data: gearData, mods, mode: S.mode });
 
+    const RACE_ICON = { Human: '🛡️', Charr: '🐾', Norn: '🐺', Asura: '⚙️', Sylvari: '🌿' };
+    let tab = ['skills', 'specs', 'gear'].includes(state.get('simTab')) ? state.get('simTab') : 'specs';
     el.innerHTML = `
-      <div class="card sim-bar">
-        <label class="small">${esc(t('sim.eqTab'))}<select class="input" id="sim-eq">${eqTabs.map((x) => `<option value="${x.tab}" ${x.tab === S.eq ? 'selected' : ''}>${esc(x.name || `${t('sim.tab')} ${x.tab}`)}${x.is_active ? ' ★' : ''}</option>`).join('')}</select></label>
-        <label class="small">${esc(t('sim.buildTab'))}<select class="input" id="sim-bt">${bTabs.map((x) => `<option value="${x.tab}" ${x.tab === S.bt ? 'selected' : ''}>${esc(x.build?.name || `${t('sim.tab')} ${x.tab}`)}${x.is_active ? ' ★' : ''}</option>`).join('')}</select></label>
-        <div class="chips" id="sim-set"></div>
-        <div class="chips" id="sim-mode"></div>
-        <span style="flex:1"></span>
-        <button class="btn" id="sim-copy">📋 ${esc(t('builds.copyCode'))}</button>
-        <button class="btn primary" id="sim-reset" title="${esc(t('sim.resetTip'))}">⟲ ${esc(t('sim.reset'))}</button>
-      </div>
-      <div class="sim-grid">
-        <aside class="card sim-attrs" id="sim-attrs"></aside>
-        <div class="stack">
-          <div class="card hero-panel" style="--pc:${PROF_COLOR[prof] || '#e5b45a'}">
-            <div class="hp-head">${profData.icon_big ? `<img src="${esc(profData.icon_big)}" alt="">` : ''}<h2>${esc(t('sim.heroTitle', { name: c.name }))}</h2><span class="badge" id="sim-dirty" hidden>${esc(t('sim.modified'))}</span></div>
-            <div class="hp-title">${esc(t('sim.skillsTitle'))}</div>
-            <div id="sim-skills" class="hp-skills"></div>
-            <div class="hp-title">${esc(t('sim.specs'))}</div>
-            <p class="small muted" style="margin:0 0 8px">${esc(t('sim.specsHelp'))}</p>
-            <div id="sim-specs" class="hp-lines"></div>
-          </div>
-          <div class="card" id="sim-applied"></div>
-          <div class="card" id="sim-gear"></div>
+      <div class="gs-editor" style="--pc:${PROF_COLOR[prof] || '#e5b45a'}">
+        <div class="gs-top">
+          <div class="gs-sec"><div class="gs-h">${esc(t('sim.profRace'))}</div>
+            <div class="gs-row"><span class="gs-slot prof" title="${esc(t(`prof.${prof}`, {}, prof))}">${profData.icon_big ? `<img src="${esc(profData.icon_big)}" alt="">` : ''}</span>
+            <span class="gs-slot race" title="${esc(t(`race.${c.race}`, {}, c.race || ''))}"><b>${RACE_ICON[c.race] || '?'}</b></span>
+            <span class="gs-who"><b>${esc(c.name)}</b><small>${esc(t(`prof.${prof}`, {}, prof))} · ${esc(t(`race.${c.race}`, {}, c.race || ''))} · ${esc(t('sim.level', { n: c.level || 80 }))}</small></span></div></div>
+          <div class="gs-sec gs-weap" data-set="A" id="gs-wA"></div>
+          <div class="gs-sec gs-weap" data-set="B" id="gs-wB"></div>
+          <div class="gs-sec" id="gs-wAq"></div>
+          <div class="gs-sec"><div class="gs-h">${esc(t('sim.env'))}</div><div class="gs-row" id="sim-mode"></div></div>
         </div>
+        <div class="gs-sub">
+          <label>${esc(t('sim.eqTab'))}<select class="input" id="sim-eq">${eqTabs.map((x) => `<option value="${x.tab}" ${x.tab === S.eq ? 'selected' : ''}>${esc(x.name || `${t('sim.tab')} ${x.tab}`)}${x.is_active ? ' ★' : ''}</option>`).join('')}</select></label>
+          <label>${esc(t('sim.buildTab'))}<select class="input" id="sim-bt">${bTabs.map((x) => `<option value="${x.tab}" ${x.tab === S.bt ? 'selected' : ''}>${esc(x.build?.name || `${t('sim.tab')} ${x.tab}`)}${x.is_active ? ' ★' : ''}</option>`).join('')}</select></label>
+          <span class="badge" id="sim-dirty" hidden>${esc(t('sim.modified'))}</span>
+          <span class="small muted">${esc(t('sim.anchored'))}</span>
+          <div class="gs-actions">
+            <button class="btn" id="sim-copy" title="${esc(t('builds.copyCode'))}">📋 ${esc(t('sim.code'))}</button>
+            <button class="btn primary" id="sim-reset" title="${esc(t('sim.resetTip'))}">⟲ ${esc(t('sim.reset'))}</button>
+          </div>
+        </div>
+        <div class="gs-body">
+          <nav class="gs-tabs" role="tablist">
+            ${[['skills', '⚔', t('sim.skillsTitle')], ['specs', '⬡', t('sim.specs')], ['gear', '⛨', t('builds.equipment')]].map(([k, ic, lb]) => `<button role="tab" data-tab="${k}" title="${esc(lb)}" aria-label="${esc(lb)}"><span>${ic}</span></button>`).join('')}
+          </nav>
+          <div class="gs-main" id="gs-main">
+            <section class="gs-pane" data-pane="skills"><div class="gs-pane-h">${esc(t('sim.skillsTitle'))}</div><div id="sim-skills" class="hp-skills gs-skillbar"></div></section>
+            <section class="gs-pane" data-pane="specs"><div class="gs-pane-h">${esc(t('sim.specs'))}<small>${esc(t('sim.specsHelp'))}</small></div><div id="sim-specs" class="hp-lines"></div></section>
+            <section class="gs-pane" data-pane="gear"><div class="gs-pane-h">${esc(t('builds.equipment'))}<small>${esc(t('sim.gearLocked'))}</small></div><div id="sim-gear" class="gs-gear"></div></section>
+          </div>
+          <aside class="gs-attrs" id="sim-attrs"></aside>
+        </div>
+        <div class="gs-sum" id="sim-applied"></div>
       </div>`;
     const $ = (s) => el.querySelector(s);
 
+    const itemIcon = (e, cls = '') => {
+      if (!e) return `<span class="gs-item empty ${cls}"></span>`;
+      const it = locItems?.get(e.id);
+      return `<span class="gs-item ${cls} rar-${esc(it?.rarity || '')}" data-tip="item:${e.slot}">${it?.icon ? `<img src="${esc(it.icon)}" alt="${esc(it.name)}">` : ''}</span>`;
+    };
     function chips() {
-      const eq = equipment();
-      const hasB = eq.some((e) => /^WeaponB/.test(e.slot));
-      $('#sim-set').innerHTML = hasB ? ['A', 'B'].map((k) => `<button class="chip ${S.set === k ? 'on' : ''}" data-set="${k}">${esc(t('sim.set', { k }))}</button>`).join('') : '';
-      $('#sim-mode').innerHTML = ['pve', 'wvw'].map((k) => `<button class="chip ${S.mode === k ? 'on' : ''}" data-mode="${k}">${esc(t(`sim.mode.${k}`))}</button>`).join('');
+      const by = new Map(equipment().map((e) => [e.slot, e]));
+      ['A', 'B'].forEach((k) => {
+        const box = $(`#gs-w${k}`);
+        const has = by.has(`Weapon${k}1`) || by.has(`Weapon${k}2`);
+        box.classList.toggle('on', S.set === k); box.classList.toggle('none', !has);
+        box.innerHTML = `<div class="gs-h">${esc(t(k === 'A' ? 'sim.weapon1' : 'sim.weapon2'))}</div>
+          <div class="gs-row">${itemIcon(by.get(`Weapon${k}1`), 'sm')}${itemIcon(by.get(`Weapon${k}2`), 'sm')}
+          ${has ? `<button class="gs-swap" data-set="${k}" title="${esc(t('sim.useSet'))}" aria-pressed="${S.set === k}">${S.set === k ? '●' : '⇄'}</button>` : ''}</div>`;
+      });
+      $('#gs-wAq').innerHTML = `<div class="gs-h">${esc(t('sim.aquatic'))}</div><div class="gs-row">${itemIcon(by.get('WeaponAquaticA'), 'sm')}${itemIcon(by.get('WeaponAquaticB'), 'sm')}</div>`;
+      $('#sim-mode').innerHTML = ['pve', 'wvw'].map((k) => `<button class="gs-env ${S.mode === k ? 'on' : ''}" data-mode="${k}" title="${esc(t(`sim.mode.${k}`))}">${k === 'pve' ? '🌳' : '🏰'}<small>${esc(t(`sim.mode.${k}`))}</small></button>`).join('');
+      el.querySelectorAll('.gs-tabs [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+      el.querySelectorAll('.gs-pane').forEach((p) => { p.hidden = p.dataset.pane !== tab; });
+      const bg = specs.get(S.sim[2]?.id)?.background || specs.get(S.sim.find((l) => l.id)?.id)?.background;
+      $('#gs-main').style.setProperty('--art', bg ? `url('${bg}')` : 'none');
     }
 
     // --- Panneau Héros : lignes de spécialisation façon jeu -----------------------------
-    const G = { w: 660, h: 140, hexX: 90, minX: [226, 386, 546], majX: [306, 466, 626], rows: [30, 70, 110], mid: 70 };
+    const G = { w: 596, h: 140, hexX: 82, minX: [204, 350, 496], majX: [277, 423, 569], rows: [30, 70, 110], mid: 70 };
     const tierName = (tier) => t(`sim.tier.${tier}`);
     const tipAttr = (kind, id, extra = '') => `data-tip="${kind}:${id}${extra}"`;
     function lineHtml(l, i) {
@@ -178,6 +206,16 @@ export async function renderSimulator(el, c, ctx) {
         const sp = specs.get(id); if (!sp) return '';
         return `<b class="gw-tip-name">${esc(sp.name)}</b><div class="gw-tip-sub">${esc(sp.elite ? t('sim.eliteSpec') : t('sim.coreSpec'))}</div>`;
       }
+      if (kind === 'item') {
+        const e = equipment().find((x) => x.slot === raw); const it = e && locItems.get(e.id); if (!it) return '';
+        const st = e.stats?.attributes ? Object.entries(e.stats.attributes).map(([k, v]) => `+${v} ${LBL({ CritDamage: 'Ferocity', ConditionDuration: 'Expertise', BoonDuration: 'Concentration', Healing: 'HealingPower' }[k] || k)}`) : [];
+        return `<b class="gw-tip-name rar-${esc(it.rarity)}">${esc(it.name)}</b><div class="gw-tip-sub">${esc(t(`slot.${raw}`, {}, raw))}${e.stats?.id ? ` · ${esc(stats.get(e.stats.id)?.name || '')}` : ''}</div>${st.length ? `<div class="gw-tip-fx">${st.map((x) => `<div>${esc(x)}</div>`).join('')}</div>` : ''}${(e.upgrades || []).concat(e.infusions || []).map((u) => `<div class="gw-tip-sub">◆ ${esc(locItems.get(u)?.name || '')}</div>`).join('')}`;
+      }
+      if (kind === 'up') {
+        const u = locItems.get(id); if (!u) return '';
+        const bon = u.details?.bonuses || []; const buff = u.details?.infix_upgrade?.buff?.description;
+        return `<b class="gw-tip-name rar-${esc(u.rarity)}">${esc(u.name)}</b>${bon.length ? `<div class="gw-tip-fx">${bon.map((x, i) => `<div>(${i + 1}) ${esc(strip(x))}</div>`).join('')}</div>` : ''}${buff ? `<p>${esc(strip(buff))}</p>` : ''}`;
+      }
       if (kind === 'skill') {
         const sk = skillsById.get(id); if (!sk) return '';
         const rc = (sk.facts || []).find((f) => f.type === 'Recharge');
@@ -209,18 +247,18 @@ export async function renderSimulator(el, c, ctx) {
       };
       const row = (a) => `<div class="sim-row"><span>${esc(LBL(a))}</span><b>${sim.attrs[a].toLocaleString()}</b>${d(sim.attrs[a], real.attrs[a])}</div>`;
       const drow = (k, v, rv, pct) => `<div class="sim-row"><span>${esc(LBL(k))}</span><b>${pct ? fmtPct(v) : Math.round(v).toLocaleString()}</b>${d(v, rv, pct)}</div>`;
+      const cell = (k, v, rv, pct) => `<div class="gs-attr" title="${esc(LBL(k))}"><span class="gs-attr-l">${esc(LBL(k))}</span><b>${pct ? fmtPct(v) : Math.round(v).toLocaleString()}</b>${d(v, rv, pct)}</div>`;
       $('#sim-attrs').innerHTML = `
-        <h3>${esc(t('sim.primary'))}</h3>${SC.PRIMARY.map(row).join('')}
-        <h3>${esc(t('sim.secondary'))}</h3>${SC.SECONDARY.map(row).join('')}
-        <h3>${esc(t('sim.derived'))}</h3>
-        ${drow('Armor', sim.derived.Armor, real.derived.Armor)}
-        ${drow('Health', sim.derived.Health, real.derived.Health)}
-        ${drow('CritChance', sim.derived.CritChance, real.derived.CritChance, true)}
+        <div class="gs-attrs-h"><span>${esc(t('sim.levelH'))}</span><b>${c.level || 80}</b></div>
+        <div class="gs-attrs-grid">
+          <div>${SC.ATTRS.map((a) => cell(a, sim.attrs[a], real.attrs[a])).join('')}</div>
+          <div>${cell('Armor', sim.derived.Armor, real.derived.Armor)}${cell('Health', sim.derived.Health, real.derived.Health)}
+            ${cell('CritChance', sim.derived.CritChance, real.derived.CritChance, true)}${cell('CritDamage', sim.derived.CritDamage, real.derived.CritDamage, true)}
+            ${cell('ConditionDuration', sim.derived.ConditionDuration, real.derived.ConditionDuration, true)}${cell('BoonDuration', sim.derived.BoonDuration, real.derived.BoonDuration, true)}</div>
+        </div>
         ${sim.derived.CritBonus ? `<div class="small muted sim-note">${esc(t('sim.critBonus', { n: sim.derived.CritBonus }))}</div>` : ''}
-        ${drow('CritDamage', sim.derived.CritDamage, real.derived.CritDamage, true)}
-        ${drow('ConditionDuration', sim.derived.ConditionDuration, real.derived.ConditionDuration, true)}
-        ${drow('BoonDuration', sim.derived.BoonDuration, real.derived.BoonDuration, true)}
-        <p class="small muted" style="margin:10px 0 0">${esc(t('sim.dbVersion', { v: new Date(mods.version).toLocaleDateString() }))} · ${esc(t(`sim.mode.${S.mode}`))} · ${sim.ms.toFixed(1)} ms</p>
+        <div class="gs-mini">${S.sim.map((l, i) => { const sp = specs.get(l.id); return `<button class="gs-mini-hex" data-goto="${i}" ${sp ? `data-tip="spec:${sp.id}"` : ''}>${sp ? `<img src="${esc(sp.icon)}" alt="${esc(sp.name)}">` : ''}</button>`; }).join('')}</div>
+        <p class="small muted" style="margin:8px 0 0">${esc(t('sim.dbVersion', { v: new Date(mods.version).toLocaleDateString() }))} · ${esc(t(`sim.mode.${S.mode}`))} · ${sim.ms.toFixed(1)} ms</p>
         <p class="small muted" style="margin:4px 0 0">${esc(t('sim.scope'))}</p>`;
       // Bonus d'aptitudes appliqués
       const before = sim.gearAttrs;
@@ -234,26 +272,23 @@ export async function renderSimulator(el, c, ctx) {
         else if (m.hp) txt = t('sim.eff.hp', { n: v(m.hp) });
         return `<li><b>${esc(tr?.name || `#${m.trait}`)}</b> — ${esc(txt)}</li>`;
       });
-      $('#sim-applied').innerHTML = `<h3 style="margin-top:0">${esc(t('sim.applied'))}</h3>${lines.length ? `<ul class="sim-applied">${lines.join('')}</ul>` : `<p class="small muted">${esc(t('sim.noneApplied'))}</p>`}
-        <p class="small muted" style="margin:6px 0 0">${esc(t('sim.gearTotal'))} ${SC.ATTRS.filter((a) => before[a]).map((a) => `${esc(LBL(a))} ${before[a]}`).join(' · ')}</p>`;
+      $('#sim-applied').innerHTML = `<span class="gs-sigma">Σ</span><div><b>${esc(t('sim.applied'))}</b>${lines.length ? `<ul class="sim-applied">${lines.join('')}</ul>` : `<p class="small muted">${esc(t('sim.noneApplied'))}</p>`}
+        <p class="small muted" style="margin:6px 0 0">${esc(t('sim.gearTotal'))} ${SC.ATTRS.filter((a) => before[a]).map((a) => `${esc(LBL(a))} ${before[a]}`).join(' · ')}</p></div>`;
       const dirty = JSON.stringify(S.sim) !== JSON.stringify(fromReal());
       $('#sim-dirty').hidden = !dirty;
     }
 
     function renderGear() {
-      const eq = equipment();
-      const by = new Map(eq.map((e) => [e.slot, e]));
-      $('#sim-gear').innerHTML = `<h2 style="margin-top:0">${esc(t('builds.equipment'))} <span class="small muted">${esc(t('sim.gearLocked'))}</span></h2>
-        <div class="stack">${SLOTS.filter((s) => by.has(s)).map((slot) => {
-          const e = by.get(slot); const it = locItems.get(e.id);
-          const inactive = /^Weapon/.test(slot) && !slot.startsWith(`Weapon${S.set}`);
-          const st = e.stats?.id ? stats.get(e.stats.id)?.name : '';
-          const ups = (e.upgrades || []).map((id) => locItems.get(id)?.name).filter(Boolean);
-          const infs = (e.infusions || []).map((id) => locItems.get(id)?.name).filter(Boolean);
-          return `<div class="slot ${inactive ? 'sim-off' : ''}"><span class="lbl">${esc(t(`slot.${slot}`, {}, slot))}</span>
-            <div style="flex:1;min-width:0"><div class="row" style="gap:6px">${itemLabel(it || { name: `#${e.id}` })}</div>
-            <div class="small muted">${[st, ...ups].filter(Boolean).map(esc).join(' · ')}${infs.length ? ` · 💠 ${infs.map(esc).join(', ')}` : ''}</div></div></div>`;
-        }).join('') || `<div class="muted">${esc(t('builds.noEquipment'))}</div>`}</div>`;
+      const by = new Map(equipment().map((e) => [e.slot, e]));
+      const upIcons = (e) => [...(e?.upgrades || []), ...(e?.infusions || [])].map((id) => { const u = locItems.get(id); return u ? `<span class="gs-up" data-tip="up:${id}"><img src="${esc(u.icon)}" alt="${esc(u.name)}"></span>` : ''; }).join('');
+      const row = (slot) => { const e = by.get(slot); return `<div class="gs-gslot ${/^Weapon[AB]/.test(slot) && !slot.startsWith(`Weapon${S.set}`) ? 'sim-off' : ''}">${itemIcon(e)}<div class="gs-gtxt"><small>${esc(t(`slot.${slot}`, {}, slot))}</small><span>${e ? esc(locItems.get(e.id)?.name || `#${e.id}`) : '—'}</span><em>${e?.stats?.id ? esc(stats.get(e.stats.id)?.name || '') : ''}</em></div><div class="gs-ups">${upIcons(e)}</div></div>`; };
+      $('#sim-gear').innerHTML = `
+        <div class="gs-gcol"><div class="gs-gh">${esc(t('sim.weapons'))}</div>
+          <div class="gs-gsub">${esc(t('sim.weapon1'))}</div>${row('WeaponA1')}${row('WeaponA2')}
+          <div class="gs-gsub">${esc(t('sim.weapon2'))}</div>${row('WeaponB1')}${row('WeaponB2')}
+          <div class="gs-gsub">${esc(t('sim.aquatic'))}</div>${row('WeaponAquaticA')}${row('WeaponAquaticB')}</div>
+        <div class="gs-gcol"><div class="gs-gh">${esc(t('sim.armor'))}</div>${['Helm', 'Shoulders', 'Coat', 'Gloves', 'Leggings', 'Boots', 'HelmAquatic'].map(row).join('')}</div>
+        <div class="gs-gcol"><div class="gs-gh">${esc(t('sim.trinkets'))}</div>${['Backpack', 'Accessory1', 'Accessory2', 'Amulet', 'Ring1', 'Ring2', 'Relic'].map(row).join('')}</div>`;
     }
 
     async function refresh({ gear = false } = {}) {
@@ -279,8 +314,10 @@ export async function renderSimulator(el, c, ctx) {
       S.sim[i].traits[Math.floor(pos / 3)] = id;
       refresh();
     });
-    $('#sim-set').addEventListener('click', (e) => { const b = e.target.closest('[data-set]'); if (b) { S.set = b.dataset.set; refresh({ gear: true }); renderSkills().catch(() => {}); } });
-    document.addEventListener('click', (e) => { if (!e.target.closest('.hp-picker, [data-pick]')) closePicker(); });
+    el.querySelector('.gs-top').addEventListener('click', (e) => { const b = e.target.closest('.gs-weap[data-set]:not(.none)'); if (b && S.set !== b.dataset.set) { S.set = b.dataset.set; refresh({ gear: true }); renderSkills().catch(() => {}); } });
+    el.querySelector('.gs-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; state.set('simTab', tab); chips(); } });
+    $('#sim-attrs').addEventListener('click', (e) => { const b = e.target.closest('[data-goto]'); if (b) { tab = 'specs'; state.set('simTab', tab); chips(); openPicker(+b.dataset.goto); } });
+    document.addEventListener('click', (e) => { if (!e.target.closest('.hp-picker, [data-pick], [data-goto]')) closePicker(); });
     $('#sim-mode').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b) { S.mode = b.dataset.mode; state.set('simMode', S.mode); refresh(); } });
     $('#sim-eq').addEventListener('change', async (e) => { S.eq = +e.target.value; $('#sim-gear').innerHTML = loading(); await refresh({ gear: true }); });
     $('#sim-bt').addEventListener('change', (e) => { S.bt = +e.target.value; S.sim = fromReal(); refresh(); });

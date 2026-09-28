@@ -1211,7 +1211,7 @@ body[data-game="gw3"] { --nw-accent: rgba(196, 38, 94, .9); --nw-thumb: linear-g
 .hp-major.on { box-shadow: 0 0 0 2px #fff, 0 0 12px 2px var(--pc); z-index: 1; }
 .hp-major.on img { filter: none; }
 .hp-name { position: absolute; left: 10px; bottom: 4px; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px #000; letter-spacing: .03em; }
-.hp-empty { position: absolute; left: 170px; top: 50%; transform: translateY(-50%); color: #cbbca3; font-size: 13px; }
+.hp-empty { position: absolute; left: 160px; top: 50%; transform: translateY(-50%); color: #cbbca3; font-size: 13px; }
 .hp-picker { position: absolute; z-index: 5; left: 150px; top: 6px; bottom: 6px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; align-content: start; overflow: auto;
   width: min(520px, calc(100% - 160px)); padding: 10px; border: 1px solid #5a4630; background: rgba(20,15,12,.97); box-shadow: 0 10px 30px rgba(0,0,0,.6); }
 .hp-pick { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 4px; border: 1px solid transparent; background: rgba(255,255,255,.04); color: #e9dcc4; cursor: pointer; text-align: left; font: inherit; font-size: 13px; }
@@ -1226,3 +1226,70 @@ body[data-game="gw3"] { --nw-accent: rgba(196, 38, 94, .9); --nw-thumb: linear-g
 .gw-tip-sub { font-size: 11px; color: #a89777; margin-top: 2px; }
 .gw-tip p { margin: 6px 0 0; line-height: 1.4; }
 .gw-tip-fx { margin-top: 6px; color: #7fd18a; font-size: 12px; }
+
+/* Éditeur de build façon GW2Skills */
+.gs-editor { border: 1px solid #5a4630; border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, #221a15, #16110e); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.gs-top { display: flex; align-items: stretch; background: linear-gradient(180deg, #3a2e25, #2a211b); border-bottom: 1px solid #000; overflow-x: auto; }
+.gs-sec { padding: 6px 12px 8px; border-right: 1px solid rgba(0,0,0,.6); box-shadow: inset -1px 0 0 rgba(233,220,196,.08); flex: none; }
+.gs-h { font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #cbbca3; text-align: center; margin-bottom: 6px; }
+.gs-row { display: flex; align-items: center; gap: 6px; }
+.gs-slot { width: 40px; height: 40px; border: 1px solid #000; box-shadow: 0 0 0 1px rgba(233,220,196,.2); background: rgba(0,0,0,.35); display: grid; place-items: center; }
+.gs-slot img { width: 34px; height: 34px; filter: drop-shadow(0 0 5px var(--pc)); }
+.gs-slot.race b { font-size: 20px; }
+.gs-who { display: flex; flex-direction: column; line-height: 1.2; }
+.gs-who b { color: #fff; } .gs-who small { color: #a89777; font-size: 11px; }
+.gs-weap { cursor: pointer; transition: background .15s; }
+.gs-weap.on { background: rgba(255,255,255,.06); box-shadow: inset 0 -3px 0 var(--pc); }
+.gs-weap.none { opacity: .45; cursor: default; }
+.gs-swap { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(233,220,196,.3); background: rgba(0,0,0,.3); color: #e9dcc4; cursor: pointer; font-size: 12px; }
+.gs-weap.on .gs-swap { color: var(--pc); border-color: var(--pc); }
+.gs-env { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 50px; padding: 4px 6px; border: 1px solid rgba(233,220,196,.2); background: rgba(0,0,0,.25); color: #e9dcc4; cursor: pointer; font-size: 18px; }
+.gs-env small { font-size: 10px; }
+.gs-env.on { background: #7a1f1f; border-color: #c24a3a; }
+.gs-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; flex: none; }
+.gs-sub { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 8px 12px; background: rgba(0,0,0,.25); border-bottom: 1px solid rgba(0,0,0,.6); font-size: 12px; color: #cbbca3; }
+.gs-sub label { display: flex; align-items: center; gap: 6px; }
+.gs-sub select { width: auto; min-width: 140px; padding: 4px 8px; }
+.gs-body { display: grid; grid-template-columns: 52px minmax(0, 1fr) 310px; min-height: 520px; }
+@media (max-width: 1100px) { .gs-body { grid-template-columns: 52px minmax(0, 1fr); } .gs-attrs { grid-column: 1 / -1; border-left: 0; border-top: 1px solid #000; } }
+.gs-tabs { display: flex; flex-direction: column; gap: 4px; padding: 8px 6px; background: linear-gradient(90deg, #3a2e25, #2a211b); border-right: 1px solid #000; }
+.gs-tabs button { width: 40px; height: 40px; border: 1px solid rgba(0,0,0,.6); background: rgba(0,0,0,.3); color: #cbbca3; font-size: 18px; cursor: pointer; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.gs-tabs button.on { background: var(--pc); color: #1a1411; }
+.gs-main { position: relative; padding: 12px; overflow: hidden; }
+.gs-main::before { content: ''; position: absolute; inset: 0; background: var(--art, none) center / cover no-repeat; opacity: .12; pointer-events: none; }
+.gs-main > * { position: relative; }
+.gs-pane-h { font-weight: 800; color: #e9dcc4; letter-spacing: .04em; margin-bottom: 10px; display: flex; flex-direction: column; gap: 2px; }
+.gs-pane-h small { font-weight: 400; color: #a89777; font-size: 12px; letter-spacing: 0; }
+.gs-skillbar { min-height: 180px; justify-content: center; }
+.gs-attrs { border-left: 1px solid #000; background: linear-gradient(180deg, #2a211b, #1d1713); padding: 10px 12px; }
+.gs-attrs-h { display: flex; justify-content: space-between; align-items: baseline; font-style: italic; color: #cbbca3; border-bottom: 1px solid rgba(233,220,196,.15); padding-bottom: 4px; margin-bottom: 6px; }
+.gs-attrs-h b { color: #e26a6a; font-size: 18px; }
+.gs-attrs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.gs-attr { display: grid; grid-template-columns: 1fr auto; column-gap: 4px; padding: 3px 0; border-bottom: 1px solid rgba(233,220,196,.08); font-size: 12px; }
+.gs-attr-l { color: #a89777; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gs-attr b { color: #fff; font-variant-numeric: tabular-nums; }
+.gs-attr .sim-delta { grid-column: 1 / -1; text-align: right; font-size: 11px; }
+.gs-mini { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+.gs-mini-hex { width: 54px; height: 47px; border: 0; padding: 0; cursor: pointer; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: rgba(233,220,196,.18); display: grid; place-items: center; }
+.gs-mini-hex:hover { background: var(--pc); }
+.gs-mini-hex img { width: 34px; height: 34px; }
+.gs-sum { display: flex; gap: 14px; align-items: flex-start; padding: 10px 14px; border-top: 1px solid #000; background: rgba(0,0,0,.25); font-size: 13px; }
+.gs-sigma { font-size: 28px; line-height: 1; color: #cbbca3; }
+.gs-sum .sim-applied { margin: 4px 0 0; }
+.gs-gear { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1250px) { .gs-gear { grid-template-columns: 1fr; } }
+.gs-gcol { background: rgba(0,0,0,.25); border: 1px solid rgba(0,0,0,.5); padding: 8px; }
+.gs-gh { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #cbbca3; border-bottom: 1px solid rgba(233,220,196,.15); padding-bottom: 4px; margin-bottom: 6px; }
+.gs-gsub { font-size: 10px; color: #a89777; margin: 6px 0 2px; text-transform: uppercase; letter-spacing: .08em; }
+.gs-gslot { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.gs-gtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.gs-gtxt small { font-size: 10px; color: #a89777; } .gs-gtxt span { font-size: 12px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gs-gtxt em { font-size: 11px; color: #7fd18a; font-style: normal; }
+.gs-item { width: 42px; height: 42px; flex: none; border: 1px solid #000; box-shadow: 0 0 0 1px rgba(233,220,196,.2); background: rgba(255,255,255,.04); display: inline-block; }
+.gs-item.sm { width: 34px; height: 34px; }
+.gs-item img { width: 100%; height: 100%; display: block; }
+.gs-item.empty { background: repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 5px, transparent 5px 10px); }
+.gs-item.rar-Exotic { box-shadow: 0 0 0 1px #ffa405; } .gs-item.rar-Ascended { box-shadow: 0 0 0 1px #fb3e8d; } .gs-item.rar-Legendary { box-shadow: 0 0 0 1px #a02ef7; } .gs-item.rar-Rare { box-shadow: 0 0 0 1px #fcd00b; }
+.gs-ups { display: flex; gap: 2px; }
+.gs-up { width: 22px; height: 22px; border: 1px solid #000; }
+.gs-up img { width: 100%; height: 100%; display: block; }
+.gw-tip-name.rar-Exotic { color: #ffa405; } .gw-tip-name.rar-Ascended { color: #fb3e8d; } .gw-tip-name.rar-Legendary { color: #c97cff; } .gw-tip-name.rar-Rare { color: #fcd00b; }
