@@ -13,8 +13,7 @@ Tu n'as plus qu'à copier-coller ça sur ton dépôt !
 
 **Tyria Companion** est une application locale pensée pour centraliser absolument tous les outils nécessaires au *endgame* de Guild Wars 2 (et préparer l'arrivée de Guild Wars 3).
 
-Fini les dizaines d'onglets ouverts sur le Wiki, GW2Efficiency ou Le Bus Magique. L'application se connecte directement à votre **clé API Guild Wars 2** pour vous offrir un suivi dynamique, ultra-personnalisé et instantané. Pensée avec une ergonomie **"Zero-Search"**, l'information vient à vous, sans que vous n'ayez à la chercher.
-
+Fini les dizaines d'onglets ouverts sur le Wiki, GW2Efficiency ou Le Bus Magique. L'application se connecte directement à votre **clé API Guild Wars 2** pour vous offrir un suivi dynamique, ultra-personnalisé et instantané. Pensée avec une ergonomie
 ---
 
 ## ✨ Fonctionnalités Principales (Guild Wars 2)
@@ -87,6 +86,3 @@ Les retours, suggestions et *pull requests* sont les bienvenus ! Si vous avez de
 
 *Ce projet est une application tierce, créée par un fan, pour la communauté. Guild Wars, Guild Wars 2, Guild Wars 3 et tous les logos et designs associés sont des marques déposées de NCSoft et ArenaNet.*
 
----
-
-Ça te plaît mon gars ? C'est pro, ça met bien en valeur le fait que ton appli règle de vrais problèmes de joueurs, et ça anticipe parfaitement le petit souci de Windows Defender. Dis-moi si tu veux ajuster certains termes !
