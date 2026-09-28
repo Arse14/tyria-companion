@@ -9,6 +9,7 @@ import { characters } from '../inventory.js';
 import { encode, decode, traitsFromChoices } from '../buildcode.js';
 import * as state from '../state.js';
 import { renderMeta } from './builds-meta.js';
+import { renderSimulator } from './builds-sim.js';
 
 const SLOTS = ['Helm', 'Shoulders', 'Coat', 'Gloves', 'Leggings', 'Boots', 'WeaponA1', 'WeaponA2', 'WeaponB1', 'WeaponB2',
   'Backpack', 'Accessory1', 'Accessory2', 'Amulet', 'Ring1', 'Ring2', 'Relic', 'HelmAquatic', 'WeaponAquaticA', 'WeaponAquaticB'];
@@ -80,51 +81,10 @@ function skillsBlock(refs, sk) {
 }
 
 async function showCharacter(el, c) {
-  el.innerHTML = loading();
-  try {
-    const tab = (c.build_tabs || []).find((b) => b.is_active) || c.build_tabs?.[0];
-    const eqTab = (c.equipment_tabs || []).find((b) => b.is_active) || c.equipment_tabs?.[0];
-    const build = tab?.build;
-    const eqList = eqTab?.equipment || c.equipment || [];
-    const specIds = (build?.specializations || []).map((s) => s?.id).filter(Boolean);
-    const specsPre = await api.getMany('/v2/specializations', specIds);
-    const traitIds = (build?.specializations || []).flatMap((s) => s?.traits || []).filter(Boolean);
-    const skillIds = build ? [build.skills?.heal, ...(build.skills?.utilities || []), build.skills?.elite].filter(Boolean) : [];
-    const refs = await loadRefs(specIds, traitIds, skillIds);
-    refs.specs = specsPre;
-
-    // Équipement (BLD-01)
-    const itemIds = uniq(eqList.flatMap((e) => [e.id, ...(e.upgrades || []), ...(e.infusions || [])]));
-    const statIds = uniq(eqList.map((e) => e.stats?.id).filter(Boolean));
-    const [items, stats] = await Promise.all([api.items(itemIds), api.getMany('/v2/itemstats', statIds)]);
-    const bySlot = new Map(eqList.map((e) => [e.slot, e]));
-    const code = build ? await encode(build, specsPre).catch(() => null) : null;
-
-    el.innerHTML = `
-      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(360px,1fr))">
-        <div class="card stack">
-          <div class="row"><h2 style="margin:0;flex:1">${esc(t('builds.build'))} ${tab ? `— ${esc(tab.build.name || `#${tab.tab}`)}` : ''}</h2>
-            ${code ? `<button class="btn" id="bd-copy">📋 ${esc(t('builds.copyCode'))}</button>` : ''}</div>
-          ${code ? `<code class="small" style="word-break:break-all">${esc(code)}</code>` : ''}
-          ${build ? (build.specializations || []).filter(Boolean).map((s) => specBlock(refs, s.id, s.traits || [])).join('') : `<div class="muted">${esc(t('builds.noBuild'))}</div>`}
-          ${build ? `<div><h3>${esc(t('builds.skills'))}</h3>${skillsBlock(refs, build.skills || {})}</div>` : ''}
-        </div>
-        <div class="card">
-          <h2>${esc(t('builds.equipment'))} ${eqTab ? `— ${esc(eqTab.name || `#${eqTab.tab}`)}` : ''}</h2>
-          <div class="stack">${SLOTS.filter((s) => bySlot.has(s)).map((slot) => {
-            const e = bySlot.get(slot);
-            const it = items.get(e.id);
-            const st = e.stats?.id ? stats.get(e.stats.id)?.name : (it?.details?.infix_upgrade?.id ? '' : '');
-            const ups = (e.upgrades || []).map((id) => items.get(id)?.name).filter(Boolean);
-            const infs = (e.infusions || []).map((id) => items.get(id)?.name).filter(Boolean);
-            return `<div class="slot"><span class="lbl">${esc(t(`slot.${slot}`, {}, slot))}</span>
-              <div style="flex:1;min-width:0"><div class="row" style="gap:6px">${itemLabel(it || { name: `#${e.id}` })}</div>
-              <div class="small muted">${[st, ...ups].filter(Boolean).map(esc).join(' · ')}${infs.length ? ` · 💠 ${infs.map(esc).join(', ')}` : ''}</div></div></div>`;
-          }).join('') || `<div class="muted">${esc(t('builds.noEquipment'))}</div>`}</div>
-        </div>
-      </div>`;
-    el.querySelector('#bd-copy')?.addEventListener('click', () => copyWithToast(code, c.name));
-  } catch (e) { el.innerHTML = errorBox(e); }
+  // BLD-06 à BLD-10 : simulateur ancré sur l'équipement et la profession du personnage
+  renderSimulator(el, c, {
+    reload: async () => (await characters(true)).find((x) => x.name === c.name),
+  });
 }
 
 async function showDecoded(root) {

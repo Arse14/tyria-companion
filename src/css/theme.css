@@ -1140,3 +1140,35 @@ body[data-game="gw3"] { --nw-accent: rgba(196, 38, 94, .9); --nw-thumb: linear-g
 .ach-video-ph { display: grid; place-items: center; height: 100%; font-size: 28px; }
 .ach-video-author { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px; background: linear-gradient(transparent, rgba(0,0,0,.85)); }
 #ac-view .badge:empty { display: none; }
+
+/* Simulateur de build (BLD-06 à BLD-10) */
+.sim-bar { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
+.sim-bar label { display: flex; flex-direction: column; gap: 4px; }
+.sim-bar select { width: auto; min-width: 150px; }
+.sim-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 900px) { .sim-grid { grid-template-columns: 1fr; } }
+.sim-attrs { position: sticky; top: 12px; }
+.sim-attrs h3 { margin: 12px 0 6px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.sim-attrs h3:first-child { margin-top: 0; }
+.sim-row { display: grid; grid-template-columns: 1fr auto 64px; gap: 8px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.sim-row b { font-variant-numeric: tabular-nums; }
+.sim-delta { font-size: 12px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.sim-delta.up { color: #5fc27a; } .sim-delta.down { color: #e26a6a; }
+.sim-note { padding: 4px 0; }
+.sim-line { position: relative; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; overflow: hidden; background: var(--card); }
+.sim-line::before { content: ''; position: absolute; inset: 0; background: var(--bg, none) left center / cover no-repeat; opacity: .18; pointer-events: none; }
+.sim-line > * { position: relative; }
+.sim-line-head { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.sim-line-head select { width: auto; min-width: 180px; }
+.sim-tree { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.sim-col { display: flex; flex-direction: column; gap: 6px; }
+.sim-trait { width: 40px; height: 40px; padding: 0; border-radius: 8px; border: 2px solid transparent; background: rgba(0,0,0,.35); display: inline-grid; place-items: center; cursor: pointer; }
+.sim-trait img { width: 34px; height: 34px; border-radius: 6px; filter: grayscale(1) brightness(.55); transition: filter .15s; }
+.sim-trait:hover img { filter: grayscale(.3) brightness(.85); }
+.sim-trait.on { border-color: #e5b45a; box-shadow: 0 0 10px rgba(229,180,90,.45); }
+.sim-trait.on img { filter: none; }
+.sim-trait.minor { width: 30px; height: 30px; border-radius: 50%; cursor: default; }
+.sim-trait.minor img { width: 26px; height: 26px; border-radius: 50%; filter: none; }
+.sim-trait.empty { cursor: default; }
+.sim-applied { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.slot.sim-off { opacity: .45; }
