@@ -8,7 +8,7 @@ import { $, esc, pad } from './util.js';
 import { toast } from './ui.js';
 import { startAlertEngine, renderCompact } from './modules/timers.js';
 import { startAlertWatch as startTradeAlerts } from './gw1/trade.js';
-import { startWatch as startGw3Watch } from './gw3/feed.js';
+import { startWatch as startGw3Watch, getFeed as gw3Feed, unread as gw3Unread, markRead as gw3MarkRead } from './gw3/feed.js';
 import { news } from './news.js';
 import { checkGameUpdate } from './patchcheck.js';
 
@@ -73,7 +73,33 @@ const OFFICIAL_GW1 = {
   'gw1-hom': 'assets/gw1/nav/hom.webp',
   'gw1-trade': 'assets/gw1/nav/trade.webp',
 };
-const officialIcon = (id) => (currentGame === 'gw2' ? OFFICIAL[id] : currentGame === 'gw1' ? OFFICIAL_GW1[id] : null);
+// Guild Wars 3 : pas encore d'icônes d'interface officielles → vignettes recadrées dans les illustrations de guildwars3.com (© ArenaNet)
+const OFFICIAL_GW3 = {
+  'gw3-home': 'assets/games/gw3.webp',
+  'gw3-news': 'assets/gw3/nav/news.webp',
+  'gw3-videos': 'assets/gw3/nav/videos.webp',
+  'gw3-species': 'assets/gw3/nav/species.webp',
+  'gw3-lore': 'assets/gw3/nav/lore.webp',
+  'gw3-gallery': 'assets/gw3/nav/gallery.webp',
+  'gw3-sites': 'assets/gw3/nav/sites.webp',
+};
+const officialIcon = (id) => ({ gw2: OFFICIAL, gw1: OFFICIAL_GW1, gw3: OFFICIAL_GW3 }[currentGame] || {})[id];
+
+// Pastilles de nouveautés GW3 (éléments non lus du fil)
+function gw3Counts() {
+  const un = gw3Unread(); const items = (gw3Feed().items || []).filter((i) => un.has(i.id));
+  return { 'gw3-home': items.length, 'gw3-news': items.filter((i) => i.kind !== 'video').length, 'gw3-videos': items.filter((i) => i.kind === 'video').length };
+}
+function renderBadges() {
+  if (currentGame !== 'gw3') return;
+  const c = gw3Counts();
+  document.querySelectorAll('#nav a[data-id]').forEach((a) => {
+    const n = c[a.dataset.id] || 0; let b = a.querySelector('.nav-badge');
+    if (!n) { b?.remove(); return; }
+    if (!b) { b = document.createElement('span'); b.className = 'nav-badge'; a.appendChild(b); }
+    b.textContent = n > 99 ? '99+' : String(n);
+  });
+}
 const navIcon = (id) => (officialIcon(id)
   ? `<span class="ico hex official"><img src="${officialIcon(id)}" alt="" data-fallback="${id}" draggable="false"></span>`
   : `<span class="ico hex">${ICONS[id] || ''}</span>`);
@@ -108,13 +134,13 @@ const MODULES = [
   { id: 'gw1-hom', grp: 'prestige', games: ['gw1'], load: () => import('./modules/gw1-hom.js') },
   { id: 'gw1-trade', grp: 'commerce', games: ['gw1'], load: () => import('./modules/gw1-trade.js') },
   // Guild Wars 3 (CDCF GW3 : veille, vidéos, annuaire, espèces, lore, galerie)
-  { id: 'gw3-home', games: ['gw3'], load: () => import('./modules/gw3-home.js') },
-  { id: 'gw3-news', games: ['gw3'], load: () => import('./modules/gw3-news.js') },
-  { id: 'gw3-videos', games: ['gw3'], load: () => import('./modules/gw3-videos.js') },
-  { id: 'gw3-sites', games: ['gw3'], load: () => import('./modules/gw3-sites.js') },
-  { id: 'gw3-species', games: ['gw3'], load: () => import('./modules/gw3-species.js') },
-  { id: 'gw3-lore', games: ['gw3'], load: () => import('./modules/gw3-lore.js') },
-  { id: 'gw3-gallery', games: ['gw3'], load: () => import('./modules/gw3-gallery.js') },
+  { id: 'gw3-home', grp: 'une', games: ['gw3'], load: () => import('./modules/gw3-home.js') },
+  { id: 'gw3-news', grp: 'une', games: ['gw3'], load: () => import('./modules/gw3-news.js') },
+  { id: 'gw3-videos', grp: 'une', games: ['gw3'], load: () => import('./modules/gw3-videos.js') },
+  { id: 'gw3-species', grp: 'univers', games: ['gw3'], load: () => import('./modules/gw3-species.js') },
+  { id: 'gw3-lore', grp: 'univers', games: ['gw3'], load: () => import('./modules/gw3-lore.js') },
+  { id: 'gw3-gallery', grp: 'univers', games: ['gw3'], load: () => import('./modules/gw3-gallery.js') },
+  { id: 'gw3-sites', grp: 'liens', games: ['gw3'], load: () => import('./modules/gw3-sites.js') },
   { id: 'settings', games: ['gw2', 'gw1', 'gw3'], load: () => import('./modules/settings.js') },
 ];
 const modulesOf = (game) => MODULES.filter((m) => m.games.includes(game));
@@ -142,7 +168,9 @@ function renderRail() {
   const game = GAMES.find((g) => g.id === currentGame);
   $('#game-label').textContent = game.name;
   // Bloc d'en-tête façon fenêtre (GW1) : logo, nom et campagnes
-  $('#game-logo').src = game.icon; $('#game-name').textContent = game.name; $('#game-sub').textContent = t(`games.sub.${game.id}`);
+  $('#game-logo').src = game.icon;
+  $('#game-name').textContent = game.id === 'gw3' ? 'Tyria Companion' : game.name;
+  $('#game-sub').textContent = game.id === 'gw3' ? game.name : t(`games.sub.${game.id}`);
 }
 
 function renderNav() {
@@ -152,10 +180,11 @@ function renderNav() {
     grp = m.grp || grp;
     return head + (m.soon
       ? `<span class="nav-soon" title="${esc(t('games.lot', { n: m.soon }))}">${navIcon(m.id)}<span class="nav-lbl">${esc(t(`nav.${m.id}`))}</span><small>${esc(t('games.lotShort', { n: m.soon }))}</small></span>`
-      : `<a href="#/${m.id}" data-id="${m.id}">${navIcon(m.id)}<span class="nav-lbl">${esc(t(`nav.${m.id}`))}</span></a>`);
+      : `<a href="#/${m.id}" data-id="${m.id}">${navIcon(m.id)}<span class="nav-lbl">${esc(t(`nav.${m.id}`))}${currentGame === 'gw3' ? `<small class="nav-desc">${esc(t(`nav.desc.${m.id}`))}</small>` : ''}</span></a>`);
   }).join('');
   $('#nav-settings').innerHTML = `${navIcon('settings')}<span class="nav-lbl">${esc(t('nav.settings'))}</span>`;
   wireNavIcons($('#nav')); wireNavIcons($('#nav-settings'));
+  renderBadges();
   highlightNav();
 }
 function highlightNav() {
@@ -171,6 +200,12 @@ async function route() {
   if (!mod.games.includes(currentGame)) { currentGame = mod.games[0]; renderRail(); renderNav(); }
   document.body.dataset.game = currentGame;
   if (current.cleanup) { try { current.cleanup(); } catch (e) { console.error(e); } }
+  // En quittant Actualités ou Vidéos (GW3), leurs nouveautés sont considérées comme vues
+  if ((current.id === 'gw3-news' || current.id === 'gw3-videos') && current.id !== mod.id) {
+    const un = gw3Unread(); const vid = current.id === 'gw3-videos';
+    const ids = (gw3Feed().items || []).filter((i) => un.has(i.id) && (i.kind === 'video') === vid).map((i) => i.id);
+    if (ids.length) gw3MarkRead(ids);
+  }
   current = { id: mod.id, cleanup: null };
   highlightNav();
   $('#page-title').textContent = t(`nav.${mod.id}`);
@@ -265,6 +300,7 @@ function boot() {
   state.onChange((k) => {
     if (k === 'lang' || k === '*') { setLang(state.get('lang')); renderRail(); renderNav(); renderApiStatus(); route(); }
     if (['theme', 'opacity', 'compact', '*'].includes(k)) applyDisplay();
+    if (k === 'gw3Unread' || k === 'gw3Feed') renderBadges();
   });
 
   // Réglages natifs ré-appliqués au démarrage
