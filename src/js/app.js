@@ -45,20 +45,47 @@ const ICONS = {
   settings: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),
 };
 
+// Icônes officielles GW2 (API /v2/files, succès, montures, maîtrises — © ArenaNet) ; le tracé SVG sert de secours hors ligne.
+const R = 'https://render.guildwars2.com/file/';
+const OFFICIAL = {
+  'gw2-news': 'assets/games/gw2.webp',
+  timers: `${R}1273C427032320DDDB63062C140E72DCB0D9B411/502087.png`,
+  map: `${R}32633AF8ADEA696A1EF56D3AE32D617B10D3AC57/157353.png`,
+  armory: `${R}0A294B967DFAF499263F0EE76163566543EEC470/866143.png`,
+  achievements: `${R}E00460A2CAD85D47406EAB4213D1010B3E80C9B0/42675.png`,
+  mounts: `${R}2F4AAA52F573C5425BFCD7525FB70C9E6DCAD791/1766903.png`,
+  masteries: `${R}7372DCB5085D75F672B50CB8F3577373B8F90468/1228654.png`,
+  endgame: `${R}5866630DA52DCB5C423FB81ECF69FD071611E36B/1128644.png`,
+  crafting: `${R}AEEF1CF774EE0D5917D5E1CF3AAC269FEE5EC03A/102460.png`,
+  trading: `${R}1608A16AF9B0EEE466699380AA30F54A36A0EEDA/102496.png`,
+  account: `${R}B497533A51E879284D029DD10A2CDE23D04F6A4D/102494.png`,
+  builds: `${R}0BA90BAA02D468ABF8CB9FD90AEB4DFCC1F1D43A/102363.png`,
+  settings: `${R}3D62FB2A98A76E29A8B55B57F7C70C523C240BD6/2700777.png`,
+};
+const navIcon = (id) => (currentGame === 'gw2' && OFFICIAL[id]
+  ? `<span class="ico hex official"><img src="${OFFICIAL[id]}" alt="" data-fallback="${id}" draggable="false"></span>`
+  : `<span class="ico hex">${ICONS[id] || ''}</span>`);
+// Image indisponible (hors ligne…) : on revient au tracé SVG
+function wireNavIcons(root) {
+  root.querySelectorAll('img[data-fallback]').forEach((img) => img.addEventListener('error', () => {
+    const ico = img.parentElement; ico.classList.remove('official'); ico.innerHTML = ICONS[img.dataset.fallback] || '';
+  }, { once: true }));
+}
+
 // Modules par jeu. « soon » : prévu au cahier des charges (lot à venir), affiché grisé.
 const MODULES = [
-  { id: 'gw2-news', games: ['gw2'], load: () => import('./modules/gw2-news.js') },
-  { id: 'timers', games: ['gw2'], load: () => import('./modules/timers.js') },
-  { id: 'map', games: ['gw2'], load: () => import('./modules/map.js') },
-  { id: 'armory', games: ['gw2'], load: () => import('./modules/armory.js') },
-  { id: 'achievements', games: ['gw2'], load: () => import('./modules/achievements.js') },
-  { id: 'mounts', games: ['gw2'], load: () => import('./modules/mounts.js') },
-  { id: 'crafting', games: ['gw2'], load: () => import('./modules/crafting.js') },
-  { id: 'trading', games: ['gw2'], load: () => import('./modules/trading.js') },
-  { id: 'account', games: ['gw2'], load: () => import('./modules/account.js') },
-  { id: 'masteries', games: ['gw2'], load: () => import('./modules/masteries.js') },
-  { id: 'endgame', games: ['gw2'], load: () => import('./modules/endgame.js') },
-  { id: 'builds', games: ['gw2'], load: () => import('./modules/builds.js') },
+  { id: 'gw2-news', grp: 'live', games: ['gw2'], load: () => import('./modules/gw2-news.js') },
+  { id: 'timers', grp: 'live', games: ['gw2'], load: () => import('./modules/timers.js') },
+  { id: 'map', grp: 'live', games: ['gw2'], load: () => import('./modules/map.js') },
+  { id: 'armory', grp: 'prog', games: ['gw2'], load: () => import('./modules/armory.js') },
+  { id: 'achievements', grp: 'prog', games: ['gw2'], load: () => import('./modules/achievements.js') },
+  { id: 'mounts', grp: 'prog', games: ['gw2'], load: () => import('./modules/mounts.js') },
+  { id: 'masteries', grp: 'prog', games: ['gw2'], load: () => import('./modules/masteries.js') },
+  { id: 'endgame', grp: 'prog', games: ['gw2'], load: () => import('./modules/endgame.js') },
+  { id: 'crafting', grp: 'trade', games: ['gw2'], load: () => import('./modules/crafting.js') },
+  { id: 'trading', grp: 'trade', games: ['gw2'], load: () => import('./modules/trading.js') },
+  { id: 'account', grp: 'hero', games: ['gw2'], load: () => import('./modules/account.js') },
+  { id: 'builds', grp: 'hero', games: ['gw2'], load: () => import('./modules/builds.js') },
   // Guild Wars 1 (CDCF GW1 — lot 1 : socle & grimoire, lot 2 : builds)
   { id: 'gw1-news', games: ['gw1'], load: () => import('./modules/gw1-news.js') },
   { id: 'gw1-skills', games: ['gw1'], load: () => import('./modules/gw1-grimoire.js') },
@@ -104,13 +131,20 @@ function renderRail() {
 }
 
 function renderNav() {
-  $('#nav').innerHTML = modulesOf(currentGame).map((m) => (m.soon
-    ? `<span class="nav-soon" title="${esc(t('games.lot', { n: m.soon }))}"><span class="ico">${ICONS[m.id]}</span>${esc(t(`nav.${m.id}`))}<small>${esc(t('games.lotShort', { n: m.soon }))}</small></span>`
-    : `<a href="#/${m.id}" data-id="${m.id}"><span class="ico">${ICONS[m.id]}</span>${esc(t(`nav.${m.id}`))}</a>`)).join('');
+  let grp = null;
+  $('#nav').innerHTML = modulesOf(currentGame).filter((m) => m.id !== 'settings').map((m) => {
+    const head = m.grp && m.grp !== grp ? `<div class="nav-grp">${esc(t(`nav.grp.${m.grp}`))}</div>` : '';
+    grp = m.grp || grp;
+    return head + (m.soon
+      ? `<span class="nav-soon" title="${esc(t('games.lot', { n: m.soon }))}">${navIcon(m.id)}<span class="nav-lbl">${esc(t(`nav.${m.id}`))}</span><small>${esc(t('games.lotShort', { n: m.soon }))}</small></span>`
+      : `<a href="#/${m.id}" data-id="${m.id}">${navIcon(m.id)}<span class="nav-lbl">${esc(t(`nav.${m.id}`))}</span></a>`);
+  }).join('');
+  $('#nav-settings').innerHTML = `${navIcon('settings')}<span class="nav-lbl">${esc(t('nav.settings'))}</span>`;
+  wireNavIcons($('#nav')); wireNavIcons($('#nav-settings'));
   highlightNav();
 }
 function highlightNav() {
-  document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.id === current.id));
+  document.querySelectorAll('#nav a, #nav-settings').forEach((a) => a.classList.toggle('active', a.dataset.id === current.id));
 }
 
 let routeSeq = 0;
