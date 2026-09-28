@@ -1368,3 +1368,28 @@ body[data-game="gw3"] { --nw-accent: rgba(196, 38, 94, .9); --nw-thumb: linear-g
 .gw-tip { max-width: 380px; }
 .gs-gear { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
 .gs-gtxt span:first-of-type { white-space: normal; }
+
+/* Fenêtres de choix flottantes (toujours visibles) + liste de consommables lisible */
+.gs-main > .gs-pop, .gs-pop { position: fixed; z-index: 900; max-height: min(72vh, 620px); overflow: auto; overscroll-behavior: contain; }
+.gs-pop-x { position: sticky; top: 0; float: right; width: 26px; height: 26px; margin: -4px -4px 0 8px; border: 1px solid rgba(233,220,196,.25); background: rgba(0,0,0,.5); color: #e9dcc4; cursor: pointer; z-index: 2; }
+.gs-pop-x:hover { border-color: var(--pc); color: #fff; }
+.gs-pop-h small { font-family: var(--font); font-weight: 400; font-size: 12px; color: #a89777; margin-left: 6px; }
+.gs-pop.cons { width: min(640px, calc(100vw - 16px)); display: flex; flex-direction: column; gap: 8px; }
+.gs-pop.cons .input { width: 100%; }
+.gs-cons-filters { flex-wrap: wrap; gap: 4px; }
+.gs-cons-filters .chip { font-size: 11px; padding: 3px 8px; }
+.gs-pop.cons .gs-cons-list { margin: 0; gap: 3px; }
+.gs-pop.cons .gs-cons { align-items: center; padding: 6px 8px; background: rgba(255,255,255,.04); border: 1px solid rgba(233,220,196,.08); border-radius: 4px; }
+.gs-pop.cons .gs-cons:hover { background: rgba(255,255,255,.08); border-color: var(--pc); }
+.gs-pop.cons .gs-cons.on { border-color: #fff; background: rgba(255,255,255,.1); }
+.gs-pop.cons .gs-cons img { width: 36px; height: 36px; border: 1px solid #000; }
+.gs-cons-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.gs-cons-body b { font-size: 13px; }
+.gs-cons-fx { display: flex; flex-wrap: wrap; gap: 4px; }
+.gs-cons-fx em { font-style: normal; font-size: 11px; font-weight: 600; color: #b9f0c2; background: rgba(95,194,122,.14); border: 1px solid rgba(95,194,122,.35); padding: 1px 6px; border-radius: 3px; }
+.gs-cons-on { color: var(--pc); font-size: 16px; }
+.gs-pop [hidden] { display: none !important; }
+.gs-pop.cons .gs-cons-fx { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+.gs-pop.cons .gs-cons-fx em { flex: none; }
+.gs-pop.cons .gs-cons-body { flex-direction: column; }
+.gs-pop { background: #16110d; }

@@ -292,12 +292,19 @@ export async function renderSimulator(el, c, ctx) {
       }
       placePop(pop, anchor);
     }
+    // Fenêtres de choix flottantes, toujours entièrement visibles dans la fenêtre
     function placePop(pop, anchor) {
+      if (!pop.querySelector('.gs-pop-x')) pop.insertAdjacentHTML('afterbegin', `<button class="gs-pop-x" aria-label="${esc(t('common.close', {}, 'Fermer'))}">✕</button>`);
       $('#gs-main').appendChild(pop);
-      const host = $('#gs-main').getBoundingClientRect(); const r = anchor.getBoundingClientRect();
-      pop.style.left = `${Math.max(8, Math.min(r.left - host.left, host.width - pop.offsetWidth - 8))}px`;
-      pop.style.top = `${r.bottom - host.top + 8}px`;
+      const r = anchor.getBoundingClientRect(); const w = pop.offsetWidth; const h = pop.offsetHeight;
+      const vw = window.innerWidth; const vh = window.innerHeight;
+      const left = Math.max(8, Math.min(r.left, vw - w - 8));
+      let top = r.bottom + 8;
+      if (top + h > vh - 8) top = r.top - h - 8 >= 8 ? r.top - h - 8 : Math.max(8, vh - h - 8);
+      pop.style.left = `${left}px`; pop.style.top = `${top}px`;
     }
+    el.addEventListener('click', (e) => { if (e.target.closest('.gs-pop-x')) { e.stopPropagation(); closePops(); } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePops(); });
 
     // Détail chiffré d'une compétence (dégâts, altérations, avantages, combos…)
     function factsHtml(list, listEn, R) {
@@ -501,15 +508,40 @@ export async function renderSimulator(el, c, ctx) {
       draw(); placePop(pop, anchor);
     }
 
+    // Choix d'un consommable : effets lisibles en badges, filtres par attribut, recherche
+    const EN2K = { power: 'Power', precision: 'Precision', toughness: 'Toughness', vitality: 'Vitality', ferocity: 'Ferocity', 'condition damage': 'ConditionDamage', expertise: 'Expertise', concentration: 'Concentration', 'healing power': 'HealingPower', healing: 'HealingPower' };
+    const fxBadges = (fx) => (fx || []).map((f) => {
+      if (f[0] === 'c') return { k: EN2K[f[1]], txt: t('sim.cons.conv', { to: LBL(EN2K[f[1]] || f[1]), p: f[2], from: LBL(EN2K[f[3]] || f[3]) }) };
+      const [, what, n, pct] = f;
+      if (pct && what === 'condition duration') return { k: 'ConditionDuration', txt: `+${n} % ${LBL('ConditionDuration')}` };
+      if (pct && what === 'boon duration') return { k: 'BoonDuration', txt: `+${n} % ${LBL('BoonDuration')}` };
+      if (pct && what.startsWith('critical')) return { k: 'CritChance', txt: `+${n} % ${LBL('CritChance')}` };
+      if (/^all/.test(what)) return { k: 'all', txt: t('sim.cons.all', { n }) };
+      return { k: EN2K[what], txt: `+${n} ${LBL(EN2K[what] || what)}` };
+    });
     async function openConsPicker(kind, anchor) {
       closePops();
       const list = kind === 'food' ? BD.food : BD.util;
       if (!consItems) consItems = await api.items([...BD.food, ...BD.util].map((x) => x[0]));
-      const pop = document.createElement('div'); pop.className = 'gs-pop wide';
-      pop.innerHTML = `<div class="gs-pop-h">${esc(t(`sim.${kind}`))}</div><input class="input" data-cq placeholder="${esc(t('sim.searchCons'))}">
-        <div class="gs-cons-list">${list.map(([id]) => { const it = consItems.get(id); return it ? `<button class="gs-cons ${S[kind] === id ? 'on' : ''}" data-cset="${id}" data-name="${esc(`${it.name} ${strip(it.details?.description || '')}`.toLowerCase())}"><img src="${esc(it.icon)}" alt=""><span><b class="rar-${esc(it.rarity)}">${esc(it.name)}</b><small>${esc(strip(it.details?.description || '')).replace(/\n/g, ' · ')}</small></span></button>` : ''; }).join('')}</div>`;
-      pop.addEventListener('input', (e) => { const q = e.target.value.toLowerCase(); pop.querySelectorAll('[data-cset]').forEach((b) => { b.hidden = q && !b.dataset.name.includes(q); }); });
-      pop.addEventListener('click', (e) => { const b = e.target.closest('[data-cset]'); if (!b) return; e.stopPropagation(); S[kind] = +b.dataset.cset; closePops(); update({ gear: true }); });
+      const RANK = { Ascended: 0, Exotic: 1, Rare: 2, Masterwork: 3, Fine: 4, Basic: 5 };
+      const rows = list.map(([id, fx]) => ({ id, it: consItems.get(id), b: fxBadges(fx) })).filter((r) => r.it)
+        .sort((x, y) => (RANK[x.it.rarity] ?? 9) - (RANK[y.it.rarity] ?? 9) || x.it.name.localeCompare(y.it.name));
+      const keys = uniq(rows.flatMap((r) => r.b.map((x) => x.k)).filter(Boolean));
+      const f = { k: null, q: '' };
+      const pop = document.createElement('div'); pop.className = 'gs-pop cons';
+      pop.innerHTML = `<div class="gs-pop-h">${esc(t(`sim.${kind}`))} <small>${esc(t('sim.cons.count', { n: rows.length }))}</small></div>
+        <input class="input" data-cq placeholder="${esc(t('sim.searchCons'))}">
+        <div class="chips gs-cons-filters"><button class="chip on" data-ck="">${esc(t('sim.cons.allStats'))}</button>${keys.map((k) => `<button class="chip" data-ck="${k}">${esc(k === 'all' ? t('sim.cons.allAttr') : LBL(k))}</button>`).join('')}</div>
+        <div class="gs-cons-list">${rows.map((r) => `<button class="gs-cons ${S[kind] === r.id ? 'on' : ''}" data-cset="${r.id}" data-keys="${r.b.map((x) => x.k).join(' ')}" data-name="${esc(`${r.it.name} ${r.b.map((x) => x.txt).join(' ')}`.toLowerCase())}">
+          <img src="${esc(r.it.icon)}" alt=""><span class="gs-cons-body"><b class="rar-${esc(r.it.rarity)}">${esc(r.it.name)}</b>
+          <span class="gs-cons-fx">${r.b.map((x) => `<em>${esc(x.txt)}</em>`).join('')}</span></span>${S[kind] === r.id ? `<span class="gs-cons-on">✔</span>` : ''}</button>`).join('')}</div>`;
+      const apply = () => pop.querySelectorAll('[data-cset]').forEach((b) => { b.hidden = (f.k && !b.dataset.keys.split(' ').includes(f.k)) || (f.q && !b.dataset.name.includes(f.q)); });
+      pop.addEventListener('input', (e) => { f.q = e.target.value.toLowerCase().trim(); apply(); });
+      pop.addEventListener('click', (e) => {
+        const ck = e.target.closest('[data-ck]');
+        if (ck) { e.stopPropagation(); f.k = ck.dataset.ck || null; pop.querySelectorAll('[data-ck]').forEach((x) => x.classList.toggle('on', x === ck)); apply(); return; }
+        const b = e.target.closest('[data-cset]'); if (!b) return; e.stopPropagation(); S[kind] = +b.dataset.cset; closePops(); update({ gear: true });
+      });
       placePop(pop, anchor);
       pop.querySelector('[data-cq]').focus();
     }
