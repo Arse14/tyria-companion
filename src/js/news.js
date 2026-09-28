@@ -2,11 +2,12 @@
 // lecture des sources officielles au démarrage puis toutes les 30 minutes, fusion chronologique,
 // détection des nouveautés, badge « nouveau » et notification.
 //  - GW2 : actualités guildwars2.com (RSS), notes de mise à jour du forum officiel, chaîne YouTube « Guild Wars »
-//  - GW1 : actualités Steam de Guild Wars Reforged (mises à jour du jeu), articles et vidéos ArenaNet sur Reforged
+//  - GW1 : notes de mise à jour du Guild Wars Wiki officiel (une par date), articles et vidéos ArenaNet sur Reforged
 
 import * as state from './state.js';
 import { fetchText, notify } from './native.js';
 import { getLang, t } from './i18n.js';
+import { loadUpdates } from './gw1/updates.js';
 
 const EVERY = 30 * 60 * 1000;
 const YT_CHANNEL = 'https://www.youtube.com/feeds/videos.xml?channel_id=UCP_FgMqOxp_VsM0UfrL-DxA';
@@ -80,7 +81,7 @@ export const GAMES = {
   },
   gw1: {
     sources: {
-      steam: { name: { fr: 'Steam · Guild Wars Reforged', en: 'Steam · Guild Wars Reforged' }, load: () => getText('https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=29720&count=25&maxlength=0&feeds=steam_community_announcements').then((x) => parseSteam(x, 29720)) },
+      wiki: { name: { fr: 'Guild Wars Wiki · Mises à jour', en: 'Guild Wars Wiki · Game updates' }, load: (lang, prev) => loadUpdates(prev) },
       gw2news: { name: { fr: 'Actualités ArenaNet', en: 'ArenaNet news' }, load: (lang) => getText(`https://www.guildwars2.com/${lang}/feed/`).then((x) => parseRss(x, { source: 'gw2news', prefix: 'gw2', keep: (s) => RX_GW1.test(s) })) },
       youtube: { name: { fr: 'YouTube · Guild Wars', en: 'YouTube · Guild Wars' }, load: () => getText(YT_CHANNEL).then((x) => parseYouTube(x, (s) => RX_GW1.test(s))) },
     },
@@ -107,7 +108,7 @@ export function news(game) {
       const lang = getLang() === 'en' ? 'en' : 'fr';
       const prev = getFeed();
       const keys = Object.keys(cfg.sources);
-      const res = await Promise.allSettled(keys.map((k) => cfg.sources[k].load(lang)));
+      const res = await Promise.allSettled(keys.map((k) => cfg.sources[k].load(lang, prev.items)));
       const errors = {}; let items = [];
       res.forEach((r, i) => {
         const k = keys[i];

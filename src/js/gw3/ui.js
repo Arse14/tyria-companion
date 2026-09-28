@@ -27,6 +27,7 @@ export function itemCard(i, { isNew = false, big = false, source = srcName } = {
     <div class="gw3-item-body">
       <div class="gw3-meta">${esc(source(i.source))} · ${esc(fmtDate(i.date, getLang()))}</div>
       <h3>${esc(i.title)}</h3>
+      ${i.sections?.length ? `<div class="gw1u-secs">${i.sections.map((s) => `<span>${esc(s)}</span>`).join('')}</div>` : ''}
       ${i.summary && big ? `<p>${esc(i.summary)}</p>` : ''}
     </div>
   </article>`;
@@ -62,6 +63,7 @@ export function openVideo(item) {
 export function openItem(item) {
   if (!item) return;
   if (item.kind === 'video') openVideo(item);
+  else if (item.source === 'wiki' && item.ymd) import('../gw1/updates.js').then((m) => m.openUpdate(item)).catch(() => openUrl(item.url));
   else openUrl(item.url);
 }
 
