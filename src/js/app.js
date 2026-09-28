@@ -10,6 +10,7 @@ import { startAlertEngine, renderCompact } from './modules/timers.js';
 import { startAlertWatch as startTradeAlerts } from './gw1/trade.js';
 import { startWatch as startGw3Watch } from './gw3/feed.js';
 import { news } from './news.js';
+import { checkGameUpdate } from './patchcheck.js';
 
 // Icônes (trait fin)
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -229,6 +230,7 @@ function boot() {
   startGw3Watch(); // Guild Wars 3 : vérification des nouveautés au démarrage puis toutes les 30 min (GW3-09)
   initSession();
   route();
+  setTimeout(() => checkGameUpdate(), 2000); // patch du jeu et base des modificateurs
 }
 
 boot();

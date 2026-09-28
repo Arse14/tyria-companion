@@ -44,13 +44,49 @@ export function eliteAllowed(specId, access = []) {
 }
 
 let modsPromise = null;
-/** Base locale des modificateurs d'aptitudes (versionnée). */
+const REMOTE_MODS = 'tc.remote.traitMods';
+/** Base locale des modificateurs d'aptitudes (versionnée) ; une version plus récente téléchargée au lancement est prioritaire. */
 export function loadModifiers() {
   if (!modsPromise) {
     modsPromise = fetch(new URL('../assets/gw2/trait-modifiers.json', import.meta.url)).then((r) => r.json())
+      .then((local) => {
+        try { const remote = JSON.parse(localStorage.getItem(REMOTE_MODS) || 'null'); if (remote?.version > local.version) return remote; } catch { /* ignore */ }
+        return local;
+      })
       .catch((e) => { modsPromise = null; throw e; });
   }
   return modsPromise;
+}
+export function storeRemoteModifiers(json) {
+  try { localStorage.setItem(REMOTE_MODS, JSON.stringify(json)); modsPromise = null; } catch { /* quota */ }
+}
+
+let builderPromise = null;
+/** Données de l'éditeur : armes (ajustements), statistiques, consommables, icônes. */
+export function loadBuilderData() {
+  if (!builderPromise) builderPromise = fetch(new URL('../assets/gw2/builder-data.json', import.meta.url)).then((r) => r.json()).catch((e) => { builderPromise = null; throw e; });
+  return builderPromise;
+}
+
+/** Attributs d'une arme choisie : arrondi(multiplicateur × ajustement + valeur). */
+export function weaponAttributes(stat, adj) {
+  const out = {};
+  (stat?.attributes || []).forEach((a) => { out[a.attribute] = Math.round(a.multiplier * adj + (a.value || 0)); });
+  return out;
+}
+
+/** Effets d'un consommable (format builder-data : ['a', attr, n, pct] ou ['c', cible, pct, source]). */
+function consumableEffects(fx = []) {
+  const K = (n) => EN_ATTR[n] || null;
+  return fx.map((f) => {
+    if (f[0] === 'c') return K(f[1]) && K(f[3]) ? { s: K(f[1]), from: K(f[3]), p: f[2] } : null;
+    const [, what, n, pct] = f;
+    if (pct && what === 'condition duration') return { cdur: n };
+    if (pct && what === 'boon duration') return { bdur: n };
+    if (pct && what.startsWith('critical')) return { crit: n };
+    if (!pct && /^all/.test(what)) return { all: n };
+    return !pct && K(what) ? { s: K(what), v: n } : null;
+  }).filter(Boolean);
 }
 
 const zero = () => Object.fromEntries(ATTRS.map((a) => [a, 0]));
@@ -89,6 +125,9 @@ export async function loadGearData(equipment) {
 }
 
 /** Armes du jeu actif (A ou B). */
+const detailsOf = (e, items) => (e?.virtual ? { type: 'Weapon', details: { type: e.virtual.type, defense: e.virtual.def || 0, min_power: e.virtual.min, max_power: e.virtual.max } } : items.get(e?.id));
+export { detailsOf };
+
 export function activeWeapons(equipment, set = 'A') {
   const by = new Map(equipment.map((e) => [e.slot, e]));
   return [by.get(`Weapon${set}1`), by.get(`Weapon${set}2`)].filter(Boolean);
@@ -98,7 +137,7 @@ export function activeWeapons(equipment, set = 'A') {
  * Calcule les attributs d'un personnage.
  * @param {object} p { profession, equipment, weaponSet, traits: [traitIds], data: {items}, mods, mode }
  */
-export function compute({ profession, equipment, weaponSet = 'A', traits = [], data, mods, mode = 'pve' }) {
+export function compute({ profession, equipment, weaponSet = 'A', traits = [], data, mods, mode = 'pve', consumables = [] }) {
   const t0 = performance.now();
   const items = data.items;
   const attrs = zero();
@@ -112,7 +151,7 @@ export function compute({ profession, equipment, weaponSet = 'A', traits = [], d
   const sigils = new Set();
 
   for (const e of gear) {
-    const it = items.get(e.id);
+    const it = detailsOf(e, items);
     // Attributs de l'objet : statistiques choisies (fournies calculées par l'API) sinon préfixe fixe
     if (e.stats?.attributes) addAttrs(attrs, e.stats.attributes);
     else if (it?.details?.infix_upgrade?.attributes) addAttrs(attrs, it.details.infix_upgrade.attributes);
@@ -139,16 +178,27 @@ export function compute({ profession, equipment, weaponSet = 'A', traits = [], d
     const buff = items.get(id)?.details?.infix_upgrade?.buff?.description;
     parseBonus(buff).forEach((x) => { if (x.s) attrs[x.s] += x.v; if (x.cdur) cdur += x.cdur; if (x.bdur) bdur += x.bdur; if (x.crit) critBonus += x.crit; });
   }
+  // Consommables : bonus fixes et pourcentages (les conversions sont traitées avec celles des aptitudes)
+  const consConv = [];
+  for (const c of consumables) {
+    consumableEffects(c.fx).forEach((x) => {
+      if (x.from) consConv.push(x);
+      else if (x.s) attrs[x.s] += x.v;
+      else if (x.all) ATTRS.forEach((a) => { attrs[a] += x.all; });
+      else if (x.cdur) cdur += x.cdur; else if (x.bdur) bdur += x.bdur; else if (x.crit) critBonus += x.crit;
+    });
+  }
   const gearAttrs = { ...attrs };
 
   // Aptitudes : bonus fixes, puis conversions calculées sur les valeurs avant conversion
-  const weaponTypes = activeWeapons(equipment, weaponSet).map((e) => items.get(e.id)?.details?.type).filter(Boolean);
-  const mainType = items.get(activeWeapons(equipment, weaponSet).find((e) => e.slot.endsWith('1'))?.id)?.details?.type;
+  const weaponTypes = activeWeapons(equipment, weaponSet).map((e) => detailsOf(e, items)?.details?.type).filter(Boolean);
+  const mainType = detailsOf(activeWeapons(equipment, weaponSet).find((e) => e.slot.endsWith('1')), items)?.details?.type;
   const effects = traits.flatMap((id) => (mods?.traits?.[id] || []).map((m) => ({ ...m, trait: id })))
     .filter((m) => (!m.w || m.w.some((w) => weaponTypes.includes(w))) && (!m.main1h || ONE_HANDED_MAIN.includes(mainType)));
   effects.filter((m) => m.s && !m.from).forEach((m) => { attrs[m.s] += val(m.v, mode); sources.push(m); });
   const before = { ...attrs };
   effects.filter((m) => m.s && m.from).forEach((m) => { attrs[m.s] += Math.round(before[m.from] * val(m.p, mode) / 100); sources.push(m); });
+  consConv.forEach((m) => { attrs[m.s] += Math.round(before[m.from] * m.p / 100); });
   effects.forEach((m) => { if (m.crit) critBonus += val(m.crit, mode); if (m.hp) hpPct += val(m.hp, mode); });
 
   ATTRS.forEach((a) => { attrs[a] = Math.round(attrs[a]); });
@@ -161,5 +211,7 @@ export function compute({ profession, equipment, weaponSet = 'A', traits = [], d
     ConditionDuration: Math.min(100, attrs.Expertise / 15 + cdur),
     BoonDuration: Math.min(100, attrs.Concentration / 15 + bdur),
   };
+  const w1 = detailsOf(activeWeapons(equipment, weaponSet).find((e) => e.slot.endsWith('1')) || activeWeapons(equipment, weaponSet)[0], items)?.details;
+  derived.WeaponStrength = w1?.min_power ? (w1.min_power + w1.max_power) / 2 : 0;
   return { attrs, derived, gearAttrs, effects, ms: performance.now() - t0 };
 }
