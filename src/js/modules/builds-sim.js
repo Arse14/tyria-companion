@@ -11,6 +11,8 @@ import * as SC from '../statcalc.js';
 
 const SLOTS = ['Helm', 'Shoulders', 'Coat', 'Gloves', 'Leggings', 'Boots', 'WeaponA1', 'WeaponA2', 'WeaponB1', 'WeaponB2',
   'Backpack', 'Accessory1', 'Accessory2', 'Amulet', 'Ring1', 'Ring2', 'Relic'];
+const PROF_COLOR = { Guardian: '#72c1d9', Warrior: '#ffd166', Engineer: '#d09c59', Ranger: '#8cdc82', Thief: '#c08f95',
+  Elementalist: '#f68a87', Mesmer: '#b679d5', Necromancer: '#52a76f', Revenant: '#d16e5a' };
 const strip = (s) => String(s || '').replace(/<[^>]+>/g, '');
 const fmtPct = (n) => `${(Math.round(n * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 })} %`;
 
@@ -86,8 +88,14 @@ export async function renderSimulator(el, c, ctx) {
       <div class="sim-grid">
         <aside class="card sim-attrs" id="sim-attrs"></aside>
         <div class="stack">
-          <div class="card stack"><div class="row"><h2 style="margin:0;flex:1">${esc(t('sim.specs'))}</h2><span class="badge" id="sim-dirty" hidden>${esc(t('sim.modified'))}</span></div>
-            <p class="small muted" style="margin:0">${esc(t('sim.specsHelp'))}</p><div id="sim-specs" class="stack"></div><div id="sim-skills"></div></div>
+          <div class="card hero-panel" style="--pc:${PROF_COLOR[prof] || '#e5b45a'}">
+            <div class="hp-head">${profData.icon_big ? `<img src="${esc(profData.icon_big)}" alt="">` : ''}<h2>${esc(t('sim.heroTitle', { name: c.name }))}</h2><span class="badge" id="sim-dirty" hidden>${esc(t('sim.modified'))}</span></div>
+            <div class="hp-title">${esc(t('sim.skillsTitle'))}</div>
+            <div id="sim-skills" class="hp-skills"></div>
+            <div class="hp-title">${esc(t('sim.specs'))}</div>
+            <p class="small muted" style="margin:0 0 8px">${esc(t('sim.specsHelp'))}</p>
+            <div id="sim-specs" class="hp-lines"></div>
+          </div>
           <div class="card" id="sim-applied"></div>
           <div class="card" id="sim-gear"></div>
         </div>
@@ -101,32 +109,94 @@ export async function renderSimulator(el, c, ctx) {
       $('#sim-mode').innerHTML = ['pve', 'wvw'].map((k) => `<button class="chip ${S.mode === k ? 'on' : ''}" data-mode="${k}">${esc(t(`sim.mode.${k}`))}</button>`).join('');
     }
 
-    const specOptions = (slot, cur) => {
+    // --- Panneau Héros : lignes de spécialisation façon jeu -----------------------------
+    const G = { w: 660, h: 140, hexX: 90, minX: [226, 386, 546], majX: [306, 466, 626], rows: [30, 70, 110], mid: 70 };
+    const tierName = (tier) => t(`sim.tier.${tier}`);
+    const tipAttr = (kind, id, extra = '') => `data-tip="${kind}:${id}${extra}"`;
+    function lineHtml(l, i) {
+      const sp = specs.get(l.id);
+      const hex = `<button class="hp-hex" data-pick="${i}" style="left:${G.hexX - 62}px;top:${G.mid - 54}px" aria-label="${esc(t('sim.pickSpec'))}" ${sp ? tipAttr('spec', sp.id) : ''}>
+          <span class="hp-hex-in">${sp ? `<img src="${esc(sp.icon)}" alt="">` : '<b>+</b>'}</span></button>`;
+      if (!sp) {
+        return `<div class="hp-line empty" data-slot="${i}"><div class="hp-canvas" style="width:${G.w}px">${hex}
+          <span class="hp-empty">${esc(t(i === 2 ? 'sim.emptyElite' : 'sim.emptyLine'))}</span></div></div>`;
+      }
+      const ys = [0, 1, 2].map((tier) => G.rows[Math.max(0, sp.major_traits.slice(tier * 3, tier * 3 + 3).indexOf(l.traits[tier]))]);
+      const pts = [[G.hexX + 60, G.mid], [G.minX[0], G.mid], [G.majX[0], ys[0]], [G.minX[1], G.mid], [G.majX[1], ys[1]], [G.minX[2], G.mid], [G.majX[2], ys[2]]].map((p) => p.join(',')).join(' ');
+      const minors = sp.minor_traits.map((id, tier) => { const tr = traits.get(id); return `<span class="hp-minor" style="left:${G.minX[tier] - 20}px;top:${G.mid - 20}px" ${tipAttr('trait', id)}>${tr ? `<img src="${esc(tr.icon)}" alt="${esc(tr.name)}">` : ''}</span>`; }).join('');
+      const majors = [0, 1, 2].map((tier) => sp.major_traits.slice(tier * 3, tier * 3 + 3).map((id, r) => {
+        const tr = traits.get(id); const on = l.traits[tier] === id;
+        return `<button class="hp-major ${on ? 'on' : ''}" data-trait="${id}" aria-pressed="${on}" aria-label="${esc(`${tierName(tier)} — ${tr?.name || id}`)}" style="left:${G.majX[tier] - 19}px;top:${G.rows[r] - 19}px" ${tipAttr('trait', id)}>${tr ? `<img src="${esc(tr.icon)}" alt="">` : ''}</button>`;
+      }).join('')).join('');
+      return `<div class="hp-line" data-slot="${i}" style="--bg:url('${esc(sp.background || '')}')">
+        <div class="hp-canvas" style="width:${G.w}px">
+          <svg class="hp-path" viewBox="0 0 ${G.w} ${G.h}" width="${G.w}" height="${G.h}" aria-hidden="true"><polyline class="glow" points="${pts}"/><polyline class="core" points="${pts}"/></svg>
+          ${hex}${minors}${majors}
+          <span class="hp-name">${esc(sp.name)}${sp.elite ? ` · ${esc(t('builds.elite'))}` : ''}</span>
+        </div></div>`;
+    }
+    function renderSpecs() {
+      $('#sim-specs').innerHTML = S.sim.map(lineHtml).join('');
+    }
+    // Sélecteur de spécialisation (clic sur l'hexagone, comme en jeu)
+    function openPicker(slot) {
+      closePicker();
       const used = S.sim.map((l, i) => (i !== slot ? l.id : null));
       const list = slot === 2 ? [...core, ...elites] : core;
-      return `<option value="">—</option>${list.map((s) => `<option value="${s.id}" ${s.id === cur ? 'selected' : ''} ${used.includes(s.id) ? 'disabled' : ''}>${esc(s.name)}${s.elite ? ` (${esc(t('builds.elite'))})` : ''}</option>`).join('')}`;
-    };
-    const traitIcon = (id, { minor = false, on = false } = {}) => {
-      const tr = traits.get(id);
-      if (!tr) return '<span class="sim-trait empty"></span>';
-      const tip = `${tr.name}\n${strip(tr.description)}`;
-      return minor
-        ? `<span class="sim-trait minor" title="${esc(tip)}"><img src="${esc(tr.icon)}" alt="${esc(tr.name)}"></span>`
-        : `<button class="sim-trait ${on ? 'on' : ''}" data-trait="${id}" title="${esc(tip)}" aria-pressed="${on}"><img src="${esc(tr.icon)}" alt="${esc(tr.name)}"></button>`;
-    };
-
-    function renderSpecs() {
-      $('#sim-specs').innerHTML = S.sim.map((l, i) => {
-        const sp = specs.get(l.id);
-        const body = sp ? `<div class="sim-tree">${[0, 1, 2].map((tier) => `
-            ${traitIcon(sp.minor_traits[tier], { minor: true })}
-            <div class="sim-col">${sp.major_traits.slice(tier * 3, tier * 3 + 3).map((id) => traitIcon(id, { on: l.traits[tier] === id })).join('')}</div>`).join('')}</div>` : `<div class="small muted">${esc(t('sim.emptyLine'))}</div>`;
-        return `<div class="sim-line" data-slot="${i}" ${sp?.background ? `style="--bg:url('${esc(sp.background)}')"` : ''}>
-          <div class="sim-line-head">${sp ? `<img class="icon" src="${esc(sp.icon)}" alt="">` : ''}
-            <select class="input" data-spec="${i}" aria-label="${esc(t('sim.line', { n: i + 1 }))}">${specOptions(i, l.id)}</select>
-            ${i === 2 ? `<span class="small muted">${esc(t('sim.eliteSlot'))}</span>` : ''}</div>${body}</div>`;
-      }).join('');
+      const box = document.createElement('div');
+      box.className = 'hp-picker';
+      box.innerHTML = `<div class="small muted" style="grid-column:1/-1">${esc(t(slot === 2 ? 'sim.pickElite' : 'sim.pickSpec'))}</div>${list.map((s) => `<button class="hp-pick ${s.id === S.sim[slot].id ? 'on' : ''}" data-choose="${s.id}" ${used.includes(s.id) ? 'disabled' : ''} ${tipAttr('spec', s.id)}>
+        <span class="hp-hex-in sm"><img src="${esc(s.icon)}" alt=""></span><span>${esc(s.name)}${s.elite ? `<small>${esc(t('builds.elite'))}</small>` : ''}</span></button>`).join('')}
+        ${S.sim[slot].id && slot !== 2 ? '' : ''}`;
+      box.dataset.slot = slot;
+      $(`#sim-specs [data-slot="${slot}"]`).appendChild(box);
     }
+    function closePicker() { el.querySelectorAll('.hp-picker').forEach((x) => x.remove()); }
+
+    // Info-bulle façon jeu (aptitudes, spécialisations, compétences)
+    const tip = document.createElement('div'); tip.className = 'gw-tip'; tip.hidden = true; document.body.appendChild(tip);
+    let skillsById = new Map();
+    const modText = (id) => (mods.traits?.[id] || []).map((m) => {
+      const v = (x) => (x && typeof x === 'object' ? x[S.mode] ?? x.pve : x);
+      if (m.from) return t('sim.eff.conv', { p: v(m.p), from: LBL(m.from), to: LBL(m.s) });
+      if (m.s) return `+${v(m.v)} ${LBL(m.s)}${m.w ? ` (${m.w.map((w) => t(`cr.weapon.${w}`, {}, w)).join(', ')})` : ''}${m.main1h ? ` (${t('sim.main1h')})` : ''}`;
+      if (m.crit) return t('sim.eff.crit', { n: v(m.crit) });
+      if (m.hp) return t('sim.eff.hp', { n: v(m.hp) });
+      return '';
+    }).filter(Boolean);
+    function tipHtml(key) {
+      const [kind, raw] = key.split(':'); const id = +raw;
+      if (kind === 'trait') {
+        const tr = traits.get(id); if (!tr) return '';
+        const sp = specs.get(tr.specialization);
+        const minor = sp?.minor_traits.includes(id);
+        const fx = modText(id);
+        return `<b class="gw-tip-name">${esc(tr.name)}</b><div class="gw-tip-sub">${esc(sp?.name || '')} · ${esc(minor ? t('sim.minor') : t('sim.major'))} · ${esc(tierName(tr.tier - 1))}</div>
+          <p>${esc(strip(tr.description))}</p>${fx.length ? `<div class="gw-tip-fx">${fx.map((x) => `<div>◆ ${esc(x)}</div>`).join('')}</div>` : ''}`;
+      }
+      if (kind === 'spec') {
+        const sp = specs.get(id); if (!sp) return '';
+        return `<b class="gw-tip-name">${esc(sp.name)}</b><div class="gw-tip-sub">${esc(sp.elite ? t('sim.eliteSpec') : t('sim.coreSpec'))}</div>`;
+      }
+      if (kind === 'skill') {
+        const sk = skillsById.get(id); if (!sk) return '';
+        const rc = (sk.facts || []).find((f) => f.type === 'Recharge');
+        return `<b class="gw-tip-name">${esc(sk.name)}</b>${rc ? `<div class="gw-tip-sub">⟳ ${rc.value} s</div>` : ''}<p>${esc(strip(sk.description))}</p>`;
+      }
+      return '';
+    }
+    el.addEventListener('mouseover', (e) => {
+      const x = e.target.closest('[data-tip]'); if (!x) return;
+      const h = tipHtml(x.dataset.tip); if (!h) return;
+      tip.innerHTML = h; tip.hidden = false;
+      const r = x.getBoundingClientRect(); const tw = tip.offsetWidth; const th = tip.offsetHeight;
+      let left = r.right + 10; if (left + tw > window.innerWidth - 8) left = r.left - tw - 10;
+      let top = Math.min(r.top, window.innerHeight - th - 8);
+      tip.style.left = `${Math.max(8, left)}px`; tip.style.top = `${Math.max(8, top)}px`;
+    });
+    el.addEventListener('mouseout', (e) => { if (e.target.closest('[data-tip]') && !e.relatedTarget?.closest?.('[data-tip]')) tip.hidden = true; });
+    const obs = new MutationObserver(() => { if (!el.isConnected) { tip.remove(); obs.disconnect(); } });
+    obs.observe(document.body, { childList: true, subtree: true });
 
     const LBL = (a) => t(`sim.attr.${a}`);
     function renderAttrs() {
@@ -192,15 +262,16 @@ export async function renderSimulator(el, c, ctx) {
     }
 
     // Événements
-    $('#sim-specs').addEventListener('change', (e) => {
-      const sel = e.target.closest('[data-spec]'); if (!sel) return;
-      const i = +sel.dataset.spec; const id = +sel.value || null;
-      const sp = id && specs.get(id);
-      if (sp?.elite && i !== 2) return; // règle du jeu : élite en 3e emplacement uniquement
-      S.sim[i] = sp ? { id, traits: defaultTraits(sp) } : { id: null, traits: [null, null, null] };
-      refresh();
-    });
     $('#sim-specs').addEventListener('click', (e) => {
+      const pick = e.target.closest('[data-pick]');
+      if (pick) { const open = el.querySelector(`.hp-picker[data-slot="${pick.dataset.pick}"]`); if (open) closePicker(); else openPicker(+pick.dataset.pick); return; }
+      const ch = e.target.closest('[data-choose]');
+      if (ch) {
+        const i = +ch.closest('[data-slot]').dataset.slot; const sp = specs.get(+ch.dataset.choose);
+        if (!sp || (sp.elite && i !== 2)) return; // règle du jeu : élite en 3e emplacement uniquement
+        if (S.sim[i].id !== sp.id) S.sim[i] = { id: sp.id, traits: defaultTraits(sp) };
+        tip.hidden = true; closePicker(); refresh(); renderSkills().catch(() => {}); return;
+      }
       const b = e.target.closest('[data-trait]'); if (!b) return;
       const i = +b.closest('[data-slot]').dataset.slot; const id = +b.dataset.trait;
       const sp = specs.get(S.sim[i].id); const pos = sp.major_traits.indexOf(id);
@@ -208,7 +279,8 @@ export async function renderSimulator(el, c, ctx) {
       S.sim[i].traits[Math.floor(pos / 3)] = id;
       refresh();
     });
-    $('#sim-set').addEventListener('click', (e) => { const b = e.target.closest('[data-set]'); if (b) { S.set = b.dataset.set; refresh({ gear: true }); } });
+    $('#sim-set').addEventListener('click', (e) => { const b = e.target.closest('[data-set]'); if (b) { S.set = b.dataset.set; refresh({ gear: true }); renderSkills().catch(() => {}); } });
+    document.addEventListener('click', (e) => { if (!e.target.closest('.hp-picker, [data-pick]')) closePicker(); });
     $('#sim-mode').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b) { S.mode = b.dataset.mode; state.set('simMode', S.mode); refresh(); } });
     $('#sim-eq').addEventListener('change', async (e) => { S.eq = +e.target.value; $('#sim-gear').innerHTML = loading(); await refresh({ gear: true }); });
     $('#sim-bt').addEventListener('change', (e) => { S.bt = +e.target.value; S.sim = fromReal(); refresh(); });
@@ -223,12 +295,33 @@ export async function renderSimulator(el, c, ctx) {
       try { copyWithToast(await encode(build, specs), c.name); } catch (err) { el.insertAdjacentHTML('afterbegin', errorBox(err)); }
     });
 
+    // Barre de compétences (armes 1-5 du jeu actif, 6-0 du build, F1-F5 de la profession)
     async function renderSkills() {
-      const sk = realBuild()?.skills || {};
-      const ids = [sk.heal, ...(sk.utilities || []), sk.elite].filter(Boolean);
-      if (!ids.length) { $('#sim-skills').innerHTML = ''; return; }
-      const skills = await api.getMany('/v2/skills', ids);
-      $('#sim-skills').innerHTML = `<h3>${esc(t('builds.skills'))}</h3><div class="row">${ids.map((id) => { const x = skills.get(id); return x ? `<span class="row" style="gap:4px" title="${esc(strip(x.description))}"><img class="icon" src="${esc(x.icon)}" alt="">${esc(x.name)}</span>` : ''; }).join(' ')}</div>`;
+      const rb = realBuild() || {};
+      let sk = rb.skills || {};
+      if (prof === 'Revenant' && rb.legends?.[0]) {
+        const leg = (await api.getMany('/v2/legends', [rb.legends[0]])).get(rb.legends[0]);
+        if (leg) sk = { heal: leg.heal, utilities: leg.utilities, elite: leg.elite };
+      }
+      const eq = equipment();
+      const it = (slot) => gearData?.items.get(eq.find((e) => e.slot === slot)?.id);
+      const mainT = it(`Weapon${S.set}1`)?.details?.type; const offT = it(`Weapon${S.set}2`)?.details?.type;
+      const W = profData.weapons || {};
+      const elite = S.sim[2]?.id && specs.get(S.sim[2].id)?.elite ? S.sim[2].id : null;
+      const cand = (w, n) => (W[w]?.skills || []).filter((x) => x.slot === `Weapon_${n}` && (!x.attunement || x.attunement === 'Fire') && (!x.offhand || x.offhand === (offT || 'Nothing')));
+      const two = mainT && W[mainT]?.flags?.includes('TwoHand');
+      const wSlots = [1, 2, 3, 4, 5].map((n) => (n <= 3 || two ? cand(mainT, n) : cand(offT, n)));
+      const fSlots = [1, 2, 3, 4, 5].map((n) => (profData.skills || []).filter((x) => x.slot === `Profession_${n}` && (!x.attunement || x.attunement === 'Fire')));
+      const ids = uniq([...wSlots.flat(), ...fSlots.flat()].map((x) => x.id).concat([sk.heal, ...(sk.utilities || []), sk.elite].filter(Boolean)));
+      skillsById = ids.length ? await api.getMany('/v2/skills', ids) : new Map();
+      const ok = (x) => { const d = skillsById.get(x.id); return d && !d.dual_attunement && (!d.specialization || d.specialization === elite); };
+      const pick = (list) => { const l = list.filter(ok); return l.find((x) => skillsById.get(x.id).specialization) || l[0]; };
+      const icon = (id, key) => { const d = id && skillsById.get(id); return `<span class="hp-skill ${d ? '' : 'none'}" ${d ? `data-tip="skill:${id}"` : ''}>${d ? `<img src="${esc(d.icon)}" alt="${esc(d.name)}">` : ''}<i>${key}</i></span>`; };
+      const fk = fSlots.map((l) => pick(l)?.id).filter(Boolean);
+      $('#sim-skills').innerHTML = `
+        ${fk.length ? `<div class="hp-fkeys">${fk.map((id, i) => icon(id, `F${i + 1}`)).join('')}</div>` : ''}
+        <div class="hp-keys"><div class="hp-group">${wSlots.map((l, i) => icon(pick(l)?.id, i + 1)).join('')}</div>
+        <div class="hp-group">${[sk.heal, ...(sk.utilities || [null, null, null]), sk.elite].map((id, i) => icon(id, i === 4 ? 0 : i + 6)).join('')}</div></div>`;
     }
     $('#sim-bt').addEventListener('change', () => renderSkills().catch(() => {}));
 
