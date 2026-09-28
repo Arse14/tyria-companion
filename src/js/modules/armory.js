@@ -175,6 +175,8 @@ export async function mount(root) {
   let view = state.get('legView') === 'dash' ? 'dash' : 'catalog';
   let selected = null;
   let timer = null;
+  let keyOff = null;
+  const pctCache = new Map(); // progression connue par légendaire (fiches déjà ouvertes)
   const goals = () => (state.get('legGoals') || []).filter((id) => byId.has(id));
   const isGoal = (id) => goals().includes(id);
   const toggleGoal = (id) => { const g = goals(); state.set('legGoals', g.includes(id) ? g.filter((x) => x !== id) : [...g, id]); };
@@ -196,7 +198,7 @@ export async function mount(root) {
   function renderView() {
     root.querySelectorAll('#lg-view [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === view));
     root.querySelector('#lg-goal-n').textContent = goals().length || '';
-    clearInterval(timer); timer = null;
+    clearInterval(timer); timer = null; keyOff?.(); keyOff = null;
     if (view === 'dash') renderDashboard(); else renderCatalog();
   }
   root.querySelector('#lg-view').addEventListener('click', (e) => {
@@ -207,51 +209,85 @@ export async function mount(root) {
   // ============================================================ catalogue
   function renderCatalog() {
     body.innerHTML = `
-      <div class="arm-wrap">
-        <div class="card stack">
-          <div class="chips" id="ar-cats"></div>
-          <div class="chips" id="ar-subs"></div>
-          <div class="chips" id="ar-src"></div>
-          <div class="chips" id="ar-weight"></div>
-          <input class="input" id="ar-q" type="search" placeholder="${esc(t('armory.search'))}" autocomplete="off" value="${esc(f.q)}">
-          <div class="small muted" id="ar-count"></div>
-          <div class="leg-list" id="ar-list"></div>
+      <div class="arv ${selected ? 'open' : ''}">
+        <nav class="arv-rail" id="ar-cats" aria-label="${esc(t('armory.cats'))}"></nav>
+        <div class="arv-main">
+          <div class="arv-tools">
+            <div class="seg" id="ar-subs"></div>
+            <div class="seg" id="ar-src"></div>
+            <div class="seg" id="ar-weight"></div>
+            <span class="arv-grow"></span>
+            <input class="input arv-q" id="ar-q" type="search" placeholder="${esc(t('armory.search'))}" autocomplete="off" value="${esc(f.q)}">
+          </div>
+          <div class="arv-meta">
+            <span id="ar-count"></span>
+            <label><input type="checkbox" id="ar-goals-first" ${state.get('legGoalsFirst') !== false ? 'checked' : ''}> ${esc(t('leg.goalsFirst'))}</label>
+            <label><input type="checkbox" id="ar-hide-owned" ${state.get('legHideOwned') ? 'checked' : ''}> ${esc(t('leg.hideOwned'))}</label>
+          </div>
+          <div class="arv-grid" id="ar-list"></div>
         </div>
-        <div id="ar-detail"><div class="notice">${esc(t('armory.pick'))}</div></div>
+        <aside class="arv-drawer" id="ar-detail" ${selected ? '' : 'hidden'}></aside>
       </div>`;
     const $ = (s) => body.querySelector(s);
+    const wrap = $('.arv');
 
     function filtered() {
       const qq = f.q.toLowerCase();
-      return catalog.filter((x) => x.cat === f.cat
+      const hideOwned = !!state.get('legHideOwned');
+      const list = catalog.filter((x) => x.cat === f.cat
         && (f.sub === 'all' || x.sub === f.sub)
         && (f.cat !== 'armor' || f.sub !== 'pve' || f.src === 'all' || x.src === f.src)
         && (f.cat !== 'armor' || f.weight === 'all' || x.weight === f.weight)
+        && (!hideOwned || !x.owned)
         && (!qq || x.item.name.toLowerCase().includes(qq) || (x.en?.name || '').toLowerCase().includes(qq)));
+      if (state.get('legGoalsFirst') !== false) list.sort((p, q) => (isGoal(q.id) - isGoal(p.id)));
+      return list;
     }
+    // Icône représentative d'une catégorie : un légendaire débloqué, sinon le premier
+    const catIcon = (c) => { const xs = catalog.filter((x) => x.cat === c); return (xs.find((x) => x.owned) || xs[0])?.item.icon; };
     function renderFilters() {
-      const chip = (attr, v, on, label) => `<button class="chip ${on ? 'on' : ''}" data-${attr}="${v}">${esc(label)}</button>`;
-      $('#ar-cats').innerHTML = CATS.filter((c) => catalog.some((x) => x.cat === c)).map((c) => chip('cat', c, f.cat === c, t(`armory.cat.${c}`))).join('');
-      $('#ar-subs').innerHTML = (SUBS[f.cat] || []).filter((s) => s === 'all' || catalog.some((x) => x.cat === f.cat && x.sub === s))
-        .map((s) => chip('sub', s, f.sub === s, t(`leg.sub.${f.cat}.${s}`))).join('');
-      $('#ar-src').innerHTML = f.cat === 'armor' && f.sub === 'pve' ? ARMOR_SRC.map((s) => chip('src', s, f.src === s, t(`leg.src.${s}`))).join('') : '';
-      $('#ar-weight').innerHTML = f.cat === 'armor' ? WEIGHTS.map((w) => chip('weight', w, f.weight === w, w === 'all' ? t('leg.weight.all') : t(`armory.weight.${w}`))).join('') : '';
+      const segb = (attr, v, on, label) => `<button type="button" class="${on ? 'on' : ''}" data-${attr}="${v}">${esc(label)}</button>`;
+      $('#ar-cats').innerHTML = CATS.filter((c) => catalog.some((x) => x.cat === c)).map((c) => {
+        const xs = catalog.filter((x) => x.cat === c);
+        return `<button type="button" class="arv-cat ${f.cat === c ? 'on' : ''}" data-cat="${c}" aria-pressed="${f.cat === c}">
+          <span class="arv-hex"><img src="${esc(catIcon(c) || '')}" alt="" loading="lazy"></span>
+          <span class="arv-cat-l">${esc(t(`armory.cat.${c}`))}</span>
+          <span class="arv-cat-n">${xs.filter((x) => x.owned).length}/${xs.length}</span></button>`;
+      }).join('');
+      const subs = (SUBS[f.cat] || []).filter((s) => s === 'all' || catalog.some((x) => x.cat === f.cat && x.sub === s));
+      $('#ar-subs').innerHTML = subs.length > 2 ? subs.map((s) => segb('sub', s, f.sub === s, t(`leg.sub.${f.cat}.${s}`))).join('') : '';
+      $('#ar-src').innerHTML = f.cat === 'armor' && f.sub === 'pve' ? ARMOR_SRC.map((s) => segb('src', s, f.src === s, t(`leg.src.${s}`))).join('') : '';
+      $('#ar-weight').innerHTML = f.cat === 'armor' ? WEIGHTS.map((w) => segb('weight', w, f.weight === w, w === 'all' ? t('leg.weight.all') : t(`armory.weight.${w}`))).join('') : '';
+      ['#ar-subs', '#ar-src', '#ar-weight'].forEach((s) => { $(s).hidden = !$(s).innerHTML; });
     }
+    function tileState(x) {
+      if (x.owned) return `<span class="arv-st ok">✔ ${esc(t('leg.tile.owned'))}${x.max > 1 ? ` ${x.owned}/${x.max}` : ''}</span>`;
+      const p = pctCache.get(x.id);
+      if (p != null) return `<span class="arv-st prog">${esc(t('leg.tile.pct', { p: Math.round(p) }))}</span>`;
+      return `<span class="arv-st">${esc(t('leg.tile.todo'))}</span>`;
+    }
+    const ring = (p) => { const c = 2 * Math.PI * 15; return `<svg class="arv-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" class="v" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}"/><text x="18" y="22">${Math.round(p)}</text></svg>`; };
     function renderList() {
       const list = filtered();
-      $('#ar-count').textContent = t('leg.count', { n: list.length, owned: list.filter((x) => x.owned).length });
-      $('#ar-list').innerHTML = list.map((x) => `
-        <div class="leg-item ${selected === x.id ? 'sel' : ''}" data-id="${x.id}">
-          <img class="icon" src="${esc(x.item.icon)}" alt="" loading="lazy">
-          <div><div class="r-${x.item.rarity}">${esc(x.item.name)}</div>
-            <div class="small muted">${esc(x.item.details?.type ? t(`armory.type.${x.item.details.type}`, {}, x.item.details.type) : '')}${x.weight ? ` · ${esc(t(`armory.weight.${x.weight}`, {}, x.weight))}` : ''}${x.src ? ` · ${esc(t(`leg.src.${x.src}`))}` : ''}</div></div>
-          ${isGoal(x.id) ? `<span class="leg-goal" title="${esc(t('leg.goal.on'))}">★</span>` : ''}
-          ${x.owned ? `<span class="owned" title="${esc(t('armory.ownedTitle'))}">✔ ${x.owned}/${x.max}</span>` : ''}
-        </div>`).join('') || `<div class="small muted">${esc(t('common.noResult'))}</div>`;
+      const all = catalog.filter((x) => x.cat === f.cat);
+      $('#ar-count').textContent = t('leg.count2', { n: list.length, owned: all.filter((x) => x.owned).length, goals: all.filter((x) => isGoal(x.id)).length });
+      $('#ar-list').innerHTML = list.map((x) => {
+        const p = !x.owned ? pctCache.get(x.id) : null;
+        const sub = [x.item.details?.type ? t(`armory.type.${x.item.details.type}`, {}, x.item.details.type) : '', x.weight ? t(`armory.weight.${x.weight}`, {}, x.weight) : '', x.src ? t(`leg.src.${x.src}`) : ''].filter(Boolean).join(' · ');
+        return `<button type="button" class="arv-tile ${selected === x.id ? 'sel' : ''} ${x.owned ? 'owned' : p != null ? 'prog' : 'todo'}" data-id="${x.id}" aria-pressed="${selected === x.id}">
+          <span class="arv-tile-top"><img class="arv-ic" src="${esc(x.item.icon)}" alt="" loading="lazy">
+            <span class="arv-tile-badges">${isGoal(x.id) ? `<span class="arv-star" title="${esc(t('leg.goal.on'))}">★</span>` : ''}${p != null ? ring(p) : ''}</span></span>
+          <span class="arv-name r-${x.item.rarity}">${esc(x.item.name)}</span>
+          <span class="arv-sub">${esc(sub)}</span>
+          ${tileState(x)}
+        </button>`;
+      }).join('') || `<div class="small muted">${esc(t('common.noResult'))}</div>`;
     }
     renderFilters(); renderList();
 
-    body.querySelector('.card.stack').addEventListener('click', (e) => {
+    const closeDrawer = () => { selected = null; current = null; clearInterval(timer); detail.hidden = true; wrap.classList.remove('open'); renderList(); };
+    wrap.addEventListener('click', (e) => {
+      if (e.target.closest('#ar-detail')) return;
       const b = e.target.closest('[data-cat],[data-sub],[data-src],[data-weight]');
       if (b) {
         if (b.dataset.cat) { f.cat = b.dataset.cat; f.sub = 'all'; f.src = 'all'; f.weight = 'all'; }
@@ -261,13 +297,23 @@ export async function mount(root) {
         renderFilters(); renderList(); return;
       }
       const it = e.target.closest('[data-id]');
-      if (it) { selected = Number(it.dataset.id); renderList(); showDetail(byId.get(selected)); }
+      if (it) {
+        const id = Number(it.dataset.id);
+        if (selected === id) { closeDrawer(); return; }
+        selected = id; renderList(); detail.hidden = false; wrap.classList.add('open'); showDetail(byId.get(selected));
+      }
     });
     $('#ar-q').addEventListener('input', debounce((e) => { f.q = e.target.value; renderList(); }, 100));
+    $('#ar-goals-first').addEventListener('change', (e) => { state.set('legGoalsFirst', e.target.checked); renderList(); });
+    $('#ar-hide-owned').addEventListener('change', (e) => { state.set('legHideOwned', e.target.checked); renderList(); });
+    const onKey = (e) => { if (e.key === 'Escape' && selected && body.isConnected && !document.querySelector('.gw3-modal')) closeDrawer(); };
+    document.addEventListener('keydown', onKey);
+    keyOff = () => document.removeEventListener('keydown', onKey);
 
     // ---------------------------------------------------------- fiche
     const detail = $('#ar-detail');
-    let current = null, tab = 'summary', chartId = null, hideDoneSteps = !!state.get('legHideDone');
+    let current = null, chartId = null, hideDoneSteps = !!state.get('legHideDone');
+    const openAcc = new Set(state.get('legOpenAcc') || []);
 
     async function showDetail(entry, { forcePrices = false, silent = false } = {}) {
       current = entry;
@@ -276,6 +322,7 @@ export async function mount(root) {
       try {
         const d = await analyze(entry, { forcePrices, onProgress: (n) => { if (!silent && current === entry) detail.innerHTML = loading(`${t('armory.loadingTree')} (${n})`); } });
         if (current !== entry || !detail.isConnected) return;
+        if (d.useInv && d.craftFull > 0 && !entry.owned) { const had = pctCache.has(entry.id); pctCache.set(entry.id, Math.max(0, Math.min(100, (1 - d.remaining / d.craftFull) * 100))); if (!had) renderList(); }
         renderDetail(d);
         // LEG-02 : prix en direct tant que la fiche reste ouverte
         timer = setInterval(() => { if (current === entry && detail.isConnected && !document.hidden) showDetail(entry, { forcePrices: true, silent: true }); }, LIVE_REFRESH);
@@ -375,38 +422,30 @@ export async function mount(root) {
         return `<li class="${learned ? 'done' : ''}"><span class="leg-check">${learned ? '✔' : ''}</span>📜 ${esc(t('leg.req.recipe'))} ${itemLabel(it || { name: `#${q.id}` })}${learned === null ? '' : learned ? '' : ` <span class="small" style="color:var(--warn)">${esc(t('leg.req.notLearned'))}</span>`}</li>`;
       }).join('');
 
+      const acc = (k, title, meta, inner) => `<details class="arv-acc" data-acc="${k}" ${openAcc.has(k) ? 'open' : ''}><summary><span>${esc(title)}</span><span class="arv-acc-meta">${meta}</span></summary><div class="arv-acc-body">${inner}</div></details>`;
+      const next = steps.filter((s) => !done.has(s.key)).slice(0, 3);
+      const verdict = diff != null ? `<div class="arv-verdict ${diff > 0 ? 'craft' : 'buy'}">
+          <span class="arv-vk">${esc(t('leg.verdict.title'))}</span>
+          <b>${esc(t(diff > 0 ? 'leg.verdict.craft' : 'leg.verdict.buy'))}</b>
+          <span>${esc(t('leg.kpi.tp'))} ${coins(tpPrice)} · ${esc(t('leg.kpi.craft'))} ${coins(d.craftFull)} · ${esc(t('leg.verdict.save'))} <b class="arv-save">${coins(Math.abs(diff))}</b></span></div>`
+        : `<div class="arv-verdict none"><span class="arv-vk">${esc(t('leg.kpi.craft'))}</span><b>${coins(d.craftFull)}</b><span class="small muted">${esc(t('leg.kpi.notTradable'))}</span></div>`;
       detail.innerHTML = `
-        <div class="stack">
-          <div class="card row leg-head">
-            <img class="icon lg" src="${esc(entry.item.icon)}" alt="">
-            <div style="flex:1;min-width:200px"><h2 style="margin:0" class="r-${entry.item.rarity}">${esc(entry.item.name)}</h2>
-              <div class="small muted">${esc(t(`armory.cat.${entry.cat}`))}${entry.sub && SUBS[entry.cat] ? ` · ${esc(t(`leg.sub.${entry.cat}.${entry.sub}`))}` : ''}${entry.src ? ` · ${esc(t(`leg.src.${entry.src}`))}` : ''}${entry.weight ? ` · ${esc(t(`armory.weight.${entry.weight}`))}` : ''}${entry.owned ? ` · ✔ ${esc(t('armory.ownedTitle'))} ${entry.owned}/${entry.max}` : ''}</div></div>
-            <div class="row">
-              <button class="btn ${goal ? 'primary' : ''}" id="ar-goal">${goal ? '★' : '☆'} ${esc(t(goal ? 'leg.goal.on' : 'leg.goal.add'))}</button>
-              <select class="input" id="ar-mode">
-                <option value="sell" ${mode === 'sell' ? 'selected' : ''}>${esc(t('armory.mode.sell'))}</option>
-                <option value="buy" ${mode === 'buy' ? 'selected' : ''}>${esc(t('armory.mode.buy'))}</option>
-              </select>
-              <label class="small"><input type="checkbox" id="ar-inv" ${state.get('useInventory') ? 'checked' : ''} ${has('inventories') ? '' : 'disabled'}> ${esc(t('armory.useInv'))}</label>
-              <button class="btn" id="ar-refresh" title="${esc(t('leg.live'))}">⟳ ${esc(t('armory.refreshPrices'))}</button>
-            </div>
-          </div>
-          <div class="kpis leg-kpis">
-            <div class="card kpi"><div class="l">${esc(t('leg.kpi.tp'))}</div><div class="v">${tpPrice ? coins(tpPrice) : '—'}</div><div class="small muted">${esc(tpPrice ? t(`armory.mode.${mode}`) : t('leg.kpi.notTradable'))}</div></div>
-            <div class="card kpi"><div class="l">${esc(t('leg.kpi.craft'))}</div><div class="v">${coins(d.craftFull)}</div><div class="small muted">${esc(t('leg.kpi.craftHint'))}</div></div>
-            ${diff != null ? `<div class="card kpi leg-verdict ${diff > 0 ? 'craft' : 'buy'}"><div class="l">${esc(t('leg.kpi.diff'))}</div><div class="v">${coins(Math.abs(diff))}</div><div class="small">${esc(t(diff > 0 ? 'leg.verdict.craft' : 'leg.verdict.buy'))}</div></div>` : ''}
-            ${useInv ? `<div class="card kpi"><div class="l">${esc(t('armory.kpi.remaining'))}</div><div class="v">${coins(d.remaining)}</div><div class="progress" style="margin-top:6px"><div style="width:${pct}%"></div></div><div class="small muted">${esc(t('leg.kpi.gathered', { p: pct.toFixed(0) }))}</div></div>` : ''}
-            ${collIds.length ? `<div class="card kpi"><div class="l">${esc(t('leg.kpi.coll'))}</div><div class="v">${hasProg ? `${collIds.length - collLeft.length}/${collIds.length}` : collIds.length}</div><div class="small muted">${esc(hasProg ? t('leg.kpi.collAuto') : t('leg.kpi.collKey'))}</div></div>` : ''}
-            <div class="card kpi"><div class="l">${esc(t('leg.kpi.steps'))}</div><div class="v">${nDone}/${steps.length}</div><div class="progress" style="margin-top:6px"><div style="width:${steps.length ? (nDone / steps.length) * 100 : 100}%"></div></div></div>
-          </div>
-          <div class="small muted">${esc(t('leg.liveNote', { when: new Date(d.at).toLocaleTimeString(getLang() === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) }))}</div>
-          ${!has('inventories') ? `<div class="notice small">${esc(t('armory.noKeyNote'))}</div>` : ''}
-          <div class="tabs" id="ar-tabs">
-            ${['summary', 'guide', 'shop', 'tree', 'chart'].map((k) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${esc(t(`leg.tab.${k}`))}</button>`).join('')}
-          </div>
-
-          <div data-pane="summary" ${tab === 'summary' ? '' : 'hidden'}>
-            <div class="card">
+        <div class="arv-head">
+          <img class="arv-hic" src="${esc(entry.item.icon)}" alt="">
+          <div class="arv-htxt"><h2 class="r-${entry.item.rarity}">${esc(entry.item.name)}</h2>
+            <span class="small muted">${esc(t(`armory.cat.${entry.cat}`))}${entry.sub && SUBS[entry.cat] ? ` · ${esc(t(`leg.sub.${entry.cat}.${entry.sub}`))}` : ''}${entry.src ? ` · ${esc(t(`leg.src.${entry.src}`))}` : ''}${entry.weight ? ` · ${esc(t(`armory.weight.${entry.weight}`))}` : ''}${entry.owned ? ` · ✔ ${esc(t('armory.ownedTitle'))} ${entry.owned}/${entry.max}` : ''}</span></div>
+          <button type="button" class="arv-ibtn ${goal ? 'on' : ''}" id="ar-goal" aria-pressed="${goal}" title="${esc(t(goal ? 'leg.goal.remove' : 'leg.goal.add'))}" aria-label="${esc(t(goal ? 'leg.goal.remove' : 'leg.goal.add'))}">${goal ? '★' : '☆'}</button>
+          <button type="button" class="arv-ibtn" id="ar-close" title="${esc(t('gw3.close'))}" aria-label="${esc(t('gw3.close'))}">✕</button>
+        </div>
+        ${verdict}
+        ${useInv ? `<div class="arv-progress"><div class="arv-pl"><span class="muted">${esc(t('leg.gathered'))}</span><span><b>${pct.toFixed(0)} %</b> · ${esc(t('leg.leftShort'))} ${coins(d.remaining)}</span></div><div class="progress"><div style="width:${pct}%"></div></div></div>` : ''}
+        ${!has('inventories') ? `<div class="notice small">${esc(t('armory.noKeyNote'))}</div>` : ''}
+        <div class="arv-next">
+          <div class="arv-next-h">${esc(t('leg.nextSteps'))} <span class="muted">· ${nDone}/${steps.length}</span>${collLeft.length && hasProg ? ` <span class="muted">· ${esc(t('leg.collLeft', { n: collLeft.length }))}</span>` : ''}</div>
+          ${next.length ? `<ol class="leg-steps arv-steps">${next.map((s) => `<li class="leg-step"><label><input type="checkbox" data-step="${esc(s.key)}"><div>${stepHtml(d, s)}</div></label></li>`).join('')}</ol>` : `<div class="small done">✔ ${esc(t('leg.left.nothing'))}</div>`}
+        </div>
+        <div class="arv-accs">
+          ${acc('summary', t('leg.tab.summary'), collIds.length && hasProg ? `${collIds.length - collLeft.length}/${collIds.length}` : '', `<div class="card">
               <h2>${esc(t('leg.left.title'))}</h2>
               <ul class="leg-left">
                 ${d.reqs.length ? `<li><b>${esc(t('leg.left.reqs', { n: d.reqs.length }))}</b></li>` : ''}
@@ -420,11 +459,8 @@ export async function mount(root) {
                 ${!collLeft.length && !buyList.length && !untr.length && !curr.length && !steps.length ? `<li class="done">✔ ${esc(t('leg.left.nothing'))}</li>` : ''}
               </ul>
               <p class="small muted" style="margin-top:8px">${esc(t('leg.left.hint'))}</p>
-            </div>
-          </div>
-
-          <div data-pane="guide" ${tab === 'guide' ? '' : 'hidden'}>
-            ${d.reqs.length ? `<div class="card"><h2>1 · ${esc(t('leg.guide.reqs'))}</h2><ul class="leg-bits">${reqRows}</ul></div>` : ''}
+            </div>`)}
+          ${acc('guide', t('leg.tab.guide'), `${nDone}/${steps.length}`, `${d.reqs.length ? `<div class="card"><h2>1 · ${esc(t('leg.guide.reqs'))}</h2><ul class="leg-bits">${reqRows}</ul></div>` : ''}
             <div class="card">
               <div class="row"><h2 style="margin:0;flex:1">${d.reqs.length ? 2 : 1} · ${esc(t('leg.guide.ach'))}</h2>
                 ${collIds.length && !hasProg ? `<span class="small muted">${esc(t('leg.kpi.collKey'))}</span>` : ''}</div>
@@ -439,11 +475,8 @@ export async function mount(root) {
                 ${!steps.length ? `<li class="done">✔ ${esc(t('leg.left.nothing'))}</li>` : ''}
               </ol>
               <p class="small muted">${esc(t('leg.guide.craftNote'))}</p>
-            </div>
-          </div>
-
-          <div data-pane="shop" ${tab === 'shop' ? '' : 'hidden'}>
-            <div class="card">
+            </div>`)}
+          ${acc('shop', t('leg.tab.shop'), buyList.length ? `${buyList.length} · ${coins(buyList.reduce((s, x) => s + (x.unit || 0) * x.n, 0))}` : '', `<div class="card">
               <div class="row"><h2 style="margin:0;flex:1">${esc(t('armory.shopping'))}</h2><button class="btn" id="ar-copy">📋 ${esc(t('armory.copyList'))}</button></div>
               ${buyList.length ? `<table class="data"><thead><tr><th>${esc(t('armory.col.item'))}</th><th class="num">${esc(t('armory.col.qty'))}</th><th class="num">${esc(t('armory.col.unit'))}</th><th class="num">${esc(t('armory.col.cost'))}</th><th></th></tr></thead><tbody>
                 ${buyList.map((b) => `<tr><td>${itemLabel(b.item || { name: `#${b.id}` })}</td><td class="num">${fmtNumber(b.n)}</td><td class="num">${coins(b.unit)}</td><td class="num">${coins(b.unit * b.n)}</td><td><button class="btn small" data-chart="${b.id}" title="${esc(t('leg.tab.chart'))}">📈</button></td></tr>`).join('')}
@@ -457,31 +490,33 @@ export async function mount(root) {
                 ${curr.map(([id, n]) => { const c = currencyMap.get(id); return `<tr><td>${c?.icon ? `<img class="icon" src="${esc(c.icon)}" alt="">` : ''} ${esc(c?.name || `#${id}`)}</td><td class="num">${fmtNumber(n)}</td></tr>`; }).join('')}
                 ${untr.map((u) => `<tr><td>${itemLabel(u.item || { name: `#${u.id}` })}${u.item?.description ? `<div class="small muted">${esc(u.item.description.replace(/<[^>]+>/g, '').slice(0, 160))}</div>` : ''}</td><td class="num">${fmtNumber(u.n)}</td></tr>`).join('')}
               </tbody></table>
-            </div>` : ''}
-          </div>
-
-          <div data-pane="tree" ${tab === 'tree' ? '' : 'hidden'}>
-            <div class="card">
+            </div>` : ''}`)}
+          ${acc('tree', t('leg.tab.tree'), '', `<div class="card">
               <h2>${esc(t('armory.tree'))}</h2>
               <div class="small muted" style="margin-bottom:8px">${esc(t('leg.treeHint'))}</div>
               <div class="tree">${renderNode(tree)}</div>
-            </div>
-          </div>
-
-          <div data-pane="chart" ${tab === 'chart' ? '' : 'hidden'}>
-            <div class="card">
+            </div>`)}
+          ${acc('chart', t('leg.tab.chart'), '', `<div class="card">
               <div class="row"><h2 style="margin:0;flex:1">${esc(t('leg.chart.title'))}</h2>
                 ${chartChoices.length ? `<select class="input" id="ar-chart-item">${chartChoices.map((c) => `<option value="${c.id}" ${c.id === chartId ? 'selected' : ''}>${esc(c.item?.name || `#${c.id}`)}</option>`).join('')}</select>` : ''}</div>
               <div id="ar-chart" style="margin-top:8px">${chartChoices.length ? loading() : `<div class="small muted">${esc(t('leg.chart.none'))}</div>`}</div>
               <p class="small muted">${esc(t('leg.chart.note'))}</p>
-            </div>
-          </div>
-          <div class="small muted">${d.bundled ? esc(t('leg.source', { at: bundleInfo()?.at || '' })) : ''} ${syncNote('/v2/commerce/prices')}</div>
-        </div>`;
+            </div>`)}
+        </div>
+        <div class="arv-opts">
+          <select class="input" id="ar-mode" aria-label="${esc(t('armory.mode.label'))}">
+            <option value="sell" ${mode === 'sell' ? 'selected' : ''}>${esc(t('armory.mode.sell'))}</option>
+            <option value="buy" ${mode === 'buy' ? 'selected' : ''}>${esc(t('armory.mode.buy'))}</option>
+          </select>
+          <label class="small"><input type="checkbox" id="ar-inv" ${state.get('useInventory') ? 'checked' : ''} ${has('inventories') ? '' : 'disabled'}> ${esc(t('armory.useInv'))}</label>
+          <button class="btn small" id="ar-refresh" title="${esc(t('leg.live'))}">⟳ ${esc(t('armory.refreshPrices'))}</button>
+        </div>
+        <div class="small muted">${esc(t('leg.liveNote', { when: new Date(d.at).toLocaleTimeString(getLang() === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) }))}</div>
+        <div class="small muted">${d.bundled ? esc(t('leg.source', { at: bundleInfo()?.at || '' })) : ''} ${syncNote('/v2/commerce/prices')}</div>`;
 
       const q = (s) => detail.querySelector(s);
       const drawChart = async () => {
-        if (!chartId || tab !== 'chart') return;
+        if (!chartId || !detail.querySelector('[data-acc="chart"]')?.open) return;
         const el = q('#ar-chart'); if (!el) return;
         el.innerHTML = loading();
         try {
@@ -492,13 +527,13 @@ export async function mount(root) {
           priceChart(el, h, { sell: t('tp.col.sell'), buy: t('tp.col.buy'), sold: t('tp.sold'), lang: getLang(), title: t('leg.chart.title'), empty: t('tp.noHistory') });
         } catch (e) { if (el.isConnected) el.innerHTML = `<div class="notice warn small">${esc(t('tp.historyError'))} (${esc(e.message)})</div>`; }
       };
-      const setTab = (k) => {
-        tab = k;
-        detail.querySelectorAll('#ar-tabs [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === k));
-        detail.querySelectorAll('[data-pane]').forEach((p) => { p.hidden = p.dataset.pane !== k; });
-        if (k === 'chart') drawChart();
-      };
-      q('#ar-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+      const setTab = (k) => { const el = q(`[data-acc="${k}"]`); if (el) { el.open = true; el.scrollIntoView({ block: 'nearest' }); } };
+      detail.querySelectorAll('[data-acc]').forEach((el) => el.addEventListener('toggle', () => {
+        if (el.open) openAcc.add(el.dataset.acc); else openAcc.delete(el.dataset.acc);
+        state.set('legOpenAcc', [...openAcc]);
+        if (el.open && el.dataset.acc === 'chart') drawChart();
+      }));
+      q('#ar-close').addEventListener('click', () => closeDrawer());
       q('#ar-chart-item')?.addEventListener('change', (e) => { chartId = Number(e.target.value); drawChart(); });
       detail.querySelectorAll('[data-chart]').forEach((b) => b.addEventListener('click', () => { chartId = Number(b.dataset.chart); setTab('chart'); const s = q('#ar-chart-item'); if (s) s.value = String(chartId); }));
       detail.querySelectorAll('[data-step]').forEach((c) => c.addEventListener('change', () => { setStep(entry.id, c.dataset.step, c.checked); renderDetail(d); }));
@@ -511,10 +546,10 @@ export async function mount(root) {
         const lines = buyList.map((b) => `${b.n} × ${b.item?.name || `#${b.id}`}`);
         copyWithToast(lines.join('\n') || '-', `${lines.length} ${t('armory.lines')}`);
       });
-      if (tab === 'chart') drawChart();
+      drawChart();
     }
 
-    if (selected && byId.get(selected)?.cat === f.cat) showDetail(byId.get(selected));
+    if (selected && byId.has(selected)) showDetail(byId.get(selected)); else if (selected) closeDrawer();
   }
 
   // ============================================================ tableau de bord (LEG-08)
@@ -596,5 +631,5 @@ export async function mount(root) {
   }
 
   renderView();
-  return () => { clearInterval(timer); timer = null; };
+  return () => { clearInterval(timer); timer = null; keyOff?.(); };
 }
