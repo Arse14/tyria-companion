@@ -62,8 +62,20 @@ const OFFICIAL = {
   builds: `${R}0BA90BAA02D468ABF8CB9FD90AEB4DFCC1F1D43A/102363.png`,
   settings: `${R}3D62FB2A98A76E29A8B55B57F7C70C523C240BD6/2700777.png`,
 };
-const navIcon = (id) => (currentGame === 'gw2' && OFFICIAL[id]
-  ? `<span class="ico hex official"><img src="${OFFICIAL[id]}" alt="" data-fallback="${id}" draggable="false"></span>`
+// Guild Wars 1 : icônes du Guild Wars Wiki officiel (© ArenaNet), embarquées dans assets/gw1/nav
+const OFFICIAL_GW1 = {
+  'gw1-news': 'assets/games/gw1.webp',
+  'gw1-skills': 'assets/gw1/nav/skills.webp',
+  'gw1-builds': 'assets/gw1/skills/3.webp', // Sceau de capture
+  'gw1-heroes': 'assets/gw1/nav/heroes.webp',
+  'gw1-map': 'assets/gw1/nav/map.webp',
+  'gw1-titles': 'assets/gw1/nav/titles.webp',
+  'gw1-hom': 'assets/gw1/nav/hom.webp',
+  'gw1-trade': 'assets/gw1/nav/trade.webp',
+};
+const officialIcon = (id) => (currentGame === 'gw2' ? OFFICIAL[id] : currentGame === 'gw1' ? OFFICIAL_GW1[id] : null);
+const navIcon = (id) => (officialIcon(id)
+  ? `<span class="ico hex official"><img src="${officialIcon(id)}" alt="" data-fallback="${id}" draggable="false"></span>`
   : `<span class="ico hex">${ICONS[id] || ''}</span>`);
 // Image indisponible (hors ligne…) : on revient au tracé SVG
 function wireNavIcons(root) {
@@ -87,14 +99,14 @@ const MODULES = [
   { id: 'account', grp: 'hero', games: ['gw2'], load: () => import('./modules/account.js') },
   { id: 'builds', grp: 'hero', games: ['gw2'], load: () => import('./modules/builds.js') },
   // Guild Wars 1 (CDCF GW1 — lot 1 : socle & grimoire, lot 2 : builds)
-  { id: 'gw1-news', games: ['gw1'], load: () => import('./modules/gw1-news.js') },
-  { id: 'gw1-skills', games: ['gw1'], load: () => import('./modules/gw1-grimoire.js') },
-  { id: 'gw1-builds', games: ['gw1'], load: () => import('./modules/gw1-builds.js') },
-  { id: 'gw1-heroes', games: ['gw1'], load: () => import('./modules/gw1-heroes.js') },
-  { id: 'gw1-map', games: ['gw1'], load: () => import('./modules/gw1-map.js') },
-  { id: 'gw1-titles', games: ['gw1'], load: () => import('./modules/gw1-titles.js') },
-  { id: 'gw1-hom', games: ['gw1'], load: () => import('./modules/gw1-hom.js') },
-  { id: 'gw1-trade', games: ['gw1'], load: () => import('./modules/gw1-trade.js') },
+  { id: 'gw1-news', grp: 'news', games: ['gw1'], load: () => import('./modules/gw1-news.js') },
+  { id: 'gw1-skills', grp: 'char', games: ['gw1'], load: () => import('./modules/gw1-grimoire.js') },
+  { id: 'gw1-builds', grp: 'char', games: ['gw1'], load: () => import('./modules/gw1-builds.js') },
+  { id: 'gw1-heroes', grp: 'char', games: ['gw1'], load: () => import('./modules/gw1-heroes.js') },
+  { id: 'gw1-map', grp: 'explore', games: ['gw1'], load: () => import('./modules/gw1-map.js') },
+  { id: 'gw1-titles', grp: 'prestige', games: ['gw1'], load: () => import('./modules/gw1-titles.js') },
+  { id: 'gw1-hom', grp: 'prestige', games: ['gw1'], load: () => import('./modules/gw1-hom.js') },
+  { id: 'gw1-trade', grp: 'commerce', games: ['gw1'], load: () => import('./modules/gw1-trade.js') },
   // Guild Wars 3 (CDCF GW3 : veille, vidéos, annuaire, espèces, lore, galerie)
   { id: 'gw3-home', games: ['gw3'], load: () => import('./modules/gw3-home.js') },
   { id: 'gw3-news', games: ['gw3'], load: () => import('./modules/gw3-news.js') },
@@ -127,7 +139,10 @@ function renderRail() {
       title="${esc(g.name)}${g.soon ? ` — ${esc(t('games.soon'))}` : ''}" aria-label="${esc(g.name)}">${g.icon ? `<img src="${g.icon}" alt="">` : ''}<span class="rail-txt">${g.short}</span></button>`).join('')}`;
   // Icône illisible : on garde le texte
   $('#rail').querySelectorAll('img').forEach((img) => img.addEventListener('error', () => img.remove()));
-  $('#game-label').textContent = GAMES.find((g) => g.id === currentGame).name;
+  const game = GAMES.find((g) => g.id === currentGame);
+  $('#game-label').textContent = game.name;
+  // Bloc d'en-tête façon fenêtre (GW1) : logo, nom et campagnes
+  $('#game-logo').src = game.icon; $('#game-name').textContent = game.name; $('#game-sub').textContent = t(`games.sub.${game.id}`);
 }
 
 function renderNav() {

@@ -1524,3 +1524,63 @@ body[data-game="gw3"] #nav a.active, body[data-game="gw3"] #nav-settings.active 
 [data-theme="light"] .account-card { background: rgba(255,255,255,.5); box-shadow: inset 0 0 0 1px rgba(90,62,28,.35), inset 0 0 0 2px rgba(201,160,100,.35); }
 [data-theme="light"] .account-card .acc-name { color: #3a2614; }
 @media (max-width: 760px) { #sidebar { background: #17120e; } [data-theme="light"] #sidebar { background: #f3ead6; } }
+
+/* =====================================================================
+   v0.22.0 — Menu latéral Guild Wars 1 « interface classique » (proposition D)
+   ===================================================================== */
+.side-game { display: none; }
+body[data-game="gw1"] #sidebar {
+  width: 262px; margin: 14px 0 14px 14px; padding: 0 0 10px;
+  background: linear-gradient(180deg, rgba(34,36,40,.95), rgba(20,21,24,.95));
+  box-shadow: 0 0 0 1px #000, 0 0 0 2px #45474c, 0 0 0 3px #000, 0 10px 30px rgba(0,0,0,.6);
+}
+body[data-game="gw1"] .brand {
+  font-family: 'Marcellus SC', serif; font-weight: 400; font-size: 14px; letter-spacing: .08em; color: #efe6cf; text-shadow: none;
+  padding: 6px 12px; background: linear-gradient(180deg, #3b3e44, #23252a); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 #000;
+}
+body[data-game="gw1"] .side-filigree { display: none; }
+body[data-game="gw1"] .side-game { display: flex; align-items: center; gap: 12px; padding: 12px 14px 8px; }
+.side-game img { width: 44px; height: 44px; object-fit: contain; flex: none; }
+#game-name { font-family: 'Marcellus SC', serif; font-size: 20px; color: #e3c56f; text-shadow: 0 1px 0 #000; line-height: 1.1; }
+#game-sub { font-size: 12px; color: #9a8f78; }
+body[data-game="gw1"] #nav { padding: 2px 10px; gap: 1px; }
+body[data-game="gw1"] .nav-grp {
+  font-family: 'Marcellus SC', serif; font-weight: 400; font-size: 12.5px; letter-spacing: .1em; text-transform: none; color: #9a8f78;
+  padding: 10px 8px 3px; margin-bottom: 3px; border-bottom: 1px solid rgba(255,255,255,.06);
+}
+body[data-game="gw1"] .nav-grp:first-child { padding-top: 4px; }
+body[data-game="gw1"] #nav a, body[data-game="gw1"] #nav-settings { color: #d8d2c4; padding: 3px 8px; }
+body[data-game="gw1"] #nav a:hover, body[data-game="gw1"] #nav-settings:hover { background: rgba(255,255,255,.05); color: #fff; }
+body[data-game="gw1"] #nav a.active, body[data-game="gw1"] #nav-settings.active {
+  color: #fff; padding: 3px 8px; background: linear-gradient(180deg, rgba(120,150,190,.35), rgba(60,85,120,.25));
+  box-shadow: inset 0 0 0 1px rgba(170,200,240,.45);
+}
+body[data-game="gw1"] #nav a.active::after, body[data-game="gw1"] #nav-settings.active::after { display: none; }
+/* Icônes dans des cadres carrés, comme les emplacements de compétences */
+body[data-game="gw1"] #nav .ico.hex, body[data-game="gw1"] #nav-settings .ico.hex {
+  width: 34px; height: 34px; clip-path: none; color: #cfc6b2;
+  background: #0d0e10; box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #5b5d61, inset 0 0 0 3px #000;
+}
+body[data-game="gw1"] #nav .ico.hex img { width: 28px; height: 28px; filter: none; }
+body[data-game="gw1"] #nav a.active .ico.hex { background: #0d0e10; box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #e3c56f, inset 0 0 0 3px #000; color: #e3c56f; }
+body[data-game="gw1"] #nav-settings .ico.hex { background: transparent; box-shadow: none; }
+body[data-game="gw1"] #nav-settings.active .ico.hex { color: #e3c56f; }
+body[data-game="gw1"] .sidebar-foot { padding: 8px 10px 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+body[data-game="gw1"] #nav-settings { color: #a9a293; font-size: 14px; }
+body[data-game="gw1"] .account-card { background: #0d0e10; box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #45474c; }
+body[data-game="gw1"] .account-card:hover { box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #7d7f85; }
+body[data-game="gw1"] .account-card .avatar { clip-path: none; border-radius: 0; box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #e3c56f; font-family: 'Marcellus SC', serif; font-weight: 400; }
+body[data-game="gw1"] .account-card .acc-name { color: #efe6cf; }
+body[data-game="gw1"] #page-title, body[data-game="gw1"] h1 { font-family: 'Marcellus SC', serif; font-weight: 400; }
+/* Thème clair : fenêtre gris perle */
+[data-theme="light"] body[data-game="gw1"] #sidebar { background: linear-gradient(180deg, #eceae6, #dcd9d2); box-shadow: 0 0 0 1px #7d7f85, 0 0 0 2px #c9c7c1, 0 8px 22px rgba(0,0,0,.18); }
+[data-theme="light"] body[data-game="gw1"] .brand { color: #2b2a27; background: linear-gradient(180deg, #d4d2cd, #b9b7b1); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 #8a8c91; }
+[data-theme="light"] body[data-game="gw1"] #game-name { color: #7a5d18; text-shadow: none; }
+[data-theme="light"] body[data-game="gw1"] #nav a, [data-theme="light"] body[data-game="gw1"] #nav-settings { color: #2b2a27; }
+[data-theme="light"] body[data-game="gw1"] #nav a.active, [data-theme="light"] body[data-game="gw1"] #nav-settings.active { color: #13263d; background: linear-gradient(180deg, rgba(120,150,190,.35), rgba(120,150,190,.18)); box-shadow: inset 0 0 0 1px rgba(60,90,130,.45); }
+[data-theme="light"] body[data-game="gw1"] .nav-grp { color: #6b6457; border-bottom-color: rgba(0,0,0,.08); }
+[data-theme="light"] body[data-game="gw1"] .account-card { background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 1px #8a8c91; }
+[data-theme="light"] body[data-game="gw1"] .account-card .acc-name { color: #2b2a27; }
+@media (max-width: 760px) { body[data-game="gw1"] #sidebar { margin: 0; } }
+body[data-game="gw1"] .brand b { font-weight: 400; }
+[data-theme="light"] body[data-game="gw1"] #nav-settings .ico.hex { color: #5b5d61; }
