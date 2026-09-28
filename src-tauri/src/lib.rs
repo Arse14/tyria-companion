@@ -111,12 +111,12 @@ async fn hom_lookup(name: String) -> Result<String, String> {
 }
 
 /// Lecture de pages publiques sans CORS : veille Guild Wars 3 (site officiel, actualités, YouTube),
-/// guides de métiers gw2crafts.net et builds méta SnowCrows.
+/// guides de métiers gw2crafts.net, builds méta SnowCrows, guides de succès (Bus Magique, wikis officiels).
 /// Seuls ces hôtes sont autorisés ; les sites refusent les appels directs depuis l'interface (CORS).
 #[tauri::command]
 async fn fetch_text(url: String) -> Result<String, String> {
     use tauri_plugin_http::reqwest;
-    const ALLOWED: [&str; 7] = ["www.guildwars3.com", "www.guildwars2.com", "www.youtube.com", "gw2crafts.net", "snowcrows.com", "api.steampowered.com", "en-forum.guildwars2.com"];
+    const ALLOWED: [&str; 11] = ["www.guildwars3.com", "www.guildwars2.com", "www.youtube.com", "gw2crafts.net", "snowcrows.com", "api.steampowered.com", "en-forum.guildwars2.com", "www.lebusmagique.fr", "lebusmagique.fr", "wiki-fr.guildwars2.com", "wiki.guildwars2.com"];
     let u = reqwest::Url::parse(&url).map_err(|e| e.to_string())?;
     if u.scheme() != "https" || !ALLOWED.contains(&u.host_str().unwrap_or("")) {
         return Err("adresse non autorisée".into());

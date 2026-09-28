@@ -40,7 +40,7 @@ export function playerHtml(videoId, title = '') {
   </div>`;
 }
 
-function modal(inner, cls = '') {
+export function modal(inner, cls = '') {
   const el = document.createElement('div');
   el.className = `gw3-modal ${cls}`;
   el.innerHTML = `<div class="gw3-modal-box" role="dialog" aria-modal="true">${inner}

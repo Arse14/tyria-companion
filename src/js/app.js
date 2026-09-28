@@ -30,6 +30,7 @@ const ICONS = {
   'gw2-news': svg('<path d="M4 5h13v14H6a2 2 0 01-2-2z"/><path d="M17 9h3v8a2 2 0 01-2 2M8 9h5M8 13h5"/>'),
   'gw1-news': svg('<path d="M4 5h13v14H6a2 2 0 01-2-2z"/><path d="M17 9h3v8a2 2 0 01-2 2M8 9h5M8 13h5"/>'),
   crafting: svg('<path d="M14 6l4 4-9 9H5v-4z"/><path d="M13 7l4 4M16 3l5 5-2 2-5-5z"/>'),
+  achievements: svg('<circle cx="12" cy="9" r="6"/><path d="M9 14l-2 8 5-3 5 3-2-8"/><path d="M10 9l1.5 1.5L14.5 7.5"/>'),
   mounts: svg('<path d="M4 17c1-4 3-6 6-6h4l3-4 3 1-2 4v3a3 3 0 01-3 3"/><path d="M7 11l-2-3M9 17v3M16 17v3M4 17h3"/>'),
   trading: svg('<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/><path d="M4 9l6-4 6 7 5-5"/>'),
   'gw3-home': svg('<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
@@ -49,6 +50,7 @@ const MODULES = [
   { id: 'timers', games: ['gw2'], load: () => import('./modules/timers.js') },
   { id: 'map', games: ['gw2'], load: () => import('./modules/map.js') },
   { id: 'armory', games: ['gw2'], load: () => import('./modules/armory.js') },
+  { id: 'achievements', games: ['gw2'], load: () => import('./modules/achievements.js') },
   { id: 'mounts', games: ['gw2'], load: () => import('./modules/mounts.js') },
   { id: 'crafting', games: ['gw2'], load: () => import('./modules/crafting.js') },
   { id: 'trading', games: ['gw2'], load: () => import('./modules/trading.js') },
@@ -208,7 +210,7 @@ function boot() {
     renderApiStatus();
     if (session.status === 'checking' || session.status === prevStatus) return;
     prevStatus = session.status;
-    if (['account', 'builds', 'endgame', 'armory', 'mounts'].includes(current.id)) route();
+    if (['account', 'builds', 'endgame', 'armory', 'mounts', 'achievements'].includes(current.id)) route();
   });
   state.onChange((k) => {
     if (k === 'lang' || k === '*') { setLang(state.get('lang')); renderRail(); renderNav(); renderApiStatus(); route(); }

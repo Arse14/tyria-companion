@@ -1,0 +1,270 @@
+// Module Succès (CDCF « Module Succès » v1.3) — données.
+//
+//  - Définitions, catégories, groupes, titres : API officielle (/v2/achievements, /v2/achievements/categories,
+//    /v2/achievements/groups, /v2/titles), dans la langue de l'application, en cache local (IndexedDB).
+//  - Progression : /v2/account/achievements (permission « progression »).
+//  - Référentiel du Bus Magique (SUC-01) : `assets/gw2/bus-achievements.json` = arborescence du menu
+//    « Succès » du site, chaque page avec les identifiants des succès qu'elle traite (balises
+//    `achievement_<id>` de ses pages) et ses vidéos. Relevé le 28/09/2026.
+//  - Explications (SUC-02) : 1. section de la page du Bus Magique consacrée au succès (lue en direct),
+//    2. wiki officiel français (page du même nom), 3. wiki officiel anglais (retrouvé par identifiant),
+//    4. description et objectif de l'API. La source affichée est toujours indiquée.
+
+import * as api from './api.js';
+import * as state from './state.js';
+import { getLang } from './i18n.js';
+import { fetchText } from './native.js';
+import { has } from './session.js';
+
+export const BUS_BASE = 'https://www.lebusmagique.fr';
+const WIKI_FR = 'https://wiki-fr.guildwars2.com';
+const WIKI_EN = 'https://wiki.guildwars2.com';
+
+// ---------------------------------------------------------------- référentiel Bus Magique
+let busP = null;
+export function loadBus() {
+  if (!busP) {
+    busP = fetch('assets/gw2/bus-achievements.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d) return null;
+      let n = 0;
+      const byAch = new Map(); // id → [nœuds]
+      const walk = (node, path, parent) => {
+        node.key = `b${n++}`; node.parent = parent; node.path = [...path, node.t];
+        (node.a || []).forEach((id) => { if (!byAch.has(id)) byAch.set(id, []); byAch.get(id).push(node); });
+        (node.c || []).forEach((c) => walk(c, node.path, node));
+      };
+      d.tree.forEach((c) => walk(c, [], null));
+      d.byAch = byAch;
+      return d;
+    }).catch(() => null);
+  }
+  return busP;
+}
+/** Tous les succès d'un nœud (et de ses enfants), dans l'ordre, sans doublon. */
+export function nodeAchievements(node) {
+  const out = []; const seen = new Set();
+  const walk = (n) => { (n.a || []).forEach((id) => { if (!seen.has(id)) { seen.add(id); out.push(id); } }); (n.c || []).forEach(walk); };
+  walk(node);
+  return out;
+}
+
+// ---------------------------------------------------------------- arborescence du jeu (repli)
+export async function loadGameTree() {
+  const [groups, cats] = await Promise.all([
+    api.get('/v2/achievements/groups', { params: { ids: 'all' } }),
+    api.get('/v2/achievements/categories', { params: { ids: 'all' } }),
+  ]);
+  const catById = new Map(cats.map((c) => [c.id, { ...c, achievements: (c.achievements || []).map((a) => (typeof a === 'object' ? a.id : a)) }]));
+  const groupsSorted = [...groups].sort((a, b) => a.order - b.order);
+  const achCat = new Map();
+  catById.forEach((c) => c.achievements.forEach((id) => { if (!achCat.has(id)) achCat.set(id, c); }));
+  return { groups: groupsSorted, catById, achCat };
+}
+
+// ---------------------------------------------------------------- définitions & progression
+export const getDefs = (ids) => api.getMany('/v2/achievements', ids);
+let allIdsP = null;
+export const allIds = () => (allIdsP ||= api.get('/v2/achievements', { lang: false }));
+export const getTitles = (ids) => api.getMany('/v2/titles', ids).catch(() => new Map());
+
+export async function loadProgress(force = false) {
+  if (!has('progression')) return null;
+  const list = await api.account('/v2/account/achievements', { lang: false, force });
+  state.set('achSyncAt', Date.now());
+  return new Map(list.map((p) => [p.id, p]));
+}
+
+/** Paliers, pourcentage et points (section 3.3 du CDCF). */
+export function progressOf(def, p) {
+  const tiers = def?.tiers || [];
+  const last = tiers.length ? tiers[tiers.length - 1].count : null;
+  const points = tiers.reduce((s, t) => s + (t.points || 0), 0);
+  let current = p?.current ?? 0;
+  let max = last || p?.max || (def?.bits?.length) || 1;
+  if (p?.max && !last) max = p.max;
+  const done = !!p?.done;
+  let pct = done ? 100 : max ? Math.min(100, Math.round((current / max) * 1000) / 10) : 0;
+  if (!p) pct = 0;
+  const reached = tiers.filter((t) => current >= t.count).length;
+  const repeatable = (def?.flags || []).includes('Repeatable');
+  if (done && repeatable) pct = max ? Math.min(100, Math.round((current / max) * 1000) / 10) : 100;
+  return { current, max, pct, done, reached, tiers, points, repeatable, repeated: p?.repeated || 0, bits: new Set(p?.bits || []), unlocked: p?.unlocked };
+}
+
+export function rewardKinds(def) {
+  const k = new Set();
+  (def?.rewards || []).forEach((r) => { if (r.type === 'Mastery') k.add('mastery'); else if (r.type === 'Title') k.add('title'); else if (r.type === 'Item') k.add('item'); else if (r.type === 'Coins') k.add('coins'); });
+  return k;
+}
+
+// ---------------------------------------------------------------- explications (SUC-02) et vidéos (SUC-08)
+const pageCache = new Map();
+async function busDoc(path) {
+  if (!pageCache.has(path)) {
+    const p = fetchText(BUS_BASE + path).then((html) => new DOMParser().parseFromString(html, 'text/html'));
+    p.catch(() => pageCache.delete(path));
+    pageCache.set(path, p);
+  }
+  return pageCache.get(path);
+}
+
+const ALLOWED_TAGS = new Set(['P', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'H3', 'H4', 'H5', 'H6', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TD', 'TH', 'IMG', 'A', 'SPAN', 'DIV', 'BLOCKQUOTE', 'CODE', 'SMALL', 'SUP', 'SUB', 'DL', 'DT', 'DD', 'FIGURE', 'FIGCAPTION']);
+const KEEP_ATTR = { A: ['href'], IMG: ['src', 'alt', 'width', 'height'], TD: ['colspan', 'rowspan'], TH: ['colspan', 'rowspan'] };
+
+export function videoId(u) {
+  if (!u) return null;
+  let m = u.match(/(?:youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?(?:.*&)?v=|v\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if (m) return `yt:${m[1]}`;
+  m = u.match(/player\.vimeo\.com\/video\/(\d+)|vimeo\.com\/(?:video\/)?(\d+)/);
+  if (m) return `vm:${m[1] || m[2]}`;
+  return null;
+}
+
+/** Nettoie un fragment HTML (sécurité + liens absolus). Renvoie { html, videos, text }. */
+function sanitize(node, base) {
+  const videos = new Set();
+  const clean = (el) => {
+    [...el.childNodes].forEach((c) => {
+      if (c.nodeType === 8) { c.remove(); return; }
+      if (c.nodeType !== 1) return;
+      const tag = c.tagName;
+      if (tag === 'IFRAME' || tag === 'EMBED' || tag === 'OBJECT') { const v = videoId(c.getAttribute('src') || c.getAttribute('data')); if (v) videos.add(v); c.remove(); return; }
+      if (['SCRIPT', 'STYLE', 'FORM', 'INPUT', 'BUTTON', 'NOSCRIPT', 'SVG', 'VIDEO', 'AUDIO', 'LINK', 'META'].includes(tag)) { c.remove(); return; }
+      if (tag === 'A') {
+        const href = c.getAttribute('href') || '';
+        const v = videoId(href); if (v) videos.add(v);
+        if (/^javascript:/i.test(href) || c.classList.contains('bouton')) { c.remove(); return; }
+      }
+      if (c.classList && [...c.classList].some((k) => /^(check|mw-editsection|navbox|toc|infobox|reference|noprint)$/.test(k))) { c.remove(); return; }
+      clean(c);
+      if (!ALLOWED_TAGS.has(tag)) { c.replaceWith(...c.childNodes); return; }
+      const keep = KEEP_ATTR[tag] || [];
+      [...c.attributes].forEach((a) => { if (!keep.includes(a.name)) c.removeAttribute(a.name); });
+      if (tag === 'A') {
+        try { c.setAttribute('href', new URL(c.getAttribute('href') || '', base).href.replace(/^http:/, 'https:')); } catch { c.removeAttribute('href'); }
+        c.setAttribute('target', '_blank'); c.setAttribute('rel', 'noopener');
+      }
+      if (tag === 'IMG') {
+        try { c.setAttribute('src', new URL(c.getAttribute('src') || '', base).href.replace(/^http:/, 'https:')); } catch { c.remove(); return; }
+        c.setAttribute('loading', 'lazy'); c.setAttribute('referrerpolicy', 'no-referrer');
+      }
+    });
+  };
+  clean(node);
+  const div = document.createElement('div'); div.append(...node.childNodes);
+  return { html: div.innerHTML.trim(), videos: [...videos], text: (div.textContent || '').replace(/\s+/g, ' ').trim() };
+}
+
+const markerId = (el) => Number((el.className.match(/achievement_(\d+)/) || [])[1]);
+
+/** Section de la page du Bus Magique consacrée à un succès. */
+async function busGuide(id, path) {
+  const doc = await busDoc(path);
+  const root = doc.querySelector('#wrapper') || doc.body;
+  root.querySelectorAll('#menu, header, footer, nav, .breadcrumb, aside, script, style').forEach((e) => e.remove());
+  const markers = [...root.querySelectorAll('[class*="achievement_"]')];
+  const idx = markers.findIndex((m) => markerId(m) === id);
+  const pageVideos = new Set();
+  root.querySelectorAll('iframe[src]').forEach((f) => { const v = videoId(f.getAttribute('src')); if (v) pageVideos.add(v); });
+  const title = doc.querySelector('h1')?.textContent.trim() || '';
+  if (idx < 0) return { html: '', videos: [], pageVideos: [...pageVideos], title };
+  const blockOf = (el) => el.closest('h1,h2,h3,h4,h5,h6,p,li,dt,tr') || el.parentElement || el;
+  const start = blockOf(markers[idx]);
+  const next = markers.slice(idx + 1).find((m) => markerId(m) !== id && !start.contains(m));
+  const range = doc.createRange();
+  range.setStartBefore(start);
+  if (next) range.setEndBefore(blockOf(next)); else range.setEndAfter(root.lastChild);
+  const frag = range.cloneContents();
+  const box = doc.createElement('div'); box.append(frag);
+  // Les blocs repliés (« Afficher ») sont montrés
+  box.querySelectorAll('[style]').forEach((e) => e.removeAttribute('style'));
+  const out = sanitize(box, BUS_BASE + path);
+  if (out.text.length > 6000) { out.html = ''; }
+  return { ...out, pageVideos: [...pageVideos], title };
+}
+
+async function wikiParse(base, page) {
+  const u = `${base}/api.php?action=parse&page=${encodeURIComponent(page)}&prop=text&redirects=1&format=json&origin=*&disablelimitreport=1`;
+  const r = JSON.parse(await fetchText(u));
+  if (r.error) return null;
+  return { html: r.parse?.text?.['*'] || '', title: r.parse?.title || page };
+}
+
+async function wikiFrGuide(name) {
+  const p = await wikiParse(WIKI_FR, name);
+  if (!p) return null;
+  const doc = new DOMParser().parseFromString(`<div id="x">${p.html}</div>`, 'text/html');
+  const x = doc.getElementById('x');
+  x.querySelectorAll('table.infobox, .infobox, .navbox, #toc, .toc, .mw-editsection, .noprint, .catlinks').forEach((e) => e.remove());
+  // On s'arrête aux sections annexes
+  const stopAt = [...x.querySelectorAll('h2')].find((h) => /voir aussi|historique|notes|anecdotes|galerie|références/i.test(h.textContent));
+  if (stopAt) { let n = stopAt; while (n) { const nx = n.nextSibling; n.remove(); n = nx; } }
+  const out = sanitize(x, `${WIKI_FR}/wiki/`);
+  if (out.text.length < 30) return null;
+  return { ...out, url: `${WIKI_FR}/wiki/${encodeURIComponent(p.title.replace(/ /g, '_'))}`, title: p.title };
+}
+
+async function wikiEnGuide(id) {
+  const q = encodeURIComponent(`[[Has game id::${id}]][[Has context::Achievement]]`);
+  const r = JSON.parse(await fetchText(`${WIKI_EN}/api.php?action=ask&query=${q}&format=json&origin=*`));
+  const hit = Object.values(r?.query?.results || {})[0];
+  if (!hit) return null;
+  const [page, anchor] = hit.fulltext.split('#');
+  const p = await wikiParse(WIKI_EN, page);
+  if (!p) return null;
+  const doc = new DOMParser().parseFromString(`<div id="x">${p.html}</div>`, 'text/html');
+  const x = doc.getElementById('x');
+  let target = anchor ? x.querySelector(`[id="${anchor}"]`) : null;
+  let node;
+  if (target) {
+    node = target.closest('tr') || target.closest('li') || target;
+    if (/^H\d$/.test(node.tagName)) { const box = doc.createElement('div'); let n = node; while (n && !(n !== node && /^H\d$/.test(n.tagName))) { const nx = n.nextSibling; box.append(n.cloneNode(true)); n = nx; } node = box; } else node = node.cloneNode(true);
+    const box = doc.createElement('div'); box.append(node); node = box;
+  } else {
+    x.querySelectorAll('table.infobox, .infobox, .navbox, #toc, .mw-editsection').forEach((e) => e.remove());
+    node = x;
+  }
+  const out = sanitize(node, `${WIKI_EN}/wiki/`);
+  if (out.text.length < 20) return null;
+  return { ...out, url: `${WIKI_EN}/wiki/${encodeURIComponent(page.replace(/ /g, '_'))}${anchor ? `#${anchor}` : ''}`, title: page };
+}
+
+/**
+ * Explication d'un succès selon l'ordre de priorité du CDCF.
+ * @returns {{ source:'bus'|'wikifr'|'wikien'|'api', html, videos, url, title, busUrl? }}
+ */
+export async function guideFor(def, busNodes) {
+  const node = busNodes?.[0];
+  const busUrl = node ? BUS_BASE + node.p : null;
+  let pageVideos = [];
+  if (node) {
+    try {
+      const g = await busGuide(def.id, node.p);
+      pageVideos = g.pageVideos;
+      if (g.html && g.text.length > 40) return { source: 'bus', html: g.html, videos: g.videos, pageVideos, url: busUrl, title: g.title || node.t, busUrl };
+    } catch (e) { console.warn('Bus Magique', e); }
+  }
+  const lang = getLang() === 'en' ? 'en' : 'fr';
+  if (lang === 'fr') {
+    try { const g = await wikiFrGuide(def.name); if (g) return { source: 'wikifr', ...g, pageVideos, busUrl }; } catch (e) { console.warn('wiki FR', e); }
+  }
+  try { const g = await wikiEnGuide(def.id); if (g) return { source: 'wikien', ...g, pageVideos, busUrl }; } catch (e) { console.warn('wiki EN', e); }
+  return { source: 'api', html: '', videos: [], pageVideos, url: null, busUrl };
+}
+
+/** Auteur d'une vidéo (oEmbed). */
+const authorCache = new Map();
+export function videoAuthor(v) {
+  if (!authorCache.has(v)) {
+    const [kind, id] = v.split(':');
+    const p = (kind === 'yt'
+      ? fetchText(`https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}&format=json`).then((t) => JSON.parse(t))
+      : fetch(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent(`https://vimeo.com/${id}`)}`).then((r) => r.json()))
+      .then((j) => ({ author: j.author_name || '', title: j.title || '', url: j.author_url || '' })).catch(() => null);
+    authorCache.set(v, p);
+  }
+  return authorCache.get(v);
+}
+export const videoUrl = (v) => { const [k, id] = v.split(':'); return k === 'yt' ? `https://www.youtube.com/watch?v=${id}` : `https://vimeo.com/${id}`; };
+export const videoThumb = (v) => { const [k, id] = v.split(':'); return k === 'yt' ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : null; };
+export const videoEmbed = (v) => { const [k, id] = v.split(':'); return k === 'yt' ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1` : `https://player.vimeo.com/video/${id}?autoplay=1`; };

@@ -1087,3 +1087,56 @@ body[data-game="gw3"] { --nw-accent: rgba(196, 38, 94, .9); --nw-thumb: linear-g
 .leg-bits.wide { grid-template-columns: 1fr; }
 .leg-how { color: var(--text-2); }
 .leg-how a, .leg-step-head a { color: var(--gold); }
+
+/* ---------------------------------------------------------------- Succès (SUC-01..09) */
+.ach-bar { gap: 10px; flex-wrap: wrap; margin: 12px 0; align-items: center; }
+.ach-wrap { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 980px) { .ach-wrap { grid-template-columns: 1fr; } }
+.ach-nav { max-height: calc(100vh - 260px); overflow: auto; padding: 8px; position: sticky; top: 8px; }
+.ach-node-row { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 8px; cursor: pointer; font-size: 13.5px; }
+.ach-node-row:hover { background: var(--card-2); }
+.ach-node-row.sel { background: rgba(229,180,90,.14); color: var(--gold-soft); }
+.ach-node.d0 > .ach-node-row { font-weight: 700; }
+.ach-kids { margin-left: 14px; border-left: 1px solid var(--border); padding-left: 4px; }
+.ach-tw { width: 16px; flex: none; background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0; }
+.ach-node-t { flex: 1; min-width: 0; }
+.ach-node-n { font-size: 11px; color: var(--muted); }
+.ach-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ach-head h2 { margin: 0; flex: 1; }
+.ach-sec { margin: 16px 0 6px; font-size: 16px; color: var(--gold-soft); }
+.ach-list { display: grid; gap: 6px; }
+.ach-row { display: grid; grid-template-columns: 1fr auto; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); }
+.ach-row.done { opacity: .78; }
+.ach-row-main { display: flex; gap: 10px; padding: 8px 10px; cursor: pointer; min-width: 0; }
+.ach-row-main:hover { background: var(--card-2); border-radius: var(--radius-sm); }
+.ach-icon { width: 40px; height: 40px; border-radius: 8px; flex: none; background: rgba(0,0,0,.25); }
+.ach-row-body { flex: 1; min-width: 0; }
+.ach-row-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ach-pts { font-size: 11px; color: var(--muted); }
+.ach-rw { font-size: 11px; padding: 1px 6px; border-radius: 6px; background: var(--card-2); }
+.ach-rw.mastery { color: #7fc3e0; } .ach-rw.title { color: var(--gold-soft); } .ach-rw.item { color: #c3a0e8; }
+.ach-req { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ach-prog { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.ach-prog .leg-prog { flex: 1; max-width: 260px; }
+.ach-fav { background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; padding: 0 12px; }
+.ach-fav.on { color: var(--gold); }
+.ach-detail { grid-column: 1 / -1; padding: 10px 14px 14px; border-top: 1px solid var(--border); }
+.ach-detail-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .ach-detail-grid { grid-template-columns: 1fr; } }
+.ach-detail h4 { margin: 10px 0 6px; }
+.ach-tiers tr.done td { color: var(--ok); } .ach-tiers tr.next td { color: var(--gold-soft); font-weight: 700; }
+.ach-rewards { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 4px; }
+.ach-guide { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border-strong); }
+.ach-guide-head { gap: 10px; flex-wrap: wrap; }
+.ach-guide-body { margin-top: 8px; max-height: 520px; overflow: auto; padding-right: 6px; line-height: 1.5; }
+.ach-guide-body img { max-width: 100%; height: auto; border-radius: 6px; }
+.ach-guide-body table { border-collapse: collapse; margin: 6px 0; }
+.ach-guide-body td, .ach-guide-body th { border: 1px solid var(--border); padding: 4px 6px; vertical-align: top; }
+.ach-guide-body a { color: var(--gold); }
+.ach-videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.ach-video { position: relative; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: #000; cursor: pointer; text-align: left; color: #fff; aspect-ratio: 16 / 9; }
+.ach-video img { width: 100%; height: 100%; object-fit: cover; opacity: .85; }
+.ach-video .gw3-play { position: absolute; inset: 0; margin: auto; }
+.ach-video-ph { display: grid; place-items: center; height: 100%; font-size: 28px; }
+.ach-video-author { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px; background: linear-gradient(transparent, rgba(0,0,0,.85)); }
+#ac-view .badge:empty { display: none; }
