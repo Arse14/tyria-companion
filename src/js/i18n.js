@@ -159,6 +159,7 @@ const DICT = {
 
     'patch.detected': 'Nouveau patch Guild Wars 2 détecté (build {id})', 'patch.refreshed': 'Les données du jeu (compétences, aptitudes, objets) seront rechargées.', 'patch.modsUpdated': 'Base des modificateurs d’aptitudes mise à jour ({v}).',
     'sim.cons.conv': '{to} +{p} % de {from}', 'sim.cons.all': '+{n} à tous les attributs', 'sim.cons.count': '{n} disponibles', 'sim.cons.allStats': 'Tous', 'sim.cons.allAttr': 'Tous les attributs',
+    'tp.blc': 'Compagnie commerciale du Lion noir', 'tp.blcSub': 'Comptoir',
     'sim.skillsHelp': 'Survolez une compétence pour ses valeurs exactes ; cliquez sur 6 à 0 pour en changer.', 'sim.gearHelp': 'Armure, accessoires et relique du personnage ; les armes et consommables peuvent être simulés.',
     'sim.rarity.Exotic': 'exotique', 'sim.rarity.Ascended': 'élevé', 'sim.change': 'changer', 'sim.choose': 'choisir', 'sim.remove': 'retirer', 'sim.none': 'Aucun',
     'sim.food': 'Nourriture', 'sim.util': 'Utilitaire', 'sim.consumables': 'Consommables', 'sim.searchCons': 'Rechercher (nom ou effet)…',
@@ -532,6 +533,7 @@ const DICT = {
 
     'patch.detected': 'New Guild Wars 2 patch detected (build {id})', 'patch.refreshed': 'Game data (skills, traits, items) will be reloaded.', 'patch.modsUpdated': 'Trait modifier database updated ({v}).',
     'sim.cons.conv': '{to} +{p}% of {from}', 'sim.cons.all': '+{n} to all stats', 'sim.cons.count': '{n} available', 'sim.cons.allStats': 'All', 'sim.cons.allAttr': 'All stats',
+    'tp.blc': 'Black Lion Trading Company', 'tp.blcSub': 'Trading Post',
     'sim.skillsHelp': 'Hover a skill for its exact values; click 6 to 0 to change it.', 'sim.gearHelp': 'Character armor, trinkets and relic; weapons and consumables can be simulated.',
     'sim.rarity.Exotic': 'exotic', 'sim.rarity.Ascended': 'ascended', 'sim.change': 'change', 'sim.choose': 'choose', 'sim.remove': 'remove', 'sim.none': 'None',
     'sim.food': 'Food', 'sim.util': 'Utility', 'sim.consumables': 'Consumables', 'sim.searchCons': 'Search (name or effect)…',

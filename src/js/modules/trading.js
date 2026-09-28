@@ -21,12 +21,31 @@ export async function mount(root) {
   let selected = null, timers = [];
   const clearTimers = () => { timers.forEach(clearInterval); timers = []; };
 
+  // Habillage façon « Compagnie commerciale du Lion noir » (icônes officielles de /v2/files)
+  const TAB_ICON = { search: 'map_trading_post', watch: 'map_heropoint', mine: 'ui_coin_gold' };
   root.innerHTML = `
-    <div class="chips" id="tp-tabs" style="margin-bottom:12px">
-      ${['search', 'watch', 'mine'].map((k) => `<button class="chip ${k === f.tab ? 'on' : ''}" data-tab="${k}">${esc(t(`tp.tab.${k}`))}</button>`).join('')}
-    </div>
-    <div id="tp-body">${loading(t('tp.loadingIndex'))}</div>`;
+    <div class="tpg">
+      <div class="tpg-head">
+        <span class="tpg-emblem"></span>
+        <h2 class="tpg-title">${esc(t('tp.blc'))}</h2><span class="tpg-sub">${esc(t('tp.blcSub'))}</span>
+        <span class="tpg-wallet" id="tpg-wallet"></span>
+      </div>
+      <div class="tpg-tabs" id="tp-tabs">
+        ${['search', 'watch', 'mine'].map((k) => `<button class="chip tpg-tab ${k === f.tab ? 'on' : ''}" data-tab="${k}"><span class="tpg-ico" data-file="${TAB_ICON[k]}"></span><span>${esc(t(`tp.tab.${k}`))}</span></button>`).join('')}
+      </div>
+      <div id="tp-body" class="tpg-body">${loading(t('tp.loadingIndex'))}</div>
+    </div>`;
   const $ = (s) => root.querySelector(s);
+  api.getMany('/v2/files', ['map_trading_post', 'map_heropoint', 'ui_coin_gold', 'ui_coin_silver', 'ui_coin_copper'], { lang: false }).then((files) => {
+    const url = (id) => files.get(id)?.icon;
+    const box = root.querySelector('.tpg'); if (!box) return;
+    ['gold', 'silver', 'copper'].forEach((k) => url(`ui_coin_${k}`) && box.style.setProperty(`--coin-${k}`, `url('${url(`ui_coin_${k}`)}')`));
+    if (url('map_trading_post')) box.style.setProperty('--tpg-emblem', `url('${url('map_trading_post')}')`);
+    root.querySelectorAll('[data-file]').forEach((x) => { const u = url(x.dataset.file); if (u) x.innerHTML = `<img src="${esc(u)}" alt="">`; });
+  }).catch(() => {});
+  if (has('wallet')) {
+    api.account('/v2/account/wallet').then((w) => { const g = (w || []).find((x) => x.id === 1)?.value; if (g != null && $('#tpg-wallet')) $('#tpg-wallet').innerHTML = coins(g); }).catch(() => {});
+  }
 
   let idx;
   try { idx = await TP.loadIndex(); } catch (e) { $('#tp-body').innerHTML = errorBox(e); return; }

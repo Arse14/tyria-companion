@@ -1393,3 +1393,73 @@ body[data-game="gw3"] { --nw-accent: rgba(196, 38, 94, .9); --nw-thumb: linear-g
 .gs-pop.cons .gs-cons-fx em { flex: none; }
 .gs-pop.cons .gs-cons-body { flex-direction: column; }
 .gs-pop { background: #16110d; }
+
+/* ==== Hôtel des ventes façon « Compagnie commerciale du Lion noir » (habillage uniquement) ==== */
+.tpg { --tpg-gold: #e8c98a; --tpg-line: rgba(233,220,196,.10); position: relative; border: 1px solid #000; border-radius: 6px; overflow: hidden;
+  background: radial-gradient(ellipse at 15% -10%, rgba(140,100,50,.35), transparent 55%), linear-gradient(180deg, #2b221b 0%, #1a1511 40%, #141110 100%);
+  box-shadow: 0 0 0 1px rgba(233,220,196,.12), 0 14px 40px rgba(0,0,0,.45); color: #e9dcc4; }
+.tpg::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background: repeating-linear-gradient(115deg, rgba(255,255,255,.012) 0 2px, transparent 2px 6px); }
+.tpg > * { position: relative; }
+.tpg-head { display: flex; align-items: center; gap: 12px; padding: 12px 18px 10px; border-bottom: 1px solid #000;
+  background: linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.45)); box-shadow: inset 0 -1px 0 rgba(233,220,196,.10); }
+.tpg-emblem { width: 44px; height: 44px; flex: none; background: var(--tpg-emblem, none) center / contain no-repeat; filter: drop-shadow(0 2px 3px #000); }
+.tpg-title { margin: 0; font-family: 'Cinzel', var(--font-display); font-weight: 700; font-size: 24px; letter-spacing: .04em;
+  background: linear-gradient(180deg, #fff6dc 0%, #e8c98a 55%, #b8894a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 #000); }
+.tpg-sub { font-size: 12px; color: #a89777; align-self: flex-end; padding-bottom: 4px; }
+.tpg-wallet { margin-left: auto; padding: 6px 14px; border: 1px solid #000; background: rgba(0,0,0,.45); box-shadow: inset 0 0 0 1px rgba(233,220,196,.12); font-size: 18px; font-weight: 700; }
+.tpg-wallet:empty { display: none; }
+/* Pièces officielles à la place des unités po / pa / pc */
+.tpg .coin .g + .g, .tpg .coin .s + .s, .tpg .coin .c + .c { font-size: 0; display: inline-block; width: 13px; height: 13px; margin: 0 3px 0 2px; vertical-align: -1px; background: center / contain no-repeat; }
+.tpg .coin .g + .g { background-image: var(--coin-gold); } .tpg .coin .s + .s { background-image: var(--coin-silver); } .tpg .coin .c + .c { background-image: var(--coin-copper); }
+.tpg .coin .g { color: #f3cb5c; } .tpg .coin .s { color: #c8cdd4; } .tpg .coin .c { color: #d0864a; }
+.tpg-wallet .coin .g + .g, .tpg-wallet .coin .s + .s, .tpg-wallet .coin .c + .c { width: 17px; height: 17px; }
+/* Onglets en grandes tuiles comme en jeu */
+.tpg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid #000; background: rgba(0,0,0,.35); }
+.tpg-tab.chip { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px 8px; border: 0; border-right: 1px solid #000; border-radius: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(0,0,0,.25)); color: #cbbca3; font-size: 14px; box-shadow: inset -1px 0 0 rgba(233,220,196,.06); }
+.tpg-tab.chip:last-child { border-right: 0; }
+.tpg-tab.chip:hover { color: #fff; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(0,0,0,.2)); }
+.tpg-tab.chip.on { color: #fff; background: linear-gradient(180deg, rgba(232,201,138,.22), rgba(90,60,30,.35)); box-shadow: inset 0 -3px 0 var(--tpg-gold); }
+.tpg-ico { width: 40px; height: 40px; display: grid; place-items: center; }
+.tpg-ico img { width: 40px; height: 40px; filter: drop-shadow(0 2px 3px #000); }
+.tpg-body { padding: 12px 14px 14px; }
+/* Panneaux : filtres, résultats, fiche */
+.tpg .card { background: rgba(0,0,0,.38); border: 1px solid #000; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(233,220,196,.08); }
+.tpg .tp-filters { background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.4)); }
+.tpg .input { background: #0e0c0a; border: 1px solid #000; box-shadow: inset 0 0 0 1px rgba(233,220,196,.14); color: #e9dcc4; border-radius: 2px; }
+.tpg .input:focus { box-shadow: inset 0 0 0 1px var(--tpg-gold); outline: none; }
+.tpg .btn { border-radius: 2px; border: 1px solid #000; background: linear-gradient(180deg, #4a3b2c, #2b2219); color: #f1e4c8; box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+.tpg .btn:hover { background: linear-gradient(180deg, #5a4834, #33281e); }
+.tpg h2, .tpg h3 { font-family: 'Cinzel', var(--font-display); color: var(--tpg-gold); letter-spacing: .03em; }
+.tpg .small.muted, .tpg .muted { color: #a89777; }
+/* Tableaux façon liste du comptoir */
+.tpg table.data { border-collapse: separate; border-spacing: 0 3px; }
+.tpg table.data thead th { font-size: 12px; font-weight: 700; color: #e9dcc4; text-transform: none; letter-spacing: .02em; border: 0; background: none; padding: 4px 8px; }
+.tpg table.data thead th::after { content: ' ▸'; color: #a89777; font-size: 10px; }
+.tpg table.data thead th:empty::after { content: ''; }
+.tpg table.data tbody td { border: 0; padding: 6px 8px; background: linear-gradient(90deg, rgba(40,32,25,.85), rgba(22,18,15,.85)); }
+.tpg table.data tbody tr td:first-child { border-radius: 2px 0 0 2px; } .tpg table.data tbody tr td:last-child { border-radius: 0 2px 2px 0; }
+.tpg table.data tbody tr:nth-child(even) td { background: linear-gradient(90deg, rgba(48,39,30,.85), rgba(26,21,17,.85)); }
+.tpg .tp-table tbody tr:hover td { background: linear-gradient(90deg, rgba(120,90,50,.55), rgba(60,45,28,.55)); }
+.tpg .tp-table tr.sel td { background: linear-gradient(90deg, rgba(170,125,60,.6), rgba(90,65,35,.6)); box-shadow: inset 0 1px 0 rgba(232,201,138,.4), inset 0 -1px 0 rgba(232,201,138,.4); }
+.tpg .icon { width: 40px; height: 40px; border: 1px solid #000; box-shadow: 0 0 0 1px rgba(233,220,196,.18); border-radius: 0; }
+.tpg .icon.lg { width: 56px; height: 56px; }
+/* Couleurs de rareté du jeu */
+.tpg .r-Junk { color: #aaa; } .tpg .r-Basic { color: #fff; } .tpg .r-Fine { color: #62a4da; } .tpg .r-Masterwork { color: #1a9306; }
+.tpg .r-Rare { color: #fcd00b; } .tpg .r-Exotic { color: #ffa405; } .tpg .r-Ascended { color: #fb3e8d; } .tpg .r-Legendary { color: #b36ef5; }
+.tpg .tp-table td span[class^="r-"] { font-size: 14px; text-shadow: 0 1px 2px #000; }
+.tpg .tp-star { color: #a89777; }
+.tpg .tp-star.on { color: #f3cb5c; text-shadow: 0 0 6px rgba(243,203,92,.6); }
+.tpg .kpi { background: linear-gradient(180deg, rgba(0,0,0,.5), rgba(0,0,0,.35)); }
+.tpg .kpi .l { color: #cbbca3; font-family: 'Cinzel', var(--font-display); letter-spacing: .04em; }
+.tpg .notice { background: rgba(0,0,0,.35); border: 1px solid rgba(233,220,196,.12); color: #cbbca3; border-radius: 2px; }
+.tpg .tp-results { max-height: calc(100vh - 330px); }
+.tpg .tp-results::-webkit-scrollbar, .tpg ::-webkit-scrollbar { width: 10px; }
+.tpg ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #6b5436, #3a2d1f); border: 1px solid #000; }
+.tpg ::-webkit-scrollbar-track { background: rgba(0,0,0,.4); }
+.tpg .coin { display: inline-flex; align-items: center; flex-wrap: nowrap; white-space: nowrap; gap: 0; }
+.tpg .coin .g + .g, .tpg .coin .s + .s, .tpg .coin .c + .c { flex: none; }
+.tpg .tp-split { grid-template-columns: minmax(520px, 1.5fr) minmax(340px, 1fr); }
+@media (max-width: 1200px) { .tpg .tp-split { grid-template-columns: 1fr; } }
+.tpg .tp-table td:nth-child(2) { min-width: 220px; }
