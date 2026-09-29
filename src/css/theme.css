@@ -2289,3 +2289,42 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .sc-item .sc-name { display: flex; align-items: center; gap: 8px; }
 .sc-ups .icon { width: 16px; height: 16px; vertical-align: middle; margin-right: 3px; }
 .trait .icon { width: 18px; height: 18px; vertical-align: middle; margin-right: 4px; }
+/* v0.36 (EVO-05) — Chambre des Sorciers */
+.wv-ac { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+.wv-ac img { flex: none; }
+.wv-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.wv-top .card { display: flex; flex-direction: column; gap: 4px; }
+.wv-top small { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.wv-top b { font-size: 22px; } .wv-top .wv-season b { font-size: 17px; }
+.wv-top span { font-size: 12.5px; color: var(--text-2); } .wv-top span .wv-ac { font-weight: 600; }
+.wv-tracks { margin-bottom: 14px; } .wv-tracks h2 { margin: 0 0 10px; font-size: 17px; }
+.wv-trackrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.wv-trackrow > div { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; background: var(--card-2); border-radius: var(--radius-sm); }
+.wv-trackrow small { color: var(--muted); font-size: 12px; }
+.wv-metas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.wv-meta { display: grid; gap: 6px; padding: 10px 12px; background: var(--card-2); border-radius: var(--radius-sm); }
+.wv-meta > div { display: flex; justify-content: space-between; gap: 8px; } .wv-meta small { color: var(--muted); }
+.wv-meta.claimed { opacity: .7; }
+.wv-bar { display: block; height: 6px; background: rgba(255,255,255,.08); border-radius: 3px; overflow: hidden; }
+.wv-bar i { display: block; height: 100%; background: linear-gradient(90deg, #b58cf0, #f0c060); }
+.wv-group h3 { margin: 14px 0 6px; font-size: 15px; display: flex; gap: 10px; align-items: baseline; } .wv-group h3 small { font-weight: 400; color: var(--muted); }
+.wv-obj { display: grid; grid-template-columns: 74px 1fr auto auto; gap: 10px; align-items: center; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+.wv-kind { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.wv-otxt { display: grid; gap: 4px; } .wv-otxt b { font-weight: 600; font-size: 13.5px; }
+.wv-prog { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wv-rew { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 70px; } .wv-rew small { font-size: 11px; color: var(--ok); }
+.wv-rew .wv-ready { color: #f0c060; }
+.wv-obj.claimed { opacity: .55; } .wv-obj.ready { background: rgba(240,192,96,.07); }
+.wv-verdict { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--card-2); }
+.wv-verdict > div { display: flex; flex-direction: column; } .wv-verdict small { color: var(--muted); font-size: 12px; }
+.wv-verdict p { margin: 0; flex: 1 1 260px; font-weight: 600; }
+.wv-verdict.now, .wv-verdict.rate { box-shadow: inset 3px 0 0 var(--ok); } .wv-verdict.max { box-shadow: inset 3px 0 0 #f0c060; } .wv-verdict.no { box-shadow: inset 3px 0 0 #ff7a6a; }
+.wv-shopgrp h3 { margin: 12px 0 6px; font-size: 15px; }
+.wv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 6px; }
+.wv-li { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto 64px; gap: 8px; align-items: center; padding: 6px 8px; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--border); }
+.wv-li.wish { box-shadow: inset 0 0 0 1px var(--gold), inset 3px 0 0 var(--gold); background: var(--card-2); }
+.wv-li.soldout { opacity: .5; }
+.wv-li .icon { width: 30px; height: 30px; }
+.wv-lname { display: grid; min-width: 0; } .wv-lname b { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wv-lname small { color: var(--muted); font-size: 11.5px; }
+.wv-qty { width: 64px; padding: 3px 6px; }
+@media (max-width: 640px) { .wv-obj { grid-template-columns: 1fr auto; } .wv-kind, .wv-prog { display: none; } }

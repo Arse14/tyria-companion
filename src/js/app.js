@@ -21,6 +21,7 @@ const ICONS = {
   map: svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'),
   armory: svg('<path d="M14.5 3.5l6 0 0 6-10 10-3-3z"/><path d="M5 15l4 4M3 21l3-3M15 5l4 4"/>'),
   account: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
+  'wizards-vault': svg('<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>'),
   endgame: svg('<path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 21h8M9 18h6"/>'),
   masteries: svg('<path d="M12 2l2.2 5.3 5.8.5-4.4 3.8 1.3 5.6L12 14.3 7.1 17.2l1.3-5.6L4 7.8l5.8-.5z"/><path d="M8 21h8"/>'),
   builds: svg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v8M8 12h8"/>'),
@@ -58,6 +59,7 @@ const OFFICIAL = {
   mounts: `${R}2F4AAA52F573C5425BFCD7525FB70C9E6DCAD791/1766903.png`,
   masteries: `${R}7372DCB5085D75F672B50CB8F3577373B8F90468/1228654.png`,
   endgame: `${R}5866630DA52DCB5C423FB81ECF69FD071611E36B/1128644.png`,
+  'wizards-vault': `${R}1856A01E331452E4C14E4C9CF4F818E3FAEF9B79/3124964.png`,
   crafting: `${R}AEEF1CF774EE0D5917D5E1CF3AAC269FEE5EC03A/102460.png`,
   trading: `${R}1608A16AF9B0EEE466699380AA30F54A36A0EEDA/102496.png`,
   account: `${R}B497533A51E879284D029DD10A2CDE23D04F6A4D/102494.png`,
@@ -122,6 +124,7 @@ const MODULES = [
   { id: 'mounts', grp: 'prog', games: ['gw2'], load: () => import('./modules/mounts.js') },
   { id: 'masteries', grp: 'prog', games: ['gw2'], load: () => import('./modules/masteries.js') },
   { id: 'endgame', grp: 'prog', games: ['gw2'], load: () => import('./modules/endgame.js') },
+  { id: 'wizards-vault', grp: 'prog', games: ['gw2'], load: () => import('./modules/wizards-vault.js') },
   { id: 'crafting', grp: 'trade', games: ['gw2'], load: () => import('./modules/crafting.js') },
   { id: 'trading', grp: 'trade', games: ['gw2'], load: () => import('./modules/trading.js') },
   { id: 'account', grp: 'hero', games: ['gw2'], load: () => import('./modules/account.js') },
@@ -315,7 +318,7 @@ function boot() {
     renderApiStatus();
     if (session.status === 'checking' || session.status === prevStatus) return;
     prevStatus = session.status;
-    if (['account', 'builds', 'endgame', 'armory', 'mounts', 'achievements'].includes(current.id)) route();
+    if (['account', 'builds', 'endgame', 'armory', 'mounts', 'achievements', 'wizards-vault'].includes(current.id)) route();
   });
   state.onChange((k) => {
     if (k === 'lang' || k === '*') { setLang(state.get('lang')); renderRail(); renderNav(); renderApiStatus(); route(); }
