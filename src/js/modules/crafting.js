@@ -12,6 +12,7 @@ import { characters, loadInventory } from '../inventory.js';
 import { DISCIPLINES, RULES, GUIDE_VARIANTS, COOKING_GUIDES, guideSlug, ROLES } from '../data/crafting.js';
 import { STATS, statByKey, ARMOR_SLOTS, WEIGHTS, WEAPONS } from '../data/ascended.js';
 import { loadGuide } from '../gw2crafts.js';
+import { loadIndex, norm } from '../tp.js';
 import { discover, expand, summarize, COIN_CURRENCY } from '../craft.js';
 
 const TABS = ['mine', 'guides', 'assistant'];
@@ -24,6 +25,25 @@ const STATION = {
   Jeweler: 'F97F4D212B1294052A196734C71BCE42E199735B/102458.png', Chef: '424E410B90DE300CEB4A1DE2AB954A287C7A5419/102465.png',
   Scribe: 'F95DFA3FBDCC9E9F317551A903E5A2A6DF1CC7E3/1293677.png',
 };
+
+// Catalogue DataWars2 (noms FR/EN → identifiant + icône officielle), pour illustrer les étapes des guides
+let nameIdx = null;
+const lookupIcon = (n) => nameIdx?.get(norm(n))?.img || '';
+const lookupId = (n) => nameIdx?.get(norm(n))?.id || null;
+async function resolveGuideItems(guide) {
+  if (guide._resolved) return false;
+  if (!nameIdx) {
+    const idx = await loadIndex();
+    nameIdx = new Map();
+    idx.forEach((i) => [i.name_fr, i.name].forEach((n) => { if (n) { const k = norm(n); if (!nameIdx.has(k)) nameIdx.set(k, { id: i.id, img: i.img }); } }));
+  }
+  let changed = false;
+  const fix = (o, withId) => { const m = nameIdx.get(norm(o.name)); if (!m) return; if (withId && !o.id) { o.id = m.id; changed = true; } if (!o.icon && m.img) { o.icon = m.img; changed = true; } };
+  guide.tiers.forEach((tr) => { tr.buy.forEach((i) => fix(i, false)); tr.levels.forEach((l) => l.steps.forEach((st) => { fix(st, true); (st.parts || []).forEach((p) => fix(p, false)); })); });
+  guide.shopping.forEach((s) => s.items.forEach((i) => fix(i, false)));
+  guide._resolved = true;
+  return changed;
+}
 
 export async function mount(root) {
   const lang = () => (getLang() === 'en' ? 'en' : 'fr');
@@ -196,18 +216,31 @@ export async function mount(root) {
   }
 
   // ---------------------------------------------------------------- ART-03 guides de montée
-  const g = { disc: state.get('craftGuideDisc') || 'Armorsmith', variant: 'normal', cook: 'cooking_karma_light' };
+  // Deux présentations au choix (state craftGuideMode) : « carnet » par paliers (toutes les étapes
+  // illustrées + achats du palier) ou « session guidée » (une étape à la fois). Les cases cochées
+  // (craftSteps:<slug>, index à plat des étapes) sont communes aux deux vues et à la fiche du métier.
+  const g = { disc: state.get('craftGuideDisc') || 'Armorsmith', variant: 'normal', cook: 'cooking_karma_light', tier: {} };
+  let guideRun = 0;
+  let keyOff = null;
   async function renderGuides() {
+    const run = ++guideRun;
+    if (keyOff) { keyOff(); keyOff = null; }
     const d = DISCIPLINES.find((x) => x.id === g.disc) || DISCIPLINES[0];
     const variants = d.id === 'Chef' ? [] : GUIDE_VARIANTS.filter((v) => guideSlug(d.id, v.id));
     if (d.id !== 'Chef' && !variants.some((v) => v.id === g.variant)) g.variant = 'normal';
     const slug = d.id === 'Chef' ? g.cook : guideSlug(d.id, g.variant);
+    const mode = state.get('craftGuideMode') === 'session' ? 'session' : 'book';
     body().innerHTML = `
-      <div class="card cr-guide-head">
-        <select class="input" id="cr-disc">${DISCIPLINES.map((x) => `<option value="${x.id}" ${x.id === d.id ? 'selected' : ''}>${esc(discName(x.id))}</option>`).join('')}</select>
-        <div class="chips" id="cr-var">${d.id === 'Chef'
-          ? COOKING_GUIDES.map((c) => `<button class="chip ${c.slug === g.cook ? 'on' : ''}" data-cook="${c.slug}">${esc(L(c.name))}</button>`).join('')
-          : variants.map((v) => `<button class="chip ${v.id === g.variant ? 'on' : ''}" data-var="${v.id}">${esc(L(v.name))}</button>`).join('')}</div>
+      <div class="gd-bar">
+        <label class="gd-disc">${station(d.id, 'on')}<select class="input" id="cr-disc" aria-label="${esc(t('cr.disciplines'))}">${DISCIPLINES.map((x) => `<option value="${x.id}" ${x.id === d.id ? 'selected' : ''}>${esc(discName(x.id))}</option>`).join('')}</select></label>
+        <div class="segc" id="cr-var">${d.id === 'Chef'
+          ? COOKING_GUIDES.map((c) => `<button type="button" class="${c.slug === g.cook ? 'on' : ''}" data-cook="${c.slug}">${esc(L(c.name))}</button>`).join('')
+          : variants.map((v) => `<button type="button" class="${v.id === g.variant ? 'on' : ''}" data-var="${v.id}">${esc(L(v.name))}</button>`).join('')}</div>
+        <span class="gd-sp"></span>
+        <div class="segc gd-mode" id="gd-mode" role="group" aria-label="${esc(t('cr.gd.modeLabel'))}">
+          <button type="button" data-mode="book" class="${mode === 'book' ? 'on' : ''}">${esc(t('cr.gd.mode.book'))}</button>
+          <button type="button" data-mode="session" class="${mode === 'session' ? 'on' : ''}">${esc(t('cr.gd.mode.session'))}</button>
+        </div>
       </div>
       <div id="cr-guide">${loading(t('cr.loadingGuide'))}</div>`;
     $('#cr-disc').addEventListener('change', (e) => { g.disc = e.target.value; state.set('craftGuideDisc', g.disc); renderGuides(); });
@@ -216,52 +249,274 @@ export async function mount(root) {
       if (b.dataset.var) g.variant = b.dataset.var; else g.cook = b.dataset.cook;
       renderGuides();
     });
+    $('#gd-mode').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b) { state.set('craftGuideMode', b.dataset.mode); renderGuides(); } });
     const box = $('#cr-guide');
+    let guide;
     try {
-      const guide = await loadGuide(slug, lang());
-      if (!box.isConnected) return;
+      guide = await loadGuide(slug, lang());
+      if (run !== guideRun || !box.isConnected) return;
       if (has('inventories') && !inventory) { try { inventory = await loadInventory(); } catch { inventory = null; } }
-      const stock = inventory?.stock || new Map();
-      const doneKey = `craftSteps:${slug}`;
-      const done = new Set(state.get(doneKey) || []);
-      const all = guide.shopping.flatMap((s) => s.items);
-      const total = all.reduce((sum, i) => sum + i.unit * i.need, 0);
-      const remaining = all.reduce((sum, i) => sum + i.unit * Math.max(0, i.need - (stock.get(i.id) || 0)), 0);
-      let n = 0;
-      box.innerHTML = `
-        <div class="kpis" style="margin-bottom:12px">
-          <div class="card kpi"><div class="l">${esc(t('cr.totalCost'))}</div><div class="v">${coins(total)}</div></div>
-          ${inventory ? `<div class="card kpi"><div class="l">${esc(t('cr.remainingCost'))}</div><div class="v">${coins(remaining)}</div></div>` : ''}
-          <div class="card kpi"><div class="l">${esc(t('cr.updated'))}</div><div class="v" style="font-size:16px">${guide.updated ? esc(new Date(guide.updated).toLocaleString()) : '—'}</div></div>
-        </div>
-        <p class="small muted">${esc(t('cr.guideNote'))} <a href="${esc(guide.url)}" target="_blank" rel="noopener">gw2crafts.net</a>${inventory ? '' : ` · ${esc(t('cr.noInv'))}`}</p>
-        <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(t('cr.shopping'))}</h2>
-          <button class="btn" id="cr-copy">📋 ${esc(t('armory.copyList'))}</button></div>
-          ${guide.shopping.map((s) => `<h3 style="margin:12px 0 4px">${esc(s.title)}</h3>
-            <table class="data"><thead><tr><th>${esc(t('armory.col.item'))}</th><th class="num">${esc(t('cr.need'))}</th>${inventory ? `<th class="num">${esc(t('cr.have'))}</th>` : ''}<th class="num">${esc(t('armory.col.unit'))}</th><th>${esc(t('cr.where'))}</th></tr></thead><tbody>
-            ${s.items.map((i) => { const have = stock.get(i.id) || 0; return `<tr class="${inventory && have >= i.need ? 'cr-ok' : ''}"><td><span class="r-${esc(i.rarity)}">${esc(i.name)}</span></td><td class="num">${fmtNumber(i.need)}</td>
-              ${inventory ? `<td class="num">${fmtNumber(Math.min(have, i.need))}</td>` : ''}<td class="num">${i.unit ? coins(i.unit) : '—'}</td><td class="small muted">${esc(i.note)}</td></tr>`; }).join('')}
-            </tbody></table>`).join('')}
-        </div>
-        ${guide.tiers.map((tier) => `<div class="card cr-tier">
-          ${tier.title ? `<h2>${esc(tier.title)} ${tier.cost ? `<span class="small muted">· ${coins(tier.cost)}</span>` : ''}</h2>` : ''}
-          ${tier.levels.map((lv) => `<h3>${esc(t('cr.level'))} ${lv.level}</h3><ul class="cr-steps">
-            ${lv.steps.map((st) => { const k = n++; return `<li class="${done.has(k) ? 'done' : ''}"><label><input type="checkbox" data-step="${k}" ${done.has(k) ? 'checked' : ''}>
-              <span class="r-${esc(st.rarity)}">${esc(st.text)}</span>${st.ingredients.length ? `<small class="muted"> — ${esc(st.ingredients.join(' + '))}</small>` : ''}</label></li>`; }).join('')}
-          </ul>`).join('')}</div>`).join('')}`;
-      box.addEventListener('change', (e) => {
-        const cb = e.target.closest('[data-step]'); if (!cb) return;
-        const s = new Set(state.get(doneKey) || []); const k = Number(cb.dataset.step);
-        if (cb.checked) s.add(k); else s.delete(k);
-        state.set(doneKey, [...s]); cb.closest('li').classList.toggle('done', cb.checked);
-      });
-      box.querySelector('#cr-copy').addEventListener('click', () => {
-        const lines = all.map((i) => `${Math.max(0, i.need - (stock.get(i.id) || 0))} × ${i.name}`).filter((l) => !l.startsWith('0 '));
-        copyWithToast(lines.join('\n') || '-', `${lines.length} ${t('armory.lines')}`);
-      });
+      if (run !== guideRun || !box.isConnected) return;
     } catch (e) {
       if (box.isConnected) box.innerHTML = `${errorBox(e)}<p class="small"><a href="https://gw2crafts.net/${lang() === 'fr' ? 'fr/' : ''}${esc(slug)}.html" target="_blank" rel="noopener">${esc(t('cr.openSite'))}</a></p>`;
+      return;
     }
+    const ctx = guideContext(guide, slug);
+    const draw = () => {
+      if (run !== guideRun || !box.isConnected) return;
+      if (keyOff) { keyOff(); keyOff = null; }
+      if (state.get('craftGuideMode') === 'session') drawSession(box, ctx, d, draw); else drawBook(box, ctx, draw);
+    };
+    draw();
+    // Icônes et identifiants manquants (catalogue DataWars2, noms FR/EN), puis nouveau rendu
+    resolveGuideItems(guide).then((changed) => { if (changed) draw(); }).catch(() => {});
+  }
+
+  // Données communes aux deux vues
+  function guideContext(guide, slug) {
+    const doneKey = `craftSteps:${slug}`;
+    const flat = [];
+    guide.tiers.forEach((tier, ti) => tier.levels.forEach((lv, li) => {
+      const nextLv = tier.levels[li + 1]?.level ?? guide.tiers[ti + 1]?.levels[0]?.level ?? tier.to ?? null;
+      lv.steps.forEach((st) => flat.push({ st, k: flat.length, ti, lv: lv.level, lvTo: nextLv, end: !st.verb }));
+    }));
+    const stock = inventory?.stock || new Map();
+    return {
+      guide, slug, flat, stock, doneKey,
+      done: () => new Set(state.get(doneKey) || []),
+      toggle: (k, on) => { const s = new Set(state.get(doneKey) || []); if (on) s.add(k); else s.delete(k); state.set(doneKey, [...s]); },
+      firstOpen: () => { const dn = new Set(state.get(doneKey) || []); const f = flat.find((x) => !x.end && !dn.has(x.k)); return f ? f.k : -1; },
+    };
+  }
+
+  const iconImg = (url, size, cls = '') => (url
+    ? `<img class="gd-ic ${cls}" src="${esc(url)}" width="${size}" height="${size}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`
+    : `<span class="gd-ic gd-ic-none ${cls}" style="width:${size}px;height:${size}px"></span>`);
+  const isDisc = (st) => st.discover;
+  const verbOf = (st) => t(isDisc(st) ? 'cr.gd.discover' : 'cr.gd.make');
+  const tierName = (tier, i) => t('cr.gd.tier', { n: i + 1 });
+  const tierRange = (tier) => (tier.from != null ? t('cr.gd.lv', { a: tier.from, b: tier.to }) : '');
+  const buyOf = (ctx, ti) => {
+    const tier = ctx.guide.tiers[ti];
+    const list = tier?.buy?.length ? tier.buy : ctx.guide.shopping.flatMap((s) => s.items);
+    return list.map((i) => { const have = Math.min(i.need, ctx.stock.get(i.id) || 0); return { ...i, have, rem: i.need - have }; });
+  };
+
+  // Ingrédients d'une étape : découverte = lus dans la page ; fabrication = recette officielle (/v2/recipes)
+  const recipeMemo = new Map();
+  async function ingredientsOf(st) {
+    if (st.parts?.length) return st.parts.map((p) => ({ name: p.name, icon: p.icon || lookupIcon(p.name), per: p.qty, id: lookupId(p.name) }));
+    const id = st.id || lookupId(st.name);
+    if (!id) return null;
+    if (recipeMemo.has(id)) return recipeMemo.get(id);
+    const p = (async () => {
+      const rids = await api.get('/v2/recipes/search', { params: { output: id }, lang: false });
+      if (!rids?.length) return null;
+      const r = (await api.getMany('/v2/recipes', [rids[0]], { lang: false })).get(rids[0]);
+      if (!r) return null;
+      const ing = (r.ingredients || []).filter((x) => (x.type || 'Item') === 'Item');
+      const its = await api.items(ing.map((x) => x.item_id ?? x.id));
+      return ing.map((x) => { const it = its.get(x.item_id ?? x.id); return { id: x.item_id ?? x.id, name: it?.name || `#${x.item_id ?? x.id}`, icon: it?.icon || '', per: x.count, out: r.output_item_count || 1 }; });
+    })().catch(() => null);
+    recipeMemo.set(id, p);
+    return p;
+  }
+  const totalFor = (st, ing) => (isDisc(st) ? ing.per : Math.ceil((st.qty || 1) / (ing.out || 1)) * ing.per);
+
+  // Remplit les pastilles d'ingrédients d'un conteneur (après rendu)
+  function fillIngredients(root, ctx, big = false) {
+    root.querySelectorAll('[data-ing]').forEach(async (el) => {
+      const x = ctx.flat[Number(el.dataset.ing)]; if (!x) return;
+      const ing = await ingredientsOf(x.st);
+      if (!el.isConnected || !ing?.length) return;
+      el.innerHTML = ing.map((i) => {
+        const tot = totalFor(x.st, i);
+        if (!big) return `<span class="gd-chip" title="${esc(i.name)}">${iconImg(i.icon, 22)}<span>${fmtNumber(tot)}</span></span>`;
+        const have = i.id && inventory ? (ctx.stock.get(i.id) || 0) : null;
+        const st = have == null ? '' : `<small class="${have >= tot ? 'ok' : 'warn'}">${esc(t('cr.gd.youHave', { n: fmtNumber(have) }))}</small>`;
+        return `<span class="gd-ingbig">${iconImg(i.icon, 36)}<span class="gd-ingt"><b>${fmtNumber(tot)}</b><span class="gd-ingn">${esc(i.name)}</span>${st}</span></span>`;
+      }).join('');
+    });
+  }
+
+  // ---------------------------------------------------------------- vue A : carnet par paliers
+  function drawBook(box, ctx, redraw) {
+    const { guide, flat } = ctx;
+    const done = ctx.done();
+    const cur = ctx.firstOpen();
+    const curTi = cur >= 0 ? flat[cur].ti : Math.max(0, guide.tiers.length - 1);
+    const ti = Math.min(g.tier[ctx.slug] ?? curTi, guide.tiers.length - 1);
+    const tier = guide.tiers[ti];
+    const hide = !!state.get('craftHideDone');
+    const tierSteps = (i) => flat.filter((x) => x.ti === i && !x.end);
+    const rail = guide.tiers.map((tr, i) => {
+      const ss = tierSteps(i); const nd = ss.filter((x) => done.has(x.k)).length;
+      const pct = ss.length ? Math.round((nd / ss.length) * 100) : 0;
+      const label = nd === ss.length && ss.length ? t('cr.gd.tierDone') : (i === curTi ? t('cr.gd.tierCur', { d: nd, n: ss.length }) : t('cr.gd.tierTodo', { n: ss.length }));
+      return `<button type="button" class="gd-tier ${i === ti ? 'on' : ''} ${pct === 100 ? 'full' : ''}" data-tier="${i}">
+        <span class="gd-th"><b>${esc(tierName(tr, i))}</b><span>${esc(tierRange(tr))}</span></span>
+        <span class="gd-tc">${tr.cost ? coins(tr.cost) : '&nbsp;'}</span>
+        <span class="crh-bar ${pct === 100 ? 'full' : ''}"><span style="width:${pct}%"></span></span>
+        <span class="gd-ts">${esc(label)}</span></button>`;
+    }).join('');
+    const levels = tier.levels.map((lv) => {
+      const ss = flat.filter((x) => x.ti === ti && x.lv === lv.level);
+      const real = ss.filter((x) => !x.end);
+      const nd = real.filter((x) => done.has(x.k)).length;
+      const nMake = real.filter((x) => !isDisc(x.st)).length;
+      const to = ss[0]?.lvTo;
+      const rows = ss.filter((x) => !(hide && done.has(x.k))).map((x) => {
+        const st = x.st;
+        if (x.end) return `<div class="gd-row gd-end">✔ ${esc(st.text)}</div>`;
+        const on = done.has(x.k);
+        return `<label class="gd-row ${on ? 'done' : ''} ${x.k === cur ? 'cur' : ''}" data-k="${x.k}">
+          <input type="checkbox" data-step="${x.k}" ${on ? 'checked' : ''}>
+          <span class="gd-slot r-b-${esc(st.rarity)}">${iconImg(st.icon, 36)}</span>
+          <span class="gd-q">×${fmtNumber(st.qty || 1)}</span>
+          <span class="gd-n r-${esc(st.rarity)}">${esc(st.name)}</span>
+          <span class="gd-verb ${isDisc(st) ? 'disc' : ''}">${esc(verbOf(st))}</span>
+          <span class="gd-ing" data-ing="${x.k}"></span>
+        </label>`;
+      }).join('');
+      return `<div class="gd-level">
+        <div class="gd-lh"><h3>${esc(t('cr.gd.levelHead', { a: lv.level, b: to ?? '…' }))}</h3>
+          <span class="muted small">${esc(t('cr.gd.levelCount', { d: nd, n: real.length, m: nMake, x: real.length - nMake }))}</span></div>
+        ${rows || `<div class="gd-row gd-end muted">✔ ${esc(t('cr.gd.levelDone'))}</div>`}
+      </div>`;
+    }).join('');
+    const buy = buyOf(ctx, ti);
+    const left = buy.reduce((s, i) => s + i.rem * i.unit, 0);
+    const buyRows = buy.slice().sort((a, b) => (b.rem > 0) - (a.rem > 0)).map((i) => `
+      <div class="gd-buy ${i.rem ? '' : 'ok'}">${iconImg(i.icon || lookupIcon(i.name), 32)}
+        <span class="gd-bt"><span class="r-${esc(i.rarity)}">${esc(i.name)}</span>
+        <small>${inventory ? (i.rem ? `${fmtNumber(i.have)} / ${fmtNumber(i.need)} · ${esc(t('cr.gd.toBuy', { n: fmtNumber(i.rem) }))}` : `${esc(t('cr.gd.inStock'))} · ${fmtNumber(i.need)}`) : `${fmtNumber(i.need)} × ${i.unit ? coins(i.unit) : '—'}`}</small></span>
+        <span class="gd-bc">${i.unit && i.rem ? coins(i.rem * i.unit) : ''}</span></div>`).join('');
+    const full = guide.shopping.flatMap((s) => s.items).map((i) => { const have = Math.min(i.need, ctx.stock.get(i.id) || 0); return { ...i, have, rem: i.need - have }; });
+    box.innerHTML = `
+      <div class="gd-rail">${rail}</div>
+      <div class="gd-book">
+        <section class="gd-steps">
+          <div class="gd-sh">
+            <h2>${esc(tierName(tier, ti))} <span class="muted">· ${esc(tierRange(tier))}</span></h2>
+            <span class="gd-sp"></span>
+            <label class="small gd-hide"><input type="checkbox" id="gd-hide" ${hide ? 'checked' : ''}> ${esc(t('cr.gd.hideDone'))}</label>
+            <button type="button" class="gd-link" id="gd-simple">${esc(t('cr.gd.simpler'))} →</button>
+          </div>
+          ${levels}
+        </section>
+        <aside class="gd-side">
+          <div class="gd-card">
+            <div class="gd-ch"><h3>${esc(t('cr.gd.buyTier', { n: ti + 1 }))}</h3><small class="muted">${esc(t(inventory ? 'cr.gd.deducted' : 'cr.gd.noInvShort'))}</small></div>
+            <div class="gd-buys">${buyRows || `<p class="muted small">${esc(t('armory.nothingToBuy'))}</p>`}</div>
+            <div class="gd-total"><span>${esc(t('cr.gd.left'))}</span><b>${coins(left)}</b></div>
+            <button type="button" class="btn primary" id="gd-copy">📋 ${esc(t('armory.copyList'))}</button>
+          </div>
+          <details class="gd-card gd-full">
+            <summary>${esc(t('cr.gd.fullList'))} · ${coins(full.reduce((s, i) => s + i.rem * i.unit, 0))}</summary>
+            <div class="gd-buys">${full.filter((i) => i.rem).map((i) => `<div class="gd-buy">${iconImg(i.icon || lookupIcon(i.name), 26)}<span class="gd-bt"><span class="r-${esc(i.rarity)}">${esc(i.name)}</span><small>${fmtNumber(i.rem)} × ${i.unit ? coins(i.unit) : '—'}</small></span></div>`).join('')}</div>
+            <button type="button" class="btn" id="gd-copyall">📋 ${esc(t('armory.copyList'))}</button>
+          </details>
+          <p class="small muted">${esc(t('cr.guideNote'))} ${guide.updated ? `${esc(t('cr.updated'))} ${esc(new Date(guide.updated).toLocaleString())} · ` : ''}<a href="${esc(guide.url)}" target="_blank" rel="noopener">gw2crafts.net</a>${inventory ? '' : ` · ${esc(t('cr.noInv'))}`}</p>
+        </aside>
+      </div>`;
+    fillIngredients(box, ctx);
+    box.querySelector('.gd-rail').addEventListener('click', (e) => { const b = e.target.closest('[data-tier]'); if (b) { g.tier[ctx.slug] = Number(b.dataset.tier); redraw(); } });
+    box.querySelector('#gd-hide').addEventListener('change', (e) => { state.set('craftHideDone', e.target.checked); redraw(); });
+    box.querySelector('#gd-simple').addEventListener('click', () => { state.set('craftGuideMode', 'session'); renderGuides(); });
+    box.querySelector('.gd-steps').addEventListener('change', (e) => {
+      const cb = e.target.closest('[data-step]'); if (!cb) return;
+      ctx.toggle(Number(cb.dataset.step), cb.checked);
+      redraw();
+    });
+    const copy = (list) => {
+      const lines = list.filter((i) => i.rem > 0).map((i) => `${i.rem} × ${i.name}`);
+      copyWithToast(lines.join('\n') || '-', `${lines.length} ${t('armory.lines')}`);
+    };
+    box.querySelector('#gd-copy').addEventListener('click', () => copy(buy));
+    box.querySelector('#gd-copyall').addEventListener('click', () => copy(full));
+    box.querySelector('.gd-row.cur')?.scrollIntoView?.({ block: 'nearest' });
+  }
+
+  // ---------------------------------------------------------------- vue B : session guidée
+  function drawSession(box, ctx, d, redraw) {
+    const { guide, flat } = ctx;
+    const real = flat.filter((x) => !x.end);
+    const done = ctx.done();
+    const posKey = `craftSession:${ctx.slug}`;
+    let k = state.get(posKey);
+    if (typeof k !== 'number' || !flat[k] || flat[k].end) k = ctx.firstOpen();
+    if (k < 0) {
+      box.innerHTML = `<div class="gd-finish card"><h2>✔ ${esc(t('cr.gd.finished'))}</h2><p class="muted">${esc(t('cr.gd.finishedSub'))}</p>
+        <button type="button" class="btn" id="gd-book">${esc(t('cr.gd.seeBook'))}</button></div>`;
+      box.querySelector('#gd-book').addEventListener('click', () => { state.set('craftGuideMode', 'book'); renderGuides(); });
+      return;
+    }
+    const x = flat[k]; const st = x.st;
+    const lvSteps = real.filter((y) => y.ti === x.ti && y.lv === x.lv);
+    const idxInLv = lvSteps.findIndex((y) => y.k === k);
+    const first = guide.tiers[0]?.from ?? guide.tiers[0]?.levels[0]?.level ?? 0;
+    const last = guide.tiers[guide.tiers.length - 1]?.to ?? 400;
+    // Barre de progression : part des étapes cochées ; repères = début de chaque palier
+    const pctDone = real.length ? (real.filter((y) => done.has(y.k)).length / real.length) * 100 : 0;
+    const ticks = guide.tiers.slice(1).map((tr, i) => { const pos = real.findIndex((y) => y.ti === i + 1); return pos > 0 ? `<i style="left:${(pos / real.length) * 100}%" title="${esc(tierName(tr, i + 1))}"></i>` : ''; }).join('');
+    const fullLeft = guide.shopping.flatMap((s) => s.items).reduce((s, i) => s + Math.max(0, i.need - (ctx.stock.get(i.id) || 0)) * i.unit, 0);
+    const next = []; for (let j = k + 1; j < flat.length && next.length < 7; j++) if (!flat[j].end && !done.has(j)) next.push(flat[j]);
+    const buy = buyOf(ctx, x.ti);
+    box.innerHTML = `
+      <div class="gd-band">
+        <div class="gd-bd"><b>${esc(discName(d.id))}</b><span class="muted small">${esc(tierName(guide.tiers[x.ti], x.ti))} · ${esc(tierRange(guide.tiers[x.ti]))}</span></div>
+        <div class="gd-prog"><div class="gd-track"><span style="width:${pctDone}%"></span>${ticks}</div>
+          <div class="gd-pl"><span>${first}</span><span class="muted small">${esc(t('cr.hub.stepsOf', { n: done.size, total: real.length }))}</span><span>${last}</span></div></div>
+        <div class="gd-bl"><span class="muted small">${esc(t(inventory ? 'cr.remainingCost' : 'cr.totalCost'))}</span><b>${coins(fullLeft)}</b></div>
+      </div>
+      <div class="gd-sess">
+        <aside class="gd-card gd-mats">
+          <h3>${esc(t('cr.gd.forTier', { n: x.ti + 1 }))}</h3>
+          ${buy.slice(0, 9).map((i) => { const pct = i.need ? Math.round((i.have / i.need) * 100) : 100; return `<div class="gd-mat">${iconImg(i.icon || lookupIcon(i.name), 34)}
+            <span class="gd-mt"><span class="gd-ml"><span class="r-${esc(i.rarity)}">${esc(i.name)}</span><small class="${i.rem ? 'warn' : 'ok'}">${inventory ? `${fmtNumber(i.have)} / ${fmtNumber(i.need)}` : fmtNumber(i.need)}</small></span>
+            ${inventory ? `<span class="crh-bar ${i.rem ? '' : 'full'}"><span style="width:${pct}%"></span></span>` : ''}</span></div>`; }).join('')}
+          ${buy.length > 9 ? `<small class="muted">${esc(t('cr.hub.more', { n: buy.length - 9 }))}</small>` : ''}
+        </aside>
+        <main class="gd-focus">
+          <div class="gd-kicker">${esc(t('cr.gd.stepOf', { i: idxInLv + 1, n: lvSteps.length, a: x.lv, b: x.lvTo ?? '…' }))}</div>
+          <div class="gd-big r-b-${esc(st.rarity)}">${iconImg(st.icon, 96)}<span class="gd-qty">×${fmtNumber(st.qty || 1)}</span></div>
+          <span class="gd-verb ${isDisc(st) ? 'disc' : ''}">${esc(isDisc(st) ? t('cr.gd.discoverHint') : t('cr.gd.makeN', { n: fmtNumber(st.qty || 1) }))}</span>
+          <h2 class="r-${esc(st.rarity)}">${esc(st.name)}</h2>
+          ${done.has(k) ? `<span class="gd-already">✔ ${esc(t('cr.gd.already'))}</span>` : ''}
+          <div class="gd-recipe"><span class="muted small">${esc(isDisc(st) ? t('cr.gd.combine') : t('cr.gd.times', { n: fmtNumber(st.qty || 1) }))}</span><span class="gd-ingbigs" data-ing="${k}"><span class="muted small">…</span></span></div>
+          <div class="gd-act">
+            <button type="button" class="btn" id="gd-prev">← ${esc(t('cr.gd.prev'))}</button>
+            <button type="button" class="btn primary gd-done" id="gd-done">✔ ${esc(t('cr.gd.done'))}</button>
+            <button type="button" class="btn" id="gd-skip">${esc(t('cr.gd.skip'))} →</button>
+          </div>
+          <small class="muted">${esc(t('cr.gd.keys'))}</small>
+        </main>
+        <aside class="gd-card gd-next">
+          <h3>${esc(t('cr.gd.next'))}</h3>
+          ${next.map((y) => `<button type="button" class="gd-nx" data-go="${y.k}">${iconImg(y.st.icon, 30)}<span class="gd-bt"><span class="r-${esc(y.st.rarity)}">${esc(y.st.name)}</span><small>${esc(verbOf(y.st))} ×${fmtNumber(y.st.qty || 1)} · ${esc(t('cr.level'))} ${y.lv}</small></span></button>`).join('') || `<p class="muted small">${esc(t('cr.gd.lastStep'))}</p>`}
+          <span class="gd-sp"></span>
+          <button type="button" class="gd-link" id="gd-book">${esc(t('cr.gd.seeBook'))} →</button>
+        </aside>
+      </div>`;
+    fillIngredients(box, ctx, true);
+    const go = (j) => { state.set(posKey, j); redraw(); };
+    const nextOpen = (from) => { const dn = ctx.done(); for (let j = from + 1; j < flat.length; j++) if (!flat[j].end && !dn.has(j)) return j; return ctx.firstOpen(); };
+    const prevStep = () => { for (let j = k - 1; j >= 0; j--) if (!flat[j].end) return go(j); };
+    const markDone = () => { ctx.toggle(k, true); const n = nextOpen(k); state.set(posKey, n); redraw(); };
+    const skip = () => { for (let j = k + 1; j < flat.length; j++) if (!flat[j].end) return go(j); };
+    box.querySelector('#gd-prev').addEventListener('click', prevStep);
+    box.querySelector('#gd-done').addEventListener('click', markDone);
+    box.querySelector('#gd-skip').addEventListener('click', skip);
+    box.querySelector('#gd-book').addEventListener('click', () => { state.set('craftGuideMode', 'book'); g.tier[ctx.slug] = x.ti; renderGuides(); });
+    box.querySelector('.gd-next').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) go(Number(b.dataset.go)); });
+    // Raccourcis clavier : Entrée = c'est fait, ← / → = naviguer (hors champs de saisie)
+    const onKey = (e) => {
+      if (!box.isConnected) { document.removeEventListener('keydown', onKey); return; }
+      if (e.target.closest?.('input, select, textarea, button, a, summary, [contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Enter') { e.preventDefault(); markDone(); } else if (e.key === 'ArrowRight') { e.preventDefault(); skip(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); prevStep(); }
+    };
+    document.addEventListener('keydown', onKey);
+    keyOff = () => document.removeEventListener('keydown', onKey);
   }
 
   // ---------------------------------------------------------------- ART-04 / ART-05 assistant par rôle
@@ -372,12 +627,13 @@ export async function mount(root) {
 
   function show(k) {
     tab = k; state.set('craftTab', k);
-    hubRun++;
+    hubRun++; guideRun++;
+    if (keyOff) { keyOff(); keyOff = null; }
     root.querySelectorAll('#cr-tabs [data-tab]').forEach((c) => c.classList.toggle('on', c.dataset.tab === k));
     ({ mine: renderMine, guides: renderGuides, assistant: renderAssistant })[k]();
   }
   $('#cr-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) show(b.dataset.tab); });
   body().addEventListener('click', (e) => { const b = e.target.closest('[data-guide]'); if (b) { g.disc = b.dataset.guide; state.set('craftGuideDisc', g.disc); show('guides'); } });
   show(tab);
-  return () => { asstRun++; hubRun++; };
+  return () => { asstRun++; hubRun++; guideRun++; if (keyOff) keyOff(); };
 }
