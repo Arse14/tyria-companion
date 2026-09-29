@@ -21,6 +21,7 @@ const ICONS = {
   map: svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'),
   armory: svg('<path d="M14.5 3.5l6 0 0 6-10 10-3-3z"/><path d="M5 15l4 4M3 21l3-3M15 5l4 4"/>'),
   account: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
+  'gw1-start': svg('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'),
   'wizards-vault': svg('<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>'),
   endgame: svg('<path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 21h8M9 18h6"/>'),
   masteries: svg('<path d="M12 2l2.2 5.3 5.8.5-4.4 3.8 1.3 5.6L12 14.3 7.1 17.2l1.3-5.6L4 7.8l5.8-.5z"/><path d="M8 21h8"/>'),
@@ -131,6 +132,7 @@ const MODULES = [
   { id: 'builds', grp: 'hero', games: ['gw2'], load: () => import('./modules/builds.js') },
   // Guild Wars 1 (CDCF GW1 — lot 1 : socle & grimoire, lot 2 : builds)
   { id: 'gw1-news', grp: 'news', games: ['gw1'], load: () => import('./modules/gw1-news.js') },
+  { id: 'gw1-start', grp: 'news', games: ['gw1'], load: () => import('./modules/gw1-start.js') },
   { id: 'gw1-skills', grp: 'char', games: ['gw1'], load: () => import('./modules/gw1-grimoire.js') },
   { id: 'gw1-builds', grp: 'char', games: ['gw1'], load: () => import('./modules/gw1-builds.js') },
   { id: 'gw1-heroes', grp: 'char', games: ['gw1'], load: () => import('./modules/gw1-heroes.js') },
