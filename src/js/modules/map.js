@@ -176,6 +176,10 @@ export async function mount(root) {
     stage.style.transform = `translate(${tx}px, ${ty}px)`;
   }
   function home() { s = sMin(); tx = (W - VW * s) / 2; ty = (H - VH * s) / 2; clampView(); }
+  // v0.34 (EVO-06) — bulle de survol fiable : suit l'élément réellement sous la souris,
+  // disparaît en quittant la carte, au zoom, au déplacement et quand les points sont redessinés (pas de bulle « fantôme »).
+  let tip = null, tipEl = null;
+  function hideTip() { tipEl = null; if (tip) tip.hidden = true; }
   function zoomAt(factor, px = W / 2, py = H / 2) {
     const old = s;
     s = Math.min(S_MAX, Math.max(sMin(), s * factor));
@@ -200,7 +204,7 @@ export async function mount(root) {
   // ---------------- rendu
   let rafFull = 0, rafPan = 0;
   function scheduleFull() { cancelAnimationFrame(rafFull); rafFull = requestAnimationFrame(() => { applyTransform(); drawTiles(); draw(); }); }
-  function schedulePan() { cancelAnimationFrame(rafPan); rafPan = requestAnimationFrame(() => { applyTransform(); drawTiles(); redrawLabels(); }); }
+  function schedulePan() { cancelAnimationFrame(rafPan); rafPan = requestAnimationFrame(() => { hideTip(); applyTransform(); drawTiles(); redrawLabels(); }); }
 
   // Tuiles visibles seulement, au palier juste au-dessus de l'échelle (net), conservées d'un rendu à l'autre.
   const tileEls = new Map();
@@ -256,6 +260,7 @@ export async function mount(root) {
       const got = p.type === 'mastery' && gotMastery.has(p.mid);
       marks += `<img class="mk ${p.type}${got ? ' got' : ''}${pulse === i ? ' pulse' : ''}" data-i="${i}" src="${iconFor(p)}" alt="" draggable="false" style="left:${x}px;top:${y}px">`;
     });
+    hideTip();
     marksEl.innerHTML = marks + (popup !== null ? popupHtml() : '');
   }
 
@@ -309,7 +314,7 @@ export async function mount(root) {
   function redrawLabels() { labelsEl.innerHTML = labelsHtml(s / sMin()); }
 
   // ---------------- bulle au survol d'une icône (style sombre, comme les cartes de la communauté)
-  const tip = document.createElement('div');
+  tip = document.createElement('div');
   tip.className = 'mk-tip'; tip.hidden = true;
   box.appendChild(tip);
   function showTip(el) {
@@ -326,9 +331,15 @@ export async function mount(root) {
     x = Math.max(6, Math.min(rb.width - w - 6, x));
     tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
-  const hideTip = () => { tip.hidden = true; };
-  marksEl.addEventListener('pointerover', (ev) => { const el = ev.target.closest('.mk'); if (el && !drag) showTip(el); });
-  marksEl.addEventListener('pointerout', (ev) => { if (ev.target.closest('.mk')) hideTip(); });
+  function syncTip(target) {
+    const el = target && target.closest ? target.closest('.mk') : null;
+    if (el && !drag && marksEl.contains(el) && !el.closest('.map-pop')) { if (el !== tipEl) { tipEl = el; showTip(el); } }
+    else if (tipEl) hideTip();
+  }
+  marksEl.addEventListener('pointerover', (ev) => syncTip(ev.target));
+  box.addEventListener('pointermove', (ev) => syncTip(ev.target));
+  box.addEventListener('pointerleave', hideTip);
+  window.addEventListener('blur', hideTip);
 
   // ---------------- info-bulle (CAR-05)
   function popupHtml() {

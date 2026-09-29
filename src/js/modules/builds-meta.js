@@ -10,12 +10,14 @@ import { characters } from '../inventory.js';
 import * as SC from '../snowcrows.js';
 
 const ROLE_TAGS = ['Power', 'Condition', 'Quickness', 'Alacrity', 'Healer', 'Tank'];
+// v0.34 (EVO-01) — difficulté en étoiles (échelle Snow Crows 1 à 5)
+const stars = (n) => `<span class="sc-stars" aria-label="${n}/5">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
 
 export async function renderMeta(el) {
   el.innerHTML = loading();
   let cat;
   try { cat = await SC.loadCatalog(); } catch (e) { el.innerHTML = errorBox(e); return; }
-  const f = { prof: state.get('scProf') || 'all', role: state.get('scRolePreset') || 'all', q: '' };
+  const f = { prof: state.get('scProf') || 'all', role: state.get('scRolePreset') || 'all', q: '', diff: new Set(state.get('scDiff') || []), sort: state.get('scSort') || 'prof' };
   if (state.get('scRolePreset')) state.set('scRolePreset', null); // pré-filtre venu d'un guide de boss (Endgame)
   let open = null;
 
@@ -31,6 +33,11 @@ export async function renderMeta(el) {
       <div class="chips" id="sc-role"></div>
       <input class="input" id="sc-q" placeholder="${esc(t('sc.search'))}" style="flex:1;min-width:200px">
     </div>
+    <div class="row sc-diffbar" style="gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
+      <span class="small muted">${esc(t('sc.difficulty'))}</span><div class="chips" id="sc-diff"></div>
+      <label class="small muted row" style="gap:6px;margin-left:auto">${esc(t('sc.sortBy'))}
+        <select class="input" id="sc-sort" style="width:auto">${['prof', 'dps', 'easy', 'hard'].map((k) => `<option value="${k}" ${f.sort === k ? 'selected' : ''}>${esc(t(`sc.sort.${k}`))}</option>`).join('')}</select></label>
+    </div>
     <div class="sc-split"><div id="sc-list"></div><div id="sc-detail"><div class="notice">${esc(t('sc.pick'))}</div></div></div>`;
   const $ = (s) => el.querySelector(s);
 
@@ -40,17 +47,28 @@ export async function renderMeta(el) {
   };
   const filters = () => {
     $('#sc-prof').innerHTML = ['all', ...SC.PROFS].map((p) => `<button class="chip ${f.prof === p ? 'on' : ''}" data-prof="${p}">${esc(p === 'all' ? t('sc.allProfs') : t(`prof.${SC.profApi(p)}`, {}, SC.profApi(p)))}</button>`).join('');
+    $('#sc-diff').innerHTML = `<button class="chip ${f.diff.size ? '' : 'on'}" data-diff="all">${esc(t('sc.allDiff'))}</button>`
+      + [1, 2, 3, 4, 5].map((n) => `<button class="chip ${f.diff.has(n) ? 'on' : ''}" data-diff="${n}" title="${esc(t(`sc.diff.${n}`))} (${SC.DIFF_EN[n]})">${stars(n)}</button>`).join('');
     $('#sc-role').innerHTML = ['all', ...ROLE_TAGS].map((r) => `<button class="chip ${f.role === r ? 'on' : ''}" data-role="${r}">${esc(r === 'all' ? t('sc.allRoles') : t(`sc.role.${r}`, {}, r))}</button>`).join('');
   };
   const title = (b) => (b.parent ? `${b.parent} — ${b.name}` : b.name);
+  const byDefault = (a, b) => a.prof.localeCompare(b.prof) || (a.parent || a.name).localeCompare(b.parent || b.name) || (a.parent ? 1 : 0) - (b.parent ? 1 : 0);
+  const SORTS = {
+    prof: byDefault,
+    dps: (a, b) => (b.bmax || 0) - (a.bmax || 0) || byDefault(a, b),
+    easy: (a, b) => (a.diff || 9) - (b.diff || 9) || (b.bmax || 0) - (a.bmax || 0),
+    hard: (a, b) => (b.diff || 0) - (a.diff || 0) || (b.bmax || 0) - (a.bmax || 0),
+  };
   const list = () => {
     const q = f.q.toLowerCase();
     const items = cat.builds.filter((b) => (f.prof === 'all' || b.prof === f.prof) && (f.role === 'all' || (b.tags || '').includes(f.role))
+      && (!f.diff.size || f.diff.has(b.diff))
       && (!q || `${title(b)} ${b.tags}`.toLowerCase().includes(q)))
-      .sort((a, b) => a.prof.localeCompare(b.prof) || (a.parent || a.name).localeCompare(b.parent || b.name) || (a.parent ? 1 : 0) - (b.parent ? 1 : 0));
+      .sort(SORTS[f.sort] || byDefault);
     $('#sc-list').innerHTML = items.map((b) => `<button class="sc-item ${open === b.href ? 'on' : ''} ${b.parent ? 'variant' : ''}" data-href="${esc(b.href)}">
       <span class="sc-name">${esc(b.parent ? b.name : b.h1 || b.name)}${b.parent ? ` <small class="muted">(${esc(t('sc.variant'))})</small>` : ''}</span>
-      <span class="small muted">${esc(t(`prof.${SC.profApi(b.prof)}`, {}, b.prof))} · ${esc(b.date)}${b.bmax ? ` · ${fmtNumber(b.bmax)} DPS` : ''}</span>
+      <span class="small muted">${esc(t(`prof.${SC.profApi(b.prof)}`, {}, b.prof))} · ${esc(b.date)} · ${b.bmax ? `<b class="sc-dps">${fmtNumber(b.bmax)} DPS</b>` : `<i class="sc-nobench">${esc(t('sc.benchPending'))}</i>`}</span>
+      ${b.diff ? `<span class="sc-dlv" title="${esc(t('sc.difficulty'))} : ${esc(t(`sc.diff.${b.diff}`))} (${SC.DIFF_EN[b.diff]})">${stars(b.diff)} <small>${esc(t(`sc.diff.${b.diff}`))}</small></span>` : ''}
       ${!b.parent ? `<span class="sc-tags">${(b.tags || '').split(' ').filter(Boolean).map((tg) => `<span class="badge">${esc(t(`sc.role.${tg}`, {}, tg))}</span>`).join('')}</span>` : ''}
     </button>`).join('') || `<div class="notice">${esc(t('common.noResult'))}</div>`;
   };
@@ -67,7 +85,8 @@ export async function renderMeta(el) {
       box.innerHTML = `<div class="card stack">
         <div class="row" style="gap:8px;align-items:flex-start">
           <div style="flex:1"><h2 style="margin:0">${esc(b.parent ? `${b.parent} — ${b.name}` : (b.h1 || b.name))}</h2>
-            <div class="small muted">${esc(t(`prof.${SC.profApi(b.prof)}`, {}, b.prof))} · ${esc(t('sc.updated'))} ${esc(b.date)}${b.bmax ? ` · ${esc(t('sc.bench'))} ${fmtNumber(b.bmax)} (${esc(t('sc.avg'))} ${fmtNumber(b.bavg || 0)})` : ''}</div></div>
+            <div class="small muted">${esc(t(`prof.${SC.profApi(b.prof)}`, {}, b.prof))} · ${esc(t('sc.updated'))} ${esc(b.date)}${b.bmax ? ` · ${esc(t('sc.bench'))} ${fmtNumber(b.bmax)} (${esc(t('sc.avg'))} ${fmtNumber(b.bavg || 0)})` : ` · ${esc(t('sc.benchPendingLong'))}`}</div>
+            ${b.diff ? `<div class="sc-dlv big" title="${SC.DIFF_EN[b.diff]}">${esc(t('sc.difficulty'))} : ${stars(b.diff)} <b>${esc(t(`sc.diff.${b.diff}`))}</b> <small class="muted">(${b.diff}/5)</small></div>` : ''}</div>
           <a class="btn" href="https://snowcrows.com${esc(b.href)}" target="_blank" rel="noopener">${esc(t('sc.open'))}</a>
         </div>
         ${b.code ? `<div class="row" style="gap:8px"><code class="small" style="flex:1;word-break:break-all">${esc(b.code)}</code><button class="btn primary" id="sc-copy">📋 ${esc(t('sc.copyCode'))}</button></div>` : ''}
@@ -132,6 +151,12 @@ export async function renderMeta(el) {
 
   $('#sc-prof').addEventListener('click', (e) => { const x = e.target.closest('[data-prof]'); if (x) { f.prof = x.dataset.prof; state.set('scProf', f.prof); filters(); list(); } });
   $('#sc-role').addEventListener('click', (e) => { const x = e.target.closest('[data-role]'); if (x) { f.role = x.dataset.role; filters(); list(); } });
+  $('#sc-diff').addEventListener('click', (e) => {
+    const x = e.target.closest('[data-diff]'); if (!x) return;
+    if (x.dataset.diff === 'all') f.diff.clear(); else { const n = Number(x.dataset.diff); if (f.diff.has(n)) f.diff.delete(n); else f.diff.add(n); }
+    state.set('scDiff', [...f.diff]); filters(); list();
+  });
+  $('#sc-sort').addEventListener('change', (e) => { f.sort = e.target.value; state.set('scSort', f.sort); list(); });
   $('#sc-q').addEventListener('input', (e) => { f.q = e.target.value.trim(); list(); });
   $('#sc-list').addEventListener('click', (e) => { const x = e.target.closest('[data-href]'); if (!x) return; open = x.dataset.href; list(); detail(cat.builds.find((b) => b.href === open)); });
   $('#sc-sync').addEventListener('click', async (e) => {

@@ -103,6 +103,10 @@ export async function mount(root) {
   function clampView() { s = Math.min(S_MAX, Math.max(sMin(), s)); tx = Math.min(0, Math.max(W - W0 * s, tx)); ty = Math.min(0, Math.max(H - H0 * s, ty)); }
   function applyTransform() { stage.style.width = `${W0 * s}px`; stage.style.height = `${H0 * s}px`; stage.style.transform = `translate(${tx}px, ${ty}px)`; }
   function home() { s = sMin(); tx = (W - W0 * s) / 2; ty = (H - H0 * s) / 2; clampView(); }
+  // v0.34 (EVO-06) — bulle de survol fiable : suit l'élément réellement sous la souris,
+  // disparaît en quittant la carte, au zoom, au déplacement et quand les points sont redessinés (pas de bulle « fantôme »).
+  let tip = null, tipEl = null;
+  function hideTip() { tipEl = null; if (tip) tip.hidden = true; }
   function zoomAt(f, px = W / 2, py = H / 2) {
     const old = s; s = Math.min(S_MAX, Math.max(sMin(), s * f)); if (s === old) return;
     tx = px - (px - tx) * (s / old); ty = py - (py - ty) * (s / old); clampView(); scheduleFull();
@@ -111,7 +115,7 @@ export async function mount(root) {
 
   let rafF = 0, rafP = 0;
   function scheduleFull() { cancelAnimationFrame(rafF); rafF = requestAnimationFrame(() => { applyTransform(); drawTiles(); draw(); }); }
-  function schedulePan() { cancelAnimationFrame(rafP); rafP = requestAnimationFrame(() => { applyTransform(); drawTiles(); drawLabels(); }); }
+  function schedulePan() { cancelAnimationFrame(rafP); rafP = requestAnimationFrame(() => { hideTip(); applyTransform(); drawTiles(); drawLabels(); }); }
 
   const tileEls = new Map(); let tileZ = -1;
   function drawTiles() {
@@ -194,6 +198,7 @@ export async function mount(root) {
         html += `<img class="mk gw1-ico ${p.type}${pulse === i ? ' pulse' : ''}" data-i="${i}" src="${iconUrl(p.type)}" alt="" draggable="false" style="left:${x}px;top:${y}px">`;
       }
     });
+    hideTip();
     marksEl.innerHTML = html + (popup !== null ? popupHtml() : '');
     drawLabels();
   }
@@ -217,7 +222,7 @@ export async function mount(root) {
   }
 
   // ---------------- bulle au survol
-  const tip = document.createElement('div'); tip.className = 'mk-tip'; tip.hidden = true; box.appendChild(tip);
+  tip = document.createElement('div'); tip.className = 'mk-tip'; tip.hidden = true; box.appendChild(tip);
   function showTip(el) {
     const p = points[Number(el.dataset.i)]; if (!p) return;
     tip.innerHTML = p.kind === 'boss'
@@ -230,9 +235,15 @@ export async function mount(root) {
     if (y < 6) y = re.bottom - rb.top + 8;
     tip.style.transform = `translate(${Math.round(Math.max(6, Math.min(rb.width - w - 6, x)))}px, ${Math.round(y)}px)`;
   }
-  const hideTip = () => { tip.hidden = true; };
-  marksEl.addEventListener('pointerover', (ev) => { const el = ev.target.closest('[data-i]'); if (el && !drag) showTip(el); });
-  marksEl.addEventListener('pointerout', (ev) => { if (ev.target.closest('[data-i]')) hideTip(); });
+  function syncTip(target) {
+    const el = target && target.closest ? target.closest('[data-i]') : null;
+    if (el && !drag && marksEl.contains(el) && !el.closest('.map-pop')) { if (el !== tipEl) { tipEl = el; showTip(el); } }
+    else if (tipEl) hideTip();
+  }
+  marksEl.addEventListener('pointerover', (ev) => syncTip(ev.target));
+  box.addEventListener('pointermove', (ev) => syncTip(ev.target));
+  box.addEventListener('pointerleave', hideTip);
+  window.addEventListener('blur', hideTip);
 
   // ---------------- interactions (limitées à la carte)
   box.addEventListener('wheel', (ev) => {

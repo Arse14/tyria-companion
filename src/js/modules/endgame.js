@@ -12,7 +12,7 @@ import { loading, errorBox, keyGate, copyWithToast } from '../ui.js';
 import { has } from '../session.js';
 import { characters } from '../inventory.js';
 import { GUIDES, WING_IMAGES as GUIDE_WING_IMAGES, GUIDES_VERSION } from '../data/raid-guides.js';
-import { WINGS, BOSSES, ENCOUNTERS, EXPANSIONS, ROLES, LEXICON, LFG_SAMPLES, ENCOUNTER_ACH, QUICKPLAY_ACH, BOUNTY_CAT, RAID_GOD_KILLS, EXTRA_WING_IMAGES, BOSS_IMAGES, ENCOUNTER_IMAGES } from '../data/endgame.js';
+import { WINGS, BOSSES, ENCOUNTERS, EXPANSIONS, ROLES, LEXICON, LEXICON_CATS, LFG_SAMPLES, ENCOUNTER_ACH, QUICKPLAY_ACH, BOUNTY_CAT, RAID_GOD_KILLS, EXTRA_WING_IMAGES, BOSS_IMAGES, ENCOUNTER_IMAGES } from '../data/endgame.js';
 const WING_IMAGES = { ...GUIDE_WING_IMAGES, ...EXTRA_WING_IMAGES };
 const bossImage = (id) => GUIDES[id]?.image || BOSS_IMAGES[id] || '';
 
@@ -784,7 +784,7 @@ function lexicon() {
     b.nick.filter((n) => norm(n) !== norm(b.en)).forEach((n) => list.push([n, nm(b), where, `LFM ${n}`, where, `LFM ${n}`]));
   });
   ENCOUNTERS.forEach((e) => e.nick.forEach((n) => list.push([n, nm(e), `${tx('Rencontre de raid', 'Raid encounter')} · ${nm(EXPANSIONS.find((x) => x.id === e.x))}`, `${n} CM`, `Raid encounter · ${EXPANSIONS.find((x) => x.id === e.x).en}`, `${n} CM`])));
-  return { ...LEXICON, nick: { fr: 'Surnoms', en: 'Nicknames', col: '#6bb4ff', list } };
+  return { ...LEXICON, nick: { cat: 'raids', fr: 'Surnoms des boss', en: 'Boss nicknames', col: '#6bb4ff', list } };
 }
 
 function lexiconTab(el, _nav, { focus } = {}) {
@@ -792,6 +792,10 @@ function lexiconTab(el, _nav, { focus } = {}) {
   const [fTh, fW] = String(focus || '').split(':');
   let theme = LEXICON[fTh] ? fTh : (state.get('egLexTheme') || 'ads');
   if (!LEXICON[theme]) theme = 'ads';
+  // v0.34 (EVO-03) — filtre par catégorie : Tout / Général / Raids / Fractales
+  let cat = LEXICON[fTh] ? 'all' : (state.get('egLexCat') || 'all');
+  const inCat = (k) => cat === 'all' || LEXICON[k].cat === cat;
+  const catCount = (c) => Object.values(LEXICON).filter((g) => c === 'all' || g.cat === c).reduce((n, g) => n + g.list.length, 0);
   let ad = state.get('egLfgDraft') || LFG_SAMPLES[0];
   el.innerHTML = `
     ${sectionHead(tx('Lexique et décodeur', 'Glossary and decoder'))}
@@ -803,7 +807,8 @@ function lexiconTab(el, _nav, { focus } = {}) {
       <div class="eg2-known" id="eg2-known"></div>
       <div class="eg2-plain" id="eg2-plain"></div>
     </section>
-    <div class="eg2-themes" id="eg2-themes">${Object.entries(LEXICON).map(([k, g]) => `<button type="button" data-th="${k}" style="--tc:${g.col}" class="${k === theme ? 'on' : ''}">${esc(nm(g))} · ${g.list.length}</button>`).join('')}</div>
+    <div class="eg2-cats" id="eg2-cats" role="tablist">${[['all', 'Tout', 'All'], ...LEXICON_CATS].map(([k, fr, en]) => `<button type="button" role="tab" data-cat="${k}" class="${k === cat ? 'on' : ''}">${esc(tx(fr, en))} <small>${catCount(k)}</small></button>`).join('')}</div>
+    <div class="eg2-themes" id="eg2-themes"></div>
     <div class="eg2-terms" id="eg2-terms"></div>`;
   const $ = (s) => el.querySelector(s);
   const drawDec = () => {
@@ -814,13 +819,16 @@ function lexiconTab(el, _nav, { focus } = {}) {
     $('#eg2-plain').innerHTML = `<b>${esc(tx('En clair', 'In plain words'))} :</b> ${esc(plainText(toks))}`;
   };
   const drawTerms = () => {
-    el.querySelectorAll('#eg2-themes [data-th]').forEach((b) => b.classList.toggle('on', b.dataset.th === theme));
+    if (!inCat(theme)) theme = Object.keys(LEXICON).find(inCat) || 'ads';
+    el.querySelectorAll('#eg2-cats [data-cat]').forEach((b) => b.classList.toggle('on', b.dataset.cat === cat));
+    $('#eg2-themes').innerHTML = Object.entries(LEXICON).filter(([k]) => inCat(k)).map(([k, g]) => `<button type="button" data-th="${k}" style="--tc:${g.col}" class="${k === theme ? 'on' : ''}">${esc(nm(g))} · ${g.list.length}</button>`).join('');
     $('#eg2-terms').innerHTML = LEXICON[theme].list.map(([w, full, dfr, efr, den, een]) => `<div class="eg2-term ${norm(w) === norm(fW) ? 'focus' : ''}">
       <div><b>${esc(w)}</b>${full ? `<small>${esc(full)}</small>` : ''}</div><span>${esc(lang() === 'en' ? den : dfr)}</span><em>${esc(tx('Ex.', 'E.g.'))} : ${esc(lang() === 'en' ? een : efr)}</em></div>`).join('');
   };
   $('#eg2-ad').addEventListener('input', (e) => { ad = e.target.value; state.set('egLfgDraft', ad); drawDec(); });
   el.querySelectorAll('[data-ex]').forEach((b) => b.addEventListener('click', () => { ad = LFG_SAMPLES[+b.dataset.ex]; $('#eg2-ad').value = ad; state.set('egLfgDraft', ad); drawDec(); }));
   $('#eg2-themes').addEventListener('click', (e) => { const b = e.target.closest('[data-th]'); if (!b) return; theme = b.dataset.th; state.set('egLexTheme', theme); drawTerms(); });
+  $('#eg2-cats').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; state.set('egLexCat', cat); drawTerms(); });
   drawDec(); drawTerms();
   if (fW) el.querySelector('.eg2-term.focus')?.scrollIntoView({ block: 'center' });
 }

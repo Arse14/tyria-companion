@@ -1,6 +1,6 @@
 {
   "name": "tyria-companion",
-  "version": "0.33.0",
+  "version": "0.34.0",
   "private": true,
   "description": "Application compagnon Guild Wars 2 (Tauri)",
   "scripts": {

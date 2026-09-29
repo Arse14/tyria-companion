@@ -93,8 +93,10 @@ export const ROLES = {
 };
 
 // Lexique (END-13) : [terme, forme longue, définition FR, exemple FR, définition EN, exemple EN]
+// v0.34 (EVO-03) — chaque thème appartient à une catégorie : general | raids | fractals
+export const LEXICON_CATS = [['general', 'Général', 'General'], ['raids', 'Raids', 'Raids'], ['fractals', 'Fractales', 'Fractals']];
 export const LEXICON = {
-  ads: { fr: 'Annonces', en: 'Group ads', col: '#e8c98a', list: [
+  ads: { cat: 'general', fr: 'Annonces', en: 'Group ads', col: '#e8c98a', list: [
     ['LFG', 'Looking For Group', 'Je cherche un groupe.', 'LFG W1 clean', 'I am looking for a group.', 'LFG W1 clean'],
     ['LFM', 'Looking For More', 'Le groupe cherche des joueurs.', 'LFM qdps W2', 'The group needs more players.', 'LFM qdps W2'],
     ['KP', 'Kill proof', 'Preuve d’avoir déjà vaincu le boss (succès, objet lié, site de kill proof).', 'KP req : montrez votre succès', 'Proof you already killed the boss (achievement, linked item, kill proof site).', 'KP req: show your achievement'],
@@ -108,7 +110,7 @@ export const LEXICON = {
     ['PUG', 'Pick-Up Group', 'Groupe formé d’inconnus via la Recherche de groupe.', 'PUG friendly', 'Group of strangers from the LFG.', 'PUG friendly'],
     ['static', '', 'Groupe fixe qui raid ensemble chaque semaine.', 'static recrute un healer', 'Fixed team that raids together every week.', 'static recruiting a healer'],
   ] },
-  roles: { fr: 'Rôles', en: 'Roles', col: '#7fd18a', list: [
+  roles: { cat: 'general', fr: 'Rôles', en: 'Roles', col: '#7fd18a', list: [
     ['alac', 'alacrité', 'Avantage qui accélère la recharge des compétences ; un joueur l’apporte à son sous-groupe.', 'aDPS = DPS qui donne l’alac', 'Boon that speeds up skill recharge; one player provides it to the subgroup.', 'aDPS = DPS giving alac'],
     ['quick', 'célérité', 'Avantage qui accélère les actions ; un joueur l’apporte à son sous-groupe.', 'qHeal = soigneur célérité', 'Boon that speeds up actions; one player provides it to the subgroup.', 'qHeal = quickness healer'],
     ['heal', 'soigneur', 'Soigne son sous-groupe et fournit souvent un avantage (alac ou quick).', 'HAlac, HQuick', 'Heals the subgroup and usually provides a boon.', 'HAlac, HQuick'],
@@ -118,7 +120,7 @@ export const LEXICON = {
     ['kite', '', 'Rôle qui promène un adversaire ou une attaque loin du groupe.', 'flak kite (Sabetha)', 'Role that drags an enemy or attack away from the group.', 'flak kite (Sabetha)'],
     ['subgroup', 'sous-groupe', 'Les 10 joueurs sont répartis en 2 groupes de 5 : les avantages ne touchent que son groupe.', 'sub 2 : qheal + adps', 'The 10 players are split into 2 groups of 5; boons only reach your own group.', 'sub 2: qheal + adps'],
   ] },
-  mech: { fr: 'Mécaniques', en: 'Mechanics', col: '#ff9a5c', list: [
+  mech: { cat: 'general', fr: 'Mécaniques', en: 'Mechanics', col: '#ff9a5c', list: [
     ['CC', 'crowd control', 'Contrôle (étourdir, repousser…) qui vide la barre de défiance du boss.', 'CC la barre à 50 %', 'Control effects (stun, knockback…) that break the boss’s defiance bar.', 'CC the bar at 50%'],
     ['stack', '', 'Se regrouper sur un point pour partager soins et avantages.', 'stack sous le boss', 'Group up on one spot to share heals and boons.', 'stack under boss'],
     ['AoE', 'area of effect', 'Attaque ou cercle de zone au sol.', 'sortez de l’AoE', 'Area attack or ground circle.', 'get out of the AoE'],
@@ -130,12 +132,26 @@ export const LEXICON = {
     ['adds', '', 'Monstres secondaires qui apparaissent pendant le combat.', 'tuez les adds', 'Secondary enemies spawning during the fight.', 'kill the adds'],
     ['res', 'resurrect', 'Relever un allié à terre ou mort.', 'res le heal', 'Revive a downed or dead ally.', 'res the healer'],
   ] },
-  modes: { fr: 'Modes', en: 'Modes', col: '#b48cff', list: [
+  modes: { cat: 'raids', fr: 'Modes de raid', en: 'Raid modes', col: '#b48cff', list: [
     ['NM', 'normal mode', 'Mode normal.', 'KO NM', 'Normal mode.', 'KO NM'],
     ['CM', 'challenge mode', 'Mode défi : plus difficile, récompenses en plus.', 'W4 CM', 'Challenge mode: harder, extra rewards.', 'W4 CM'],
     ['LCM', 'legendary challenge mode', 'Mode défi légendaire (certaines rencontres).', 'OLC LCM', 'Legendary challenge mode (some encounters).', 'OLC LCM'],
     ['QP', 'quickplay', 'Partie rapide : la Recherche de groupe vous place sur une rencontre au hasard.', 'QP 3/10', 'Quickplay: the LFG queues you into a random encounter.', 'QP 3/10'],
     ['bounty', 'prime', 'Prime de raid quotidienne : 4 boss ou rencontres récompensés en plus chaque jour.', 'bounty run', 'Daily raid bounty: 4 bosses or encounters give extra rewards each day.', 'bounty run'],
+  ] },
+  // v0.34 (EVO-03) — termes propres aux fractales
+  frac: { cat: 'fractals', fr: 'Fractales', en: 'Fractals', col: '#5fc9e6', list: [
+    ['T1', 'tier 1', 'Palier 1 : niveaux de fractale 1 à 25 (Initié). Pas d’instabilité, agonie faible.', 'daily T1', 'Tier 1: fractal scales 1 to 25 (Initiate). No instability, low agony.', 'daily T1'],
+    ['T2', 'tier 2', 'Palier 2 : niveaux 26 à 50 (Adepte). Une instabilité active.', 'T2 recs + dailies', 'Tier 2: scales 26 to 50 (Adept). One instability active.', 'T2 recs + dailies'],
+    ['T3', 'tier 3', 'Palier 3 : niveaux 51 à 75 (Expert). Deux instabilités actives.', 'LFM T3 dailies', 'Tier 3: scales 51 to 75 (Expert). Two instabilities active.', 'LFM T3 dailies'],
+    ['T4', 'tier 4', 'Palier 4 : niveaux 76 à 100 (Maître). Trois instabilités ; il faut une bonne résistance à l’agonie (150 AR au niveau 100).', 'T4s + recs, 150 AR', 'Tier 4: scales 76 to 100 (Master). Three instabilities; you need solid agony resistance (150 AR at scale 100).', 'T4s + recs, 150 AR'],
+    ['recs', 'recommended', 'Les fractales recommandées du jour : trois niveaux précis, rapides et faciles, avec une récompense en plus.', 'recs + T4s', 'The daily recommended fractals: three set scales, quick and easy, with an extra reward.', 'recs + T4s'],
+    ['dailies', 'daily fractals', 'Les fractales quotidiennes d’un palier (souvent « T4s » ou « dailies T4 ») : récompenses du jour à récupérer.', 'LFM T4 dailies', 'The daily fractals of a tier (often “T4s”): daily rewards to collect.', 'LFM T4 dailies'],
+    ['CM', 'challenge mote', 'Mode défi des fractales, activé au dernier palier de certaines fractales (Nightmare, Shattered Observatory, Sunqua Peak, Silent Surf, Lonely Tower…).', 'CMs 97-100, KP req', 'Fractal challenge mode, enabled at the top scales of some fractals (Nightmare, Shattered Observatory, Sunqua Peak, Silent Surf, Lonely Tower…).', 'CMs 97-100, KP req'],
+    ['UFE', 'Unstable Fractal Essence', 'Essence de fractale instable : monnaie gagnée en fractales, échangée contre des infusions, des matrices et d’autres objets.', 'farm d’UFE en T4', 'Currency earned in fractals, traded for infusions, matrices and other items.', 'UFE farm in T4s'],
+    ['AR', 'agony resistance', 'Résistance à l’agonie : attribut apporté par les infusions ; il réduit l’agonie, qui retire un pourcentage de santé par seconde. 150 AR recommandés au niveau 100.', '150 AR req', 'Attribute granted by infusions; it reduces agony, which removes a percentage of health per second. 150 AR recommended at scale 100.', '150 AR req'],
+    ['KP', 'kill proof', 'En fractales : preuve d’expérience pour les modes défi (succès ou titre de mode défi, comme « Fractal God »).', 'CMs, KP req', 'In fractals: proof of experience for challenge modes (CM achievements or titles, such as “Fractal God”).', 'CMs, KP req'],
+    ['instas', 'instabilities', 'Instabilités de la Brume : modificateurs du jour (1 dès le niveau 26, 2 dès le 51, 3 dès le 76), tirés au hasard chaque jour.', 'instas du jour : Flux Bomb', 'Mistlock Instabilities: daily modifiers (1 from scale 26, 2 from 51, 3 from 76), randomly assigned every day.', 'today’s instas: Flux Bomb'],
   ] },
 };
 

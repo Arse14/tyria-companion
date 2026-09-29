@@ -1,7 +1,7 @@
 // Builds méta SnowCrows (BLD-04, BLD-05).
 // Catalogue des builds de raid/contenu endgame de snowcrows.com : instantané intégré (assets/gw2/snowcrows.json)
 // + synchronisation depuis le site (pages publiques lues par la partie native, sans CORS).
-// Chaque build : nom, profession, rôles, date de mise à jour, code de modèle ([&D...]), benchmark,
+// Chaque build : nom, profession, rôles, date de mise à jour, code de modèle ([&D...]), benchmark, difficulté (1 à 5, v0.34),
 // équipement complet [id objet, id statistiques, améliorations, nom des statistiques, emplacement].
 
 import * as state from './state.js';
@@ -11,6 +11,8 @@ const SITE = 'https://snowcrows.com';
 export const PROFS = ['guardian', 'warrior', 'revenant', 'engineer', 'ranger', 'thief', 'elementalist', 'mesmer', 'necromancer'];
 const PROF_API = { guardian: 'Guardian', warrior: 'Warrior', revenant: 'Revenant', engineer: 'Engineer', ranger: 'Ranger', thief: 'Thief', elementalist: 'Elementalist', mesmer: 'Mesmer', necromancer: 'Necromancer' };
 export const profApi = (p) => PROF_API[p] || p;
+/** Échelle de difficulté de Snow Crows (libellés officiels, traduits par i18n « sc.diff.N »). */
+export const DIFF_EN = ['', 'Low Effort', 'Appropriately Average', 'Requires Some Skill', 'Invested', 'Dedicated Assassin'];
 
 let snapshot = null;
 export async function loadCatalog() {
@@ -40,7 +42,10 @@ export function parseBuild(html) {
   }).filter(Boolean) : [];
   const code = (html.match(/writeText\('(\[&amp;D[A-Za-z0-9+/=]+\])'\)/) || [])[1]?.replace('&amp;', '&') || null;
   const stat = (n) => { const el = d.querySelector(`[stat="${n}"] div:last-child`); return el ? Number(el.textContent.replace(/\D/g, '')) || null : null; };
-  return { h1: d.querySelector('h1')?.textContent.trim() || '', code, bmax: stat('Last Benchmark Max'), bavg: stat('Last Benchmark Average'), gear };
+  // v0.34 (EVO-01) — difficulté Snow Crows : nombre de pastilles orange (1 à 5) du bloc « Build Difficulty »
+  const dtip = d.querySelector('[data-tippy-content="Build Difficulty"]');
+  const diff = dtip ? dtip.querySelectorAll('.text-orange-400').length || null : null;
+  return { h1: d.querySelector('h1')?.textContent.trim() || '', code, bmax: stat('Last Benchmark Max'), bavg: stat('Last Benchmark Average'), diff, gear };
 }
 
 /** Liste des builds d'une profession (page de catalogue). */
@@ -54,7 +59,8 @@ export function parseListing(html, prof) {
     const date = (txt.match(/[A-Z][a-z]{2} \d{2}, \d{4}/) || [])[0] || '';
     const name = txt.split(date)[0].trim();
     const tags = (txt.split(date)[1] || '').trim();
-    const e = { href, prof, name, date, tags, parent: null };
+    const dtip = a.querySelector('[data-tippy-content="Build Difficulty"]');
+    const e = { href, prof, name, date, tags, parent: null, ...(dtip ? { diff: dtip.querySelectorAll('.text-orange-400').length || null } : {}) };
     if (tags) parent = e; else if (parent) { e.parent = parent.name; e.tags = parent.tags; }
     list.push(e);
   });
