@@ -2257,3 +2257,35 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .eg2-cats button small { font-weight: 400; opacity: .75; margin-left: 4px; }
 .eg2-cats button:hover { color: var(--text); }
 .eg2-cats button.on { color: var(--gold); border-bottom-color: var(--gold); }
+/* v0.35 (EVO-04) — calculateur d'agonie */
+.agy-mist { display: inline-flex; align-items: center; gap: 6px; }
+.agy-mist select { width: auto; padding: 2px 6px; font-size: 12px; }
+.agy-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; margin-top: 10px; }
+.agy-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 12px; background: var(--card-2); border-radius: var(--radius-sm); box-shadow: inset 3px 0 0 var(--agy, var(--muted)); }
+.agy-row.ok { --agy: var(--ok); } .agy-row.near { --agy: #f0c060; } .agy-row.low { --agy: #ff9a5c; }
+.agy-who b { display: block; } .agy-who small { color: var(--muted); font-size: 12px; } .agy-who i { font-style: normal; opacity: .75; }
+.agy-max { text-align: right; line-height: 1.1; } .agy-max span { display: block; font-size: 11px; color: var(--muted); }
+.agy-max b { font-size: 24px; color: var(--agy); font-variant-numeric: tabular-nums; } .agy-max em { font-style: normal; font-size: 11px; margin-left: 4px; color: var(--muted); }
+.agy-next { grid-column: 1 / -1; font-size: 13px; color: var(--text-2); }
+.agy-next i { font-style: normal; font-size: 11px; padding: 0 4px; border: 1px solid var(--border-strong); border-radius: 3px; cursor: help; }
+.agy-next small { display: block; color: var(--muted); font-size: 12px; } .agy-next .ok { color: var(--ok); }
+.agy-row .egd-bar { grid-column: 1 / -1; }
+.agy-table { margin-top: 12px; } .agy-table summary { cursor: pointer; font-weight: 600; color: var(--text-2); }
+.agy-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.agy-tiers > div { min-width: 0; }
+.agy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 3px; margin-top: 4px; }
+.agy-grid span { display: flex; justify-content: space-between; gap: 4px; padding: 2px 5px; font-size: 12px; font-variant-numeric: tabular-nums; background: var(--card-2); border-radius: 2px; }
+.agy-grid span i { font-style: normal; color: var(--muted); }
+.agy-grid span.on { background: var(--gold); color: var(--gold-ink, #1a1206); } .agy-grid span.on i { color: inherit; opacity: .7; }
+.agy-row .egd-bar { color: var(--agy); }
+/* v0.35 (EVO-02) — pastilles de spécialisation (emblème officiel sur la couleur de la profession) */
+.spec-badge { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; flex: none; }
+.spec-badge img { width: var(--sz); height: var(--sz); padding: calc(var(--sz) * .12); box-sizing: border-box; border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--pc) 55%, #000), color-mix(in srgb, var(--pc) 22%, #000));
+  box-shadow: 0 0 0 1.5px var(--pc), 0 0 8px color-mix(in srgb, var(--pc) 35%, transparent); }
+.spec-badge b { color: var(--pc); font-weight: 700; }
+[data-theme="light"] .spec-badge b { color: color-mix(in srgb, var(--pc) 55%, #000); }
+.sc-item { box-shadow: inset 3px 0 0 var(--pc, transparent); }
+.sc-item .sc-name { display: flex; align-items: center; gap: 8px; }
+.sc-ups .icon { width: 16px; height: 16px; vertical-align: middle; margin-right: 3px; }
+.trait .icon { width: 18px; height: 18px; vertical-align: middle; margin-right: 4px; }

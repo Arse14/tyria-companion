@@ -1,7 +1,8 @@
 // Module 4.6 — Builds & équipement (BLD-01 à BLD-05) : personnages du compte + builds méta SnowCrows.
 
+import { specBadge, ELITES, charElite } from '../data/specs.js';
 import * as api from '../api.js';
-import { t } from '../i18n.js';
+import { t, getLang as lang } from '../i18n.js';
 import { esc, itemLabel, uniq } from '../util.js';
 import { loading, errorBox, keyGate, copyWithToast, syncNote } from '../ui.js';
 import { has } from '../session.js';
@@ -50,11 +51,15 @@ async function mountMine(root) {
     if (!selectedChar || !chars.some((c) => c.name === selectedChar)) selectedChar = chars[0]?.name;
     box.innerHTML = `
       <div class="row" style="margin-bottom:12px">
-        <select class="input" id="bd-char">${chars.map((c) => `<option ${c.name === selectedChar ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+        <span id="bd-badge"></span><select class="input" id="bd-char">${chars.map((c) => `<option ${c.name === selectedChar ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
         <span class="small">${syncNote('/v2/characters')}</span>
       </div>
       <div id="bd-detail"></div>`;
-    const render = () => showCharacter(box.querySelector('#bd-detail'), chars.find((c) => c.name === selectedChar));
+    const render = () => {
+      const c = chars.find((x) => x.name === selectedChar);
+      box.querySelector('#bd-badge').innerHTML = c ? specBadge(c.profession, charElite(c), { size: 30, lang: lang(), label: true }) : '';
+      showCharacter(box.querySelector('#bd-detail'), c);
+    };
     box.querySelector('#bd-char').addEventListener('change', (e) => { selectedChar = e.target.value; render(); });
     render();
   } catch (e) { box.innerHTML = errorBox(e); }
@@ -73,7 +78,7 @@ function specBlock(refs, specId, traitIds) {
   const s = refs.specs.get(specId);
   if (!s) return '';
   return `<div class="spec"><div class="row"><img class="icon" src="${esc(s.icon)}" alt=""><b>${esc(s.name)}</b>${s.elite ? ` <span class="badge">${esc(t('builds.elite'))}</span>` : ''}</div>
-    <div class="trait-row">${traitIds.map((id) => { const tr = refs.traits.get(id); return tr ? `<span class="trait" title="${esc(tr.description || '')}">${esc(tr.name)}</span>` : '<span class="trait muted">—</span>'; }).join('')}</div></div>`;
+    <div class="trait-row">${traitIds.map((id) => { const tr = refs.traits.get(id); return tr ? `<span class="trait" title="${esc(tr.description || '')}">${tr.icon ? `<img class="icon" src="${esc(tr.icon)}" alt="" loading="lazy">` : ''}${esc(tr.name)}</span>` : '<span class="trait muted">—</span>'; }).join('')}</div></div>`;
 }
 function skillsBlock(refs, sk) {
   const list = [sk.heal, ...(sk.utilities || []), sk.elite];
@@ -101,7 +106,7 @@ async function showDecoded(root) {
     const refs = await loadRefs([], traitSel.flat().filter(Boolean), skillIds);
     refs.specs = specs;
     out.innerHTML = `<div class="stack">
-      <div><b>${esc(t(`prof.${d.profession}`, {}, d.profession))}</b>${d.legends?.length ? ` · ${esc(d.legends.join(', '))}` : ''}</div>
+      <div class="row" style="gap:8px">${specBadge(d.profession, ELITES[d.specs[2]?.id] ? d.specs[2].id : null, { size: 30, lang: lang(), label: true })}<b>${esc(t(`prof.${d.profession}`, {}, d.profession))}</b>${d.legends?.length ? ` · ${esc(d.legends.join(', '))}` : ''}</div>
       ${d.specs.map((s, i) => (s.id ? specBlock(refs, s.id, traitSel[i]) : '')).join('')}
       <div><h3>${esc(t('builds.skills'))}</h3>${skillsBlock(refs, d.skills)}</div>
     </div>`;

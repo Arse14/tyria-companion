@@ -8,6 +8,8 @@ import { loading, errorBox, keyGate, copyWithToast, toast } from '../ui.js';
 import { has } from '../session.js';
 import { characters } from '../inventory.js';
 import * as SC from '../snowcrows.js';
+import { specBadge, eliteFromCode, eliteFromText, PROF_COLORS, ELITES, charElite } from '../data/specs.js';
+import { getLang as lang } from '../i18n.js';
 
 const ROLE_TAGS = ['Power', 'Condition', 'Quickness', 'Alacrity', 'Healer', 'Tank'];
 // v0.34 (EVO-01) — difficulté en étoiles (échelle Snow Crows 1 à 5)
@@ -52,6 +54,10 @@ export async function renderMeta(el) {
     $('#sc-role').innerHTML = ['all', ...ROLE_TAGS].map((r) => `<button class="chip ${f.role === r ? 'on' : ''}" data-role="${r}">${esc(r === 'all' ? t('sc.allRoles') : t(`sc.role.${r}`, {}, r))}</button>`).join('');
   };
   const title = (b) => (b.parent ? `${b.parent} — ${b.name}` : b.name);
+  // v0.35 (EVO-02) — spécialisation d'élite (code de modèle, sinon titre) → pastille officielle + couleur de profession
+  const eliteOf = (b) => (b._elite !== undefined ? b._elite : (b._elite = eliteFromCode(b.code) || eliteFromText(`${b.h1 || ''} ${b.parent || ''} ${b.name}`)));
+  const badge = (b, size, label) => specBadge(SC.profApi(b.prof), eliteOf(b), { size, lang: lang(), label });
+  const specName = (b) => { const e = ELITES[eliteOf(b)]; return e ? (lang() === 'en' ? e.en : e.fr) : t(`prof.${SC.profApi(b.prof)}`, {}, b.prof); };
   const byDefault = (a, b) => a.prof.localeCompare(b.prof) || (a.parent || a.name).localeCompare(b.parent || b.name) || (a.parent ? 1 : 0) - (b.parent ? 1 : 0);
   const SORTS = {
     prof: byDefault,
@@ -65,9 +71,9 @@ export async function renderMeta(el) {
       && (!f.diff.size || f.diff.has(b.diff))
       && (!q || `${title(b)} ${b.tags}`.toLowerCase().includes(q)))
       .sort(SORTS[f.sort] || byDefault);
-    $('#sc-list').innerHTML = items.map((b) => `<button class="sc-item ${open === b.href ? 'on' : ''} ${b.parent ? 'variant' : ''}" data-href="${esc(b.href)}">
-      <span class="sc-name">${esc(b.parent ? b.name : b.h1 || b.name)}${b.parent ? ` <small class="muted">(${esc(t('sc.variant'))})</small>` : ''}</span>
-      <span class="small muted">${esc(t(`prof.${SC.profApi(b.prof)}`, {}, b.prof))} · ${esc(b.date)} · ${b.bmax ? `<b class="sc-dps">${fmtNumber(b.bmax)} DPS</b>` : `<i class="sc-nobench">${esc(t('sc.benchPending'))}</i>`}</span>
+    $('#sc-list').innerHTML = items.map((b) => `<button class="sc-item ${open === b.href ? 'on' : ''} ${b.parent ? 'variant' : ''}" data-href="${esc(b.href)}" style="--pc:${PROF_COLORS[SC.profApi(b.prof)] || 'var(--border)'}">
+      <span class="sc-name">${badge(b, b.parent ? 18 : 22)} ${esc(b.parent ? b.name : b.h1 || b.name)}${b.parent ? ` <small class="muted">(${esc(t('sc.variant'))})</small>` : ''}</span>
+      <span class="small muted">${esc(specName(b))} · ${esc(b.date)} · ${b.bmax ? `<b class="sc-dps">${fmtNumber(b.bmax)} DPS</b>` : `<i class="sc-nobench">${esc(t('sc.benchPending'))}</i>`}</span>
       ${b.diff ? `<span class="sc-dlv" title="${esc(t('sc.difficulty'))} : ${esc(t(`sc.diff.${b.diff}`))} (${SC.DIFF_EN[b.diff]})">${stars(b.diff)} <small>${esc(t(`sc.diff.${b.diff}`))}</small></span>` : ''}
       ${!b.parent ? `<span class="sc-tags">${(b.tags || '').split(' ').filter(Boolean).map((tg) => `<span class="badge">${esc(t(`sc.role.${tg}`, {}, tg))}</span>`).join('')}</span>` : ''}
     </button>`).join('') || `<div class="notice">${esc(t('common.noResult'))}</div>`;
@@ -84,15 +90,16 @@ export async function renderMeta(el) {
       const statLabel = (g) => (g.stat && stats.get(g.stat)?.name) || g.statName || '';
       box.innerHTML = `<div class="card stack">
         <div class="row" style="gap:8px;align-items:flex-start">
+          ${badge(b, 44)}
           <div style="flex:1"><h2 style="margin:0">${esc(b.parent ? `${b.parent} — ${b.name}` : (b.h1 || b.name))}</h2>
-            <div class="small muted">${esc(t(`prof.${SC.profApi(b.prof)}`, {}, b.prof))} · ${esc(t('sc.updated'))} ${esc(b.date)}${b.bmax ? ` · ${esc(t('sc.bench'))} ${fmtNumber(b.bmax)} (${esc(t('sc.avg'))} ${fmtNumber(b.bavg || 0)})` : ` · ${esc(t('sc.benchPendingLong'))}`}</div>
+            <div class="small muted"><b style="color:${PROF_COLORS[SC.profApi(b.prof)]}">${esc(specName(b))}</b> · ${esc(t(`prof.${SC.profApi(b.prof)}`, {}, b.prof))} · ${esc(t('sc.updated'))} ${esc(b.date)}${b.bmax ? ` · ${esc(t('sc.bench'))} ${fmtNumber(b.bmax)} (${esc(t('sc.avg'))} ${fmtNumber(b.bavg || 0)})` : ` · ${esc(t('sc.benchPendingLong'))}`}</div>
             ${b.diff ? `<div class="sc-dlv big" title="${SC.DIFF_EN[b.diff]}">${esc(t('sc.difficulty'))} : ${stars(b.diff)} <b>${esc(t(`sc.diff.${b.diff}`))}</b> <small class="muted">(${b.diff}/5)</small></div>` : ''}</div>
           <a class="btn" href="https://snowcrows.com${esc(b.href)}" target="_blank" rel="noopener">${esc(t('sc.open'))}</a>
         </div>
         ${b.code ? `<div class="row" style="gap:8px"><code class="small" style="flex:1;word-break:break-all">${esc(b.code)}</code><button class="btn primary" id="sc-copy">📋 ${esc(t('sc.copyCode'))}</button></div>` : ''}
         <h3 style="margin:6px 0 0">${esc(t('sc.gear'))}</h3>
         <table class="data"><tbody>${gear.map((g) => `<tr><td class="small muted">${esc(g.api ? t(`slot.${g.api}`, {}, g.slot) : g.slot)}</td>
-          <td>${itemLabel(items.get(g.id) || { name: `#${g.id}` })}${g.ups.length ? `<div class="small muted">${g.ups.map((u) => esc(items.get(u)?.name || `#${u}`)).join(' · ')}</div>` : ''}</td>
+          <td>${itemLabel(items.get(g.id) || { name: `#${g.id}` })}${g.ups.length ? `<div class="small muted sc-ups">${g.ups.map((u) => `${items.get(u)?.icon ? `<img class="icon" src="${esc(items.get(u).icon)}" alt="" loading="lazy">` : ''}${esc(items.get(u)?.name || `#${u}`)}`).join(' · ')}</div>` : ''}</td>
           <td class="small">${esc(statLabel(g))}</td></tr>`).join('')}</tbody></table>
         <h3 style="margin:10px 0 0">${esc(t('sc.compare'))}</h3>
         <div id="sc-cmp"></div>
@@ -112,7 +119,8 @@ export async function renderMeta(el) {
       if (!chars.length) { box.innerHTML = `<div class="small muted">${esc(t('sc.noChar', { prof: t(`prof.${SC.profApi(b.prof)}`, {}, b.prof) }))}</div>`; return; }
       let name = state.get('scCmpChar');
       if (!chars.some((c) => c.name === name)) name = chars[0].name;
-      box.innerHTML = `<div class="row" style="gap:8px;margin-bottom:8px"><select class="input" id="sc-char" style="width:auto">${chars.map((c) => `<option ${c.name === name ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div><div id="sc-cmp-t">${loading()}</div>`;
+      const cur = chars.find((x) => x.name === name);
+      box.innerHTML = `<div class="row" style="gap:8px;margin-bottom:8px">${specBadge(cur.profession, charElite(cur), { size: 26, lang: lang(), label: true })}<select class="input" id="sc-char" style="width:auto">${chars.map((c) => `<option ${c.name === name ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div><div id="sc-cmp-t">${loading()}</div>`;
       box.querySelector('#sc-char').addEventListener('change', (e) => { state.set('scCmpChar', e.target.value); compare(box, b, gear, scItems, scStats); });
       const c = chars.find((x) => x.name === name);
       const eqTab = (c.equipment_tabs || []).find((x) => x.is_active) || c.equipment_tabs?.[0];

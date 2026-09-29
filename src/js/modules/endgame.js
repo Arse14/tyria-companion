@@ -12,6 +12,7 @@ import { loading, errorBox, keyGate, copyWithToast } from '../ui.js';
 import { has } from '../session.js';
 import { characters } from '../inventory.js';
 import { GUIDES, WING_IMAGES as GUIDE_WING_IMAGES, GUIDES_VERSION } from '../data/raid-guides.js';
+import { AGONY_TABLE, AGONY_START, MIST_ATTUNEMENT, reach } from '../data/agony.js';
 import { WINGS, BOSSES, ENCOUNTERS, EXPANSIONS, ROLES, LEXICON, LEXICON_CATS, LFG_SAMPLES, ENCOUNTER_ACH, QUICKPLAY_ACH, BOUNTY_CAT, RAID_GOD_KILLS, EXTRA_WING_IMAGES, BOSS_IMAGES, ENCOUNTER_IMAGES } from '../data/endgame.js';
 const WING_IMAGES = { ...GUIDE_WING_IMAGES, ...EXTRA_WING_IMAGES };
 const bossImage = (id) => GUIDES[id]?.image || BOSS_IMAGES[id] || '';
@@ -687,35 +688,52 @@ async function fractalsTab(el, { ctx }) {
     <div class="eg2-coins">${[CUR.relics, CUR.pristine, CUR.essence].map((id) => { const c = cur.get(id); return c ? `<span class="eg2-coin">${img(c.icon, 22)}<span><b>${w ? fmtNumber(w.get(id) || 0) : '—'}</b><small>${esc(c.name)}</small></span></span>` : ''; }).join('')}</div>`;
 }
 
-// ---------------------------------------------------------------- END-04 résistance à l'agonie
+// ---------------------------------------------------------------- END-04 résistance à l'agonie + EVO-04 calculateur
 async function agony(el) {
   const head = (extra = '') => `<div class="egd-bh">${img(ICON.fractal, 30)}<div><h3>${esc(t('endgame.agony'))}</h3><small>${extra}</small></div></div>`;
   const gate = keyGate(['characters', 'builds']);
-  if (gate) { el.innerHTML = `${head()}${gate}`; return; }
+  const mist = MIST_ATTUNEMENT.includes(Number(state.get('mistAttune'))) ? Number(state.get('mistAttune')) : 0;
+  const tableOpen = !!state.get('agonyTable');
+  const table = (marks = []) => `<details class="agy-table" ${tableOpen ? 'open' : ''}><summary>${esc(tx('Table de référence : AR recommandée par niveau de fractale', 'Reference table: recommended AR per fractal scale'))}</summary>
+    <p class="small muted">${esc(tx('Plus petite AR qui ramène l’agonie à 1 % de santé par seconde (Guild Wars 2 Wiki). Pas d’agonie sous le niveau 20 ; écart connu du jeu : ±1 AR.', 'Lowest AR that brings agony down to 1% health per second (Guild Wars 2 Wiki). No agony below scale 20; known in-game deviation: ±1 AR.'))}</p>
+    <div class="agy-tiers">${[1, 2, 3, 4].map((tier) => `<div><b>T${tier} · ${tier * 25 - 24}–${tier * 25}</b><div class="agy-grid">${AGONY_TABLE.filter((r) => r.tier === tier && r.scale >= AGONY_START).map((r) => `<span class="${marks.includes(r.scale) ? 'on' : ''}"><i>${r.scale}</i>${r.ar}</span>`).join('') || `<small class="muted">${esc(tx('Pas d’agonie', 'No agony'))}</small>`}</div></div>`).join('')}</div></details>`;
+  const mistSel = `<label class="agy-mist" title="${esc(tx('Bonus de compte valable en fractales ; l’API ne le fournit pas : indiquez votre rang.', 'Account bonus active in fractals; not provided by the API: pick your rank.'))}">${esc(tx('Harmonisation des Brumes', 'Mist Attunement'))}
+    <select class="input" id="eg-mist">${MIST_ATTUNEMENT.map((v, i) => `<option value="${v}" ${v === mist ? 'selected' : ''}>${i ? `${tx('rang', 'rank')} ${i} (+${v})` : tx('aucune', 'none')}</option>`).join('')}</select></label>`;
+  const wire = () => {
+    el.querySelector('#eg-mist')?.addEventListener('change', (e) => { state.set('mistAttune', Number(e.target.value) || 0); agony(el); });
+    el.querySelector('.agy-table')?.addEventListener('toggle', (e) => state.set('agonyTable', e.target.open));
+  };
+  if (gate) { el.innerHTML = `${head()}${gate}${table()}`; wire(); return; }
   try {
     const chars = await characters();
     const infusionIds = [];
     chars.forEach((c) => (c.equipment || []).forEach((eq) => (eq.infusions || []).forEach((id) => infusionIds.push(id))));
     const infos = await api.items(infusionIds);
     const arOf = (id) => (infos.get(id)?.details?.infix_upgrade?.attributes || [])
-      .filter((a) => a.attribute === 'AgonyResistance').reduce((s, a) => s + a.modifier, 0);
-    const target = Number(state.get('agonyTarget')) || 150;
+      .filter((a) => a.attribute === 'AgonyResistance').reduce((s2, a) => s2 + a.modifier, 0);
     const rows = chars.map((c) => {
       const eq = (c.equipment || []).filter((e) => (e.location ? e.location.startsWith('Equipped') : true) && !/Aquatic/.test(e.slot || ''));
-      const ar = eq.reduce((s, e) => s + (e.infusions || []).reduce((a, id) => a + arOf(id), 0), 0);
-      return { name: c.name, prof: c.profession, ar };
-    }).filter((r) => r.ar > 0).sort((a, b) => b.ar - a.ar);
-    const ready = rows.filter((r) => r.ar >= target).length;
+      const gear = eq.reduce((s2, e) => s2 + (e.infusions || []).reduce((a, id) => a + arOf(id), 0), 0);
+      const ar = gear + mist;
+      return { name: c.name, prof: c.profession, gear, ar, r: reach(ar) };
+    }).filter((r) => r.gear > 0).sort((x, y) => y.ar - x.ar);
+    const ready = rows.filter((r) => r.r.max >= 100).length;
     el.innerHTML = `
-      ${head(`<label>${esc(t('endgame.target'))} <input class="input" id="eg-target" type="number" min="0" max="300" value="${target}"></label> · ${esc(t('endgame.ready', { n: ready, total: rows.length }))}`)}
-      <div class="egd-ars">${rows.slice(0, 8).map((r) => {
-        const cls = r.ar >= target ? 'ok' : r.ar >= target - 20 ? 'near' : 'low';
-        return `<div class="egd-ar ${cls}" title="${esc(t(`prof.${r.prof}`, {}, r.prof))}"><div><b>${esc(r.name)}</b><span>${r.ar}${r.ar >= target ? ' ✓' : ` (−${target - r.ar})`}</span></div>
-          <span class="egd-bar"><span style="width:${Math.min(100, Math.round((r.ar / Math.max(1, target)) * 100))}%"></span></span></div>`;
-      }).join('') || `<span class="muted small">${esc(t('endgame.noAr'))}</span>`}</div>`;
-    el.querySelector('#eg-target').addEventListener('change', (e) => { state.set('agonyTarget', Number(e.target.value) || 0); agony(el); });
+      ${head(`${esc(t('endgame.ready', { n: ready, total: rows.length }))} ${esc(tx('(niveau 100 : 150 AR)', '(scale 100: 150 AR)'))} · ${mistSel}`)}
+      <div class="agy-list">${rows.map((x) => {
+        const cls = x.r.max >= 100 ? 'ok' : x.r.max >= 76 ? 'near' : 'low';
+        const tier = x.r.max >= AGONY_START ? `T${Math.ceil(x.r.max / 25)}` : '';
+        return `<div class="agy-row ${cls}">
+          <div class="agy-who"><b>${esc(x.name)}</b><small>${esc(t(`prof.${x.prof}`, {}, x.prof))} · ${x.ar} AR${mist ? ` <i>(${x.gear} + ${mist})</i>` : ''}</small></div>
+          <div class="agy-max"><span>${esc(tx('jusqu’au niveau', 'up to scale'))}</span><b>${x.r.max >= AGONY_START ? x.r.max : `< ${AGONY_START}`}</b>${tier ? `<em>${tier}</em>` : ''}</div>
+          <div class="agy-next">${x.r.next ? `<b>+${x.r.next.missing} AR</b> ${esc(tx('pour le niveau', 'for scale'))} ${x.r.next.scale}${x.r.edge ? ` <i title="${esc(tx('Le jeu arrondit parfois : à 1 AR près, le niveau suivant peut déjà passer.', 'The game sometimes rounds: within 1 AR, the next scale may already work.'))}">±1</i>` : ''}<small>${x.r.to100 ? `+${x.r.to100} AR ${esc(tx('pour le niveau 100', 'for scale 100'))}` : ''}</small>` : `<b class="ok">✓ ${esc(tx('Tous les niveaux', 'All scales'))}</b>`}</div>
+          <span class="egd-bar"><span style="width:${Math.min(100, Math.round((x.ar / 150) * 100))}%"></span></span>
+        </div>`;
+      }).join('') || `<span class="muted small">${esc(t('endgame.noAr'))}</span>`}</div>
+      ${table(rows.map((x) => x.r.max))}`;
+    wire();
   } catch (e) {
-    el.innerHTML = `${head()}${errorBox(e)}`;
+    el.innerHTML = `${head()}${errorBox(e)}${table()}`; wire();
   }
 }
 
