@@ -1,0 +1,147 @@
+/* =====================================================================
+   v0.31.0 — Direction artistique « Ascalon ancienne · La citadelle aux coquelicots »
+   (proposition C1b du canevas « Guild Wars 1 — 3 directions artistiques »), section GUILD WARS 1 SEULEMENT.
+   Fond : fond d'écran officiel « Presearing Ascalon » (ArenaNet, Guild Wars Wiki) sous un voile dégradé ;
+   couleurs : or d'Ascalon + rouge coquelicot sur bleu nuit (Crépuscule) ou ivoire (Plein jour) ;
+   titres Cinzel, textes Alegreya Sans ; barre de compétences sertie, élément actif « or en fusion ».
+   Lisibilité : panneaux presque opaques, l'illustration reste visible surtout à droite.
+   ===================================================================== */
+
+:root body[data-game="gw1"] {
+  --bg: 12 21 34;
+  --panel: rgba(16, 26, 40, .9);
+  --card: rgba(16, 26, 40, .93);
+  --card-2: rgba(232, 184, 62, .07);
+  --border: rgba(232, 184, 62, .3);
+  --border-strong: rgba(232, 184, 62, .5);
+  --text: #f4efe2;
+  --text-2: #ddd5c0;
+  --muted: #bdb7a4;
+  --gold: #e8b83e;
+  --gold-soft: #f3d27a;
+  --gold-ink: #1c1404;
+  --accent: #c9463c;
+  --radius: 2px;
+  --radius-sm: 2px;
+  --shadow: 0 0 0 1px rgba(232, 184, 62, .35), 0 10px 26px rgba(0, 0, 0, .35);
+  --glass-blur: none;
+  --font: 'Alegreya Sans', 'Karla', 'Segoe UI', sans-serif;
+  --font-display: 'Cinzel', 'Marcellus SC', Georgia, serif;
+  --asc-gold2: #a8791c;
+  --asc-red: #c9463c;
+  --asc-red-l: #f0a49a;
+  --asc-glow: rgba(232, 184, 62, .4);
+  --asc-well: rgba(8, 14, 24, .75);
+  --asc-on: #1c1404;
+  background: #0c1522;
+}
+:root[data-theme="light"] body[data-game="gw1"] {
+  --bg: 244 240 228;
+  --panel: rgba(253, 251, 244, .9);
+  --card: rgba(253, 251, 244, .95);
+  --card-2: rgba(154, 107, 16, .07);
+  --border: rgba(154, 107, 16, .3);
+  --border-strong: rgba(154, 107, 16, .5);
+  --text: #1f2a1c;
+  --text-2: #3c4636;
+  --muted: #5c6552;
+  --gold: #9a6b10;
+  --gold-soft: #7a520a;
+  --gold-ink: #fffbe8;
+  --shadow: 0 0 0 1px rgba(154, 107, 16, .35), 0 6px 16px rgba(60, 50, 20, .12);
+  --asc-gold2: #7a520a;
+  --asc-red: #a3282a;
+  --asc-red-l: #e79a8e;
+  --asc-glow: rgba(154, 107, 16, .25);
+  --asc-well: rgba(238, 240, 228, .85);
+  --asc-on: #fffbe8;
+  background: #efe8d6;
+}
+
+/* ---------- Fond : l'illustration officielle sous un voile ---------- */
+#tc-art { display: none; }
+body[data-game="gw1"] #tc-art { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+body[data-game="gw1"] #tc-art i {
+  position: absolute; inset: 0; transform: scale(1.14); transform-origin: 28% 30%;
+  background: url("https://wiki.guildwars.com/images/2/2b/%22Presearing_Ascalon%22_wallpaper.jpg") 30% 35% / cover no-repeat, linear-gradient(180deg, #1d2f5c, #e0a45a 70%, #1b2a1a);
+  opacity: var(--bg-alpha, 1);
+}
+body[data-game="gw1"] #tc-art::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(8, 14, 26, .86) 0%, rgba(8, 14, 26, .6) 30%, rgba(8, 14, 26, .3) 62%, rgba(8, 14, 26, .55) 100%),
+    linear-gradient(180deg, rgba(8, 14, 26, .35), transparent 30%, transparent 70%, rgba(8, 14, 26, .6));
+}
+[data-theme="light"] body[data-game="gw1"] #tc-art::after {
+  background: linear-gradient(90deg, rgba(253, 251, 244, .84) 0%, rgba(253, 251, 244, .55) 30%, rgba(253, 251, 244, .2) 62%, rgba(253, 251, 244, .5) 100%);
+}
+body[data-game="gw1"] #app { position: relative; z-index: 1; }
+
+/* ---------- Colonne des jeux ---------- */
+:root body[data-game="gw1"] #rail { background: rgba(0, 0, 0, .35); border-right: 1px solid var(--border); }
+:root[data-theme="light"] body[data-game="gw1"] #rail { background: rgba(255, 255, 255, .45); }
+body[data-game="gw1"] .rail-game { border-radius: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+body[data-game="gw1"] .rail-game.active { border-color: transparent; box-shadow: none; background: linear-gradient(180deg, var(--gold), var(--asc-gold2)); }
+body[data-game="gw1"] .rail-logo { border-radius: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: linear-gradient(180deg, var(--gold), var(--asc-gold2)); box-shadow: none; font-family: var(--font-display); }
+
+/* ---------- Menu latéral ---------- */
+:root body[data-game="gw1"] #sidebar {
+  background: var(--card); box-shadow: 0 0 0 1px var(--border-strong), 0 0 22px rgba(201, 70, 60, .1), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+:root[data-theme="light"] body[data-game="gw1"] #sidebar { background: var(--card); box-shadow: 0 0 0 1px var(--border-strong), 0 6px 16px rgba(60, 50, 20, .12); }
+:root body[data-game="gw1"] .brand { font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: .06em; color: var(--text); background: none; box-shadow: inset 0 -1px 0 var(--border); padding: 12px 14px 10px; }
+:root[data-theme="light"] body[data-game="gw1"] .brand { color: var(--text); background: none; box-shadow: inset 0 -1px 0 var(--border); }
+:root body[data-game="gw1"] #game-name { font-family: var(--font-display); font-weight: 700; color: var(--gold); text-shadow: 0 0 10px var(--asc-glow); }
+:root[data-theme="light"] body[data-game="gw1"] #game-name { color: var(--gold); text-shadow: none; }
+:root body[data-game="gw1"] #game-sub { color: var(--muted); }
+:root body[data-game="gw1"] .side-game img { filter: drop-shadow(0 0 6px var(--asc-glow)); }
+:root body[data-game="gw1"] .nav-grp { font-family: var(--font); font-size: 11.5px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--asc-red); border-bottom: none; }
+:root[data-theme="light"] body[data-game="gw1"] .nav-grp { color: var(--asc-red); }
+:root body[data-game="gw1"] #nav a, :root body[data-game="gw1"] #nav-settings { font-family: var(--font); font-size: 15.5px; font-weight: 500; color: var(--text); }
+:root[data-theme="light"] body[data-game="gw1"] #nav a, :root[data-theme="light"] body[data-game="gw1"] #nav-settings { color: var(--text); }
+:root body[data-game="gw1"] #nav a:hover, :root body[data-game="gw1"] #nav-settings:hover { background: var(--card-2); color: var(--text); }
+:root body[data-game="gw1"] #nav a.active, :root body[data-game="gw1"] #nav-settings.active {
+  font-weight: 800; color: var(--asc-on); background: linear-gradient(90deg, var(--asc-gold2), var(--gold) 75%, transparent); box-shadow: 0 0 16px var(--asc-glow);
+}
+:root[data-theme="light"] body[data-game="gw1"] #nav a.active, :root[data-theme="light"] body[data-game="gw1"] #nav-settings.active { color: var(--asc-on); background: linear-gradient(90deg, var(--asc-gold2), var(--gold) 75%, transparent); box-shadow: none; }
+:root body[data-game="gw1"] #nav .ico.hex, :root body[data-game="gw1"] #nav-settings .ico.hex { background: transparent; box-shadow: none; clip-path: none; }
+:root body[data-game="gw1"] #nav a.active .ico.hex { background: transparent; box-shadow: none; color: var(--asc-on); }
+:root body[data-game="gw1"] .account-card { background: var(--asc-well); box-shadow: inset 0 0 0 1px var(--border); }
+:root body[data-game="gw1"] .account-card .avatar { background: linear-gradient(180deg, var(--gold), var(--asc-gold2)); color: var(--asc-on); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+:root body[data-game="gw1"] .account-card .acc-name { color: var(--text); }
+
+/* ---------- En-tête ---------- */
+:root body[data-game="gw1"] #page-title { font-family: var(--font-display); font-weight: 700; font-size: 46px; letter-spacing: .01em; color: var(--text); text-shadow: 0 0 22px var(--asc-glow); }
+:root[data-theme="light"] body[data-game="gw1"] #page-title { color: var(--asc-gold2); text-shadow: none; }
+:root body[data-game="gw1"] #page-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .28em; color: var(--asc-red); }
+:root body[data-game="gw1"] .clock { color: var(--text); }
+
+/* ---------- Panneaux et commandes ---------- */
+:root body[data-game="gw1"] .card { background: var(--card); border: none; border-radius: 2px; box-shadow: var(--shadow); }
+:root body[data-game="gw1"] h2, :root body[data-game="gw1"] h3 { font-family: var(--font-display); font-weight: 700; color: var(--gold); letter-spacing: .01em; }
+:root[data-theme="light"] body[data-game="gw1"] h2, :root[data-theme="light"] body[data-game="gw1"] h3 { color: var(--asc-gold2); }
+:root body[data-game="gw1"] .btn { border-radius: 2px; }
+:root body[data-game="gw1"] .btn.primary { color: var(--asc-on); border-color: transparent; background: linear-gradient(180deg, var(--gold-soft), var(--gold) 55%, var(--asc-gold2)); box-shadow: 0 0 12px var(--asc-glow); }
+:root body[data-game="gw1"] .chip { border-radius: 2px; }
+:root body[data-game="gw1"] .chip.on { color: #fff; background: var(--asc-red); border-color: var(--asc-red) !important; }
+:root body[data-game="gw1"] .input { border-radius: 2px; background: var(--asc-well); }
+:root body[data-game="gw1"] .notice { border-radius: 2px; }
+
+/* ---------- Barre de compétences sertie (Builds, Héros…) ---------- */
+:root body[data-game="gw1"] .gw1-bar { background: var(--asc-well); border: none; border-radius: 0; box-shadow: inset 0 0 0 1px var(--asc-red), 0 0 18px rgba(201, 70, 60, .14); }
+:root body[data-game="gw1"] .gw1-slot {
+  border: none; padding: 2px; background: linear-gradient(160deg, var(--asc-red-l), var(--asc-red));
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+:root body[data-game="gw1"] .gw1-slot .gw1-skill { width: 60px; height: 60px; clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px); }
+:root body[data-game="gw1"] .gw1-slot:hover { filter: brightness(1.12); }
+:root body[data-game="gw1"] .gw1-slot .gw1-x { clip-path: none; }
+:root body[data-game="gw1"] .gw1-pvxrow { border-top: none; margin-top: 4px; background: var(--asc-well); box-shadow: inset 2px 0 0 var(--gold); }
+:root body[data-game="gw1"] .gw1-status { border-radius: 0; color: #fff; border-color: transparent; background: linear-gradient(160deg, var(--asc-red-l), var(--asc-red)); }
+:root body[data-game="gw1"] .gw1-status.good { background: linear-gradient(160deg, #a9c8f2, #3a6cc0); }
+:root body[data-game="gw1"] .gw1-status.testing, :root body[data-game="gw1"] .gw1-status.trial { background: rgba(127, 127, 127, .45); }
+:root body[data-game="gw1"] .gw1-saved { background: var(--asc-well); }
+:root body[data-game="gw1"] .gw1-codebox code { border-radius: 2px; background: var(--asc-well); border-color: var(--border); }
+:root body[data-game="gw1"] .gw1-saved { padding: 6px 6px; }
+:root body[data-game="gw1"] .gw1-saved small { flex-wrap: wrap; }
+.gw1-saved small { flex-wrap: wrap; }
+:root body[data-game="gw1"] #b-out { background: var(--asc-well); color: var(--text); border-radius: 2px; }
