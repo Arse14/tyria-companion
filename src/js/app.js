@@ -153,6 +153,15 @@ const GAMES = [
   { id: 'gw2', short: 'GW2', name: 'Guild Wars 2', icon: 'assets/games/gw2.webp' },
   { id: 'gw3', short: 'GW3', name: 'Guild Wars 3', icon: 'assets/games/gw3.webp' },
 ];
+// Illustrations d'en-tête de la section Guild Wars 2 : écrans de chargement officiels (© ArenaNet, via le GW2 Wiki)
+const WIKI_IMG = 'https://wiki.guildwars2.com/images/';
+const HERO = {
+  'gw2-news': "e/ef/Lion%27s_Arch_loading_screen.jpg", timers: 'd/de/Queensdale_loading_screen.jpg', map: "7/7e/Divinity%27s_Reach_loading_screen.jpg",
+  armory: '4/43/Dragonfall_loading_screen.jpg', achievements: '4/49/Crystal_Oasis_loading_screen.jpg', mounts: '5/53/Desert_Highlands_loading_screen.jpg',
+  masteries: '4/42/Verdant_Brink_loading_screen.jpg', endgame: '9/97/Spirit_Vale_loading_screen.jpg', crafting: '3/35/Rata_Sum_loading_screen.jpg',
+  trading: 'd/d8/Domain_of_Istan_loading_screen.jpg', account: 'a/ae/Hoelbrak_loading_screen.jpg', builds: '3/30/The_Grove_loading_screen.jpg',
+  settings: '7/78/Starlit_Weald_loading_screen.png', default: '0/09/Shipwreck_Strand_loading_screen.png',
+};
 let currentGame = ['gw1', 'gw2', 'gw3'].includes(state.get('game')) ? state.get('game') : 'gw2';
 
 let current = { id: null, cleanup: null };
@@ -199,6 +208,9 @@ async function route() {
   // Le jeu affiché suit le module (un module commun, comme les réglages, garde le jeu en cours)
   if (!mod.games.includes(currentGame)) { currentGame = mod.games[0]; renderRail(); renderNav(); }
   document.body.dataset.game = currentGame;
+  // v0.30 — direction « Aquarelle » (GW2) : illustration de l'écran de chargement propre à chaque section
+  document.body.style.setProperty('--hero', currentGame === 'gw2' ? `url("${WIKI_IMG}${HERO[mod.id] || HERO.default}")` : 'none');
+  document.body.dataset.module = mod.id;
   if (current.cleanup) { try { current.cleanup(); } catch (e) { console.error(e); } }
   // En quittant Actualités ou Vidéos (GW3), leurs nouveautés sont considérées comme vues
   if ((current.id === 'gw3-news' || current.id === 'gw3-videos') && current.id !== mod.id) {
@@ -255,6 +267,7 @@ export function applyDisplay() {
   document.documentElement.lang = state.get('lang');
   document.documentElement.style.setProperty('--bg-alpha', String(state.get('opacity')));
   document.body.classList.toggle('compact', !!state.get('compact'));
+  document.body.classList.toggle('no-fx', state.get('fx') === false);
   $('#compact-view').hidden = !state.get('compact');
   if (state.get('compact')) renderCompact($('#compact-view'));
 }
@@ -299,7 +312,7 @@ function boot() {
   });
   state.onChange((k) => {
     if (k === 'lang' || k === '*') { setLang(state.get('lang')); renderRail(); renderNav(); renderApiStatus(); route(); }
-    if (['theme', 'opacity', 'compact', '*'].includes(k)) applyDisplay();
+    if (['theme', 'opacity', 'compact', 'fx', '*'].includes(k)) applyDisplay();
     if (k === 'gw3Unread' || k === 'gw3Feed') renderBadges();
   });
 

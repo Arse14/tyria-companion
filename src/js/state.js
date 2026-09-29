@@ -21,6 +21,7 @@ const DEFAULTS = {
   alertNotify: true,
   // Affichage (AFF)
   compact: false,
+  fx: true, // v0.30 : effets « aquarelle » (bords peints, lavis) de la section Guild Wars 2
   onTop: false,
   opacity: 1,
   shortcut: 'Alt+G',

@@ -1,0 +1,200 @@
+/* =====================================================================
+   v0.30.0 — Direction artistique « Aquarelle » (proposition D du canevas
+   « Direction artistique — 4 propositions »), section GUILD WARS 2 SEULEMENT.
+   L'esprit des concept-arts de GW2 : bords peints, lavis de couleur, grain de papier,
+   coups de pinceau rouges pour ce qui est actif, illustration d'écran de chargement en tête.
+   Lisibilité : le texte reste toujours sur un fond uni (papier ou encre) ; la décoration est
+   dans les fonds, les bords et les éléments actifs. Réglages › « Effets aquarelle » coupe
+   les filtres (classe body.no-fx) si l'affichage rame.
+   ===================================================================== */
+
+body[data-game="gw2"] {
+  --bg: 21 22 29;
+  --panel: rgba(31, 32, 41, .82);
+  --card: rgba(31, 32, 41, .95);
+  --card-2: rgba(243, 236, 221, .06);
+  --border: rgba(243, 236, 221, .12);
+  --border-strong: rgba(243, 236, 221, .24);
+  --text: #f3ecdd;
+  --text-2: #d9d0be;
+  --muted: #a99f8d;
+  --gold: #e0ad52;
+  --gold-soft: #f0c77a;
+  --gold-ink: #1b1510;
+  --accent: #d9573b;
+  --radius: 3px;
+  --radius-sm: 3px;
+  --shadow: 0 10px 26px rgba(0, 0, 0, .32);
+  --glass-blur: none;
+  --font-display: 'IM Fell English SC', 'Cormorant Garamond', Georgia, serif;
+  --aq-serif: 'EB Garamond', 'Cormorant Garamond', Georgia, serif;
+  --aq-red: #d9573b;
+  --aq-ochre: #d9a441;
+  --aq-teal: #4fa3a0;
+  --aq-paper: #1f2029;
+  --aq-paper-2: #282a35;
+  --aq-ink: #15161d;
+  --aq-on-red: #fff6ea;
+  --aq-rough: url(#tc-rough);
+  --aq-rough-lg: url(#tc-rough-lg);
+  --aq-bleed: url(#tc-bleed);
+  background: #15161d;
+}
+[data-theme="light"] body[data-game="gw2"] {
+  --bg: 243 236 223;
+  --panel: rgba(251, 247, 238, .85);
+  --card: rgba(251, 247, 238, .97);
+  --card-2: rgba(60, 45, 30, .05);
+  --border: rgba(60, 45, 30, .16);
+  --border-strong: rgba(60, 45, 30, .3);
+  --text: #2b2621;
+  --text-2: #4a4036;
+  --muted: #74695b;
+  --gold: #a8761c;
+  --gold-soft: #8a5c12;
+  --gold-ink: #fffaf0;
+  --shadow: 0 6px 18px rgba(80, 60, 30, .14);
+  --aq-red: #b8412a;
+  --aq-ochre: #a8761c;
+  --aq-teal: #2f7c79;
+  --aq-paper: #fbf7ee;
+  --aq-paper-2: #f2ead9;
+  --aq-ink: #f3ecdf;
+  background: #f3ecdf;
+}
+body.no-fx[data-game="gw2"] { --aq-rough: none; --aq-rough-lg: none; --aq-bleed: blur(40px); }
+
+/* ---------- Fond : lavis de couleur + grain de papier ---------- */
+#tc-washes { display: none; }
+body[data-game="gw2"] #tc-washes { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+body[data-game="gw2"] #tc-washes i { position: absolute; border-radius: 50%; filter: var(--aq-bleed); opacity: calc(var(--bg-alpha, 1)); }
+body[data-game="gw2"] #tc-washes i:nth-child(1) { left: 18%; top: 58%; width: 44vw; height: 46vh; background: rgba(79, 163, 160, .24); }
+body[data-game="gw2"] #tc-washes i:nth-child(2) { right: -8%; top: 22%; width: 42vw; height: 52vh; background: rgba(217, 87, 59, .17); }
+body[data-game="gw2"] #tc-washes i:nth-child(3) { right: 22%; bottom: -22%; width: 34vw; height: 40vh; background: rgba(217, 164, 65, .17); }
+[data-theme="light"] body[data-game="gw2"] #tc-washes i:nth-child(1) { background: rgba(79, 163, 160, .26); }
+[data-theme="light"] body[data-game="gw2"] #tc-washes i:nth-child(3) { background: rgba(217, 164, 65, .26); }
+body[data-game="gw2"] #tc-washes::after {
+  content: ''; position: absolute; inset: 0; opacity: .14; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme="light"] body[data-game="gw2"] #tc-washes::after { opacity: .3; mix-blend-mode: multiply; }
+body[data-game="gw2"] #app { position: relative; z-index: 1; }
+
+/* ---------- Colonne des jeux ---------- */
+body[data-game="gw2"] #rail { background: transparent; border-right: none; }
+body[data-game="gw2"] .rail-logo { border-radius: 50%; background: transparent; color: var(--text); box-shadow: none; font-family: var(--font-display); position: relative; isolation: isolate; }
+body[data-game="gw2"] .rail-logo::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: var(--aq-ochre); filter: var(--aq-rough); opacity: .9; }
+body[data-game="gw2"] .rail-game { border-radius: 50%; }
+body[data-game="gw2"] .rail-game.active { position: relative; isolation: isolate; background: transparent; border-color: transparent; box-shadow: none; color: var(--aq-on-red); }
+body[data-game="gw2"] .rail-game.active::before { content: ''; position: absolute; inset: -3px; z-index: -1; border-radius: 50%; background: var(--aq-red); filter: var(--aq-rough); }
+
+/* ---------- Menu latéral : feuille de papier aux bords peints ---------- */
+body[data-game="gw2"] #sidebar { background: transparent; box-shadow: none; isolation: isolate; }
+body[data-game="gw2"] #sidebar::before { content: ''; position: absolute; inset: 12px 6px 12px 8px; z-index: -1; background: var(--aq-paper); opacity: .8; filter: var(--aq-rough-lg); }
+body[data-game="gw2"] .brand { font-family: var(--font-display); font-weight: 400; font-size: 25px; letter-spacing: 0; color: var(--text); text-shadow: none; }
+body[data-game="gw2"] .side-filigree i { height: 3px; background: var(--aq-ochre); opacity: .7; filter: var(--aq-rough); }
+body[data-game="gw2"] .side-filigree i::after { display: none; }
+body[data-game="gw2"] #game-label { font-family: var(--aq-serif); font-style: italic; font-weight: 500; font-size: 13px; letter-spacing: .06em; text-transform: none; color: var(--aq-red); }
+body[data-game="gw2"] .nav-grp { font-family: var(--font-display); font-weight: 400; font-size: 14.5px; letter-spacing: .02em; text-transform: none; color: var(--muted); }
+body[data-game="gw2"] #nav a, body[data-game="gw2"] #nav-settings { font-family: var(--aq-serif); font-size: 16.5px; color: var(--text); isolation: isolate; overflow: visible; }
+body[data-game="gw2"] #nav a:hover, body[data-game="gw2"] #nav-settings:hover { background: var(--card-2); color: var(--text); }
+body[data-game="gw2"] #nav a.active, body[data-game="gw2"] #nav-settings.active { background: transparent; box-shadow: none; color: var(--aq-on-red); font-weight: 700; }
+body[data-game="gw2"] #nav a.active::before, body[data-game="gw2"] #nav-settings.active::before { content: ''; position: absolute; left: 2px; right: 14px; top: 2px; bottom: 2px; z-index: -1; background: var(--aq-red); filter: var(--aq-rough); }
+body[data-game="gw2"] #nav a.active::after, body[data-game="gw2"] #nav-settings.active::after { display: none; }
+body[data-game="gw2"] #nav .ico.hex, body[data-game="gw2"] #nav-settings .ico.hex { background: transparent; clip-path: none; color: var(--muted); }
+body[data-game="gw2"] #nav a.active .ico.hex, body[data-game="gw2"] #nav-settings.active .ico.hex { background: transparent; color: var(--aq-on-red); }
+body[data-game="gw2"] #nav a:hover .ico.hex { color: var(--text); }
+body[data-game="gw2"] .account-card { background: var(--aq-paper-2); box-shadow: none; border-radius: 3px 7px 4px 8px; }
+body[data-game="gw2"] .account-card .acc-name { color: var(--text); }
+body[data-game="gw2"] .account-card .avatar { clip-path: none; border-radius: 50%; background: var(--aq-teal); font-family: var(--font-display); font-weight: 400; }
+[data-theme="light"] body[data-game="gw2"] #nav a, [data-theme="light"] body[data-game="gw2"] #nav-settings { color: var(--text); }
+[data-theme="light"] body[data-game="gw2"] #nav a.active, [data-theme="light"] body[data-game="gw2"] #nav-settings.active { color: var(--aq-on-red); background: transparent; }
+[data-theme="light"] body[data-game="gw2"] .brand { color: var(--text); }
+[data-theme="light"] body[data-game="gw2"] .nav-grp { color: var(--muted); }
+@media (max-width: 760px) { body[data-game="gw2"] #sidebar { background: var(--aq-paper); } }
+
+/* ---------- En-tête : illustration de l'écran de chargement de la section ---------- */
+body[data-game="gw2"] #topbar { position: relative; isolation: isolate; min-height: 138px; margin: 16px 32px 0; padding: 22px 28px 18px; align-items: flex-end; }
+body[data-game="gw2"] #topbar::before {
+  content: ''; position: absolute; inset: 0; z-index: -2;
+  background: var(--hero, none) center 38% / cover no-repeat, linear-gradient(135deg, #2e2b2a, #15161d);
+  filter: var(--aq-rough-lg);
+}
+body[data-game="gw2"] #topbar::after {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, rgba(21, 22, 29, .9) 0%, rgba(21, 22, 29, .55) 45%, rgba(21, 22, 29, .08) 100%);
+  filter: var(--aq-rough-lg);
+}
+[data-theme="light"] body[data-game="gw2"] #topbar::after { background: linear-gradient(90deg, rgba(251, 247, 238, .94) 0%, rgba(251, 247, 238, .6) 45%, rgba(251, 247, 238, .05) 100%); }
+body[data-game="gw2"] #page-title { font-family: var(--font-display); font-weight: 400; font-size: 54px; letter-spacing: 0; color: var(--text); text-shadow: 0 2px 12px rgba(0, 0, 0, .35); }
+[data-theme="light"] body[data-game="gw2"] #page-title { text-shadow: none; }
+body[data-game="gw2"] #page-eyebrow { font-family: var(--aq-serif); font-size: 15px; font-style: italic; font-weight: 500; letter-spacing: .02em; text-transform: none; color: var(--aq-ochre); }
+body[data-game="gw2"] .topbar-right { align-self: flex-start; padding: 2px 4px; border-radius: 3px; background: rgba(21, 22, 29, .6); }
+[data-theme="light"] body[data-game="gw2"] .topbar-right { background: rgba(251, 247, 238, .75); }
+body[data-game="gw2"] .topbar-right .clock { color: var(--text); }
+@media (max-width: 900px) { body[data-game="gw2"] #topbar { margin: 10px 16px 0; min-height: 110px; } body[data-game="gw2"] #page-title { font-size: 40px; } }
+
+/* ---------- Panneaux : papier aux bords peints ---------- */
+body[data-game="gw2"] :is(.card, .egd-col, .egd-band, .eg2-card, .eg2-wcard, .eg2-dec, .eg2-term, .eg2-enc, .eg2-gcols > section, .eg2-gcol > section, .eg2-intro, .eg2-qpband) {
+  isolation: isolate; background: transparent !important; border: none !important; border-radius: 0; box-shadow: none !important;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+/* position relative sans spécificité : les panneaux « collants » (sticky) des modules gardent la leur */
+:where(body[data-game="gw2"]) :where(.card, .egd-col, .egd-band, .eg2-card, .eg2-wcard, .eg2-dec, .eg2-term, .eg2-enc, .eg2-gcols > section, .eg2-gcol > section, .eg2-intro, .eg2-qpband) { position: relative; }
+body[data-game="gw2"] .eg2-rail { isolation: isolate; background: transparent; box-shadow: none; }
+body[data-game="gw2"] :is(.card, .egd-col, .egd-band, .eg2-card, .eg2-wcard, .eg2-dec, .eg2-term, .eg2-enc, .eg2-gcols > section, .eg2-gcol > section, .eg2-rail)::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--aq-paper); filter: var(--aq-rough); box-shadow: var(--shadow); pointer-events: none;
+}
+body[data-game="gw2"] :is(.eg2-intro, .eg2-qpband)::before { content: ''; position: absolute; inset: 0; z-index: -1; filter: var(--aq-rough); pointer-events: none; }
+body[data-game="gw2"] .eg2-intro::before { background: linear-gradient(90deg, rgba(217, 164, 65, .28), rgba(217, 164, 65, .08)); }
+body[data-game="gw2"] .eg2-qpband::before { background: rgba(79, 163, 160, .2); }
+body[data-game="gw2"] .eg2-enc.bounty::before { box-shadow: inset 0 0 0 2px var(--aq-ochre), var(--shadow); }
+body[data-game="gw2"] .eg2-enc.focus::before, body[data-game="gw2"] .eg2-term.focus::before { box-shadow: inset 0 0 0 2px var(--aq-red), var(--shadow); }
+body[data-game="gw2"] .notice { border-radius: 3px 7px 4px 8px; }
+
+/* Titres : capitales gravées ; textes d'accompagnement en Garamond */
+body[data-game="gw2"] :is(.eg2-sh h2, .egd-ht h2, .eg2-gmain h3, .eg2-xh b, .eg2-htx h2, .eg2-wban b, .card > h2, .card > h3) { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
+body[data-game="gw2"] .eg2-ch b { font-family: var(--font-display); font-weight: 400; font-size: 17px; }
+body[data-game="gw2"] :is(.eg2-sh h2, .egd-ht h2) { font-size: 22px; }
+body[data-game="gw2"] :is(.eg2-hint, .eg2-g30 p, .eg2-phases span, .eg2-mech span, .eg2-sr span, .eg2-term > span) { font-family: var(--aq-serif); font-size: 15px; }
+[data-theme="light"] body[data-game="gw2"] :is(.eg2-ch b, .eg2-sh h2, .egd-ht h2, .eg2-gmain h3, .eg2-xh b, .eg2-rt) { color: var(--aq-red); }
+
+/* ---------- Commandes : coups de pinceau ---------- */
+body[data-game="gw2"] .btn { border-radius: 3px 7px 4px 8px; }
+body[data-game="gw2"] .btn.primary { position: relative; isolation: isolate; background: transparent; border-color: transparent; color: var(--aq-on-red); font-weight: 700; }
+body[data-game="gw2"] .btn.primary::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--aq-red); filter: var(--aq-rough); }
+body[data-game="gw2"] .btn.primary:hover::before { filter: var(--aq-rough) brightness(1.1); }
+body[data-game="gw2"] :is(.tabs button, .eg2-tabs button) { position: relative; isolation: isolate; }
+body[data-game="gw2"] :is(.tabs button.on, .eg2-tabs button.on) { border-bottom-color: transparent; box-shadow: none; color: var(--text); }
+body[data-game="gw2"] :is(.tabs button.on, .eg2-tabs button.on)::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 5px; background: var(--aq-red); filter: var(--aq-rough); }
+body[data-game="gw2"] .eg2-tabs button { font-family: var(--font-display); font-size: 17px; }
+body[data-game="gw2"] .chip { border-radius: 10px 14px 10px 16px; }
+body[data-game="gw2"] .chip.on { background: rgba(79, 163, 160, .2); border-color: transparent !important; }
+body[data-game="gw2"] :is(.eg2-seg button.on, .seg button.on) { position: relative; isolation: isolate; background: transparent; color: var(--aq-on-red); }
+body[data-game="gw2"] :is(.eg2-seg button.on, .seg button.on)::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--aq-teal); filter: var(--aq-rough); }
+body[data-game="gw2"] .eg2-seg { background: var(--aq-paper); box-shadow: 0 0 0 1px var(--border); }
+body[data-game="gw2"] .eg2-search { background: var(--aq-paper); box-shadow: 0 0 0 1px var(--border-strong); border-radius: 3px 8px 4px 9px; }
+body[data-game="gw2"] .input { border-radius: 3px 7px 4px 8px; }
+body[data-game="gw2"] .eg2-bar > span, body[data-game="gw2"] .egd-bar > span { background: var(--aq-ochre); }
+body[data-game="gw2"] .eg2-bar.v > span { background: var(--aq-teal); }
+body[data-game="gw2"] .eg2-pips i.on { background: var(--aq-ochre); }
+body[data-game="gw2"] .egd-box.on, body[data-game="gw2"] .done .egd-box { background: var(--aq-teal); }
+body[data-game="gw2"] .egd-box.eg2-tick.on { background: var(--aq-ochre); }
+body[data-game="gw2"] .eg2-chip { border-radius: 10px 14px 10px 16px; }
+body[data-game="gw2"] .eg2-wban img { filter: var(--aq-rough); }
+
+/* Thème clair : les éléments de l'Endgame dessinés pour le sombre passent sur papier */
+[data-theme="light"] body[data-game="gw2"] :is(.eg2-step, .eg2-bounty, .eg2-coin, .eg2-toks, .eg2-known div, .eg2-mech, .eg2-role, .eg2-xph span, .eg2-brief, .eg2-li, .egd-reset, .eg2-seg, .eg2-resets span) { background: var(--aq-paper-2); }
+[data-theme="light"] body[data-game="gw2"] .eg2-bimg { background: linear-gradient(135deg, #e9dfcb, #d9ccb2); }
+[data-theme="light"] body[data-game="gw2"] .eg2-bounty { box-shadow: inset 0 0 0 1px rgba(168, 118, 28, .5); }
+[data-theme="light"] body[data-game="gw2"] .eg2-bounty.done { box-shadow: inset 0 0 0 1px rgba(47, 109, 36, .45); }
+[data-theme="light"] body[data-game="gw2"] :is(.eg2-chip.ok, .eg2-badges .ok, .eg2-wban em.ok) { color: #2f6d24; background: rgba(60, 130, 40, .13); }
+[data-theme="light"] body[data-game="gw2"] .eg2-wn.ok { color: #2f6d24; box-shadow: inset 0 0 0 1px rgba(47, 109, 36, .5); }
+[data-theme="light"] body[data-game="gw2"] .eg2-wn.part { color: var(--aq-ochre); }
+[data-theme="light"] body[data-game="gw2"] :is(.eg2-ch span, .eg2-resets b, .eg2-step b, .eg2-intro b) { color: var(--text); }
+[data-theme="light"] body[data-game="gw2"] .eg2-step small { color: var(--muted); }
+[data-theme="light"] body[data-game="gw2"] .eg2-pips i { background: rgba(60, 45, 30, .12); }
+[data-theme="light"] body[data-game="gw2"] .eg2-pips i.on { background: var(--aq-ochre); }
+[data-theme="light"] body[data-game="gw2"] .eg2-bar { background: rgba(60, 45, 30, .12); }
+[data-theme="light"] body[data-game="gw2"] .egd-box { box-shadow: inset 0 0 0 1.5px rgba(60, 45, 30, .45); }
+[data-theme="light"] body[data-game="gw2"] .egd-box.on, [data-theme="light"] body[data-game="gw2"] .egd-box.eg2-tick.on { box-shadow: none; }
