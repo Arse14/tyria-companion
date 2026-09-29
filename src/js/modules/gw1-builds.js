@@ -15,6 +15,20 @@ const COST = [0, 1, 3, 6, 10, 15, 21, 28, 37, 48, 61, 77, 97];
 const PROF_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const EMPTY = () => ({ name: '', primary: 1, secondary: 0, attributes: {}, skills: [0, 0, 0, 0, 0, 0, 0, 0] });
 
+// Build complet = 8 compétences posées ET au moins un attribut réparti (sinon : brouillon à finir ou à supprimer).
+const barComplete = (skills, attrs) => (skills || []).filter(Boolean).length === 8 && Object.values(attrs || {}).some((v) => v > 0);
+const missingOf = (skills, attrs) => {
+  const n = 8 - (skills || []).filter(Boolean).length;
+  const out = [];
+  if (n > 0) out.push(t('gw1.b.missSkills', { n }));
+  if (!Object.values(attrs || {}).some((v) => v > 0)) out.push(t('gw1.b.missAttrs'));
+  return out.join(' · ');
+};
+const pvxComplete = (b) => b[4].every((bar) => barComplete(bar[3], bar[4]));
+const FILTERS = ['all', 'complete', 'incomplete'];
+const passes = (f, ok) => f === 'all' || (f === 'complete' ? ok : !ok);
+const filterChips = (id, cur, counts) => `<div class="chips gw1-cf" data-cf="${id}">${FILTERS.map((f) => `<button class="chip ${cur === f ? 'on' : ''}" data-f="${f}">${esc(t(`gw1.b.f.${f}`))} · ${counts[f]}</button>`).join('')}</div>`;
+
 let pvxCache = null;
 async function loadPvx() {
   if (!pvxCache) pvxCache = fetch('assets/gw1/pvx-builds.json').then((r) => r.json()).catch((e) => { pvxCache = null; throw e; });
@@ -29,7 +43,9 @@ export async function mount(root) {
   let bar = { ...EMPTY(), ...(state.get('gw1Current') || {}) };
   let picking = null;       // emplacement en cours de choix
   let pickQ = '';
-  const pv = { prof: -1, tag: '', q: '' };
+  const pv = { prof: -1, tag: '', q: '', f: state.get('gw1PvxFilter') || 'all' };
+  let savedF = state.get('gw1SavedFilter') || 'all';
+  let purgeArmed = false;
   let pvxOpen = null;       // build PvX affiché (équipe : choix de la barre)
 
   // Compétence envoyée depuis le Grimoire
@@ -143,11 +159,19 @@ export async function mount(root) {
 
   function renderSaved() {
     const list = state.get('gw1Builds') || [];
-    $('#b-saved').innerHTML = `<h3>${esc(t('gw1.b.saved'))}</h3>${list.length ? list.map((b, i) => `
-      <div class="gw1-saved"><img src="${profIcon(b.primary)}" alt=""><span><b>${esc(b.name || '—')}</b>
-        <small>${b.skills.map((id) => `<img data-skill="${id}" src="${skillIcon(id)}" alt="" ${id ? '' : 'hidden'}>`).join('')}</small></span>
+    const ok = list.map((b) => barComplete(b.skills, b.attributes));
+    const counts = { all: list.length, complete: ok.filter(Boolean).length, incomplete: ok.filter((x) => !x).length };
+    const shown = list.map((b, i) => ({ b, i, ok: ok[i] })).filter((x) => passes(savedF, x.ok));
+    $('#b-saved').innerHTML = `<h3>${esc(t('gw1.b.saved'))}</h3>
+      ${list.length ? filterChips('saved', savedF, counts) : ''}
+      ${counts.incomplete && savedF !== 'complete' ? `<div class="row gw1-purge"><small class="muted">${esc(t('gw1.b.incompleteHint'))}</small>
+        <button class="btn ${purgeArmed ? 'danger' : ''}" id="b-purge">${esc(purgeArmed ? t('gw1.b.purgeConfirm', { n: counts.incomplete }) : t('gw1.b.purge', { n: counts.incomplete }))}</button></div>` : ''}
+      ${shown.length ? shown.map(({ b, i, ok: done }) => `
+      <div class="gw1-saved ${done ? '' : 'incomplete'}"><img src="${profIcon(b.primary)}" alt=""><span><b>${esc(b.name || '—')}</b>
+        <small>${b.skills.map((id) => `<img data-skill="${id}" src="${skillIcon(id)}" alt="" ${id ? '' : 'hidden'}>`).join('')}</small>
+        ${done ? '' : `<em class="gw1-miss">${esc(t('gw1.b.incomplete'))} : ${esc(missingOf(b.skills, b.attributes))}</em>`}</span>
         <button class="btn" data-open="${i}">${esc(t('gw1.b.load'))}</button><button class="btn" data-del="${i}" title="${esc(t('gw1.b.delete'))}">×</button></div>`).join('')
-      : `<div class="small muted">${esc(t('gw1.b.noSaved'))}</div>`}`;
+      : `<div class="small muted">${esc(list.length ? t('common.noResult') : t('gw1.b.noSaved'))}</div>`}`;
   }
 
   async function renderPvx() {
@@ -156,8 +180,11 @@ export async function mount(root) {
     try { builds = await loadPvx(); } catch (e) { el.innerHTML = errorBox(e); return; }
     const tags = ['pve', 'hero', 'farming', 'team', 'running', 'dungeon', 'pvp', 'ra', 'ha', 'gvg', 'ab', 'fa', 'jq', 'general', 'meta'];
     const q = norm(pv.q.trim());
-    const list = builds.filter(([name, , , tg, bars]) => (pv.prof < 0 || bars.some((b) => b[1] === pv.prof))
-      && (!pv.tag || tg.includes(pv.tag)) && (!q || norm(name).includes(q)))
+    const base = builds.filter(([name, , , tg, bars]) => (pv.prof < 0 || bars.some((b) => b[1] === pv.prof))
+      && (!pv.tag || tg.includes(pv.tag)) && (!q || norm(name).includes(q)));
+    const okSet = new Set(base.filter(pvxComplete));
+    const counts = { all: base.length, complete: okSet.size, incomplete: base.length - okSet.size };
+    const list = base.filter((b) => passes(pv.f, okSet.has(b)))
       .sort((a, b) => ['great', 'good', 'testing'].indexOf(a[2]) - ['great', 'good', 'testing'].indexOf(b[2]) || a[0].localeCompare(b[0]));
     el.innerHTML = `<h3>${esc(t('gw1.b.pvx'))}</h3><p class="small muted">${esc(t('gw1.b.pvxNote'))}</p>
       <div class="row gw1-pvxf">
@@ -165,6 +192,7 @@ export async function mount(root) {
         <div class="chips">${['', ...tags].map((tg) => `<button class="chip ${pv.tag === tg ? 'on' : ''}" data-tag="${tg}">${esc(tg ? tg.toUpperCase() : t('gw1.all'))}</button>`).join('')}</div>
         <input class="input" id="p-q" type="search" value="${esc(pv.q)}" placeholder="${esc(t('gw1.b.searchBuild'))}" style="flex:1;min-width:160px">
       </div>
+      <div class="row gw1-pvxf">${filterChips('pvx', pv.f, counts)}<small class="muted">${esc(t('gw1.b.completeRule'))}</small></div>
       <div class="gw1-pvx">${list.slice(0, 120).map(([name, url, status, tg, bars], i) => {
         const idx = builds.indexOf(list[i]);
         const b0 = bars[0];
@@ -172,6 +200,7 @@ export async function mount(root) {
           <button class="gw1-pvxhead" data-pvx="${idx}">
             <img src="${profIcon(b0[1])}" alt=""><span class="gw1-pvxname"><b>${esc(name)}</b>
             <small>${tg.map((x) => x.toUpperCase()).join(' · ')}${bars.length > 1 ? ` · ${esc(t('gw1.b.team', { n: bars.length }))}` : ''}</small></span>
+            ${okSet.has(list[i]) ? '' : `<span class="gw1-inc" title="${esc(bars.map((b) => missingOf(b[3], b[4])).filter(Boolean).join(' / '))}">${esc(t('gw1.b.incomplete'))}</span>`}
             <span class="gw1-status ${status}">${esc(t(`gw1.b.status.${status}`, {}, status))}</span>
             <span class="gw1-mini">${b0[3].map((id) => (id ? `<img data-skill="${id}" src="${skillIcon(id)}" alt="">` : '<i></i>')).join('')}</span>
           </button>
@@ -231,6 +260,16 @@ export async function mount(root) {
   });
   $('#b-saved').addEventListener('click', (ev) => {
     const list = state.get('gw1Builds') || [];
+    const cf = ev.target.closest('[data-cf="saved"] [data-f]');
+    if (cf) { savedF = cf.dataset.f; state.set('gw1SavedFilter', savedF); purgeArmed = false; renderSaved(); return; }
+    if (ev.target.id === 'b-purge') {
+      if (!purgeArmed) { purgeArmed = true; renderSaved(); return; }
+      const keep = list.filter((b) => barComplete(b.skills, b.attributes));
+      const n = list.length - keep.length;
+      state.set('gw1Builds', keep); purgeArmed = false; renderSaved();
+      toast(t('gw1.b.purged', { n }));
+      return;
+    }
     const o = ev.target.closest('[data-open]');
     if (o) loadBar(list[Number(o.dataset.open)], list[Number(o.dataset.open)].name);
     const d = ev.target.closest('[data-del]');
@@ -239,6 +278,8 @@ export async function mount(root) {
   $('#b-pvx').addEventListener('click', async (ev) => {
     const tg = ev.target.closest('[data-tag]');
     if (tg) { pv.tag = tg.dataset.tag; renderPvx(); return; }
+    const cf = ev.target.closest('[data-cf="pvx"] [data-f]');
+    if (cf) { pv.f = cf.dataset.f; state.set('gw1PvxFilter', pv.f); renderPvx(); return; }
     const bb = ev.target.closest('[data-pvxbar]');
     if (bb) {
       const [i, j] = bb.dataset.pvxbar.split(':').map(Number);
