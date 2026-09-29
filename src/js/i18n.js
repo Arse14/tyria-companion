@@ -162,6 +162,11 @@ const DICT = {
     'endgame.wallet': 'Monnaies et jetons end-game', 'endgame.walletHint': 'Soldes lus dans votre portefeuille (clé API, permission « wallet »). Survolez une monnaie pour sa description.', 'endgame.cur.fractals': 'Fractales', 'endgame.cur.raids': 'Raids', 'endgame.cur.strikes': 'Missions d’attaque', 'endgame.cur.other': 'Autres monnaies end-game',
     'endgame.agony': "Résistance à l'agonie", 'endgame.target': 'Objectif', 'endgame.gap': 'Écart',
     'endgame.agonyNote': 'Calculée à partir des infusions de l’équipement porté (hors bonus de maîtrise).',
+    'endgame.fullWallet': 'Portefeuille complet (toutes les monnaies end-game)', 'endgame.recN': 'Recommandée · niveau {n}', 'endgame.todo': 'À FAIRE',
+    'endgame.frSub': 'Aujourd’hui · {n} quotidiennes + {r} recommandées', 'endgame.raidSub': '{w} ailes · {b} rencontres · lu sur votre compte',
+    'endgame.bossLeft': '{n} boss encore à tuer cette semaine', 'endgame.strikeSub': 'Suivi manuel · remis à zéro au reset hebdo', 'endgame.crystals': 'Cristaux du prophète',
+    'endgame.ready': '{n} / {total} prêts', 'endgame.noAr': 'Aucun personnage avec de l’agonie infusée.', 'endgame.otherCur': 'Autres monnaies',
+    'endgame.walletLive': 'Portefeuille lu sur votre compte', 'endgame.walletNeedKey': 'Clé API « wallet » requise pour les soldes',
 
     'patch.detected': 'Nouveau patch Guild Wars 2 détecté (build {id})', 'patch.refreshed': 'Les données du jeu (compétences, aptitudes, objets) seront rechargées.', 'patch.modsUpdated': 'Base des modificateurs d’aptitudes mise à jour ({v}).',
     'sim.cons.conv': '{to} +{p} % de {from}', 'sim.cons.all': '+{n} à tous les attributs', 'sim.cons.count': '{n} disponibles', 'sim.cons.allStats': 'Tous', 'sim.cons.allAttr': 'Tous les attributs',
@@ -555,6 +560,11 @@ const DICT = {
     'endgame.strikes': 'Strike missions', 'endgame.strikesNote': 'Manual tracking: the API does not expose this. Checkboxes clear at weekly reset.',
     'endgame.agony': 'Agony resistance', 'endgame.target': 'Target', 'endgame.gap': 'Gap',
     'endgame.agonyNote': 'Computed from infusions on equipped gear (mastery bonus excluded).',
+    'endgame.fullWallet': 'Full wallet (all end-game currencies)', 'endgame.recN': 'Recommended · scale {n}', 'endgame.todo': 'TO DO',
+    'endgame.frSub': 'Today · {n} dailies + {r} recommended', 'endgame.raidSub': '{w} wings · {b} encounters · read from your account',
+    'endgame.bossLeft': '{n} bosses left to kill this week', 'endgame.strikeSub': 'Manual tracking · cleared at weekly reset', 'endgame.crystals': 'Prophet crystals',
+    'endgame.ready': '{n} / {total} ready', 'endgame.noAr': 'No character with infused agony resistance.', 'endgame.otherCur': 'Other currencies',
+    'endgame.walletLive': 'Wallet read from your account', 'endgame.walletNeedKey': '“wallet” API key needed for balances',
 
     'patch.detected': 'New Guild Wars 2 patch detected (build {id})', 'patch.refreshed': 'Game data (skills, traits, items) will be reloaded.', 'patch.modsUpdated': 'Trait modifier database updated ({v}).',
     'sim.cons.conv': '{to} +{p}% of {from}', 'sim.cons.all': '+{n} to all stats', 'sim.cons.count': '{n} available', 'sim.cons.allStats': 'All', 'sim.cons.allAttr': 'All stats',
