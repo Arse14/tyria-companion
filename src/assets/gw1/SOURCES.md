@@ -18,3 +18,6 @@ Les icônes et textes du jeu sont © ArenaNet / NCSOFT.
 - Héros (`js/gw1/heroes.js`) : textes français d'après [GWiki](https://www.gwiki.fr/wiki/H%C3%A9ros), liste à jour
   (héros de Guild Wars Reforged) et sources des armures d'après le [Guild Wars Wiki](https://wiki.guildwars.com/wiki/Hero_armor).
 - Kamadan Trade : flux public de https://kamadan.decltype.org (WebSocket `wss://kamadan.decltype.org/ws/notify/`).
+- `eotn-accueil.jpg` (v0.32, fond du thème « Eye of the North ») : composé à partir de l'écran de connexion de Guild Wars
+  (« Login Screen.jpg », [Guild Wars Wiki](https://wiki.guildwars.com/wiki/File:Login_Screen.jpg)) — bande du paysage
+  conservée, boîte de connexion retirée, ciel nocturne prolongé. © ArenaNet / NCSOFT.

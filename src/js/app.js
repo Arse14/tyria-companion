@@ -10,6 +10,7 @@ import { startAlertEngine, renderCompact } from './modules/timers.js';
 import { startAlertWatch as startTradeAlerts } from './gw1/trade.js';
 import { startWatch as startGw3Watch, getFeed as gw3Feed, unread as gw3Unread, markRead as gw3MarkRead } from './gw3/feed.js';
 import { news } from './news.js';
+import * as snow from './snow.js';
 import { checkGameUpdate } from './patchcheck.js';
 
 // Icônes (trait fin)
@@ -208,6 +209,7 @@ async function route() {
   // Le jeu affiché suit le module (un module commun, comme les réglages, garde le jeu en cours)
   if (!mod.games.includes(currentGame)) { currentGame = mod.games[0]; renderRail(); renderNav(); }
   document.body.dataset.game = currentGame;
+  snow.update();
   // v0.30 — direction « Aquarelle » (GW2) : illustration de l'écran de chargement propre à chaque section
   document.body.style.setProperty('--hero', currentGame === 'gw2' ? `url("${WIKI_IMG}${HERO[mod.id] || HERO.default}")` : 'none');
   document.body.dataset.module = mod.id;
@@ -268,8 +270,11 @@ export function applyDisplay() {
   document.documentElement.style.setProperty('--bg-alpha', String(state.get('opacity')));
   document.body.classList.toggle('compact', !!state.get('compact'));
   document.body.classList.toggle('no-fx', state.get('fx') === false);
+  // v0.32 — thème Guild Wars 1 : « Eye of the North » (par défaut, neige) ou « Ascalon » (citadelle aux coquelicots)
+  document.body.dataset.gw1theme = state.get('gw1Theme') === 'ascalon' ? 'ascalon' : 'eotn';
   $('#compact-view').hidden = !state.get('compact');
   if (state.get('compact')) renderCompact($('#compact-view'));
+  snow.update();
 }
 
 export async function setCompact(on) {
@@ -312,7 +317,7 @@ function boot() {
   });
   state.onChange((k) => {
     if (k === 'lang' || k === '*') { setLang(state.get('lang')); renderRail(); renderNav(); renderApiStatus(); route(); }
-    if (['theme', 'opacity', 'compact', 'fx', '*'].includes(k)) applyDisplay();
+    if (['theme', 'opacity', 'compact', 'fx', 'gw1Theme', 'gw1Snow', '*'].includes(k)) applyDisplay();
     if (k === 'gw3Unread' || k === 'gw3Feed') renderBadges();
   });
 

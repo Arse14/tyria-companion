@@ -145,3 +145,81 @@ body[data-game="gw1"] .rail-logo { border-radius: 0; clip-path: polygon(50% 0, 1
 :root body[data-game="gw1"] .gw1-saved small { flex-wrap: wrap; }
 .gw1-saved small { flex-wrap: wrap; }
 :root body[data-game="gw1"] #b-out { background: var(--asc-well); color: var(--text); border-radius: 2px; }
+
+/* =====================================================================
+   v0.32.0 — Thème principal « Eye of the North » (proposition D du canevas), GUILD WARS 1 SEULEMENT.
+   Fond : illustration de l'écran d'accueil de Guild Wars (Eye of the North), boîte de connexion retirée,
+   prolongée par un ciel nocturne étoilé ; neige en temps réel (js/snow.js, canvas #tc-snow).
+   Couleurs : bleu glacier + or des braseros. Même structure que « Ascalon » (réglage « Thème Guild Wars 1 »).
+   ===================================================================== */
+#tc-snow { display: none; }
+body[data-game="gw1"] #tc-snow:not([hidden]) { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+:root body[data-game="gw1"][data-gw1theme="eotn"] {
+  --bg: 10 18 32;
+  --panel: rgba(10, 18, 32, .88);
+  --card: rgba(10, 18, 32, .9);
+  --card-2: rgba(159, 212, 255, .07);
+  --border: rgba(159, 212, 255, .28);
+  --border-strong: rgba(159, 212, 255, .48);
+  --text: #eef4fb;
+  --text-2: #d3deea;
+  --muted: #a9b8c9;
+  --gold: #9fd4ff;
+  --gold-soft: #d4ecff;
+  --gold-ink: #06121f;
+  --accent: #f0b04a;
+  --shadow: 0 0 0 1px rgba(159, 212, 255, .32), 0 10px 26px rgba(0, 0, 0, .4);
+  --asc-gold2: #3f7fbf;
+  --asc-red: #f0b04a;
+  --asc-red-l: #ffd98c;
+  --asc-glow: rgba(159, 212, 255, .38);
+  --asc-well: rgba(4, 10, 20, .72);
+  --asc-on: #06121f;
+  background: #0a1020;
+}
+:root[data-theme="light"] body[data-game="gw1"][data-gw1theme="eotn"] {
+  --bg: 240 245 251;
+  --panel: rgba(250, 252, 255, .9);
+  --card: rgba(250, 252, 255, .93);
+  --card-2: rgba(47, 111, 174, .07);
+  --border: rgba(47, 111, 174, .28);
+  --border-strong: rgba(47, 111, 174, .48);
+  --text: #14223a;
+  --text-2: #2c3b55;
+  --muted: #52617a;
+  --gold: #2f6fae;
+  --gold-soft: #1f5690;
+  --gold-ink: #f4f9ff;
+  --accent: #9a5f12;
+  --shadow: 0 0 0 1px rgba(47, 111, 174, .3), 0 6px 16px rgba(20, 40, 70, .12);
+  --asc-gold2: #1f5690;
+  --asc-red: #9a5f12;
+  --asc-red-l: #e2a954;
+  --asc-glow: rgba(47, 111, 174, .22);
+  --asc-well: rgba(232, 240, 250, .85);
+  --asc-on: #f4f9ff;
+  background: #dfe8f3;
+}
+body[data-game="gw1"][data-gw1theme="eotn"] #tc-art i {
+  transform: none;
+  background: url("../assets/gw1/eotn-accueil.jpg") center bottom / cover no-repeat, linear-gradient(180deg, #050a18, #14233f 60%, #0d1422);
+}
+body[data-game="gw1"][data-gw1theme="eotn"] #tc-art::after {
+  background: linear-gradient(90deg, rgba(5, 10, 22, .84) 0%, rgba(5, 10, 22, .55) 30%, rgba(5, 10, 22, .1) 62%, rgba(5, 10, 22, .3) 100%),
+    linear-gradient(180deg, rgba(5, 10, 22, .25), transparent 35%, transparent 75%, rgba(5, 10, 22, .55));
+}
+[data-theme="light"] body[data-game="gw1"][data-gw1theme="eotn"] #tc-art::after {
+  background: linear-gradient(90deg, rgba(246, 250, 255, .86) 0%, rgba(246, 250, 255, .6) 30%, rgba(246, 250, 255, .22) 62%, rgba(246, 250, 255, .5) 100%);
+}
+/* Lueurs rouges d'Ascalon → reflets des braseros */
+:root body[data-game="gw1"][data-gw1theme="eotn"] #sidebar { box-shadow: 0 0 0 1px var(--border-strong), 0 0 22px rgba(240, 176, 74, .1), inset 0 1px 0 rgba(255, 255, 255, .06); }
+:root[data-theme="light"] body[data-game="gw1"][data-gw1theme="eotn"] #sidebar { box-shadow: 0 0 0 1px var(--border-strong), 0 6px 16px rgba(20, 40, 70, .12); }
+:root body[data-game="gw1"][data-gw1theme="eotn"] .gw1-bar { box-shadow: inset 0 0 0 1px var(--asc-red), 0 0 18px rgba(240, 176, 74, .14); }
+:root body[data-game="gw1"][data-gw1theme="eotn"] .gw1-status,
+:root body[data-game="gw1"][data-gw1theme="eotn"] .chip.on { color: var(--asc-on); }
+:root[data-theme="light"] body[data-game="gw1"][data-gw1theme="eotn"] .chip.on { color: #fff; }
+/* Plein jour : l'en-tête est posé directement sur le ciel enneigé → halo clair pour la lisibilité */
+:root[data-theme="light"] body[data-game="gw1"][data-gw1theme="eotn"] #page-eyebrow,
+:root[data-theme="light"] body[data-game="gw1"][data-gw1theme="eotn"] #page-title,
+:root[data-theme="light"] body[data-game="gw1"][data-gw1theme="eotn"] .clock { text-shadow: 0 0 6px #fff, 0 0 12px rgba(255, 255, 255, .9); }

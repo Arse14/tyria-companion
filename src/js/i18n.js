@@ -86,7 +86,7 @@ const DICT = {
     'key.missing': 'Permissions manquantes', 'key.needed': 'Cette section nécessite une clé API.',
     'key.goSettings': 'Ajouter / modifier la clé dans les Réglages',
 
-    'display.compact': 'Mode compact', 'display.fx': 'Effets aquarelle (Guild Wars 2) : bords peints et lavis — à couper si l’affichage rame', 'display.expand': 'Agrandir',
+    'display.compact': 'Mode compact', 'display.gw1Theme': 'Thème Guild Wars 1', 'display.gw1Eotn': 'Eye of the North — nuit du Nord (par défaut)', 'display.gw1Ascalon': 'Ascalon — la citadelle aux coquelicots', 'display.gw1Snow': 'Neige en temps réel (Guild Wars 1) — coupée automatiquement si le système réduit les animations', 'display.fx': 'Effets aquarelle (Guild Wars 2) : bords peints et lavis — à couper si l’affichage rame', 'display.expand': 'Agrandir',
 
     'timers.search': 'Rechercher un événement ou une carte…', 'timers.alertLead': 'Alerte avant le début',
     'timers.view.list': 'Liste', 'timers.view.timeline': 'Frise par région', 'timers.view.grid': 'Grille',
@@ -487,7 +487,7 @@ const DICT = {
     'key.missing': 'Missing permissions', 'key.needed': 'This section requires an API key.',
     'key.goSettings': 'Add / change the key in Settings',
 
-    'display.compact': 'Compact mode', 'display.fx': 'Watercolour effects (Guild Wars 2): painted edges and washes — turn off if rendering is slow', 'display.expand': 'Expand',
+    'display.compact': 'Compact mode', 'display.gw1Theme': 'Guild Wars 1 theme', 'display.gw1Eotn': 'Eye of the North — northern night (default)', 'display.gw1Ascalon': 'Ascalon — the poppy citadel', 'display.gw1Snow': 'Real-time snowfall (Guild Wars 1) — turned off automatically when the system reduces motion', 'display.fx': 'Watercolour effects (Guild Wars 2): painted edges and washes — turn off if rendering is slow', 'display.expand': 'Expand',
 
     'timers.search': 'Search an event or map…', 'timers.alertLead': 'Alert before start',
     'timers.view.list': 'List', 'timers.view.timeline': 'Timeline by region', 'timers.view.grid': 'Grid',

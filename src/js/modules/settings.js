@@ -57,6 +57,12 @@ export async function mount(root) {
           <h2>${esc(t('settings.display'))}</h2>
           <label class="row"><input type="checkbox" id="st-compact" ${s.compact ? 'checked' : ''}> ${esc(t('display.compact'))}</label>
           <label class="row"><input type="checkbox" id="st-fx" ${s.fx !== false ? 'checked' : ''}> ${esc(t('display.fx'))}</label>
+          <label class="row">${esc(t('display.gw1Theme'))}
+            <select class="input" id="st-gw1theme" style="flex:1">
+              <option value="eotn" ${s.gw1Theme !== 'ascalon' ? 'selected' : ''}>${esc(t('display.gw1Eotn'))}</option>
+              <option value="ascalon" ${s.gw1Theme === 'ascalon' ? 'selected' : ''}>${esc(t('display.gw1Ascalon'))}</option>
+            </select></label>
+          <label class="row"><input type="checkbox" id="st-snow" ${s.gw1Snow !== false ? 'checked' : ''}> ${esc(t('display.gw1Snow'))}</label>
           <label class="row"><input type="checkbox" id="st-top" ${s.onTop ? 'checked' : ''} ${native.isDesktop ? '' : 'disabled'}> ${esc(t('settings.onTop'))}</label>
           <label class="row">${esc(t('settings.transparency'))}
             <input type="range" id="st-op" min="0.2" max="1" step="0.05" value="${s.opacity}" style="flex:1" ${native.isDesktop ? '' : ''}>
@@ -110,6 +116,8 @@ export async function mount(root) {
     $('#st-vol').addEventListener('input', (e) => state.set('alertVolume', Number(e.target.value)));
     $('#st-test').addEventListener('click', () => { native.beep(state.get('alertVolume')); if (state.get('alertNotify')) native.notify('Tyria Companion', t('settings.testNotif')); });
     $('#st-fx').addEventListener('change', (e) => state.set('fx', e.target.checked));
+    $('#st-gw1theme').addEventListener('change', (e) => state.set('gw1Theme', e.target.value));
+    $('#st-snow').addEventListener('change', (e) => state.set('gw1Snow', e.target.checked));
     $('#st-compact').addEventListener('change', async (e) => { const { setCompact } = await import('../app.js'); setCompact(e.target.checked); });
     $('#st-top').addEventListener('change', async (e) => { state.set('onTop', e.target.checked); await native.setAlwaysOnTop(e.target.checked).catch((err) => toast(esc(String(err)), 'error')); });
     $('#st-op').addEventListener('input', (e) => { state.set('opacity', Number(e.target.value)); $('#st-op-v').textContent = `${Math.round((1 - e.target.value) * 100)} %`; });
