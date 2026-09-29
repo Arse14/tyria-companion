@@ -351,7 +351,7 @@ export async function mount(root) {
     // ---------------------------------------------------------- fiche
     const detail = $('#ar-detail');
     let current = null, chartId = null, hideDoneSteps = !!state.get('legHideDone');
-    const openAcc = new Set(state.get('legOpenAcc') || []);
+    const openAcc = new Set(state.get('legOpenAcc') || ['guide', 'shop']); // v0.38 : fiche large → parcours et achats ouverts par défaut
 
     async function showDetail(entry, { forcePrices = false, silent = false } = {}) {
       current = entry;
@@ -475,7 +475,7 @@ export async function mount(root) {
       }).join('');
 
       const acc = (k, title, meta, inner) => `<details class="arv-acc" data-acc="${k}" ${openAcc.has(k) ? 'open' : ''}><summary><span>${esc(title)}</span><span class="arv-acc-meta">${meta}</span></summary><div class="arv-acc-body">${inner}</div></details>`;
-      const next = steps.filter((s) => !done.has(s.key)).slice(0, 3);
+      const next = steps.filter((s) => !done.has(s.key)).slice(0, 5);
       const verdict = diff != null ? `<div class="arv-verdict ${diff > 0 ? 'craft' : 'buy'}">
           <span class="arv-vk">${esc(t('leg.verdict.title'))}</span>
           <b>${esc(t(diff > 0 ? 'leg.verdict.craft' : 'leg.verdict.buy'))}</b>
@@ -489,10 +489,15 @@ export async function mount(root) {
           <button type="button" class="arv-ibtn ${goal ? 'on' : ''}" id="ar-goal" aria-pressed="${goal}" title="${esc(t(goal ? 'leg.goal.remove' : 'leg.goal.add'))}" aria-label="${esc(t(goal ? 'leg.goal.remove' : 'leg.goal.add'))}">${goal ? '★' : '☆'}</button>
           <button type="button" class="arv-ibtn" id="ar-close" title="${esc(t('gw3.close'))}" aria-label="${esc(t('gw3.close'))}">✕</button>
         </div>
-        ${verdict}
-        ${useInv ? `<div class="arv-progress"><div class="arv-pl"><span class="muted">${esc(t('leg.gathered'))}</span><span><b>${pct.toFixed(0)} %</b> · ${esc(t('leg.leftShort'))} ${coins(d.remaining)}</span></div><div class="progress"><div style="width:${pct}%"></div></div>
-          ${off.length && offKnown ? `<div class="arv-pl" style="margin-top:6px"><span class="muted">${esc(t('armory.offShort'))}</span><span><b>${offDone}/${off.length}</b> · ${offPct.toFixed(0)} %</span></div><div class="progress off"><div style="width:${offPct}%"></div></div>` : ''}</div>` : ''}
+        <div class="arv-kpis">
+          ${useInv ? `<div class="arv-kpi"><span class="arv-vk">${esc(t('leg.gathered'))}</span><b>${pct.toFixed(0)} %</b><div class="progress"><div style="width:${pct}%"></div></div></div>
+          <div class="arv-kpi"><span class="arv-vk">${esc(t('leg.kpi.left'))}</span><b>${coins(d.remaining)}</b></div>` : ''}
+          ${off.length && offKnown ? `<div class="arv-kpi"><span class="arv-vk">${esc(t('armory.offShort'))}</span><b>${offDone} / ${off.length}</b><div class="progress off"><div style="width:${offPct}%"></div></div></div>` : ''}
+          ${verdict}
+        </div>
         ${!has('inventories') ? `<div class="notice small">${esc(t('armory.noKeyNote'))}</div>` : ''}
+        <div class="arv-cols"><div class="arv-col">
+        <h3 class="arv-colh">${esc(t('leg.col.path'))}</h3>
         <div class="arv-next">
           <div class="arv-next-h">${esc(t('leg.nextSteps'))} <span class="muted">· ${nDone}/${steps.length}</span>${collLeft.length && hasProg ? ` <span class="muted">· ${esc(t('leg.collLeft', { n: collLeft.length }))}</span>` : ''}</div>
           ${next.length ? `<ol class="leg-steps arv-steps">${next.map((s) => `<li class="leg-step"><label><input type="checkbox" data-step="${esc(s.key)}"><div>${stepHtml(d, s)}</div></label></li>`).join('')}</ol>` : `<div class="small done">✔ ${esc(t('leg.left.nothing'))}</div>`}
@@ -528,6 +533,10 @@ export async function mount(root) {
               </ol>
               <p class="small muted">${esc(t('leg.guide.craftNote'))}</p>
             </div>`)}
+        </div></div>
+        <div class="arv-col">
+        <h3 class="arv-colh">${esc(t('leg.col.res'))}</h3>
+        <div class="arv-accs">
           ${acc('shop', t('leg.tab.shop'), buyList.length ? `${buyList.length} · ${coins(buyList.reduce((s, x) => s + (x.unit || 0) * x.n, 0))}` : '', `<div class="card">
               <div class="row"><h2 style="margin:0;flex:1">${esc(t('armory.shopping'))}</h2><button class="btn" id="ar-copy">📋 ${esc(t('armory.copyList'))}</button></div>
               ${buyList.length ? `<table class="data"><thead><tr><th>${esc(t('armory.col.item'))}</th><th class="num">${esc(t('armory.col.qty'))}</th><th class="num">${esc(t('armory.col.unit'))}</th><th class="num">${esc(t('armory.col.cost'))}</th><th></th></tr></thead><tbody>
@@ -572,7 +581,8 @@ export async function mount(root) {
           <button class="btn small" id="ar-refresh" title="${esc(t('leg.live'))}">⟳ ${esc(t('armory.refreshPrices'))}</button>
         </div>
         <div class="small muted">${esc(t('leg.liveNote', { when: new Date(d.at).toLocaleTimeString(getLang() === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) }))}</div>
-        <div class="small muted">${d.bundled ? esc(t('leg.source', { at: bundleInfo()?.at || '' })) : ''} ${syncNote('/v2/commerce/prices')}</div>`;
+        <div class="small muted">${d.bundled ? esc(t('leg.source', { at: bundleInfo()?.at || '' })) : ''} ${syncNote('/v2/commerce/prices')}</div>
+        </div></div>`;
 
       const q = (s) => detail.querySelector(s);
       const drawChart = async () => {
