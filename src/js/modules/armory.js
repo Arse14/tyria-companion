@@ -59,6 +59,42 @@ async function getInventory(force = false) {
   }
   return inventoryCache;
 }
+// v0.30.2 — portefeuille (permission wallet) : monnaies et or déjà possédés, pour « À obtenir hors comptoir »
+let walletCache = null;
+async function getWallet(force = false) {
+  if (!(state.get('useInventory') && session.status !== 'none' && has('wallet'))) return null;
+  if (!walletCache || force) {
+    try { walletCache = new Map((await api.account('/v2/account/wallet', { lang: false, force })).map((w) => [w.id, w.value])); } catch { walletCache = null; }
+  }
+  return walletCache;
+}
+/**
+ * Lignes « hors comptoir » avec ce que possède le compte :
+ *  need = total demandé par la recette complète ; still = encore nécessaire une fois déduits les composants
+ *  déjà fabriqués / possédés (arbre avec inventaire) ; have = inventaire ou portefeuille ; missing = ce qu'il reste à trouver.
+ */
+export function offCounterRows(d) {
+  const { fullSum, sum, wallet, stockAll } = d;
+  const rows = [];
+  const coinNeed = fullSum.coinsFromRecipes || 0, coinStill = sum.coinsFromRecipes || 0;
+  if (coinNeed || coinStill) {
+    const have = wallet ? wallet.get(COIN_CURRENCY) || 0 : null;
+    rows.push({ kind: 'coin', id: COIN_CURRENCY, need: coinNeed, still: coinStill, have, missing: have == null ? coinStill : Math.max(0, coinStill - have) });
+  }
+  new Set([...fullSum.currencies.keys(), ...sum.currencies.keys()]).forEach((id) => {
+    const need = fullSum.currencies.get(id) || 0, still = sum.currencies.get(id) || 0;
+    const have = wallet ? wallet.get(id) || 0 : null;
+    rows.push({ kind: 'currency', id, need: Math.max(need, still), still, have, missing: have == null ? still : Math.max(0, still - have) });
+  });
+  new Set([...fullSum.untradable.keys(), ...sum.untradable.keys()]).forEach((id) => {
+    const need = Math.max(fullSum.untradable.get(id) || 0, sum.untradable.get(id) || 0), still = sum.untradable.get(id) || 0;
+    const have = stockAll ? Math.min(need, stockAll.get(id) || 0) : null;
+    rows.push({ kind: 'item', id, need, still, have, missing: still });
+  });
+  rows.forEach((r) => { r.done = r.missing === 0; r.pct = r.need ? Math.max(0, Math.min(1, 1 - r.missing / r.need)) : 1; });
+  return rows;
+}
+
 let unlockCache = null;
 async function getUnlocks() {
   if (!has('unlocks')) return { skins: null, recipes: null };
@@ -86,6 +122,7 @@ async function analyze(entry, { forcePrices = false, stock = null, onProgress } 
     getUnlocks(),
     getInventory(),
   ]);
+  const wallet = await getWallet();
   let ach = new Map();
   if (achIds.length && has('progression')) {
     try { (await api.account('/v2/account/achievements', { params: { ids: achIds.join(',') }, lang: false })).forEach((p) => ach.set(p.id, p)); } catch { /* aucun commencé */ }
@@ -108,8 +145,9 @@ async function analyze(entry, { forcePrices = false, stock = null, onProgress } 
   const invStock = stock || (inv ? new Map(inv.stock) : null);
   const tree = invStock ? expand({ ...base, stock: invStock }, rootIng, 1) : full;
   const sum = summarize(tree);
+  const fullSum = summarize(full);
   return {
-    entry, items, tree, full, sum, price, priceMap, currencyMap, achDefs, skinDefs, ach, unlocks, useInv, mode,
+    entry, items, tree, full, sum, fullSum, wallet, stockAll: inv ? inv.stock : null, price, priceMap, currencyMap, achDefs, skinDefs, ach, unlocks, useInv, mode,
     related, craftFull: full.cost, remaining: tree.cost, rootTp: priceMap.get(entry.id), at: Date.now(),
     steps: craftSteps(tree), reqs: requirements(tree), bundled: !!items.bundled,
   };
@@ -340,6 +378,17 @@ export async function mount(root) {
       const buyList = [...sum.buy.entries()].map(([id, n]) => ({ id, n, item: items.get(id), unit: d.price(id) })).sort((a, b) => b.unit * b.n - a.unit * a.n);
       const untr = [...sum.untradable.entries()].map(([id, n]) => ({ id, n, item: items.get(id) }));
       const curr = [...sum.currencies.entries()];
+      const off = offCounterRows(d);
+      const offKnown = off.some((r) => r.have != null);
+      const offDone = off.filter((r) => r.done).length;
+      const offPct = off.length ? off.reduce((s2, r) => s2 + r.pct, 0) / off.length * 100 : 100;
+      const offName = (r) => {
+        if (r.kind === 'coin') return esc(t('leg.left.coins'));
+        if (r.kind === 'currency') { const c = currencyMap.get(r.id); return `${c?.icon ? `<img class="icon" src="${esc(c.icon)}" alt="">` : ''} ${esc(c?.name || `#${r.id}`)}`; }
+        const u = items.get(r.id);
+        return `${itemLabel(u || { name: `#${r.id}` })}${u?.description ? `<div class="small muted">${esc(u.description.replace(/<[^>]+>/g, '').slice(0, 160))}</div>` : ''}`;
+      };
+      const offVal = (r, v) => (v == null ? '—' : r.kind === 'coin' ? coins(v) : fmtNumber(v));
       const chartChoices = [...(tpPrice ? [{ id: entry.id, item: entry.item }] : []), ...buyList.slice(0, 12)];
       if (!chartChoices.some((c) => c.id === chartId)) chartId = chartChoices[0]?.id || null;
       const goal = isGoal(entry.id);
@@ -368,8 +417,10 @@ export async function mount(root) {
       const qty = (n) => {
         if (n.kind === 'currency' && n.id === COIN_CURRENCY) return '';
         const unit = n.kind === 'item' ? d.price(n.id) : null;
+        const wHave = n.kind === 'currency' && d.wallet ? d.wallet.get(n.id) || 0 : null;
         return `<span class="qty">
           <span title="${esc(t('armory.col.need'))}">${fmtNumber(n.need)}</span>
+          ${wHave != null && n.rem > 0 ? `<span class="${wHave >= n.rem ? 'done' : 'muted'}" title="${esc(t('armory.col.wallet'))}">👛 ${fmtNumber(wHave)}</span>` : ''}
           ${useInv && n.kind === 'item' ? `<span class="${n.rem === 0 ? 'done' : 'muted'}" title="${esc(t('armory.col.owned'))}">✔ ${fmtNumber(n.owned)}</span>` : ''}
           ${n.rem > 0 && n.action === 'buy' ? `<span title="${esc(t('armory.col.cost'))}">${coins(n.cost)}</span>` : ''}
           ${unit && n.action !== 'buy' ? `<span class="muted small" title="${esc(t('armory.col.unit'))}">@ ${coins(unit)}</span>` : ''}
@@ -401,7 +452,8 @@ export async function mount(root) {
           const ok = dn || (d.ach.get(id)?.bits || []).includes(i);
           const label = b.type === 'Item' ? itemLabel(items.get(b.id) || { name: b.text || `#${b.id}` }) : b.type === 'Skin' ? `👕 ${esc(d.skinDefs.get(b.id)?.name || b.text || `#${b.id}`)}` : `🎯 ${esc(b.text || '—')}`;
           const how = c && !ok ? howBit(c) : '';
-          return `<li class="${ok ? 'done' : ''}"><span class="leg-check">${ok ? '✔' : ''}</span><span>${label}${b.type !== 'Text' && b.text ? ` <span class="small muted">— ${esc(b.text)}</span>` : ''}${how ? ` <span class="small leg-how">${how}</span>` : ''}</span></li>`;
+          const inBag = !ok && b.type === 'Item' && d.stockAll && (d.stockAll.get(b.id) || 0) > 0;
+          return `<li class="${ok ? 'done' : ''}"><span class="leg-check">${ok ? '✔' : ''}</span><span>${label}${b.type !== 'Text' && b.text ? ` <span class="small muted">— ${esc(b.text)}</span>` : ''}${inBag ? ` <span class="small arv-inbag">📦 ${esc(t('armory.inBag'))}</span>` : ''}${how && !inBag ? ` <span class="small leg-how">${how}</span>` : ''}</span></li>`;
         }).join('');
         return `<details class="leg-ach ${dn ? 'done' : ''}" ${!dn && inTree && collLeft[0] === id ? 'open' : ''}>
           <summary><span class="leg-check">${dn ? '✔' : ''}</span><b>${esc(a.name)}</b>
@@ -438,7 +490,8 @@ export async function mount(root) {
           <button type="button" class="arv-ibtn" id="ar-close" title="${esc(t('gw3.close'))}" aria-label="${esc(t('gw3.close'))}">✕</button>
         </div>
         ${verdict}
-        ${useInv ? `<div class="arv-progress"><div class="arv-pl"><span class="muted">${esc(t('leg.gathered'))}</span><span><b>${pct.toFixed(0)} %</b> · ${esc(t('leg.leftShort'))} ${coins(d.remaining)}</span></div><div class="progress"><div style="width:${pct}%"></div></div></div>` : ''}
+        ${useInv ? `<div class="arv-progress"><div class="arv-pl"><span class="muted">${esc(t('leg.gathered'))}</span><span><b>${pct.toFixed(0)} %</b> · ${esc(t('leg.leftShort'))} ${coins(d.remaining)}</span></div><div class="progress"><div style="width:${pct}%"></div></div>
+          ${off.length && offKnown ? `<div class="arv-pl" style="margin-top:6px"><span class="muted">${esc(t('armory.offShort'))}</span><span><b>${offDone}/${off.length}</b> · ${offPct.toFixed(0)} %</span></div><div class="progress off"><div style="width:${offPct}%"></div></div>` : ''}</div>` : ''}
         ${!has('inventories') ? `<div class="notice small">${esc(t('armory.noKeyNote'))}</div>` : ''}
         <div class="arv-next">
           <div class="arv-next-h">${esc(t('leg.nextSteps'))} <span class="muted">· ${nDone}/${steps.length}</span>${collLeft.length && hasProg ? ` <span class="muted">· ${esc(t('leg.collLeft', { n: collLeft.length }))}</span>` : ''}</div>
@@ -451,12 +504,11 @@ export async function mount(root) {
                 ${d.reqs.length ? `<li><b>${esc(t('leg.left.reqs', { n: d.reqs.length }))}</b></li>` : ''}
                 ${collIds.length ? (hasProg ? (collLeft.length ? `<li><b>${esc(t('leg.left.ach', { n: collLeft.length }))}</b> : ${collLeft.slice(0, 6).map((id) => esc(d.achDefs.get(id).name)).join(' · ')}${collLeft.length > 6 ? ' …' : ''}</li>` : `<li class="done">✔ ${esc(t('leg.left.achDone'))}</li>`) : `<li>${esc(t('leg.left.achCount', { n: collIds.length }))}</li>`) : ''}
                 ${buyList.length ? `<li><b>${esc(t('leg.left.buy', { n: buyList.length }))}</b> — ${coins(buyList.reduce((s, b) => s + (b.unit || 0) * b.n, 0))}</li>` : ''}
-                ${sum.coinsFromRecipes ? `<li><b>${esc(t('leg.left.coins'))}</b> — ${coins(sum.coinsFromRecipes)}</li>` : ''}
-                ${curr.map(([id, n]) => { const c = currencyMap.get(id); return `<li>${c?.icon ? `<img class="icon" src="${esc(c.icon)}" alt="">` : ''} ${fmtNumber(n)} × ${esc(c?.name || `#${id}`)}</li>`; }).join('')}
-                ${untr.slice(0, 12).map((u) => `<li>${itemLabel(u.item || { name: `#${u.id}` }, u.n)} <span class="small muted">(${esc(t('armory.act.untradable'))})</span></li>`).join('')}
+                ${off.filter((r) => r.kind !== 'item').map((r) => `<li class="${r.done ? 'done' : ''}">${r.done ? '✔ ' : ''}${offName(r)} — ${r.have != null ? `${offVal(r, r.have)} / ${offVal(r, r.still)}${r.missing ? ` · <b>${esc(t('armory.col.missing'))} ${offVal(r, r.missing)}</b>` : ''}` : offVal(r, r.still)}</li>`).join('')}
+                ${off.filter((r) => r.kind === 'item' && !r.done).slice(0, 12).map((r) => `<li>${itemLabel(items.get(r.id) || { name: `#${r.id}` }, r.missing)} <span class="small muted">(${esc(t('armory.act.untradable'))}${r.have ? ` · ${esc(t('armory.col.owned'))} ${fmtNumber(r.have)}/${fmtNumber(r.need)}` : ''})</span></li>`).join('')}
                 ${sum.obtain.filter((o) => o.kind === 'label').map((o) => `<li>🎯 ${esc(tr(o.label))} ${o.source ? `<span class="small muted">(${esc(tr(o.source))})</span>` : ''}</li>`).join('')}
                 ${steps.length ? `<li><b>${esc(t('leg.left.craft', { n: steps.length - nDone }))}</b></li>` : ''}
-                ${!collLeft.length && !buyList.length && !untr.length && !curr.length && !steps.length ? `<li class="done">✔ ${esc(t('leg.left.nothing'))}</li>` : ''}
+                ${!collLeft.length && !buyList.length && off.every((r) => r.done) && !steps.length ? `<li class="done">✔ ${esc(t('leg.left.nothing'))}</li>` : ''}
               </ul>
               <p class="small muted" style="margin-top:8px">${esc(t('leg.left.hint'))}</p>
             </div>`)}
@@ -482,14 +534,22 @@ export async function mount(root) {
                 ${buyList.map((b) => `<tr><td>${itemLabel(b.item || { name: `#${b.id}` })}</td><td class="num">${fmtNumber(b.n)}</td><td class="num">${coins(b.unit)}</td><td class="num">${coins(b.unit * b.n)}</td><td><button class="btn small" data-chart="${b.id}" title="${esc(t('leg.tab.chart'))}">📈</button></td></tr>`).join('')}
               </tbody></table>` : `<div class="small muted">${esc(t('armory.nothingToBuy'))}</div>`}
             </div>
-            ${(untr.length || curr.length || sum.coinsFromRecipes) ? `
+            ${off.length ? `
             <div class="card">
               <h2>${esc(t('armory.nonTradable'))}</h2>
-              <table class="data"><tbody>
-                ${sum.coinsFromRecipes ? `<tr><td>${esc(t('leg.left.coins'))}</td><td class="num">${coins(sum.coinsFromRecipes)}</td></tr>` : ''}
-                ${curr.map(([id, n]) => { const c = currencyMap.get(id); return `<tr><td>${c?.icon ? `<img class="icon" src="${esc(c.icon)}" alt="">` : ''} ${esc(c?.name || `#${id}`)}</td><td class="num">${fmtNumber(n)}</td></tr>`; }).join('')}
-                ${untr.map((u) => `<tr><td>${itemLabel(u.item || { name: `#${u.id}` })}${u.item?.description ? `<div class="small muted">${esc(u.item.description.replace(/<[^>]+>/g, '').slice(0, 160))}</div>` : ''}</td><td class="num">${fmtNumber(u.n)}</td></tr>`).join('')}
-              </tbody></table>
+              ${offKnown ? `<div class="arv-pl small" style="margin:4px 0"><span class="muted">${esc(t('armory.offGathered', { n: offDone, total: off.length }))}</span><b>${offPct.toFixed(0)} %</b></div><div class="progress" style="margin-bottom:8px"><div style="width:${offPct}%"></div></div>`
+                : `<div class="notice small">${esc(t('armory.offNoKey'))}</div>`}
+              <div class="arv-offl">
+                ${off.map((r) => `<div class="arv-offr ${r.done ? 'done' : ''}">
+                  <div class="arv-offn">${offName(r)}${r.still < r.need && r.kind === 'currency' ? `<div class="small muted">${esc(t('armory.offCovered', { n: fmtNumber(r.need - r.still) }))}</div>` : ''}</div>
+                  <div class="arv-offv">
+                    <span>${offKnown ? `${esc(t('armory.col.owned'))} <b>${r.have == null ? '—' : offVal(r, r.have)}</b> / ` : `${esc(t('armory.col.need'))} `}${offVal(r, r.kind === 'item' ? r.need : r.still)}</span>
+                    ${offKnown ? (r.done ? `<span class="done">✔ ${esc(t('armory.offOk'))}</span>` : `<span>${esc(t('armory.col.missing'))} <b>${offVal(r, r.missing)}</b></span>`) : ''}
+                  </div>
+                  ${offKnown ? `<span class="arv-offbar"><i style="width:${(r.pct * 100).toFixed(0)}%"></i></span>` : ''}
+                </div>`).join('')}
+              </div>
+              ${offKnown && !d.wallet && off.some((r) => r.kind !== 'item') ? `<p class="small muted">${esc(t('armory.offNeedPerm'))}</p>` : ''}
             </div>` : ''}`)}
           ${acc('tree', t('leg.tab.tree'), '', `<div class="card">
               <h2>${esc(t('armory.tree'))}</h2>
@@ -540,7 +600,7 @@ export async function mount(root) {
       q('#ar-hide-done')?.addEventListener('change', (e) => { hideDoneSteps = e.target.checked; state.set('legHideDone', hideDoneSteps); renderDetail(d); });
       q('#ar-mode').addEventListener('change', (e) => { state.set('priceMode', e.target.value); showDetail(entry); });
       q('#ar-inv').addEventListener('change', (e) => { state.set('useInventory', e.target.checked); showDetail(entry); });
-      q('#ar-refresh').addEventListener('click', () => { inventoryCache = null; unlockCache = null; showDetail(entry, { forcePrices: true }); });
+      q('#ar-refresh').addEventListener('click', () => { inventoryCache = null; unlockCache = null; walletCache = null; showDetail(entry, { forcePrices: true }); });
       q('#ar-goal').addEventListener('click', () => { toggleGoal(entry.id); root.querySelector('#lg-goal-n').textContent = goals().length || ''; renderList(); renderDetail(d); });
       q('#ar-copy')?.addEventListener('click', () => {
         const lines = buyList.map((b) => `${b.n} × ${b.item?.name || `#${b.id}`}`);
@@ -604,7 +664,7 @@ export async function mount(root) {
                 <ul class="leg-left small">
                   ${has('progression') ? (left.length ? `<li><b>${esc(t('leg.left.ach', { n: left.length }))}</b> : ${left.slice(0, 3).map((id) => esc(d.achDefs.get(id).name)).join(' · ')}${left.length > 3 ? ' …' : ''}</li>` : '') : ''}
                   ${d.sum.buy.size ? `<li>${esc(t('leg.left.buy', { n: d.sum.buy.size }))}</li>` : ''}
-                  ${curr.map(([id, n]) => { const c = d.currencyMap.get(id); return `<li>${fmtNumber(n)} × ${esc(c?.name || `#${id}`)}</li>`; }).join('')}
+                  ${offCounterRows(d).filter((r) => r.kind !== 'coin' && !r.done).slice(0, 6).map((r) => { const nm2 = r.kind === 'currency' ? d.currencyMap.get(r.id)?.name : d.items.get(r.id)?.name; return `<li>${fmtNumber(r.missing)} × ${esc(nm2 || `#${r.id}`)}${r.have ? ` <span class="muted">(${esc(t('armory.col.owned'))} ${fmtNumber(r.have)})</span>` : ''}</li>`; }).join('')}
                   ${nextSteps.length ? `<li><b>${esc(t('leg.dash.next'))}</b><ol>${nextSteps.map((s) => `<li>${ICON[s.recipe?.source] || '🔨'} ${esc(plainName(d, s.node))}</li>`).join('')}</ol></li>` : ''}
                 </ul>
               </div>`;

@@ -2227,3 +2227,17 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .gw1-miss { display: block; font-style: normal; font-size: 11.5px; color: #f0a94a; }
 [data-theme="light"] .gw1-miss { color: #9a5a08; }
 .gw1-purge { gap: 8px; justify-content: space-between; flex-wrap: wrap; margin: 6px 0 8px; }
+
+/* v0.30.2 — Armurerie : « hors comptoir » avec inventaire et portefeuille */
+.arv-off tr.done td { color: var(--muted); }
+.arv-off tr.done .done { color: var(--ok); font-weight: 700; }
+.arv-offbar { display: block; height: 3px; margin-top: 3px; background: rgba(127,127,127,.2); }
+.arv-offbar i { display: block; height: 100%; background: var(--ok); }
+.progress.off > div { background: linear-gradient(90deg, #3f8f8a, #6fd0c6); }
+.arv-inbag { color: var(--ok); font-weight: 600; }
+.arv-offl { display: flex; flex-direction: column; gap: 6px; }
+.arv-offr { display: flex; flex-direction: column; gap: 3px; padding: 7px 9px; background: var(--card-2); }
+.arv-offr.done { opacity: .7; }
+.arv-offn { font-size: 13px; }
+.arv-offv { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-2); }
+.arv-offv .done { color: var(--ok); font-weight: 700; }
