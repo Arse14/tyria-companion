@@ -21,3 +21,5 @@ Les icônes et textes du jeu sont © ArenaNet / NCSOFT.
 - `eotn-accueil.jpg` (v0.32, fond du thème « Eye of the North ») : composé à partir de l'écran de connexion de Guild Wars
   (« Login Screen.jpg », [Guild Wars Wiki](https://wiki.guildwars.com/wiki/File:Login_Screen.jpg)) — bande du paysage
   conservée, boîte de connexion retirée, ciel nocturne prolongé. © ArenaNet / NCSOFT.
+- Thèmes Cantha et Elona (v0.33, affichés en ligne depuis le Guild Wars Wiki, non embarqués) : concept art « Village » 1
+  (`images/c/cf/"Village"_concept_art_1.jpg`) et fond d'écran « Desert ruins » (`images/f/f4/"Desert_ruins"_wallpaper.jpg`). © ArenaNet / NCSOFT.

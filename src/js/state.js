@@ -22,8 +22,8 @@ const DEFAULTS = {
   // Affichage (AFF)
   compact: false,
   fx: true, // v0.30 : effets « aquarelle » (bords peints, lavis) de la section Guild Wars 2
-  gw1Theme: 'eotn', // v0.32 : 'eotn' (Eye of the North, par défaut) | 'ascalon' (citadelle aux coquelicots, v0.31)
-  gw1Snow: true, // v0.32 : chute de neige dans la section Guild Wars 1
+  gw1Theme: 'eotn', // v0.33 : 'tyrie' | 'cantha' | 'elona' | 'eotn' (par défaut) — comme le lanceur ; 'ascalon' (v0.31–0.32) = 'tyrie'
+  gw1Snow: true, // v0.32 : particules d'ambiance GW1 (neige, pétales, sable… selon le thème)
   onTop: false,
   opacity: 1,
   shortcut: 'Alt+G',

@@ -1,5 +1,6 @@
 // Réglages : clé API (CPT-01), langue, thème, alertes, affichage (AFF-01..03), cache, mentions légales.
 
+import { current as gw1Current } from '../gw1-themes.js';
 import * as state from '../state.js';
 import * as api from '../api.js';
 import * as native from '../native.js';
@@ -59,10 +60,9 @@ export async function mount(root) {
           <label class="row"><input type="checkbox" id="st-fx" ${s.fx !== false ? 'checked' : ''}> ${esc(t('display.fx'))}</label>
           <label class="row">${esc(t('display.gw1Theme'))}
             <select class="input" id="st-gw1theme" style="flex:1">
-              <option value="eotn" ${s.gw1Theme !== 'ascalon' ? 'selected' : ''}>${esc(t('display.gw1Eotn'))}</option>
-              <option value="ascalon" ${s.gw1Theme === 'ascalon' ? 'selected' : ''}>${esc(t('display.gw1Ascalon'))}</option>
+              ${['tyrie', 'cantha', 'elona', 'eotn'].map((v) => `<option value="${v}" ${gw1Current() === v ? 'selected' : ''}>${esc(t('gw1theme.' + v))} — ${esc(t('gw1theme.fx.' + v))}</option>`).join('')}
             </select></label>
-          <label class="row"><input type="checkbox" id="st-snow" ${s.gw1Snow !== false ? 'checked' : ''}> ${esc(t('display.gw1Snow'))}</label>
+          <label class="row"><input type="checkbox" id="st-snow" ${s.gw1Snow !== false ? 'checked' : ''}> ${esc(t('gw1theme.particles'))}</label>
           <label class="row"><input type="checkbox" id="st-top" ${s.onTop ? 'checked' : ''} ${native.isDesktop ? '' : 'disabled'}> ${esc(t('settings.onTop'))}</label>
           <label class="row">${esc(t('settings.transparency'))}
             <input type="range" id="st-op" min="0.2" max="1" step="0.05" value="${s.opacity}" style="flex:1" ${native.isDesktop ? '' : ''}>

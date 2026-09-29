@@ -1,5 +1,5 @@
 /* =====================================================================
-   v0.31.0 — Direction artistique « Ascalon ancienne · La citadelle aux coquelicots »
+   v0.31.0 — Direction artistique « Ascalon ancienne · La citadelle aux coquelicots » = thème « Tyrie » (v0.33)
    (proposition C1b du canevas « Guild Wars 1 — 3 directions artistiques »), section GUILD WARS 1 SEULEMENT.
    Fond : fond d'écran officiel « Presearing Ascalon » (ArenaNet, Guild Wars Wiki) sous un voile dégradé ;
    couleurs : or d'Ascalon + rouge coquelicot sur bleu nuit (Crépuscule) ou ivoire (Plein jour) ;
@@ -85,7 +85,7 @@ body[data-game="gw1"] .rail-logo { border-radius: 0; clip-path: polygon(50% 0, 1
 
 /* ---------- Menu latéral ---------- */
 :root body[data-game="gw1"] #sidebar {
-  background: var(--card); box-shadow: 0 0 0 1px var(--border-strong), 0 0 22px rgba(201, 70, 60, .1), inset 0 1px 0 rgba(255, 255, 255, .06);
+  background: var(--card); box-shadow: 0 0 0 1px var(--border-strong), 0 0 22px var(--asc-glow2, rgba(201, 70, 60, .1)), inset 0 1px 0 rgba(255, 255, 255, .06);
 }
 :root[data-theme="light"] body[data-game="gw1"] #sidebar { background: var(--card); box-shadow: 0 0 0 1px var(--border-strong), 0 6px 16px rgba(60, 50, 20, .12); }
 :root body[data-game="gw1"] .brand { font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: .06em; color: var(--text); background: none; box-shadow: inset 0 -1px 0 var(--border); padding: 12px 14px 10px; }
@@ -127,7 +127,7 @@ body[data-game="gw1"] .rail-logo { border-radius: 0; clip-path: polygon(50% 0, 1
 :root body[data-game="gw1"] .notice { border-radius: 2px; }
 
 /* ---------- Barre de compétences sertie (Builds, Héros…) ---------- */
-:root body[data-game="gw1"] .gw1-bar { background: var(--asc-well); border: none; border-radius: 0; box-shadow: inset 0 0 0 1px var(--asc-red), 0 0 18px rgba(201, 70, 60, .14); }
+:root body[data-game="gw1"] .gw1-bar { background: var(--asc-well); border: none; border-radius: 0; box-shadow: inset 0 0 0 1px var(--asc-red), 0 0 18px var(--asc-glow2, rgba(201, 70, 60, .14)); }
 :root body[data-game="gw1"] .gw1-slot {
   border: none; padding: 2px; background: linear-gradient(160deg, var(--asc-red-l), var(--asc-red));
   clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
@@ -147,7 +147,7 @@ body[data-game="gw1"] .rail-logo { border-radius: 0; clip-path: polygon(50% 0, 1
 :root body[data-game="gw1"] #b-out { background: var(--asc-well); color: var(--text); border-radius: 2px; }
 
 /* =====================================================================
-   v0.32.0 — Thème principal « Eye of the North » (proposition D du canevas), GUILD WARS 1 SEULEMENT.
+   v0.32.0 — Thème « Eye of the North » (par défaut depuis v0.32 ; v0.33 : un des 4 thèmes du lanceur) (proposition D du canevas), GUILD WARS 1 SEULEMENT.
    Fond : illustration de l'écran d'accueil de Guild Wars (Eye of the North), boîte de connexion retirée,
    prolongée par un ciel nocturne étoilé ; neige en temps réel (js/snow.js, canvas #tc-snow).
    Couleurs : bleu glacier + or des braseros. Même structure que « Ascalon » (réglage « Thème Guild Wars 1 »).
@@ -176,6 +176,7 @@ body[data-game="gw1"] #tc-snow:not([hidden]) { display: block; position: fixed; 
   --asc-glow: rgba(159, 212, 255, .38);
   --asc-well: rgba(4, 10, 20, .72);
   --asc-on: #06121f;
+  --asc-glow2: rgba(240, 176, 74, .12);
   background: #0a1020;
 }
 :root[data-theme="light"] body[data-game="gw1"][data-gw1theme="eotn"] {
@@ -213,13 +214,169 @@ body[data-game="gw1"][data-gw1theme="eotn"] #tc-art::after {
   background: linear-gradient(90deg, rgba(246, 250, 255, .86) 0%, rgba(246, 250, 255, .6) 30%, rgba(246, 250, 255, .22) 62%, rgba(246, 250, 255, .5) 100%);
 }
 /* Lueurs rouges d'Ascalon → reflets des braseros */
-:root body[data-game="gw1"][data-gw1theme="eotn"] #sidebar { box-shadow: 0 0 0 1px var(--border-strong), 0 0 22px rgba(240, 176, 74, .1), inset 0 1px 0 rgba(255, 255, 255, .06); }
-:root[data-theme="light"] body[data-game="gw1"][data-gw1theme="eotn"] #sidebar { box-shadow: 0 0 0 1px var(--border-strong), 0 6px 16px rgba(20, 40, 70, .12); }
-:root body[data-game="gw1"][data-gw1theme="eotn"] .gw1-bar { box-shadow: inset 0 0 0 1px var(--asc-red), 0 0 18px rgba(240, 176, 74, .14); }
 :root body[data-game="gw1"][data-gw1theme="eotn"] .gw1-status,
 :root body[data-game="gw1"][data-gw1theme="eotn"] .chip.on { color: var(--asc-on); }
 :root[data-theme="light"] body[data-game="gw1"][data-gw1theme="eotn"] .chip.on { color: #fff; }
-/* Plein jour : l'en-tête est posé directement sur le ciel enneigé → halo clair pour la lisibilité */
-:root[data-theme="light"] body[data-game="gw1"][data-gw1theme="eotn"] #page-eyebrow,
-:root[data-theme="light"] body[data-game="gw1"][data-gw1theme="eotn"] #page-title,
-:root[data-theme="light"] body[data-game="gw1"][data-gw1theme="eotn"] .clock { text-shadow: 0 0 6px #fff, 0 0 12px rgba(255, 255, 255, .9); }
+
+/* =====================================================================
+   v0.33.0 — Les 4 thèmes du lanceur (Options → Général → scène d'avant-jeu) :
+   Tyrie (Prophecies, = « Ascalon » v0.31, base de ce fichier) · Cantha (Factions) · Elona (Nightfall) · Eye of the North.
+   ===================================================================== */
+
+/* ---------- Cantha : concept art « Village » (ArenaNet) — jade + laque vermillon ---------- */
+:root body[data-game="gw1"][data-gw1theme="cantha"] {
+  --bg: 12 24 24;
+  --panel: rgba(12, 24, 24, .88);
+  --card: rgba(12, 24, 24, .9);
+  --card-2: rgba(95, 208, 166, .07);
+  --border: rgba(95, 208, 166, .28);
+  --border-strong: rgba(95, 208, 166, .48);
+  --text: #eef6f1;
+  --text-2: #d1e2d9;
+  --muted: #a8bdb2;
+  --gold: #5fd0a6;
+  --gold-soft: #b5eed6;
+  --gold-ink: #04140e;
+  --accent: #e5553f;
+  --shadow: 0 0 0 1px rgba(95, 208, 166, .32), 0 10px 26px rgba(0, 0, 0, .4);
+  --asc-gold2: #23866a;
+  --asc-red: #e5553f;
+  --asc-red-l: #f59a86;
+  --asc-glow: rgba(95, 208, 166, .35);
+  --asc-glow2: rgba(229, 85, 63, .12);
+  --asc-well: rgba(4, 14, 12, .72);
+  --asc-on: #04140e;
+  background: #0b1716;
+}
+:root[data-theme="light"] body[data-game="gw1"][data-gw1theme="cantha"] {
+  --bg: 246 242 232;
+  --panel: rgba(252, 250, 244, .9);
+  --card: rgba(252, 250, 244, .94);
+  --card-2: rgba(29, 122, 92, .07);
+  --border: rgba(29, 122, 92, .28);
+  --border-strong: rgba(29, 122, 92, .48);
+  --text: #16241e;
+  --text-2: #2e3f37;
+  --muted: #54655c;
+  --gold: #1d7a5c;
+  --gold-soft: #145c45;
+  --gold-ink: #f4fbf7;
+  --accent: #b3321f;
+  --shadow: 0 0 0 1px rgba(29, 122, 92, .3), 0 6px 16px rgba(30, 50, 40, .12);
+  --asc-gold2: #145c45;
+  --asc-red: #b3321f;
+  --asc-red-l: #e58a78;
+  --asc-glow: rgba(29, 122, 92, .22);
+  --asc-glow2: rgba(179, 50, 31, .1);
+  --asc-well: rgba(236, 240, 232, .85);
+  --asc-on: #f4fbf7;
+  background: #ebe4d4;
+}
+body[data-game="gw1"][data-gw1theme="cantha"] #tc-art i {
+  transform: none;
+  background: url("https://wiki.guildwars.com/images/c/cf/%22Village%22_concept_art_1.jpg") 60% 40% / cover no-repeat, linear-gradient(160deg, #7fb7b0, #e8dcc0 55%, #8a3a26);
+}
+body[data-game="gw1"][data-gw1theme="cantha"] #tc-art::after {
+  background: linear-gradient(90deg, rgba(6, 16, 14, .86) 0%, rgba(6, 16, 14, .6) 30%, rgba(6, 16, 14, .22) 62%, rgba(6, 16, 14, .45) 100%),
+    linear-gradient(180deg, rgba(6, 16, 14, .3), transparent 30%, transparent 70%, rgba(6, 16, 14, .55));
+}
+[data-theme="light"] body[data-game="gw1"][data-gw1theme="cantha"] #tc-art::after {
+  background: linear-gradient(90deg, rgba(252, 250, 244, .86) 0%, rgba(252, 250, 244, .6) 30%, rgba(252, 250, 244, .2) 62%, rgba(252, 250, 244, .5) 100%);
+}
+
+/* ---------- Elona : fond d'écran « Desert ruins » (ArenaNet) — or du soleil + pourpre de Nightfall ---------- */
+:root body[data-game="gw1"][data-gw1theme="elona"] {
+  --bg: 26 16 26;
+  --panel: rgba(28, 17, 28, .88);
+  --card: rgba(28, 17, 28, .9);
+  --card-2: rgba(241, 189, 91, .07);
+  --border: rgba(241, 189, 91, .28);
+  --border-strong: rgba(241, 189, 91, .5);
+  --text: #f8f0e4;
+  --text-2: #e4d6c4;
+  --muted: #bfae9c;
+  --gold: #f1bd5b;
+  --gold-soft: #f8dc9c;
+  --gold-ink: #1d1004;
+  --accent: #b58cf0;
+  --shadow: 0 0 0 1px rgba(241, 189, 91, .34), 0 10px 26px rgba(0, 0, 0, .4);
+  --asc-gold2: #b87a1e;
+  --asc-red: #a879e8;
+  --asc-red-l: #d2b8f8;
+  --asc-glow: rgba(241, 189, 91, .38);
+  --asc-glow2: rgba(168, 121, 232, .14);
+  --asc-well: rgba(16, 8, 16, .72);
+  --asc-on: #1d1004;
+  background: #1a101a;
+}
+:root[data-theme="light"] body[data-game="gw1"][data-gw1theme="elona"] {
+  --bg: 248 241 228;
+  --panel: rgba(253, 249, 240, .9);
+  --card: rgba(253, 249, 240, .94);
+  --card-2: rgba(138, 90, 12, .07);
+  --border: rgba(138, 90, 12, .3);
+  --border-strong: rgba(138, 90, 12, .5);
+  --text: #26180e;
+  --text-2: #413021;
+  --muted: #665442;
+  --gold: #8a5a0c;
+  --gold-soft: #6c4508;
+  --gold-ink: #fffaf0;
+  --accent: #6b3fb0;
+  --shadow: 0 0 0 1px rgba(138, 90, 12, .32), 0 6px 16px rgba(70, 45, 20, .12);
+  --asc-gold2: #6c4508;
+  --asc-red: #6b3fb0;
+  --asc-red-l: #b69ae0;
+  --asc-glow: rgba(138, 90, 12, .24);
+  --asc-glow2: rgba(107, 63, 176, .1);
+  --asc-well: rgba(242, 234, 220, .85);
+  --asc-on: #fffaf0;
+  background: #efe2cb;
+}
+body[data-game="gw1"][data-gw1theme="elona"] #tc-art i {
+  /* agrandi depuis le coin haut-gauche pour sortir le logo (en bas à droite) du cadre */
+  transform: scale(1.16); transform-origin: 30% 20%;
+  background: url("https://wiki.guildwars.com/images/f/f4/%22Desert_ruins%22_wallpaper.jpg") 30% 40% / cover no-repeat, linear-gradient(160deg, #f3c46a, #c7702e 60%, #3a2030);
+}
+body[data-game="gw1"][data-gw1theme="elona"] #tc-art::after {
+  background: linear-gradient(90deg, rgba(20, 10, 20, .86) 0%, rgba(20, 10, 20, .58) 30%, rgba(20, 10, 20, .2) 62%, rgba(20, 10, 20, .45) 100%),
+    linear-gradient(180deg, rgba(20, 10, 20, .3), transparent 30%, transparent 70%, rgba(20, 10, 20, .55));
+}
+[data-theme="light"] body[data-game="gw1"][data-gw1theme="elona"] #tc-art::after {
+  background: linear-gradient(90deg, rgba(253, 249, 240, .86) 0%, rgba(253, 249, 240, .6) 30%, rgba(253, 249, 240, .22) 62%, rgba(253, 249, 240, .5) 100%);
+}
+
+/* Plein jour : l'en-tête est posé directement sur l'illustration → halo clair pour la lisibilité (tous les thèmes GW1) */
+:root[data-theme="light"] body[data-game="gw1"] #page-eyebrow,
+:root[data-theme="light"] body[data-game="gw1"] #page-title,
+:root[data-theme="light"] body[data-game="gw1"] .clock { text-shadow: 0 0 6px #fff, 0 0 12px rgba(255, 255, 255, .9); }
+
+/* ---------- Bouton-emblème et sélecteur de thème (façon lanceur) ---------- */
+#btn-gw1theme { display: none; }
+body[data-game="gw1"] #btn-gw1theme {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; color: var(--gold);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--card); border-radius: 0;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+body[data-game="gw1"] #btn-gw1theme:hover, body[data-game="gw1"] #btn-gw1theme[aria-expanded="true"] { color: var(--asc-on); background: linear-gradient(180deg, var(--gold-soft), var(--gold)); }
+#gw1-theme-pop {
+  position: fixed; z-index: 60; width: min(560px, calc(100vw - 24px)); padding: 14px; border-radius: 2px;
+  background: var(--card); color: var(--text); box-shadow: 0 0 0 1px var(--border-strong), 0 18px 40px rgba(0, 0, 0, .45);
+  font-family: var(--font);
+}
+#gw1-theme-pop .gtp-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+#gw1-theme-pop .gtp-head b { font-family: var(--font-display); color: var(--gold); font-size: 17px; }
+#gw1-theme-pop .gtp-head span { color: var(--muted); font-size: 12.5px; }
+#gw1-theme-pop .gtp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+#gw1-theme-pop .gtp-card {
+  display: grid; gap: 3px; text-align: left; padding: 0 0 8px; background: var(--asc-well); color: var(--text);
+  border: none; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--border); cursor: pointer; overflow: hidden;
+}
+#gw1-theme-pop .gtp-card i { display: block; height: 96px; background-size: cover; background-position: center; }
+#gw1-theme-pop .gtp-card .gtp-name { display: flex; align-items: center; gap: 6px; padding: 4px 10px 0; font-family: var(--font-display); font-weight: 700; color: var(--gold); }
+#gw1-theme-pop .gtp-card small { padding: 0 10px; color: var(--muted); font-size: 12px; }
+#gw1-theme-pop .gtp-card:hover { box-shadow: inset 0 0 0 1px var(--border-strong), 0 0 14px var(--asc-glow); }
+#gw1-theme-pop .gtp-card.on { box-shadow: inset 0 0 0 2px var(--gold), 0 0 16px var(--asc-glow); }
+#gw1-theme-pop .gtp-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#gw1-theme-pop .gtp-fx { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--text-2); }
+@media (max-width: 520px) { #gw1-theme-pop .gtp-grid { grid-template-columns: 1fr; } #gw1-theme-pop .gtp-card i { height: 70px; } }
