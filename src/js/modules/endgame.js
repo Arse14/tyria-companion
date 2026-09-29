@@ -1,16 +1,20 @@
-// Module 4.5 — Endgame : fractales, raids, missions d'attaque, agonie, monnaies (END-01 à END-05).
-// v0.28.0 : « tableau de bord de la semaine » (proposition A du canevas « Endgame — refonte ») :
-// trois colonnes (fractales du jour, raids de la semaine, missions d'attaque) avec anneau de progression,
-// lignes à cocher (API quand elle le permet, sinon suivi manuel), prochaine chose à faire surlignée
-// et monnaies liées en pied de colonne ; en dessous, bandeau agonie + autres monnaies, portefeuille complet repliable.
+// Module 4.5 — Endgame (CDCF End Game v1.1, lot 1 — v0.29.0).
+// Hub « aujourd'hui / cette semaine », raids avec guides de boss (END-06 à END-10), rencontres de raid
+// (ex-missions d'attaque, END-12), primes quotidiennes et partie rapide (END-14), fractales du jour,
+// lexique et décodeur d'annonces LFG (END-13, END-17), recherche instantanée (END-11).
+// Deux lectures : « Découverte » (novice : explications, noms complets) et « Expert » (fiche réflexe, surnoms).
 
 import * as api from '../api.js';
 import * as state from '../state.js';
 import { t, getLang } from '../i18n.js';
 import { esc, fmtDuration, nextWeeklyReset, nextDailyReset, uniq, fmtNumber } from '../util.js';
-import { loading, errorBox, keyGate } from '../ui.js';
+import { loading, errorBox, keyGate, copyWithToast } from '../ui.js';
 import { has } from '../session.js';
 import { characters } from '../inventory.js';
+import { GUIDES, WING_IMAGES as GUIDE_WING_IMAGES, GUIDES_VERSION } from '../data/raid-guides.js';
+import { WINGS, BOSSES, ENCOUNTERS, EXPANSIONS, ROLES, LEXICON, LFG_SAMPLES, ENCOUNTER_ACH, QUICKPLAY_ACH, BOUNTY_CAT, RAID_GOD_KILLS, EXTRA_WING_IMAGES, BOSS_IMAGES, ENCOUNTER_IMAGES } from '../data/endgame.js';
+const WING_IMAGES = { ...GUIDE_WING_IMAGES, ...EXTRA_WING_IMAGES };
+const bossImage = (id) => GUIDES[id]?.image || BOSS_IMAGES[id] || '';
 
 const R = 'https://render.guildwars2.com/file/';
 const ICON = {
@@ -20,253 +24,600 @@ const ICON = {
   daily: `${R}1273C427032320DDDB63062C140E72DCB0D9B411/502087.png`,
   wallet: `${R}090A980A96D39FD36FBB004903644C6DBEFB1FFB/156904.png`,
 };
-const L = (fr, en) => ({ fr, en });
-
-// Ailes de raid : noms FR officiels (catégories de succès de l'API) ; boss d'après le wiki FR
-const WINGS = {
-  spirit_vale: L('Vallée des esprits', 'Spirit Vale'), salvation_pass: L('Passage de la rédemption', 'Salvation Pass'),
-  stronghold_of_the_faithful: L('Forteresse des Fidèles', 'Stronghold of the Faithful'), bastion_of_the_penitent: L('Bastion du pénitent', 'Bastion of the Penitent'),
-  hall_of_chains: L('Salle des chaînes', 'Hall of Chains'), mythwright_gambit: L('Gambit de forgeconte', 'Mythwright Gambit'),
-  the_key_of_ahdashim: L('La clé d’Ahdashim', 'The Key of Ahdashim'), mount_balrior: L('Mont Balrior', 'Mount Balrior'),
-};
-const BOSSES = {
-  vale_guardian: L('Gardien de la Vallée', 'Vale Guardian'), spirit_woods: L('Bois des esprits', 'Spirit Woods'), gorseval: L('Gorseval le Disparate', 'Gorseval'), sabetha: L('Sabetha', 'Sabetha'),
-  slothasor: L('Paressor', 'Slothasor'), bandit_trio: L('Trio de bandits', 'Bandit Trio'), matthias: L('Matthias Gabrel', 'Matthias'),
-  escort: L('Escorte', 'Escort'), keep_construct: L('Titan du fort', 'Keep Construct'), twisted_castle: L('Château tordu', 'Twisted Castle'), xera: L('Xera', 'Xera'),
-  cairn: L('Cairn', 'Cairn'), mursaat_overseer: L('Surveillant mursaat', 'Mursaat Overseer'), samarog: L('Samarog', 'Samarog'), deimos: L('Deimos', 'Deimos'),
-  soulless_horror: L('Horreur sans âme', 'Soulless Horror'), river_of_souls: L('Rivière des âmes', 'River of Souls'), statues_of_grenth: L('Statues de Grenth', 'Statues of Grenth'), voice_in_the_void: L('Dhuum', 'Dhuum'),
-  conjured_amalgamate: L('Amalgame conjuré', 'Conjured Amalgamate'), twin_largos: L('Largos jumeaux', 'Twin Largos'), qadim: L('Qadim', 'Qadim'),
-  gate: L('Portail', 'Gate'), adina: L('Adina', 'Adina'), sabir: L('Sabir', 'Sabir'), qadim_the_peerless: L('Qadim l’Inégalé', 'Qadim the Peerless'),
-  camp: L('Camp', 'Camp'), greer: L('Greer, le porte-fléau', 'Greer'), decima: L('Decima', 'Decima'), ura: L('Ura', 'Ura'),
-};
-
-// Missions d'attaque : suivi manuel (l'API ne fournit pas l'état pour le compte). La clé reste le nom EN (compatibilité).
-const STRIKES = [
-  { group: 'IBS', list: [['Shiverpeaks Pass', 'Col des Cimefroides'], ['Voice of the Fallen & Claw of the Fallen', 'Voix et Griffe des Déchus'], ['Fraenir of Jormag', 'Fraenir de Jormag'], ['Boneskinner', 'Écorcheur'], ['Whisper of Jormag', 'Murmure de Jormag'], ['Cold War', 'Guerre froide'], ['Forging Steel', 'Forger l’acier']] },
-  { group: 'EoD', list: [['Aetherblade Hideout', 'Repaire des Lames d’éther'], ['Xunlai Jade Junkyard', 'Décharge de jade Xunlai'], ['Kaineng Overlook', 'Belvédère de Kaineng'], ['Harvest Temple', 'Temple des moissons'], ["Old Lion's Court", 'Cour du Vieux Lion']] },
-  { group: 'SotO', list: [['Cosmic Observatory', 'Observatoire cosmique'], ['Temple of Febe', 'Temple de Febe']] },
-];
-const STRIKE_TOTAL = STRIKES.reduce((a, g) => a + g.list.length, 0);
-
-// END-05 : monnaies (identifiants de /v2/currencies)
-const COL_CUR = { fractals: [7, 24, 59], raids: [70, 28, 39], strikes: [57, 53, 52] };
-const CRYSTALS = [54, 55, 56];
-const OTHER_CUR = [23, 3, 63];
+const CUR = { magnetite: 28, li: 70, gaetsPof: 39, gaetsJw: 77, relics: 7, pristine: 24, essence: 59, astral: 63 };
+const MAGNETITE_CAP = 800;
 const CURRENCY_GROUPS = [
   { id: 'fractals', ids: [7, 24, 59] },
-  { id: 'raids', ids: [28, 39, 70] },
+  { id: 'raids', ids: [28, 70, 39, 77] },
   { id: 'strikes', ids: [52, 53, 57, 56, 55, 54] },
-  { id: 'other', ids: [63, 23, 3, 76, 77, 78, 79, 80, 81, 82, 83, 72, 73, 75] },
+  { id: 'other', ids: [63, 23, 3, 76, 78, 79, 80, 81, 82, 83, 72, 73, 75] },
 ];
 
-const prettify = (id) => id.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 const lang = () => (getLang() === 'en' ? 'en' : 'fr');
-const nm = (o, id) => (o ? o[lang()] : prettify(id));
+const tx = (fr, en) => (lang() === 'en' ? en : fr);
+const nm = (o) => (o ? o[lang()] || o.fr : '');
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const img = (src, size, cls = '') => `<img class="egd-ic ${cls}" src="${esc(src)}" width="${size}" height="${size}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+/** Normalisation pour la recherche : minuscules, sans accents ni apostrophes. */
+export const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’'`]/g, '').replace(/\s+/g, ' ').trim();
 
+const TABS = [
+  ['home', 'Accueil', 'Home'], ['raids', 'Raids', 'Raids'], ['encounters', 'Rencontres de raid', 'Raid encounters'],
+  ['fractals', 'Fractales', 'Fractals'], ['lexicon', 'Lexique', 'Glossary'],
+];
+const isNovice = () => (state.get('egMode') || 'novice') === 'novice';
+const bossName = (id, short = !isNovice()) => (short ? (BOSSES[id]?.nick?.[0] || nm(BOSSES[id])) : nm(BOSSES[id]) || id);
+const wingOf = (bossId) => GUIDES[bossId]?.wing || Object.keys(WINGS).find((w) => (WING_BOSSES[w] || []).includes(bossId));
+const WING_BOSSES = {}; // rempli depuis /v2/raids
+
+// ---------------------------------------------------------------- données partagées (chargées une fois par montage)
+function makeCtx() {
+  const c = {};
+  c.raids = api.get('/v2/raids', { params: { ids: 'all' }, lang: false }).then((list) => {
+    const wings = list.flatMap((r) => r.wings);
+    wings.forEach((w) => { WING_BOSSES[w.id] = w.events.map((e) => e.id); });
+    return wings;
+  });
+  c.cleared = has('progression') ? api.account('/v2/account/raids', { lang: false }).then((l) => new Set(l)).catch(() => null) : Promise.resolve(null);
+  c.bountyCat = api.get(`/v2/achievements/categories/${BOUNTY_CAT}`, { ttl: api.TTL.DAILY }).catch(() => null);
+  c.bounties = c.bountyCat.then(async (cat) => {
+    const ids = (cat?.achievements || []).map((a) => (typeof a === 'object' ? a.id : a));
+    if (!ids.length) return [];
+    const [loc, en] = await Promise.all([api.getMany('/v2/achievements', ids), api.getMany('/v2/achievements', ids, { langCode: 'en' })]);
+    return ids.map((id) => {
+      const enName = String(en.get(id)?.name || '').replace(/^Raid Bounty:\s*/i, '').trim();
+      const locName = String(loc.get(id)?.name || '').replace(/^[^:]*:\s*/, '').trim();
+      const key = norm(enName);
+      const boss = Object.keys(BOSSES).find((b) => norm(BOSSES[b].en).startsWith(key) || key.startsWith(norm(BOSSES[b].en)));
+      const enc = ENCOUNTERS.find((e) => norm(e.en) === key);
+      return { id, name: lang() === 'en' ? enName : (locName || enName), boss, enc, icon: loc.get(id)?.icon };
+    });
+  }).catch(() => []);
+  c.progress = (async () => {
+    if (!has('progression')) return null;
+    const b = await c.bounties;
+    const ids = uniq([ENCOUNTER_ACH, QUICKPLAY_ACH, RAID_GOD_KILLS, ...b.map((x) => x.id)]);
+    const l = await api.account('/v2/account/achievements', { params: { ids: ids.join(',') }, lang: false }).catch(() => []);
+    return new Map(l.map((p) => [p.id, p]));
+  })();
+  c.cur = api.get('/v2/currencies', { params: { ids: 'all' } }).then((l) => new Map(l.map((x) => [x.id, x]))).catch(() => new Map());
+  c.wallet = has('wallet') ? api.account('/v2/account/wallet', { lang: false }).then((l) => new Map(l.map((w) => [w.id, w.value]))).catch(() => null) : Promise.resolve(null);
+  return c;
+}
+
+/** Rencontres faites cette semaine (bits du succès 9125) — null sans clé. */
+async function encountersDone(ctx) {
+  const p = await ctx.progress;
+  if (!p) return null;
+  const a = p.get(ENCOUNTER_ACH);
+  if (!a) return new Set();
+  return new Set(a.done ? ENCOUNTERS.map((e) => e.bit) : (a.bits || []));
+}
+
+/** Magnétite gagnée depuis le reset hebdomadaire (instantané local, plafond 800). */
+function magnetiteWeek(wallet) {
+  if (!wallet) return null;
+  const v = wallet.get(CUR.magnetite) || 0;
+  const now = Date.now();
+  let s = state.get('egMagSnap');
+  if (!s || now >= s.resetAt || v < s.v) { s = { resetAt: nextWeeklyReset(now), v, since: now }; state.set('egMagSnap', s); }
+  return { earned: Math.min(MAGNETITE_CAP, v - s.v), since: s.since, total: v };
+}
+
+// ---------------------------------------------------------------- montage
 export async function mount(root) {
+  const ctx = makeCtx();
+  let view = state.get('egTab') || 'home';
+  if (!TABS.some(([k]) => k === view) && !String(view).startsWith('guide:')) view = 'home';
+
   root.innerHTML = `
-    <div class="egd">
-      <div class="egd-resets">
-        <div class="egd-reset">${img(ICON.daily, 26)}<span><small>${esc(t('endgame.dailyReset'))}</small><b id="eg-daily"></b></span></div>
-        <div class="egd-reset">${img(ICON.raid, 26)}<span><small>${esc(t('endgame.weeklyReset'))}</small><b id="eg-weekly"></b></span></div>
+    <div class="eg2">
+      <div class="eg2-top">
+        <div class="eg2-search">
+          <span class="eg2-lens">⌕</span>
+          <input class="input" id="eg2-q" autocomplete="off" spellcheck="false" placeholder="${esc(tx('Boss, rencontre, surnom (VG, QTP…), terme d’annonce…', 'Boss, encounter, nickname (VG, QTP…), LFG term…'))}">
+          <kbd>Ctrl K</kbd>
+          <div class="eg2-res" id="eg2-res" hidden></div>
+        </div>
+        <div class="eg2-seg" id="eg2-mode" role="group">
+          <button type="button" data-mode="novice">${esc(tx('Découverte', 'Discovery'))}</button>
+          <button type="button" data-mode="expert">${esc(tx('Expert', 'Expert'))}</button>
+        </div>
+        <div class="eg2-resets">
+          <span title="${esc(t('endgame.dailyReset'))}">${img(ICON.daily, 18)}<b id="eg-daily"></b></span>
+          <span title="${esc(t('endgame.weeklyReset'))}">${img(ICON.raid, 18)}<b id="eg-weekly"></b></span>
+        </div>
       </div>
-      <div class="egd-cols">
-        <section class="egd-col egd-fr" id="eg-fractals">${loading()}</section>
-        <section class="egd-col egd-raid" id="eg-raids">${loading()}</section>
-        <section class="egd-col egd-strike" id="eg-strikes">${loading()}</section>
-      </div>
-      <div class="egd-bottom">
-        <section class="egd-band" id="eg-agony">${loading()}</section>
-        <section class="egd-band" id="eg-other">${loading()}</section>
-      </div>
-      <details class="card egd-wallet-full" id="eg-wallet-d"><summary>${esc(t('endgame.fullWallet'))}</summary><div id="eg-wallet"></div></details>
+      <nav class="eg2-tabs" id="eg2-tabs">${TABS.map(([k, fr, en]) => `<button type="button" data-tab="${k}">${esc(tx(fr, en))}</button>`).join('')}</nav>
+      <div id="eg2-view"></div>
     </div>`;
+  const $ = (s) => root.querySelector(s);
+  const viewEl = $('#eg2-view');
 
   const tick = () => {
     const now = Date.now();
-    const d = root.querySelector('#eg-daily'), w = root.querySelector('#eg-weekly');
-    if (!d) return;
+    const d = $('#eg-daily'); if (!d) return;
     d.textContent = fmtDuration((nextDailyReset(now) - now) / 1000);
-    w.textContent = fmtDuration((nextWeeklyReset(now) - now) / 1000);
+    $('#eg-weekly').textContent = fmtDuration((nextWeeklyReset(now) - now) / 1000);
   };
   tick();
   const timer = setInterval(tick, 1000);
 
-  // Portefeuille partagé par les colonnes (null sans clé « wallet »)
-  const curP = api.get('/v2/currencies', { params: { ids: 'all' } }).then((l) => new Map(l.map((c) => [c.id, c]))).catch(() => new Map());
-  const walletP = (has('wallet')
-    ? api.account('/v2/account/wallet', { lang: false }).then((l) => new Map(l.map((w) => [w.id, w.value]))).catch(() => null)
-    : Promise.resolve(null));
-  const ctx = { curP, walletP };
-
-  fractals(root.querySelector('#eg-fractals'), ctx);
-  raids(root.querySelector('#eg-raids'), ctx);
-  strikes(root.querySelector('#eg-strikes'), ctx);
-  agony(root.querySelector('#eg-agony'));
-  others(root.querySelector('#eg-other'), ctx);
-  const det = root.querySelector('#eg-wallet-d');
-  det.addEventListener('toggle', () => { if (det.open && !det.dataset.done) { det.dataset.done = '1'; wallet(root.querySelector('#eg-wallet')); } });
-  return () => clearInterval(timer);
-}
-
-// ---------------------------------------------------------------- rendu commun d'une colonne
-async function curStrip(ids, ctx) {
-  const [cur, w] = await Promise.all([ctx.curP, ctx.walletP]);
-  return ids.map((id) => cur.get(id)).filter(Boolean).map((c) => `
-    <span class="egd-cur" title="${esc(c.name)}">${img(c.icon, 22)}<b>${w ? fmtNumber(w.get(c.id) || 0) : '—'}</b></span>`).join('');
-}
-
-function column({ icon, title, sub, done, total, rows, cur, foot, note }) {
-  const pct = total ? Math.round((done / total) * 100) : 0;
-  return `
-    <div class="egd-head">
-      ${img(icon, 36)}
-      <div class="egd-ht"><h2>${esc(title)}</h2><span>${esc(sub)}</span></div>
-      <div class="egd-ring" style="--p:${pct}"><span>${done}/${total}</span></div>
-    </div>
-    ${note ? `<div class="egd-note">${note}</div>` : ''}
-    <div class="egd-rows">${rows}</div>
-    <div class="egd-foot">${cur}<span class="egd-sp"></span><small>${foot || ''}</small></div>`;
-}
-
-function row({ name, sub = '', done = false, hi = false, tag = '', tagCls = '', icon = '', key = '', subHtml = false }) {
-  const tagEl = tag ? `<span class="egd-tag ${tagCls}">${esc(tag)}</span>` : '';
-  const box = `<span class="egd-box ${done ? 'on' : ''}">${done ? '✓' : ''}</span>`;
-  const inner = `${box}${icon ? img(icon, 24) : ''}<span class="egd-rt"><b>${esc(name)}</b>${sub ? `<small>${subHtml ? sub : esc(sub)}</small>` : ''}</span>${tagEl}`;
-  const cls = `egd-row ${done ? 'done' : ''} ${hi ? 'hi' : ''}`;
-  return key
-    ? `<button type="button" class="${cls} egd-click" data-key="${esc(key)}" aria-pressed="${done}">${inner}</button>`
-    : `<div class="${cls}">${inner}</div>`;
-}
-
-// ---------------------------------------------------------------- END-02 fractales du jour
-async function fractals(el, ctx) {
-  try {
-    const cat = await api.get('/v2/achievements/categories/88', { ttl: api.TTL.DAILY });
-    const idsOf = (list) => (list || []).map((a) => (typeof a === 'object' ? a.id : a));
-    const today = idsOf(cat.achievements), tomorrow = idsOf(cat.tomorrow);
-    const all = uniq([...today, ...tomorrow]);
-    const [loc, en] = await Promise.all([api.getMany('/v2/achievements', all), api.getMany('/v2/achievements', all, { langCode: 'en' })]);
-    let doneSet = null;
-    if (has('progression')) {
-      const prog = await api.account('/v2/account/achievements', { params: { ids: today.join(',') }, lang: false }).catch(() => []);
-      doneSet = new Set(prog.filter((p) => p.done).map((p) => p.id));
-    }
-    const cleanFr = (s) => cap(String(s || '').replace(/^(Niveau|Palier|Rang)\s*\d\s*(quotidien(ne)?)?\s*/i, '')
-      .replace(/^(de la |de l['’]|du |des |d['’])/i, '').replace(/^fractale\s*/i, '').replace(/^(de la |de l['’]|du |des |de |d['’])/i, '').trim());
-    const group = (ids) => {
-      const byName = new Map(), rec = [];
-      ids.forEach((id) => {
-        const e = en.get(id)?.name || '', l = loc.get(id);
-        const m = /Tier (\d)/.exec(e);
-        if (m) {
-          const key = e.replace(/^Daily Tier \d\s*/i, '');
-          const f = byName.get(key) || { key, name: lang() === 'en' ? key : '', tiers: {} };
-          f.tiers[m[1]] = { id, icon: l?.icon || en.get(id)?.icon };
-          if (m[1] === '4' || !f.name) f.name = lang() === 'en' ? key : (cleanFr(l?.name) || key);
-          byName.set(key, f);
-        } else if (/Recommended/i.test(e)) {
-          rec.push({ id, scale: Number((e.match(/(\d+)\s*$/) || [])[1]) || 0, icon: l?.icon || en.get(id)?.icon });
-        }
-      });
-      return { list: [...byName.values()], rec: rec.sort((a, b) => a.scale - b.scale) };
-    };
-    const g = group(today);
-    const isDone = (id) => !!doneSet?.has(id);
-    const items = [];
-    g.list.forEach((f) => {
-      const tiers = [1, 2, 3, 4].filter((n) => f.tiers[n]);
-      const top = f.tiers[4] || f.tiers[tiers[tiers.length - 1]];
-      const chips = tiers.map((n) => `<span class="egd-chip ${isDone(f.tiers[n].id) ? 'on' : ''}">T${n}</span>`).join('');
-      items.push({ name: f.name, sub: chips, subHtml: true, done: isDone(top.id), icon: top.icon });
-    });
-    g.rec.forEach((r) => items.push({ name: t('endgame.recN', { n: r.scale }), sub: t('endgame.rec'), done: isDone(r.id), icon: r.icon }));
-    const firstOpen = doneSet ? items.findIndex((x) => !x.done) : -1;
-    if (firstOpen >= 0) { items[firstOpen].hi = true; items[firstOpen].tag = t('endgame.todo'); }
-    const nDone = items.filter((x) => x.done).length;
-    const tmr = group(tomorrow).list.map((f) => f.name);
-    el.innerHTML = column({
-      icon: ICON.fractal, title: t('endgame.fractals'),
-      sub: t('endgame.frSub', { n: g.list.length, r: g.rec.length }),
-      done: nDone, total: items.length,
-      note: doneSet ? '' : keyGate(['progression']),
-      rows: items.map(row).join(''),
-      cur: await curStrip(COL_CUR.fractals, ctx),
-      foot: tmr.length ? `${esc(t('endgame.tomorrow'))} : ${tmr.map(esc).join(' · ')}` : '',
-    });
-  } catch (e) {
-    el.innerHTML = `<div class="egd-head"><div class="egd-ht"><h2>${esc(t('endgame.fractals'))}</h2></div></div>${errorBox(e)}`;
-  }
-}
-
-// ---------------------------------------------------------------- END-01 raids
-async function raids(el, ctx) {
-  try {
-    const raidsDef = await api.get('/v2/raids', { params: { ids: 'all' }, lang: false });
-    let cleared = null;
-    if (has('progression')) cleared = new Set(await api.account('/v2/account/raids', { lang: false }).catch(() => []));
-    const wings = raidsDef.flatMap((r) => r.wings);
-    const total = wings.reduce((a, w) => a + w.events.length, 0);
-    const got = cleared ? wings.reduce((a, w) => a + w.events.filter((ev) => cleared.has(ev.id)).length, 0) : 0;
-    const bossLeft = cleared ? wings.reduce((a, w) => a + w.events.filter((ev) => ev.type === 'Boss' && !cleared.has(ev.id)).length, 0) : null;
-    let hiDone = false;
-    const rows = wings.map((w) => {
-      const n = cleared ? w.events.filter((ev) => cleared.has(ev.id)).length : 0;
-      const full = cleared && n === w.events.length;
-      const hi = !!cleared && !full && !hiDone; if (hi) hiDone = true;
-      const sub = w.events.map((ev) => `<span class="${cleared?.has(ev.id) ? 'ok' : ''}">${esc(nm(BOSSES[ev.id], ev.id))}${ev.type === 'Checkpoint' ? '<i>*</i>' : ''}</span>`).join(' · ');
-      return row({ name: nm(WINGS[w.id], w.id), sub, subHtml: true, done: full, hi, tag: cleared ? `${n}/${w.events.length}` : '', tagCls: full ? 'ok' : (n ? 'part' : '') });
-    }).join('');
-    el.innerHTML = column({
-      icon: ICON.raid, title: t('endgame.raids'),
-      sub: t('endgame.raidSub', { w: wings.length, b: total }),
-      done: got, total,
-      note: cleared ? '' : keyGate(['progression']),
-      rows,
-      cur: await curStrip(COL_CUR.raids, ctx),
-      foot: bossLeft != null ? esc(t('endgame.bossLeft', { n: bossLeft })) : `<i>*</i> ${esc(t('endgame.checkpoint'))}`,
-    });
-  } catch (e) {
-    el.innerHTML = `<div class="egd-head"><div class="egd-ht"><h2>${esc(t('endgame.raids'))}</h2></div></div>${errorBox(e)}`;
-  }
-}
-
-// ---------------------------------------------------------------- END-03 missions d'attaque (suivi manuel)
-async function strikes(el, ctx) {
-  const cur = await curStrip(COL_CUR.strikes, ctx);
-  const [curMap, w] = await Promise.all([ctx.curP, ctx.walletP]);
-  const cryst = w ? CRYSTALS.map((id) => fmtNumber(w.get(id) || 0)).join(' · ') : '';
-  const cryName = curMap.get(CRYSTALS[0]) ? t('endgame.crystals') : '';
-  const draw = () => {
-    let s = state.get('strikes') || {};
-    const now = Date.now();
-    if (!s.resetAt || now >= s.resetAt) { s = { resetAt: nextWeeklyReset(now), done: [] }; state.set('strikes', s); }
-    const done = new Set(s.done);
-    let hiDone = false;
-    const rows = STRIKES.map((g) => g.list.map(([key, fr]) => {
-      const d = done.has(key); const hi = !d && !hiDone; if (hi) hiDone = true;
-      return row({ name: lang() === 'en' ? key : fr, done: d, hi, key, tag: g.group, tagCls: 'grp' });
-    }).join('')).join('');
-    el.innerHTML = column({
-      icon: ICON.strike, title: t('endgame.strikes'), sub: t('endgame.strikeSub'),
-      done: done.size, total: STRIKE_TOTAL, rows, cur,
-      foot: cryst ? `${esc(cryName)} : ${cryst}` : '',
-    });
+  const go = (v, opts = {}) => {
+    view = v; state.set('egTab', v);
+    const tab = v.startsWith('guide:') ? 'raids' : v;
+    root.querySelectorAll('#eg2-tabs [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+    root.querySelectorAll('#eg2-mode [data-mode]').forEach((b) => b.classList.toggle('on', b.dataset.mode === (isNovice() ? 'novice' : 'expert')));
+    const nav = { go, ctx };
+    if (v === 'home') home(viewEl, nav);
+    else if (v === 'raids') raidsTab(viewEl, nav);
+    else if (v === 'encounters') encountersTab(viewEl, nav, opts);
+    else if (v === 'fractals') fractalsTab(viewEl, nav);
+    else if (v === 'lexicon') lexiconTab(viewEl, nav, opts);
+    else if (v.startsWith('guide:')) guide(viewEl, nav, v.slice(6));
+    if (!opts.keepScroll) viewEl.scrollIntoView?.({ block: 'nearest' });
   };
-  draw();
-  el.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-key]'); if (!b) return;
-    const s = state.get('strikes') || { resetAt: nextWeeklyReset(Date.now()), done: [] };
-    const set = new Set(s.done);
-    set.has(b.dataset.key) ? set.delete(b.dataset.key) : set.add(b.dataset.key);
-    state.set('strikes', { ...s, done: [...set] });
-    draw();
+
+  $('#eg2-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
+  $('#eg2-mode').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mode]'); if (!b) return;
+    state.set('egMode', b.dataset.mode); go(view, { keepScroll: true });
+  });
+  // Liens internes génériques (data-go="guide:sabetha", data-go="encounters#7"…)
+  viewEl.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-go]'); if (!a) return;
+    e.preventDefault();
+    const [v, hash] = a.dataset.go.split('#');
+    go(v, { focus: hash });
+  });
+
+  // END-11 recherche
+  const q = $('#eg2-q'), res = $('#eg2-res');
+  let hits = [], sel = 0;
+  const drawHits = () => {
+    if (!q.value.trim()) { res.hidden = true; return; }
+    const t0 = performance.now();
+    hits = search(q.value);
+    const ms = Math.round(performance.now() - t0);
+    res.hidden = false;
+    res.innerHTML = hits.length ? hits.map((h, i) => `<button type="button" class="eg2-hit ${i === sel ? 'on' : ''}" data-i="${i}">
+        <span class="eg2-hk">${esc(h.kind)}</span><b>${esc(h.title)}</b><small>${esc(h.sub)}</small></button>`).join('')
+      + `<div class="eg2-hms">${hits.length} · ${ms} ms</div>`
+      : `<div class="eg2-hnone">${esc(tx('Aucun résultat', 'No result'))}</div>`;
+  };
+  const pick = (h) => { if (!h) return; res.hidden = true; q.value = ''; go(h.go, { focus: h.focus }); };
+  q.addEventListener('input', () => { sel = 0; drawHits(); });
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { sel = Math.min(hits.length - 1, sel + 1); drawHits(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); drawHits(); e.preventDefault(); }
+    else if (e.key === 'Enter') pick(hits[sel]);
+    else if (e.key === 'Escape') { q.value = ''; res.hidden = true; }
+  });
+  res.addEventListener('mousedown', (e) => { const b = e.target.closest('[data-i]'); if (b) { e.preventDefault(); pick(hits[+b.dataset.i]); } });
+  q.addEventListener('blur', () => setTimeout(() => { res.hidden = true; }, 120));
+  const onKey = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); q.focus(); q.select(); } };
+  document.addEventListener('keydown', onKey);
+
+  go(view);
+  return () => { clearInterval(timer); document.removeEventListener('keydown', onKey); };
+}
+
+// ---------------------------------------------------------------- END-11 index de recherche
+let INDEX = null;
+function buildIndex() {
+  const items = [];
+  Object.entries(BOSSES).forEach(([id, b]) => {
+    const w = Object.entries(WINGS).find(([wid]) => GUIDES[id]?.wing === wid || (WING_BOSSES[wid] || []).includes(id));
+    items.push({ kind: tx('Boss', 'Boss'), title: nm(b), sub: [w ? `W${w[1].n} · ${nm(w[1])}` : '', b.nick.join(', ')].filter(Boolean).join(' · '),
+      keys: [b.fr, b.en, ...b.nick, ...(GUIDES[id]?.nick || [])], nicks: [...b.nick, ...(GUIDES[id]?.nick || [])], go: `guide:${id}` });
+  });
+  Object.entries(WINGS).forEach(([id, w]) => items.push({ kind: tx('Aile', 'Wing'), title: `W${w.n} · ${nm(w)}`, sub: tx(w.en, w.fr), keys: [w.fr, w.en, `W${w.n}`, `wing ${w.n}`, `aile ${w.n}`], nicks: [`W${w.n}`], go: 'raids', focus: id }));
+  ENCOUNTERS.forEach((e) => items.push({ kind: tx('Rencontre', 'Encounter'), title: nm(e), sub: `${tx(e.en, e.fr)} · ${e.nick.join(', ')}`,
+    keys: [e.fr, e.en, `Strike Mission: ${e.en}`, `mission d'attaque ${e.fr}`, ...e.nick], nicks: e.nick, go: 'encounters', focus: String(e.bit) }));
+  Object.entries(LEXICON).forEach(([th, g]) => g.list.forEach(([w, full, dfr, , den]) => items.push({ kind: tx('Lexique', 'Glossary'), title: w, sub: lang() === 'en' ? den : dfr,
+    keys: [w, full], nicks: [w], go: 'lexicon', focus: `${th}:${w}` })));
+  items.forEach((it) => { it.n = it.keys.map(norm); it.nn = it.nicks.map(norm); });
+  return items;
+}
+export function search(query) {
+  if (!INDEX || INDEX.lang !== lang()) { INDEX = buildIndex(); INDEX.lang = lang(); }
+  const q = norm(query);
+  if (!q) return [];
+  const scored = [];
+  INDEX.forEach((it) => {
+    let s = 0;
+    if (it.nn.includes(q)) s = 100;
+    else if (it.n.some((k) => k === q)) s = 90;
+    else if (it.n.some((k) => k.startsWith(q))) s = 70;
+    else if (it.n.some((k) => k.split(' ').some((w) => w.startsWith(q)))) s = 50;
+    else if (q.length >= 3 && it.n.some((k) => k.includes(q))) s = 30;
+    else if (q.includes(' ')) { const words = q.split(' ').filter((w) => w.length > 1); const hay = it.n.join(' ').split(' '); const ok = words.filter((w) => hay.some((h) => h.startsWith(w))).length; if (ok === words.length || (words.length >= 3 && ok >= words.length - 1)) s = 20 + ok; }
+    if (s) scored.push([s, it]);
+  });
+  return scored.sort((a, b) => b[0] - a[0] || a[1].title.localeCompare(b[1].title)).slice(0, 10).map((x) => x[1]);
+}
+
+// ---------------------------------------------------------------- utilitaires de rendu
+const box = (done) => `<span class="egd-box ${done ? 'on' : ''}">${done ? '✓' : ''}</span>`;
+const sectionHead = (title, extra = '') => `<div class="eg2-sh"><h2>${esc(title)}</h2>${extra}</div>`;
+function wikiImg(src, cls, fallback) {
+  const fb = fallback ? `this.onerror=null;this.src='${esc(fallback)}'` : "this.style.visibility='hidden'";
+  return `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="${fb}">`;
+}
+function bossChip(id, done, { guide = true } = {}) {
+  const hasGuide = !!GUIDES[id];
+  return `<button type="button" class="eg2-chip ${done ? 'ok' : ''}" ${guide ? `data-go="guide:${id}"` : ''} title="${esc(nm(BOSSES[id]))}${hasGuide ? '' : ` — ${esc(tx('guide à venir', 'guide coming'))}`}">${done ? '✓ ' : ''}${esc(bossName(id))}</button>`;
+}
+
+// ---------------------------------------------------------------- ACCUEIL
+async function home(el, { go, ctx }) {
+  const nov = isNovice();
+  const intro = nov && !state.get('egIntroHidden');
+  el.innerHTML = `
+    ${intro ? `<div class="eg2-intro">
+      <div><b>${esc(tx('Nouveau en raid ? Trois étapes pour bien démarrer', 'New to raids? Three steps to start well'))}</b>
+      <small>${esc(tx('Le mode Découverte explique tout ; passez en Expert pour des fiches réflexes.', 'Discovery mode explains everything; switch to Expert for cheat sheets.'))}</small></div>
+      <button type="button" class="eg2-step" data-go="lexicon"><i>1</i><span><b>${esc(tx('Apprendre le jargon', 'Learn the jargon'))}</b><small>KP, LI, alac, quick… · ${esc(tx('décodeur d’annonces', 'LFG decoder'))}</small></span></button>
+      <button type="button" class="eg2-step" id="eg2-prep"><i>2</i><span><b>${esc(tx('Préparer mon personnage', 'Prepare my character'))}</b><small>${esc(tx('Builds méta par rôle', 'Meta builds by role'))}</small></span></button>
+      <button type="button" class="eg2-step" data-go="guide:vale_guardian"><i>3</i><span><b>${esc(tx('Premier boss conseillé', 'Recommended first boss'))}</b><small>${esc(nm(BOSSES.vale_guardian))} · ${esc(tx('facile', 'easy'))}</small></span></button>
+      <button type="button" class="eg2-x" id="eg2-intro-x" title="${esc(tx('Masquer', 'Hide'))}">×</button>
+    </div>` : ''}
+    ${sectionHead(tx('Aujourd’hui', 'Today'), `<small class="muted">${esc(tx('prochaine réinitialisation', 'next reset'))} : ${esc(new Date(nextDailyReset(Date.now())).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}</small>`)}
+    <div class="eg2-today">
+      <section class="eg2-card" id="eg2-bounties">${loading()}</section>
+      <section class="eg2-card" id="eg2-frtoday">${loading()}</section>
+      <section class="eg2-card" id="eg2-qp">${loading()}</section>
+    </div>
+    ${sectionHead(tx('Cette semaine', 'This week'), `<button type="button" class="btn" id="eg2-guides">📖 ${esc(tx('Guide des boss', 'Boss guides'))}</button>`)}
+    <div class="eg2-week">
+      <section class="eg2-card" id="eg2-wings">${loading()}</section>
+      <section class="eg2-card" id="eg2-encs">${loading()}</section>
+      <section class="eg2-card" id="eg2-rew">${loading()}</section>
+    </div>`;
+  el.querySelector('#eg2-intro-x')?.addEventListener('click', () => { state.set('egIntroHidden', true); home(el, { go, ctx }); });
+  el.querySelector('#eg2-prep')?.addEventListener('click', () => openBuilds(''));
+  el.querySelector('#eg2-guides').addEventListener('click', async () => go(`guide:${await nextGuide(ctx)}`));
+
+  // Primes du jour (END-14)
+  (async () => {
+    const box1 = el.querySelector('#eg2-bounties');
+    const [list, prog] = await Promise.all([ctx.bounties, ctx.progress]);
+    const n = prog ? list.filter((b) => prog.get(b.id)?.done).length : null;
+    box1.innerHTML = `<div class="eg2-ch"><b>${esc(tx('Primes de raid du jour', 'Daily raid bounties'))}</b><span>${n == null ? '' : `${n} / ${list.length}`}</span></div>
+      ${list.length ? `<div class="eg2-bounties">${list.map((b) => {
+        const d = !!prog?.get(b.id)?.done;
+        const pic = b.boss ? (bossImage(b.boss) || WING_IMAGES[wingOf(b.boss)] || '') : (b.enc ? ENCOUNTER_IMAGES[b.enc.bit] || '' : '');
+        const target = b.boss ? `guide:${b.boss}` : (b.enc ? `encounters#${b.enc.bit}` : '');
+        return `<button type="button" class="eg2-bounty ${d ? 'done' : ''}" ${target ? `data-go="${target}"` : ''}>
+          <span class="eg2-bimg">${pic ? wikiImg(pic, '', '') : img(b.icon || ICON.strike, 40)}</span>
+          <span class="eg2-bt">${box(d)}<b>${esc(b.name)}</b></span>
+          <small>${esc(b.boss ? `${tx('Raid', 'Raid')} · W${WINGS[wingOf(b.boss)]?.n || '?'}` : (b.enc ? nm(EXPANSIONS.find((x) => x.id === b.enc.x)) : ''))}</small></button>`;
+      }).join('')}</div>` : `<div class="muted small">${esc(tx('Primes indisponibles pour le moment.', 'Bounties unavailable right now.'))}</div>`}
+      ${prog ? '' : keyGate(['progression'])}
+      ${nov ? `<p class="eg2-hint">${esc(tx('Chaque jour, 4 boss ou rencontres donnent une récompense en plus (pas en partie rapide).', 'Every day, 4 bosses or encounters give an extra reward (not in quickplay).'))}</p>` : ''}`;
+  })();
+
+  // Fractales du jour (compact)
+  (async () => {
+    const b = el.querySelector('#eg2-frtoday');
+    try {
+      const f = await dailyFractals();
+      b.innerHTML = `<div class="eg2-ch"><b>${esc(tx('Fractales du jour', 'Daily fractals'))}</b><span>${f.done == null ? '' : `${f.done} / ${f.items.length}`}</span></div>
+        <div class="eg2-list">${f.items.filter((x) => !x.rec).map((x) => `<div class="eg2-li ${x.done ? 'done' : ''}">${box(x.done)}<span>${esc(x.name)}</span></div>`).join('')}
+        ${f.items.filter((x) => x.rec).length ? `<div class="eg2-li muted small">${esc(tx('Recommandées', 'Recommended'))} : ${f.items.filter((x) => x.rec).map((x) => x.scale).join(' · ')}</div>` : ''}</div>
+        <button type="button" class="eg2-more" data-go="fractals">${esc(tx('Détail et agonie →', 'Details and agony →'))}</button>`;
+    } catch (e) { b.innerHTML = errorBox(e); }
+  })();
+
+  // Partie rapide (END-14)
+  (async () => {
+    const b = el.querySelector('#eg2-qp');
+    const prog = await ctx.progress;
+    const cur = prog ? Math.min(10, prog.get(QUICKPLAY_ACH)?.current || (prog.get(QUICKPLAY_ACH)?.done ? 10 : 0)) : null;
+    b.innerHTML = `<div class="eg2-ch"><b>${esc(tx('Partie rapide', 'Quickplay'))}</b><span>${cur == null ? '' : `${cur} / 10`}</span></div>
+      <div class="eg2-pips">${Array.from({ length: 10 }, (_, i) => `<i class="${cur != null && i < cur ? 'on' : ''}"></i>`).join('')}</div>
+      <p class="eg2-hint">${esc(tx('La Recherche de groupe vous place au hasard sur une rencontre de raid avec des inconnus : idéal pour apprendre sans chercher de groupe. 10 par semaine pour le succès hebdomadaire.', 'The Group Finder queues you into a random raid encounter with strangers: ideal to learn without looking for a group. 10 per week for the weekly achievement.'))}</p>
+      ${prog ? '' : keyGate(['progression'])}`;
+  })();
+
+  // Ailes de la semaine
+  (async () => {
+    const b = el.querySelector('#eg2-wings');
+    try {
+      const [wings, cleared] = await Promise.all([ctx.raids, ctx.cleared]);
+      const tot = wings.reduce((a, w) => a + w.events.filter((e) => e.type === 'Boss').length, 0);
+      const got = cleared ? wings.reduce((a, w) => a + w.events.filter((e) => e.type === 'Boss' && cleared.has(e.id)).length, 0) : null;
+      b.innerHTML = `<div class="eg2-ch"><b>${esc(tx('Raids — ailes', 'Raids — wings'))}</b><span>${got == null ? '' : `${got} / ${tot} boss`}</span></div>
+        <div class="eg2-wings">${wings.map((w) => {
+          const W = WINGS[w.id] || { n: '?', fr: w.id, en: w.id };
+          const bosses = w.events.filter((e) => e.type === 'Boss');
+          const k = cleared ? bosses.filter((e) => cleared.has(e.id)).length : 0;
+          return `<div class="eg2-wing"><span class="eg2-wn ${cleared && k === bosses.length ? 'ok' : (k ? 'part' : '')}">W${W.n}</span>
+            <span class="eg2-wname" title="${esc(nm(W))}">${esc(nm(W))}</span>
+            <span class="eg2-chips">${bosses.map((e) => bossChip(e.id, !!cleared?.has(e.id))).join('')}</span></div>`;
+        }).join('')}</div>
+        ${cleared ? '' : keyGate(['progression'])}`;
+    } catch (e) { b.innerHTML = errorBox(e); }
+  })();
+
+  // Rencontres de la semaine
+  (async () => {
+    const b = el.querySelector('#eg2-encs');
+    const [done, bounties] = await Promise.all([encountersDone(ctx), ctx.bounties]);
+    const bset = new Set(bounties.map((x) => x.enc?.bit).filter((x) => x != null));
+    b.innerHTML = `<div class="eg2-ch"><b>${esc(tx('Rencontres de raid', 'Raid encounters'))}</b><span>${done ? `${done.size} / ${ENCOUNTERS.length}` : ''}</span></div>
+      ${EXPANSIONS.map((x) => `<div class="eg2-xrow"><small style="color:${x.col}">${esc(nm(x))}</small><span class="eg2-chips">${ENCOUNTERS.filter((e) => e.x === x.id).map((e) => `<button type="button" class="eg2-chip ${done?.has(e.bit) ? 'ok' : ''} ${bset.has(e.bit) ? 'bounty' : ''}" data-go="encounters#${e.bit}" title="${esc(nm(e))}">${done?.has(e.bit) ? '✓ ' : ''}${bset.has(e.bit) ? '★ ' : ''}${esc(nov ? nm(e) : e.nick[0])}</button>`).join('')}</span></div>`).join('')}
+      ${done ? `<p class="eg2-hint">${esc(tx(`Succès hebdomadaire validé à 13 rencontres (${Math.max(0, 13 - done.size)} restante(s)).`, `Weekly achievement completes at 13 encounters (${Math.max(0, 13 - done.size)} left).`))}</p>` : keyGate(['progression'])}`;
+  })();
+
+  // Récompenses (END-05)
+  (async () => {
+    const b = el.querySelector('#eg2-rew');
+    const [cur, w] = await Promise.all([ctx.cur, ctx.wallet]);
+    const mag = magnetiteWeek(w);
+    const coin = (id) => { const c = cur.get(id); return c ? `<span class="eg2-coin" title="${esc(c.name)}">${img(c.icon, 22)}<span><b>${w ? fmtNumber(w.get(id) || 0) : '—'}</b><small>${esc(c.name)}</small></span></span>` : ''; };
+    const m = cur.get(CUR.magnetite);
+    b.innerHTML = `<div class="eg2-ch"><b>${esc(tx('Récompenses', 'Rewards'))}</b><span></span></div>
+      ${m ? `<div class="eg2-mag">${img(m.icon, 28)}<div><b>${esc(m.name)}</b>
+        <span class="eg2-bar"><span style="width:${mag ? Math.round((mag.earned / MAGNETITE_CAP) * 100) : 0}%"></span></span>
+        <small>${mag ? `${fmtNumber(mag.earned)} / ${MAGNETITE_CAP} ${esc(tx('cette semaine', 'this week'))} · ${esc(tx('total', 'total'))} ${fmtNumber(mag.total)}` : esc(t('endgame.walletNeedKey'))}</small>
+        ${mag ? `<small class="muted">${esc(tx(`Suivi local depuis le ${new Date(mag.since).toLocaleDateString()} (plafond hebdomadaire 800).`, `Tracked locally since ${new Date(mag.since).toLocaleDateString()} (weekly cap 800).`))}</small>` : ''}</div></div>` : ''}
+      <div class="eg2-coins">${[CUR.li, CUR.gaetsPof, CUR.gaetsJw, CUR.astral].map(coin).join('')}</div>
+      <details class="eg2-wallet"><summary>${esc(t('endgame.fullWallet'))}</summary><div class="eg2-wallet-b"></div></details>`;
+    const det = b.querySelector('details');
+    det.addEventListener('toggle', () => { if (det.open && !det.dataset.done) { det.dataset.done = '1'; wallet(det.querySelector('.eg2-wallet-b')); } });
+  })();
+}
+
+async function nextGuide(ctx) {
+  const [wings, cleared] = await Promise.all([ctx.raids.catch(() => []), ctx.cleared]);
+  for (const w of wings) for (const e of w.events) if (GUIDES[e.id] && e.type === 'Boss' && !cleared?.has(e.id)) return e.id;
+  return 'vale_guardian';
+}
+
+function openBuilds(scTag) {
+  state.set('buildsView', 'meta');
+  state.set('scRolePreset', scTag || 'all');
+  location.hash = '#/builds';
+}
+
+// ---------------------------------------------------------------- RAIDS (END-06, END-07)
+async function raidsTab(el, { go, ctx }) {
+  el.innerHTML = loading();
+  try {
+    const [wings, cleared] = await Promise.all([ctx.raids, ctx.cleared]);
+    const nov = isNovice();
+    el.innerHTML = `
+      ${sectionHead(tx('Raids', 'Raids'), `<button type="button" class="btn primary" id="eg2-guides">📖 ${esc(tx('Guide des boss', 'Boss guides'))}</button>`)}
+      ${nov ? `<p class="eg2-hint">${esc(tx(`Chaque aile se fait à 10 joueurs ; les boss tués sont remis à zéro chaque semaine (prochaine fois : ${new Date(nextWeeklyReset(Date.now())).toLocaleString([], { weekday: 'long', hour: '2-digit', minute: '2-digit' })}). Cliquez sur un boss pour ouvrir son guide.`, `Each wing is for 10 players; boss kills reset weekly (next: ${new Date(nextWeeklyReset(Date.now())).toLocaleString([], { weekday: 'long', hour: '2-digit', minute: '2-digit' })}). Click a boss to open its guide.`))}</p>` : ''}
+      ${cleared ? '' : keyGate(['progression'])}
+      <div class="eg2-wgrid">${wings.map((w) => {
+        const W = WINGS[w.id] || { n: '?', fr: w.id, en: w.id };
+        const k = cleared ? w.events.filter((e) => cleared.has(e.id)).length : 0;
+        return `<section class="eg2-wcard" id="eg2-w-${esc(w.id)}">
+          <div class="eg2-wban">${WING_IMAGES[w.id] ? wikiImg(WING_IMAGES[w.id], '', '') : ''}<span><i>W${W.n}</i><b>${esc(nm(W))}</b><small>${esc(tx(W.en, W.fr))}</small></span>
+            ${cleared ? `<em class="${k === w.events.length ? 'ok' : ''}">${k}/${w.events.length}</em>` : ''}</div>
+          <div class="eg2-wrows">${w.events.map((e) => {
+            const d = !!cleared?.has(e.id); const g = GUIDES[e.id]; const b = BOSSES[e.id] || {};
+            return `<div class="eg2-brow ${d ? 'done' : ''}">${box(d)}
+              <span class="eg2-bn"><b>${esc(nm(b) || e.id)}</b><small>${esc((b.nick || []).join(', '))}${e.type === 'Checkpoint' ? ` · ${esc(tx('étape', 'checkpoint'))}` : ''}</small></span>
+              ${b.cm ? '<span class="eg2-tag cm">CM</span>' : ''}
+              ${g ? `<button type="button" class="btn small" data-go="guide:${e.id}">${esc(tx('Guide', 'Guide'))}</button>` : `<span class="eg2-soon">${esc(tx('guide à venir', 'coming soon'))}</span>`}</div>`;
+          }).join('')}</div></section>`;
+      }).join('')}</div>`;
+    el.querySelector('#eg2-guides').addEventListener('click', async () => go(`guide:${await nextGuide(ctx)}`));
+  } catch (e) { el.innerHTML = errorBox(e); }
+}
+
+// ---------------------------------------------------------------- GUIDE DE BOSS (END-08, END-09, END-10)
+async function guide(el, { go, ctx }, id) {
+  const g = GUIDES[id];
+  const b = BOSSES[id] || { fr: id, en: id, nick: [] };
+  let wings = [], cleared = null;
+  try { [wings, cleared] = await Promise.all([ctx.raids, ctx.cleared]); } catch (e) { /* hors ligne : guide local quand même */ }
+  const wingId = g?.wing || wings.find((w) => w.events.some((e) => e.id === id))?.id;
+  const W = WINGS[wingId] || { n: '?', fr: '', en: '' };
+  const wing = wings.find((w) => w.id === wingId);
+  const L = g ? g[lang()] || g.fr : null;
+  const nov = isNovice();
+  const killed = !!cleared?.has(id);
+  const rail = `<aside class="eg2-rail">
+    <div class="eg2-rw">${Object.entries(WINGS).map(([wid, x]) => `<button type="button" class="${wid === wingId ? 'on' : ''}" data-wing="${wid}" title="${esc(nm(x))}">W${x.n}</button>`).join('')}</div>
+    <b class="eg2-rt">W${W.n} · ${esc(nm(W))}</b>
+    ${(wing?.events || []).map((e) => `<button type="button" class="eg2-rb ${e.id === id ? 'on' : ''} ${cleared?.has(e.id) ? 'done' : ''}" data-go="guide:${e.id}">
+      ${box(!!cleared?.has(e.id))}<span>${esc(nm(BOSSES[e.id]) || e.id)}${GUIDES[e.id] ? '' : `<small>${esc(tx('à venir', 'coming'))}</small>`}</span></button>`).join('')}
+    <button type="button" class="eg2-more" data-go="raids">← ${esc(tx('Toutes les ailes', 'All wings'))}</button>
+  </aside>`;
+  const stars = g ? '★'.repeat(g.difficulty) + '☆'.repeat(3 - g.difficulty) : '';
+  const hero = `<div class="eg2-hero">
+    ${wikiImg(WING_IMAGES[wingId] || g?.image || '', 'eg2-hbg', '')}
+    ${bossImage(id) ? wikiImg(bossImage(id), 'eg2-hport', WING_IMAGES[wingId] || '') : ''}
+    <div class="eg2-htx">
+      <small>W${W.n} · ${esc(nm(W))}</small>
+      <h2>${esc(nm(b))}</h2>
+      <span class="eg2-hsub">${esc(tx(b.en, b.fr))}${b.nick.length ? ` · ${esc(tx('surnoms', 'nicknames'))} : <b>${esc(b.nick.join(', '))}</b>` : ''}</span>
+      ${g ? `<div class="eg2-badges">
+        ${g.hp ? `<span>${esc(tx('PV', 'HP'))} ${esc(g.hp)}</span>` : ''}
+        ${g.enrage ? `<span>${esc(tx('Enrage', 'Enrage'))} ${esc(g.enrage)}</span>` : ''}
+        <span title="${esc(tx('Difficulté pour un débutant', 'Difficulty for a beginner'))}">${stars}</span>
+        ${g.cm || b.cm ? '<span class="cm">CM</span>' : ''}
+        ${cleared ? `<span class="${killed ? 'ok' : ''}">${killed ? `✓ ${esc(tx('tué cette semaine', 'killed this week'))}` : esc(tx('pas encore tué cette semaine', 'not killed this week'))}</span>` : ''}
+      </div>` : ''}
+    </div>
+    <small class="eg2-credit">${esc(tx('Illustration', 'Image'))} : Guild Wars 2 Wiki</small>
+  </div>`;
+
+  if (!g) {
+    el.innerHTML = `<div class="eg2-guide">${rail}<div class="eg2-gmain">${hero}
+      <div class="notice">${esc(tx('Le guide de ce boss arrive dans le prochain lot (ailes 5 à 8). En attendant :', 'This guide comes in the next batch (wings 5–8). Meanwhile:'))}
+        <a href="https://wiki.guildwars2.com/wiki/${encodeURIComponent((b.en || id).replace(/ /g, '_'))}" target="_blank" rel="noopener">Guild Wars 2 Wiki ↗</a></div></div></div>`;
+    bindRail(el, go, wings);
+    return;
+  }
+
+  const comp = g.comp.filter((c) => c[1] > 0);
+  const compHtml = `<div class="eg2-comp">${comp.map(([r, n, nfr, nen]) => {
+    const R0 = ROLES[r] || { fr: r, en: r, col: '#999' };
+    const note = lang() === 'en' ? nen : nfr;
+    return `<div class="eg2-role" style="--rc:${R0.col}"><b>${n}×</b><span><b>${esc(nm(R0))}</b>${note ? `<small>${esc(note)}</small>` : ''}</span>
+      ${R0.sc ? `<button type="button" class="eg2-blink" data-sc="${esc(R0.sc)}" title="${esc(tx('Builds méta pour ce rôle', 'Meta builds for this role'))}">${esc(tx('builds', 'builds'))} →</button>` : ''}</div>`;
+  }).join('')}</div>`;
+  const cmHtml = L.cm ? `<p>${esc(L.cm)}</p>` : `<p class="muted">${esc(tx('Pas de mode défi pour ce boss.', 'No challenge mode for this boss.'))}</p>`;
+  const videoHtml = g.video?.id ? `<div class="eg2-video" data-vid="${esc(g.video.id)}">
+      <button type="button" class="eg2-vthumb" title="${esc(tx('Lire la vidéo', 'Play video'))}"><img src="https://i.ytimg.com/vi/${esc(g.video.id)}/hqdefault.jpg" alt="" loading="lazy"><span>▶</span></button>
+      <div class="eg2-vmeta"><small>${esc(tx('Vidéo (en anglais)', 'Video'))} · <b>${esc(g.video.channel)}</b></small>
+      <a href="https://www.youtube.com/watch?v=${esc(g.video.id)}" target="_blank" rel="noopener">${esc(tx('Ouvrir dans le navigateur', 'Open in browser'))} ↗</a></div></div>` : '';
+  const source = `<footer class="eg2-src">${esc(tx('Source', 'Source'))} : <a href="${esc(g.wiki)}" target="_blank" rel="noopener">Guild Wars 2 Wiki</a> · ${esc(tx('révisé le', 'revised'))} ${esc(g.rev || GUIDES_VERSION)}${g.video?.channel ? ` · ${esc(tx('vidéo', 'video'))} : ${esc(g.video.channel)}` : ''}</footer>`;
+
+  let body;
+  if (nov) {
+    body = `
+      <section class="eg2-g30"><h3>${esc(tx('En 30 secondes', 'In 30 seconds'))}</h3><p>${esc(L.summary)}</p></section>
+      <div class="eg2-gcols">
+        <div class="eg2-gcol">
+          <section><h3>${esc(tx('Déroulement', 'Phases'))}</h3><ol class="eg2-phases">${L.phases.map((p) => `<li><b>${esc(p.name)}</b><span>${esc(p.text)}</span></li>`).join('')}</ol></section>
+          <section><h3>${esc(tx('Mécaniques à connaître', 'Key mechanics'))}</h3><div class="eg2-mechs">${L.mechanics.map((m) => `<div class="eg2-mech ${esc(m.sev || '')}"><b>${esc(m.name)}</b><span>${esc(m.text)}</span></div>`).join('')}</div>
+            <small class="muted">${esc(tx('Rouge : mortel · orange : important · gris : secondaire', 'Red: deadly · orange: major · grey: minor'))}</small></section>
+        </div>
+        <div class="eg2-gcol">
+          <section><h3>${esc(tx('Composition type (10 joueurs)', 'Typical composition (10 players)'))}</h3>${compHtml}</section>
+          ${L.roles?.length ? `<section><h3>${esc(tx('Rôles propres à ce boss', 'Boss-specific roles'))}</h3>${L.roles.map((r) => `<div class="eg2-sr"><b>${esc(r.role)}</b><span>${esc(r.text)}</span></div>`).join('')}</section>` : ''}
+          <section><h3>${esc(tx('Mode défi (CM)', 'Challenge mode (CM)'))}</h3>${cmHtml}</section>
+          ${videoHtml ? `<section><h3>${esc(tx('Vidéo', 'Video'))}</h3>${videoHtml}</section>` : ''}
+        </div>
+      </div>`;
+  } else {
+    body = `
+      <div class="eg2-gcols x">
+        <section><h3>${esc(tx('Réflexes', 'Calls'))}</h3><div class="eg2-calls">${L.calls.map((c) => `<div><b>${esc(c.k)}</b><span>${esc(c.v)}</span></div>`).join('')}</div>
+          <h3>${esc(tx('Phases', 'Phases'))}</h3><div class="eg2-xph">${L.phases.map((p) => `<span><b>${esc(p.name)}</b></span>`).join('<i>→</i>')}</div></section>
+        <section><h3>${esc(tx('Compo', 'Comp'))}</h3>${compHtml}<h3>CM / LCM</h3>${cmHtml}</section>
+        <section><h3>${esc(tx('Briefing à coller', 'Squad briefing'))}</h3><pre class="eg2-brief">${esc(L.brief)}</pre>
+          <div class="row" style="gap:8px;align-items:center"><button type="button" class="btn primary" id="eg2-copy">📋 ${esc(tx('Copier le briefing', 'Copy briefing'))}</button><small class="muted">${L.brief.length} ${esc(tx('caractères', 'characters'))}</small></div>
+          ${videoHtml ? `<h3>${esc(tx('Vidéo', 'Video'))}</h3>${videoHtml}` : ''}</section>
+      </div>`;
+  }
+  el.innerHTML = `<div class="eg2-guide">${rail}<div class="eg2-gmain">${hero}${body}${source}</div></div>`;
+  bindRail(el, go, wings);
+  el.querySelector('#eg2-copy')?.addEventListener('click', () => copyWithToast(L.brief, nm(b)));
+  el.querySelectorAll('[data-sc]').forEach((a) => a.addEventListener('click', () => openBuilds(a.dataset.sc)));
+  const v = el.querySelector('.eg2-video');
+  v?.querySelector('.eg2-vthumb').addEventListener('click', () => {
+    const id2 = v.dataset.vid;
+    v.querySelector('.eg2-vthumb').outerHTML = `<div class="eg2-vframe"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id2)}?autoplay=1&rel=0&modestbranding=1" title="${esc(nm(b))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
   });
 }
+function bindRail(el, go, wings) {
+  el.querySelectorAll('[data-wing]').forEach((b) => b.addEventListener('click', () => {
+    const w = wings.find((x) => x.id === b.dataset.wing);
+    const first = w?.events.find((e) => GUIDES[e.id] && e.type === 'Boss') || w?.events[0];
+    if (first) go(`guide:${first.id}`);
+  }));
+}
 
-// ---------------------------------------------------------------- END-04 résistance à l'agonie (bandeau)
+// ---------------------------------------------------------------- RENCONTRES DE RAID (END-12)
+async function encountersTab(el, { ctx }, { focus } = {}) {
+  el.innerHTML = loading();
+  const [done, bounties, prog] = await Promise.all([encountersDone(ctx), ctx.bounties, ctx.progress]);
+  const bset = new Set(bounties.map((x) => x.enc?.bit).filter((x) => x != null));
+  const n = done ? done.size : 0;
+  const qp = prog ? Math.min(10, prog.get(QUICKPLAY_ACH)?.current || (prog.get(QUICKPLAY_ACH)?.done ? 10 : 0)) : null;
+  const nov = isNovice();
+  el.innerHTML = `
+    ${sectionHead(tx('Rencontres de raid', 'Raid encounters'), done ? `<div class="eg2-ach"><b>${esc(tx('Combats de raid hebdomadaires', 'Weekly Raid Encounters'))}</b><span class="eg2-bar v"><span style="width:${Math.round((Math.min(n, 13) / 13) * 100)}%"></span></span><small>${n} / 13</small></div>` : '')}
+    <p class="eg2-hint">${esc(tx('Les anciennes « missions d’attaque » font partie des raids depuis février 2026 : même Recherche de groupe, mêmes récompenses (magnétite, Connaissance légendaire). Suivi automatique via le succès hebdomadaire.', 'Former strike missions are part of raids since February 2026: same Group Finder, same rewards (magnetite, Legendary Insight). Automatic tracking via the weekly achievement.'))}</p>
+    ${done ? '' : keyGate(['progression'])}
+    <div class="eg2-legend"><span><b class="bounty">★</b> ${esc(tx('prime du jour', 'daily bounty'))}</span><span><b class="cm">CM</b> ${esc(tx('mode défi disponible', 'challenge mode available'))}</span><span>${esc(tx('Surnoms : noms utilisés dans les annonces', 'Nicknames: names used in LFG'))}</span></div>
+    <div class="eg2-xgrid">${EXPANSIONS.map((x) => {
+      const list = ENCOUNTERS.filter((e) => e.x === x.id);
+      return `<section class="eg2-xcol"><div class="eg2-xh" style="--xc:${x.col}"><b>${esc(nm(x))}</b><span>${done ? `${list.filter((e) => done.has(e.bit)).length} / ${list.length}` : list.length}</span></div>
+        ${list.map((e) => { const d = !!done?.has(e.bit); return `<div class="eg2-enc ${d ? 'done' : ''} ${bset.has(e.bit) ? 'bounty' : ''} ${focus === String(e.bit) ? 'focus' : ''}" id="eg2-e-${e.bit}">
+          <div class="eg2-et">${box(d)}<b>${esc(nm(e))}</b></div>
+          <small>${esc(tx(e.en, e.fr))} · ${esc(tx('surnoms', 'nicknames'))} : <b>${esc(e.nick.join(', '))}</b></small>
+          <div class="eg2-etags">${bset.has(e.bit) ? `<span class="eg2-tag bounty">★ ${esc(tx('Prime', 'Bounty'))}</span>` : ''}${e.cm ? '<span class="eg2-tag cm">CM</span>' : ''}
+            <a class="eg2-soon" href="https://wiki.guildwars2.com/wiki/${e.wiki}" target="_blank" rel="noopener">${esc(tx('guide au prochain lot · wiki ↗', 'guide next batch · wiki ↗'))}</a></div></div>`; }).join('')}
+      </section>`;
+    }).join('')}</div>
+    <div class="eg2-qpband"><b>${esc(tx('Partie rapide', 'Quickplay'))}${qp != null ? ` · ${qp} / 10 ${esc(tx('cette semaine', 'this week'))}` : ''}</b>
+      <span>${esc(nov ? tx('La file rapide vous place au hasard sur une rencontre éligible, avec des joueurs inconnus. Les primes du jour ne s’obtiennent pas en partie rapide.', 'Quickplay queues you into a random eligible encounter with strangers. Daily bounties cannot be earned in quickplay.') : tx('10 par semaine pour le succès. Primes non éligibles.', '10 per week for the achievement. Bounties not eligible.'))}</span></div>`;
+  if (focus) el.querySelector(`#eg2-e-${CSS.escape(focus)}`)?.scrollIntoView({ block: 'center' });
+}
+
+// ---------------------------------------------------------------- FRACTALES (END-02, END-04)
+async function dailyFractals() {
+  const cat = await api.get('/v2/achievements/categories/88', { ttl: api.TTL.DAILY });
+  const idsOf = (list) => (list || []).map((a) => (typeof a === 'object' ? a.id : a));
+  const today = idsOf(cat.achievements), tomorrow = idsOf(cat.tomorrow);
+  const all = uniq([...today, ...tomorrow]);
+  const [loc, en] = await Promise.all([api.getMany('/v2/achievements', all), api.getMany('/v2/achievements', all, { langCode: 'en' })]);
+  let doneSet = null;
+  if (has('progression')) {
+    const prog = await api.account('/v2/account/achievements', { params: { ids: today.join(',') }, lang: false }).catch(() => []);
+    doneSet = new Set(prog.filter((p) => p.done).map((p) => p.id));
+  }
+  const cleanFr = (s) => cap(String(s || '').replace(/^(Niveau|Palier|Rang)\s*\d\s*(quotidien(ne)?)?\s*/i, '')
+    .replace(/^(de la |de l['’]|du |des |d['’])/i, '').replace(/^fractale\s*/i, '').replace(/^(de la |de l['’]|du |des |de |d['’])/i, '').trim());
+  const group = (ids) => {
+    const byName = new Map(), rec = [];
+    ids.forEach((id) => {
+      const e = en.get(id)?.name || '', l = loc.get(id);
+      const m = /Tier (\d)/.exec(e);
+      if (m) {
+        const key = e.replace(/^Daily Tier \d\s*/i, '');
+        const f = byName.get(key) || { key, name: lang() === 'en' ? key : '', tiers: {} };
+        f.tiers[m[1]] = { id, icon: l?.icon || en.get(id)?.icon };
+        if (m[1] === '4' || !f.name) f.name = lang() === 'en' ? key : (cleanFr(l?.name) || key);
+        byName.set(key, f);
+      } else if (/Recommended/i.test(e)) {
+        rec.push({ id, scale: Number((e.match(/(\d+)\s*$/) || [])[1]) || 0, icon: l?.icon || en.get(id)?.icon });
+      }
+    });
+    return { list: [...byName.values()], rec: rec.sort((a, b) => a.scale - b.scale) };
+  };
+  const g = group(today);
+  const isDone = (id) => !!doneSet?.has(id);
+  const items = [];
+  g.list.forEach((f) => {
+    const tiers = [1, 2, 3, 4].filter((n) => f.tiers[n]);
+    const top = f.tiers[4] || f.tiers[tiers[tiers.length - 1]];
+    items.push({ name: f.name, tiers: tiers.map((n) => ({ n, done: isDone(f.tiers[n].id) })), done: isDone(top.id), icon: top.icon });
+  });
+  g.rec.forEach((r) => items.push({ rec: true, scale: r.scale, name: t('endgame.recN', { n: r.scale }), done: isDone(r.id), icon: r.icon }));
+  return { items, done: doneSet ? items.filter((x) => x.done).length : null, tomorrow: group(tomorrow).list.map((f) => f.name), keyed: !!doneSet };
+}
+
+async function fractalsTab(el, { ctx }) {
+  el.innerHTML = `
+    ${sectionHead(tx('Fractales', 'Fractals'))}
+    <div class="eg2-frgrid">
+      <section class="egd-col egd-fr" id="eg-fractals">${loading()}</section>
+      <div class="eg2-frside">
+        <section class="egd-band" id="eg-agony">${loading()}</section>
+        <section class="eg2-card" id="eg2-frcur">${loading()}</section>
+        <div class="notice">${esc(tx('Guides des fractales en mode défi (échelles 98 à 100+) : prévus au lot 4.', 'Fractal challenge mote guides (scales 98–100+): planned for batch 4.'))}</div>
+      </div>
+    </div>`;
+  const fel = el.querySelector('#eg-fractals');
+  try {
+    const f = await dailyFractals();
+    const first = f.keyed ? f.items.findIndex((x) => !x.done) : -1;
+    const pct = f.items.length && f.done != null ? Math.round((f.done / f.items.length) * 100) : 0;
+    fel.innerHTML = `
+      <div class="egd-head">${img(ICON.fractal, 36)}<div class="egd-ht"><h2>${esc(t('endgame.fractals'))}</h2><span>${esc(t('endgame.frSub', { n: f.items.filter((x) => !x.rec).length, r: f.items.filter((x) => x.rec).length }))}</span></div>
+        <div class="egd-ring" style="--p:${pct}"><span>${f.done ?? 0}/${f.items.length}</span></div></div>
+      ${f.keyed ? '' : `<div class="egd-note">${keyGate(['progression'])}</div>`}
+      <div class="egd-rows">${f.items.map((x, i) => `<div class="egd-row ${x.done ? 'done' : ''} ${i === first ? 'hi' : ''}">${box(x.done)}${img(x.icon, 24)}
+        <span class="egd-rt"><b>${esc(x.name)}</b><small>${x.tiers ? x.tiers.map((tt) => `<span class="egd-chip ${tt.done ? 'on' : ''}">T${tt.n}</span>`).join('') : esc(t('endgame.rec'))}</small></span>
+        ${i === first ? `<span class="egd-tag">${esc(t('endgame.todo'))}</span>` : ''}</div>`).join('')}</div>
+      <div class="egd-foot"><span class="egd-sp"></span><small>${f.tomorrow.length ? `${esc(t('endgame.tomorrow'))} : ${f.tomorrow.map(esc).join(' · ')}` : ''}</small></div>`;
+  } catch (e) { fel.innerHTML = errorBox(e); }
+  agony(el.querySelector('#eg-agony'));
+  const [cur, w] = await Promise.all([ctx.cur, ctx.wallet]);
+  el.querySelector('#eg2-frcur').innerHTML = `<div class="eg2-ch"><b>${esc(tx('Monnaies des fractales', 'Fractal currencies'))}</b><span></span></div>
+    <div class="eg2-coins">${[CUR.relics, CUR.pristine, CUR.essence].map((id) => { const c = cur.get(id); return c ? `<span class="eg2-coin">${img(c.icon, 22)}<span><b>${w ? fmtNumber(w.get(id) || 0) : '—'}</b><small>${esc(c.name)}</small></span></span>` : ''; }).join('')}</div>`;
+}
+
+// ---------------------------------------------------------------- END-04 résistance à l'agonie
 async function agony(el) {
   const head = (extra = '') => `<div class="egd-bh">${img(ICON.fractal, 30)}<div><h3>${esc(t('endgame.agony'))}</h3><small>${extra}</small></div></div>`;
   const gate = keyGate(['characters', 'builds']);
@@ -298,12 +649,110 @@ async function agony(el) {
   }
 }
 
-// ---------------------------------------------------------------- autres monnaies (bandeau)
-async function others(el, ctx) {
-  const w = await ctx.walletP;
+// ---------------------------------------------------------------- LEXIQUE + DÉCODEUR (END-13, END-17)
+/** Dictionnaire du décodeur : termes du lexique + ailes, surnoms de boss/rencontres, rôles abrégés. */
+let DICT = null;
+function decoderDict() {
+  if (DICT && DICT.lang === lang()) return DICT;
+  const d = new Map();
+  const put = (k, v) => { const key = norm(k); if (key && !d.has(key)) d.set(key, v); };
+  Object.entries(LEXICON).forEach(([th, g]) => g.list.forEach(([w, full, dfr, , den]) => put(w, { th, col: g.col, d: `${full ? `${full} — ` : ''}${lang() === 'en' ? den : dfr}` })));
+  const R = (fr, en) => ({ th: 'roles', col: LEXICON.roles.col, d: tx(fr, en) });
+  [['qdps', 'DPS qui donne la célérité', 'DPS giving quickness'], ['adps', 'DPS qui donne l’alacrité', 'DPS giving alacrity'], ['qheal', 'Soigneur célérité', 'Quickness healer'],
+    ['aheal', 'Soigneur alacrité', 'Alacrity healer'], ['hquick', 'Soigneur célérité', 'Quickness healer'], ['halac', 'Soigneur alacrité', 'Alacrity healer'],
+    ['dps', 'Joueur de dégâts', 'Damage dealer'], ['alacheal', 'Soigneur alacrité', 'Alacrity healer'], ['quickheal', 'Soigneur célérité', 'Quickness healer'],
+    ['healer', 'Soigneur', 'Healer'], ['power', 'Dégâts puissance', 'Power damage'], ['condi', 'Dégâts par altérations', 'Condition damage']].forEach(([k, fr, en]) => put(k, R(fr, en)));
+  const nick = { th: 'nick', col: '#6bb4ff' };
+  Object.values(WINGS).forEach((w) => { put(`w${w.n}`, { ...nick, d: `${tx('Aile', 'Wing')} ${w.n} : ${nm(w)}` }); put(`wing${w.n}`, { ...nick, d: `${tx('Aile', 'Wing')} ${w.n} : ${nm(w)}` }); });
+  Object.values(BOSSES).forEach((b) => b.nick.forEach((n) => put(n, { ...nick, d: nm(b) })));
+  ENCOUNTERS.forEach((e) => e.nick.forEach((n) => put(n, { ...nick, d: `${nm(e)} (${tx('rencontre de raid', 'raid encounter')})` })));
+  put('all welcome', { th: 'ads', col: LEXICON.ads.col, d: tx('Tout le monde est accepté.', 'Everyone is welcome.') });
+  put('welcome', { th: 'ads', col: LEXICON.ads.col, d: tx('Bienvenue : groupe ouvert.', 'Open group.') });
+  put('alac heal', R('Soigneur alacrité', 'Alacrity healer')); put('quick heal', R('Soigneur célérité', 'Quickness healer'));
+  put('only', { th: 'ads', col: LEXICON.ads.col, d: tx('Uniquement (exigence).', 'Only (requirement).') });
+  DICT = d; DICT.lang = lang();
+  return d;
+}
+/** Découpe une annonce et associe chaque morceau à une définition. */
+export function decode(text) {
+  const d = decoderDict();
+  const raw = String(text || '').split(/(\s+|,|;|\/|\+|\(|\)|\|)/).filter((w) => w && w.trim() && !/^[,;/+()|]$/.test(w));
+  const out = [];
+  for (let i = 0; i < raw.length; i++) {
+    const w = raw[i];
+    const nw = norm(w);
+    const liM = /^(\d+)\s*li$/i.exec(w) || (/^\d+$/.test(w) && /^li$/i.test(raw[i + 1] || '') ? [0, w] : null);
+    if (liM) {
+      const n = +liM[1];
+      const joined = /^\d+$/.test(w) ? `${w} ${raw[++i]}` : w;
+      out.push({ w: joined, th: 'ads', col: LEXICON.ads.col, d: tx(`Au moins ${n} Connaissances légendaires (indicateur d’expérience).`, `At least ${n} Legendary Insights (experience indicator).`) });
+      continue;
+    }
+    const xm = /^x(\d)$/i.exec(w);
+    if (xm) { out.push({ w, th: 'ads', col: LEXICON.ads.col, d: tx(`${xm[1]} places de ce rôle`, `${xm[1]} spots for this role`) }); continue; }
+    const range = /^w(\d)-w?(\d)$/i.exec(w);
+    if (range) { out.push({ w, th: 'nick', col: '#6bb4ff', d: tx(`Ailes ${range[1]} à ${range[2]}`, `Wings ${range[1]} to ${range[2]}`) }); continue; }
+    const two = raw[i + 1] ? d.get(norm(`${w} ${raw[i + 1]}`)) : null;
+    if (two) { out.push({ w: `${w} ${raw[i + 1]}`, ...two }); i++; continue; }
+    const hit = d.get(nw);
+    out.push(hit ? { w, ...hit } : { w });
+  }
+  return out;
+}
+function plainText(toks) {
+  const known = toks.filter((x) => x.d);
+  if (!known.length) return tx('Aucun terme reconnu : essayez un exemple.', 'No known term: try an example.');
+  return known.map((x) => `${x.w} = ${x.d.split(' — ').pop().split(/[.;(]/)[0].trim()}`).join(' · ');
+}
+
+/** Lexique affiché : thèmes du fichier de données + « Surnoms » généré depuis les tables boss/rencontres. */
+function lexicon() {
+  const list = [];
+  Object.entries(BOSSES).forEach(([id, b]) => {
+    const w = WINGS[wingOf(id)];
+    const where = w ? `${tx('Aile', 'Wing')} ${w.n} · ${nm(w)}` : tx('Raid', 'Raid');
+    b.nick.filter((n) => norm(n) !== norm(b.en)).forEach((n) => list.push([n, nm(b), where, `LFM ${n}`, where, `LFM ${n}`]));
+  });
+  ENCOUNTERS.forEach((e) => e.nick.forEach((n) => list.push([n, nm(e), `${tx('Rencontre de raid', 'Raid encounter')} · ${nm(EXPANSIONS.find((x) => x.id === e.x))}`, `${n} CM`, `Raid encounter · ${EXPANSIONS.find((x) => x.id === e.x).en}`, `${n} CM`])));
+  return { ...LEXICON, nick: { fr: 'Surnoms', en: 'Nicknames', col: '#6bb4ff', list } };
+}
+
+function lexiconTab(el, _nav, { focus } = {}) {
+  const LEXICON = lexicon();
+  const [fTh, fW] = String(focus || '').split(':');
+  let theme = LEXICON[fTh] ? fTh : (state.get('egLexTheme') || 'ads');
+  if (!LEXICON[theme]) theme = 'ads';
+  let ad = state.get('egLfgDraft') || LFG_SAMPLES[0];
   el.innerHTML = `
-    <div class="egd-bh">${img(ICON.wallet, 28)}<div><h3>${esc(t('endgame.otherCur'))}</h3><small>${esc(w ? t('endgame.walletLive') : t('endgame.walletNeedKey'))}</small></div></div>
-    <div class="egd-curs">${await curStrip(OTHER_CUR, ctx)}</div>`;
+    ${sectionHead(tx('Lexique et décodeur', 'Glossary and decoder'))}
+    <section class="eg2-dec">
+      <div class="eg2-dh"><b>${esc(tx('Décodeur d’annonce LFG', 'LFG ad decoder'))}</b><small>${esc(tx('Collez une annonce de la Recherche de groupe · exemples :', 'Paste an ad from the Group Finder · examples:'))}</small>
+        ${LFG_SAMPLES.map((s, i) => `<button type="button" class="eg2-ex" data-ex="${i}">${esc(tx('Exemple', 'Example'))} ${i + 1}</button>`).join('')}</div>
+      <input class="input eg2-din" id="eg2-ad" spellcheck="false" value="${esc(ad)}">
+      <div class="eg2-toks" id="eg2-toks"></div>
+      <div class="eg2-known" id="eg2-known"></div>
+      <div class="eg2-plain" id="eg2-plain"></div>
+    </section>
+    <div class="eg2-themes" id="eg2-themes">${Object.entries(LEXICON).map(([k, g]) => `<button type="button" data-th="${k}" style="--tc:${g.col}" class="${k === theme ? 'on' : ''}">${esc(nm(g))} · ${g.list.length}</button>`).join('')}</div>
+    <div class="eg2-terms" id="eg2-terms"></div>`;
+  const $ = (s) => el.querySelector(s);
+  const drawDec = () => {
+    const toks = decode(ad);
+    $('#eg2-toks').innerHTML = toks.map((x) => `<span class="${x.d ? 'k' : ''}" style="${x.col ? `--kc:${x.col}` : ''}" title="${esc(x.d || '')}">${esc(x.w)}</span>`).join('');
+    const seen = new Set();
+    $('#eg2-known').innerHTML = toks.filter((x) => x.d && !seen.has(norm(x.w)) && seen.add(norm(x.w))).map((x) => `<div style="--kc:${x.col}"><b>${esc(x.w)}</b><span>${esc(x.d)}</span></div>`).join('');
+    $('#eg2-plain').innerHTML = `<b>${esc(tx('En clair', 'In plain words'))} :</b> ${esc(plainText(toks))}`;
+  };
+  const drawTerms = () => {
+    el.querySelectorAll('#eg2-themes [data-th]').forEach((b) => b.classList.toggle('on', b.dataset.th === theme));
+    $('#eg2-terms').innerHTML = LEXICON[theme].list.map(([w, full, dfr, efr, den, een]) => `<div class="eg2-term ${norm(w) === norm(fW) ? 'focus' : ''}">
+      <div><b>${esc(w)}</b>${full ? `<small>${esc(full)}</small>` : ''}</div><span>${esc(lang() === 'en' ? den : dfr)}</span><em>${esc(tx('Ex.', 'E.g.'))} : ${esc(lang() === 'en' ? een : efr)}</em></div>`).join('');
+  };
+  $('#eg2-ad').addEventListener('input', (e) => { ad = e.target.value; state.set('egLfgDraft', ad); drawDec(); });
+  el.querySelectorAll('[data-ex]').forEach((b) => b.addEventListener('click', () => { ad = LFG_SAMPLES[+b.dataset.ex]; $('#eg2-ad').value = ad; state.set('egLfgDraft', ad); drawDec(); }));
+  $('#eg2-themes').addEventListener('click', (e) => { const b = e.target.closest('[data-th]'); if (!b) return; theme = b.dataset.th; state.set('egLexTheme', theme); drawTerms(); });
+  drawDec(); drawTerms();
+  if (fW) el.querySelector('.eg2-term.focus')?.scrollIntoView({ block: 'center' });
 }
 
 // ---------------------------------------------------------------- END-05 portefeuille complet (repliable)

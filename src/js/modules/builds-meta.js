@@ -15,7 +15,8 @@ export async function renderMeta(el) {
   el.innerHTML = loading();
   let cat;
   try { cat = await SC.loadCatalog(); } catch (e) { el.innerHTML = errorBox(e); return; }
-  const f = { prof: state.get('scProf') || 'all', role: 'all', q: '' };
+  const f = { prof: state.get('scProf') || 'all', role: state.get('scRolePreset') || 'all', q: '' };
+  if (state.get('scRolePreset')) state.set('scRolePreset', null); // pré-filtre venu d'un guide de boss (Endgame)
   let open = null;
 
   el.innerHTML = `

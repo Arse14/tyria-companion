@@ -18,7 +18,7 @@ export function t(key, vars = {}, fallback) {
 const DICT = {
   fr: {
     'sub.timers': 'Événements du monde', 'sub.map': 'Cartographie de la Tyrie', 'sub.armory': 'Fabrication légendaire',
-    'sub.account': 'Mon compte', 'sub.endgame': 'Fractales, raids & missions', 'sub.builds': 'Personnages', 'sub.settings': 'Application',
+    'sub.account': 'Mon compte', 'sub.endgame': 'Raids, rencontres & fractales', 'sub.builds': 'Personnages', 'sub.settings': 'Application',
     'games.lot': 'Prévu au lot {n} du cahier des charges GW1', 'games.lotShort': 'lot {n}',
     'nav.gw1-skills': 'Grimoire', 'nav.gw1-builds': 'Builds', 'nav.gw1-heroes': 'Héros', 'nav.gw1-map': 'Carte', 'nav.gw1-progress': 'Titres & Panthéon', 'nav.gw1-trade': 'Kamadan Trade',
     'sub.gw1-skills': 'Encyclopédie des compétences', 'sub.gw1-builds': 'Template Codes & PvXwiki',
@@ -159,7 +159,7 @@ const DICT = {
     'endgame.raids': 'Raids de la semaine', 'endgame.wing': 'Aile', 'endgame.checkpoint': 'étape',
     'endgame.raidNamesNote': "Noms issus des identifiants de l'API (non traduits par l'API).",
     'endgame.strikes': "Missions d'attaque", 'endgame.strikesNote': "Suivi manuel : l'API ne fournit pas cette information. Les cases se vident au reset hebdomadaire.",
-    'endgame.wallet': 'Monnaies et jetons end-game', 'endgame.walletHint': 'Soldes lus dans votre portefeuille (clé API, permission « wallet »). Survolez une monnaie pour sa description.', 'endgame.cur.fractals': 'Fractales', 'endgame.cur.raids': 'Raids', 'endgame.cur.strikes': 'Missions d’attaque', 'endgame.cur.other': 'Autres monnaies end-game',
+    'endgame.wallet': 'Monnaies et jetons end-game', 'endgame.walletHint': 'Soldes lus dans votre portefeuille (clé API, permission « wallet »). Survolez une monnaie pour sa description.', 'endgame.cur.fractals': 'Fractales', 'endgame.cur.raids': 'Raids', 'endgame.cur.strikes': 'Éclats et cristaux du prophète (ex-missions d’attaque)', 'endgame.cur.other': 'Autres monnaies end-game',
     'endgame.agony': "Résistance à l'agonie", 'endgame.target': 'Objectif', 'endgame.gap': 'Écart',
     'endgame.agonyNote': 'Calculée à partir des infusions de l’équipement porté (hors bonus de maîtrise).',
     'endgame.fullWallet': 'Portefeuille complet (toutes les monnaies end-game)', 'endgame.recN': 'Recommandée · niveau {n}', 'endgame.todo': 'À FAIRE',
@@ -416,7 +416,7 @@ const DICT = {
   },
   en: {
     'sub.timers': 'World events', 'sub.map': 'Map of Tyria', 'sub.armory': 'Legendary crafting',
-    'sub.account': 'My account', 'sub.endgame': 'Fractals, raids & strikes', 'sub.builds': 'Characters', 'sub.settings': 'Application',
+    'sub.account': 'My account', 'sub.endgame': 'Raids, encounters & fractals', 'sub.builds': 'Characters', 'sub.settings': 'Application',
     'games.lot': 'Planned in lot {n} of the GW1 specification', 'games.lotShort': 'lot {n}',
     'nav.gw1-skills': 'Skill book', 'nav.gw1-builds': 'Builds', 'nav.gw1-heroes': 'Heroes', 'nav.gw1-map': 'Map', 'nav.gw1-progress': 'Titles & Hall of Monuments', 'nav.gw1-trade': 'Kamadan Trade',
     'sub.gw1-skills': 'Skill encyclopedia', 'sub.gw1-builds': 'Template codes & PvXwiki',
@@ -554,7 +554,7 @@ const DICT = {
     'endgame.fractals': 'Daily fractals', 'endgame.tomorrow': 'Tomorrow', 'endgame.rec': 'Recommended',
     'endgame.instabilities': 'Instabilities', 'endgame.level': 'Level',
     'endgame.instNote': 'Instabilities are not provided by the API. Fill the rotation in src/js/data/instabilities.js to show them.',
-    'endgame.wallet': 'End-game currencies and tokens', 'endgame.walletHint': 'Balances read from your wallet (API key, “wallet” permission). Hover a currency for its description.', 'endgame.cur.fractals': 'Fractals', 'endgame.cur.raids': 'Raids', 'endgame.cur.strikes': 'Strike missions', 'endgame.cur.other': 'Other end-game currencies',
+    'endgame.wallet': 'End-game currencies and tokens', 'endgame.walletHint': 'Balances read from your wallet (API key, “wallet” permission). Hover a currency for its description.', 'endgame.cur.fractals': 'Fractals', 'endgame.cur.raids': 'Raids', 'endgame.cur.strikes': 'Prophet shards and crystals (former strikes)', 'endgame.cur.other': 'Other end-game currencies',
     'endgame.raids': "This week's raids", 'endgame.wing': 'Wing', 'endgame.checkpoint': 'checkpoint',
     'endgame.raidNamesNote': 'Names derived from API ids (the API does not translate them).',
     'endgame.strikes': 'Strike missions', 'endgame.strikesNote': 'Manual tracking: the API does not expose this. Checkboxes clear at weekly reset.',
