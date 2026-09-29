@@ -156,7 +156,7 @@ export async function mount(root) {
           <button type="button" data-mode="novice">${esc(tx('Découverte', 'Discovery'))}</button>
           <button type="button" data-mode="expert">${esc(tx('Expert', 'Expert'))}</button>
         </div>
-        <button type="button" class="btn" id="eg2-refresh" title="${esc(tx('Relire la progression du compte (l’API peut avoir quelques minutes de retard)', 'Reload account progress (the API can lag a few minutes)'))}">⟳ ${esc(tx('Actualiser', 'Refresh'))}</button>
+        <button type="button" class="btn" id="eg2-refresh" title="${esc(tx('Relire la progression du compte (l’API peut avoir quelques minutes de retard)', 'Reload account progress (the API can lag a few minutes)'))}">⟳ ${esc(tx('Actualiser', 'Refresh'))}<small id="eg2-sync"></small></button>
         <div class="eg2-resets">
           <span title="${esc(t('endgame.dailyReset'))}">${img(ICON.daily, 18)}<b id="eg-daily"></b></span>
           <span title="${esc(t('endgame.weeklyReset'))}">${img(ICON.raid, 18)}<b id="eg-weekly"></b></span>
@@ -177,6 +177,33 @@ export async function mount(root) {
   tick();
   const timer = setInterval(tick, 1000);
 
+  // Synchronisation automatique avec l'API : toutes les 5 min, et au retour dans l'application (après une
+  // partie) si la dernière lecture date de plus d'une minute. Les coches manuelles restent ; ce que l'API
+  // confirme passe en vert tout seul, même si le joueur a oublié de cocher.
+  let lastSync = Date.now(), syncing = false;
+  const stamp = () => {
+    const el = $('#eg2-sync'); if (!el) return;
+    const m = Math.floor((Date.now() - lastSync) / 60000);
+    el.textContent = syncing ? ` · ${tx('lecture…', 'reading…')}` : ` · ${m < 1 ? tx('à l’instant', 'just now') : tx(`il y a ${m} min`, `${m} min ago`)}`;
+  };
+  const sync = async () => {
+    if (syncing || (!has('progression') && !has('wallet'))) return;
+    syncing = true; stamp();
+    const next = makeCtx(true);
+    await Promise.all([next.cleared, next.progress, next.bounties]).catch(() => {});
+    syncing = false; lastSync = Date.now();
+    if (!$('#eg2-view')) return; // module quitté entre-temps
+    ctx = next;
+    const busy = document.activeElement?.closest?.('#eg2-view input, .eg2-search') || viewEl.querySelector('iframe');
+    if (!busy && view !== 'lexicon') go(view, { keepScroll: true });
+    stamp();
+  };
+  const auto = setInterval(sync, 5 * 60e3);
+  const stampT = setInterval(stamp, 20e3);
+  const onFocus = () => { if (Date.now() - lastSync > 60e3) sync(); };
+  window.addEventListener('focus', onFocus);
+  stamp();
+
   const go = (v, opts = {}) => {
     view = v; state.set('egTab', v);
     const tab = v.startsWith('guide:') ? 'raids' : v;
@@ -195,7 +222,7 @@ export async function mount(root) {
   };
 
   viewEl.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('div[role=button][data-go]')) { e.preventDefault(); e.target.click(); } });
-  $('#eg2-refresh').addEventListener('click', () => { ctx = makeCtx(true); go(view, { keepScroll: true }); });
+  $('#eg2-refresh').addEventListener('click', () => { if (!has('progression') && !has('wallet')) { ctx = makeCtx(true); go(view, { keepScroll: true }); } else sync(); });
   $('#eg2-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
   $('#eg2-mode').addEventListener('click', (e) => {
     const b = e.target.closest('[data-mode]'); if (!b) return;
@@ -239,7 +266,7 @@ export async function mount(root) {
   document.addEventListener('keydown', onKey);
 
   go(view);
-  return () => { clearInterval(timer); document.removeEventListener('keydown', onKey); };
+  return () => { clearInterval(timer); clearInterval(auto); clearInterval(stampT); window.removeEventListener('focus', onFocus); document.removeEventListener('keydown', onKey); };
 }
 
 // ---------------------------------------------------------------- END-11 index de recherche
