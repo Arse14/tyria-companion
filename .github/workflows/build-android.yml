@@ -1,0 +1,93 @@
+# Compile la version Android de Tyria Companion (APK) sur une machine Linux fournie par GitHub,
+# puis l'ajoute à la release de la version (à côté de l'installeur Windows).
+# Signature : clé du dépôt (android/tyria-release.p12) — toujours la même, pour que chaque nouvelle
+# version s'installe par-dessus la précédente sans perdre les données.
+name: Build Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, android-test]
+
+permissions:
+  contents: write
+
+env:
+  NDK_VERSION: 26.3.11579264
+  KS_PASS: Vm0dZ2f25oNO8F_4GQx563xA
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: SDK Android + NDK
+        run: |
+          sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "ndk;${NDK_VERSION}"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm install
+      - name: Projet Android (généré) + icônes
+        run: |
+          set -o pipefail
+          npx tauri android init --ci 2>&1 | tee -a build.log
+          npx tauri icon src-tauri/icons/icon.png 2>&1 | tee -a build.log
+      - name: Compilation (arm64 : Pixel et téléphones récents)
+        run: |
+          set -o pipefail
+          npx tauri android build --apk --target aarch64 2>&1 | tee -a build.log
+      - name: Signature
+        id: sign
+        run: |
+          set -o pipefail
+          V=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          IN=$(find src-tauri/gen/android/app/build/outputs/apk -name '*release*.apk' | head -n1)
+          echo "APK non signé : $IN"
+          BT=$ANDROID_HOME/build-tools/34.0.0
+          "$BT/zipalign" -f -p 4 "$IN" aligned.apk
+          OUT="Tyria.Companion_${V}_android.apk"
+          "$BT/apksigner" sign --ks android/tyria-release.p12 --ks-type PKCS12 --ks-key-alias tyria --ks-pass env:KS_PASS --key-pass env:KS_PASS --out "$OUT" aligned.apk
+          "$BT/apksigner" verify "$OUT"
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+          echo "apk=$OUT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tyria-companion-android
+          path: ${{ steps.sign.outputs.apk }}
+      # La release est créée par la compilation Windows : on l'attend, puis on y ajoute l'APK.
+      - name: Ajout à la release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${{ steps.sign.outputs.v }}"
+          for i in $(seq 1 60); do gh release view "$TAG" >/dev/null 2>&1 && break; echo "release $TAG pas encore créée…"; sleep 30; done
+          gh release upload "$TAG" "${{ steps.sign.outputs.apk }}" --clobber
+      # En cas d'échec : la fin du journal est publiée comme annotation (lisible sans télécharger les journaux).
+      - name: Résumé de l'erreur
+        if: failure()
+        run: |
+          touch build.log
+          python3 - <<'PY'
+          import re
+          t = open('build.log', errors='replace').read()
+          t = re.sub(r'\x1b\[[0-9;]*m', '', t)
+          lines = [l for l in t.splitlines() if l.strip()]
+          err = [l for l in lines if re.search(r'error|Error|failed|FAILED|panicked', l)]
+          msg = '\n'.join(err[-25:] + ['----'] + lines[-40:])[-7000:]
+          msg = msg.replace('%', '%25').replace('\r', '').replace('\n', '%0A')
+          print('::error title=android-build::' + msg)
+          PY

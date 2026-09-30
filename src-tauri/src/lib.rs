@@ -8,25 +8,39 @@
 //!   - fenêtre toujours au premier plan, mode compact — AFF-01 / AFF-02 ;
 //!   - raccourci clavier global (Alt+G par défaut) — AFF-03 ;
 //!   - ouverture des guides (wiki, Bus Magique) dans le navigateur par défaut.
+//!
+//! v0.39 — version Android (Tauri mobile) : même interface ; la clé API est rangée dans le stockage
+//! privé de l'application (inaccessible aux autres applications), les fonctions propres aux fenêtres
+//! de bureau (premier plan, mode compact, raccourci global) ne font rien sur téléphone.
 
-use tauri::{LogicalSize, Manager, Size};
+use tauri::Manager;
+#[cfg(desktop)]
+use tauri::{LogicalSize, Size};
+#[cfg(desktop)]
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_opener::OpenerExt;
 
+// ---------------------------------------------------------------- clé API
+#[cfg(desktop)]
 const KEYRING_SERVICE: &str = "tyria-companion";
+#[cfg(desktop)]
 const KEYRING_USER: &str = "gw2-api-key";
+#[cfg(desktop)]
 const DEFAULT_SHORTCUT: &str = "Alt+G";
 
+#[cfg(desktop)]
 fn entry() -> Result<keyring::Entry, String> {
     keyring::Entry::new(KEYRING_SERVICE, KEYRING_USER).map_err(|e| e.to_string())
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn save_api_key(key: String) -> Result<(), String> {
     entry()?.set_password(&key).map_err(|e| e.to_string())
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn load_api_key() -> Result<Option<String>, String> {
     match entry()?.get_password() {
@@ -36,10 +50,46 @@ fn load_api_key() -> Result<Option<String>, String> {
     }
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn delete_api_key() -> Result<(), String> {
     match entry()?.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+// Téléphone : fichier dans le dossier de données privé de l'application.
+#[cfg(mobile)]
+fn key_path(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir.join("gw2-api-key"))
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn save_api_key(app: tauri::AppHandle, key: String) -> Result<(), String> {
+    std::fs::write(key_path(&app)?, key).map_err(|e| e.to_string())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn load_api_key(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    match std::fs::read_to_string(key_path(&app)?) {
+        Ok(k) if !k.trim().is_empty() => Ok(Some(k.trim().to_string())),
+        Ok(_) => Ok(None),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn delete_api_key(app: tauri::AppHandle) -> Result<(), String> {
+    match std::fs::remove_file(key_path(&app)?) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
         Err(e) => Err(e.to_string()),
     }
 }
@@ -54,11 +104,13 @@ fn notify(app: tauri::AppHandle, title: String, body: String) -> Result<(), Stri
         .map_err(|e| e.to_string())
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn set_always_on_top(window: tauri::WebviewWindow, on: bool) -> Result<(), String> {
     window.set_always_on_top(on).map_err(|e| e.to_string())
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn set_compact(window: tauri::WebviewWindow, on: bool) -> Result<(), String> {
     let size = if on {
@@ -69,6 +121,7 @@ fn set_compact(window: tauri::WebviewWindow, on: bool) -> Result<(), String> {
     window.set_size(Size::Logical(size)).map_err(|e| e.to_string())
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn set_shortcut(app: tauri::AppHandle, accelerator: String) -> Result<(), String> {
     let gs = app.global_shortcut();
@@ -79,6 +132,26 @@ fn set_shortcut(app: tauri::AppHandle, accelerator: String) -> Result<(), String
         accelerator
     };
     gs.register(acc.as_str()).map_err(|e| e.to_string())
+}
+
+// Téléphone : pas de fenêtres à gérer, pas de raccourci global.
+#[cfg(mobile)]
+#[tauri::command]
+fn set_always_on_top(on: bool) -> Result<(), String> {
+    let _ = on;
+    Ok(())
+}
+#[cfg(mobile)]
+#[tauri::command]
+fn set_compact(on: bool) -> Result<(), String> {
+    let _ = on;
+    Ok(())
+}
+#[cfg(mobile)]
+#[tauri::command]
+fn set_shortcut(accelerator: String) -> Result<(), String> {
+    let _ = accelerator;
+    Ok(())
 }
 
 /// Ouvre un lien web (http/https uniquement) dans le navigateur par défaut.
@@ -133,6 +206,7 @@ async fn fetch_text(url: String) -> Result<String, String> {
     res.text().await.map_err(|e| e.to_string())
 }
 
+#[cfg(desktop)]
 fn toggle_main_window(app: &tauri::AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let visible = w.is_visible().unwrap_or(false);
@@ -149,10 +223,12 @@ fn toggle_main_window(app: &tauri::AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_http::init())
+        .plugin(tauri_plugin_http::init());
+    #[cfg(desktop)]
+    let builder = builder
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, _shortcut, event| {
@@ -166,7 +242,8 @@ pub fn run() {
             // Le raccourci choisi par l'utilisateur est ré-appliqué par l'interface au démarrage.
             let _ = app.global_shortcut().register(DEFAULT_SHORTCUT);
             Ok(())
-        })
+        });
+    builder
         .invoke_handler(tauri::generate_handler![
             save_api_key,
             load_api_key,
