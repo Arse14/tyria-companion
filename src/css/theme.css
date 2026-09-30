@@ -2743,3 +2743,16 @@ a.eg2-soon:hover { color: var(--gold-soft); }
   display: grid; place-items: center; background: var(--card); color: var(--gold); box-shadow: 0 0 0 1.5px var(--gold);
 }
 .theme-thumb .tt-badge svg { width: 12px; height: 12px; }
+
+/* ---------- v0.52 : Grimoire au doigt — fiche du sort en panneau fixe ; bulle de compétence qui reste affichée ---------- */
+.gw1-float.sticky { pointer-events: auto; left: 50%; top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) !important;
+  width: min(420px, calc(100vw - 24px)); max-height: 60vh; overflow: auto; }
+@media (max-width: 1100px) {
+  .gw1-pin.sheet { position: fixed !important; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); top: auto; z-index: 900;
+    max-height: 62vh; overflow: auto; margin: 0; padding-top: 34px; background: rgb(var(--bg)); backdrop-filter: blur(8px); box-shadow: 0 -10px 40px rgba(0,0,0,.6), 0 0 0 1px var(--border-strong);
+    animation: gsheet .18s ease-out; }
+  .gw1-grim:has(.gw1-pin.sheet) { padding-bottom: 64vh; }
+}
+@keyframes gsheet { from { transform: translateY(24px); opacity: 0; } }
+.g-sheet-x { position: absolute; top: 6px; right: 8px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-strong);
+  background: var(--card-2); color: var(--text); font-size: 14px; cursor: pointer; z-index: 1; }

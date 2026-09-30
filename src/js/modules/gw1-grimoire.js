@@ -92,6 +92,7 @@ export async function mount(root) {
         <a class="btn" href="https://wiki.guildwars.com/wiki/${encodeURIComponent(s.nameEn.replace(/ \(PvP\)$/, '').replace(/ /g, '_'))}" target="_blank" rel="noopener">${esc(t('gw1.wiki'))}</a>
         <a class="btn primary" href="#/gw1-builds" data-addbar="${s.id}">${esc(t('gw1.addToBar'))}</a>
       </div>${s.elite ? captureHtml(s) : ''}`;
+    if (pin.classList.contains('sheet')) openSheet();
   }
   function captureHtml(s) {
     const seen = new Set();
@@ -149,9 +150,31 @@ export async function mount(root) {
     pinned = Number(c.dataset.skill); showEn = false;
     root.querySelectorAll('.gw1-card.on').forEach((x) => x.classList.remove('on')); c.classList.add('on');
     renderPin();
+    if (narrow.matches) { openSheet(); pin.scrollTop = 0; }
   });
+  // v0.52 — téléphone / écran étroit : la fiche du sort s'ouvre en panneau fixe en bas de l'écran
+  // et reste affichée jusqu'à un appui en dehors (ou sur ✕) ; un appui sur un autre sort la remplace.
+  const narrow = window.matchMedia('(max-width: 1100px)');
+  const pin = $('#g-pin');
+  function openSheet() {
+    pin.classList.add('sheet');
+    if (!pin.querySelector('.g-sheet-x')) pin.insertAdjacentHTML('afterbegin', `<button class="g-sheet-x" aria-label="${esc(getLang() === 'en' ? 'Close' : 'Fermer')}">✕</button>`);
+    setTimeout(() => document.addEventListener('pointerdown', sheetOutside, true));
+  }
+  function closeSheet() {
+    pin.classList.remove('sheet'); pin.querySelector('.g-sheet-x')?.remove();
+    document.removeEventListener('pointerdown', sheetOutside, true);
+    root.querySelectorAll('.gw1-card.on').forEach((x) => x.classList.remove('on'));
+  }
+  function sheetOutside(ev) {
+    if (!root.isConnected) { document.removeEventListener('pointerdown', sheetOutside, true); return; }
+    if (pin.contains(ev.target) || ev.target.closest?.('#g-grid [data-skill]')) return;
+    closeSheet();
+  }
+  narrow.addEventListener?.('change', () => { if (!narrow.matches) closeSheet(); });
   $('#g-more').addEventListener('click', (ev) => { if (ev.target.id === 'g-morebtn') { limit += PAGE; renderGrid(); } });
   $('#g-pin').addEventListener('click', (ev) => {
+    if (ev.target.closest('.g-sheet-x')) { closeSheet(); return; }
     if (ev.target.id === 'g-lang') { showEn = !showEn; renderPin(); }
     const mg = ev.target.closest('[data-mapgo]');
     if (mg) { const [c, name] = mg.dataset.mapgo.split('|'); state.set('gw1MapFocus', { c: Number(c), name, boss: true }); }
@@ -160,8 +183,8 @@ export async function mount(root) {
     const add = ev.target.closest('[data-addbar]');
     if (add) state.set('gw1AddSkill', Number(add.dataset.addbar));
   });
-  const detach = attachSkillHover($('#g-grid'), (id) => db.byId.get(id), () => ({ rank: f.rank }));
+  const detach = attachSkillHover($('#g-grid'), (id) => db.byId.get(id), () => ({ rank: f.rank }), { touch: false });
 
   renderProfs(); renderSelects(); rankLabel(); renderGrid(); renderPin();
-  return () => { detach(); hideSkillHover(); };
+  return () => { detach(); hideSkillHover(); document.removeEventListener('pointerdown', sheetOutside, true); };
 }

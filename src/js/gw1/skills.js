@@ -113,7 +113,7 @@ export function skillTooltip(s, { rank = null, showEn = false } = {}) {
 
 /** Bulle flottante partagée (survol d'une icône de compétence). */
 let floating = null;
-export function attachSkillHover(root, getSkill, opts = () => ({})) {
+export function attachSkillHover(root, getSkill, opts = () => ({}), { touch = true } = {}) {
   if (!floating) {
     floating = document.createElement('div');
     floating.className = 'gw1-float';
@@ -121,13 +121,17 @@ export function attachSkillHover(root, getSkill, opts = () => ({})) {
     document.body.appendChild(floating);
   }
   const move = (ev) => {
+    if (floating.classList.contains('sticky')) return;
     const w = floating.offsetWidth, h = floating.offsetHeight;
     let x = ev.clientX + 16, y = ev.clientY + 16;
     if (x + w > window.innerWidth - 8) x = ev.clientX - w - 16;
     if (y + h > window.innerHeight - 8) y = Math.max(8, window.innerHeight - h - 8);
     floating.style.transform = `translate(${x}px, ${y}px)`;
   };
+  // v0.52 : au doigt (Android), pas de survol — la bulle reste affichée après un appui, jusqu'à un appui ailleurs.
+  const isMouse = (ev) => ev.pointerType === 'mouse';
   root.addEventListener('pointerover', (ev) => {
+    if (!isMouse(ev) || floating.classList.contains('sticky')) return;
     const el = ev.target.closest('[data-skill]');
     if (!el) return;
     const s = getSkill(Number(el.dataset.skill));
@@ -136,8 +140,29 @@ export function attachSkillHover(root, getSkill, opts = () => ({})) {
     floating.hidden = false;
     move(ev);
   });
-  root.addEventListener('pointermove', (ev) => { if (!floating.hidden) move(ev); });
-  root.addEventListener('pointerout', (ev) => { if (ev.target.closest('[data-skill]')) floating.hidden = true; });
-  return () => { floating.hidden = true; };
+  root.addEventListener('pointermove', (ev) => { if (isMouse(ev) && !floating.hidden) move(ev); });
+  root.addEventListener('pointerout', (ev) => { if (isMouse(ev) && !floating.classList.contains('sticky') && ev.target.closest('[data-skill]')) floating.hidden = true; });
+  let lastType = 'mouse';
+  const onDown = (ev) => { lastType = ev.pointerType; };
+  root.addEventListener('pointerdown', onDown, true);
+  const onClick = (ev) => {
+    if (!touch || lastType === 'mouse') return;
+    const el = ev.target.closest('[data-skill]');
+    const s = el && getSkill(Number(el.dataset.skill));
+    if (!s) return;
+    floating.innerHTML = skillTooltip(s, opts(el));
+    floating.style.transform = '';
+    floating.classList.add('sticky');
+    floating.hidden = false;
+    setTimeout(() => document.addEventListener('pointerdown', outside, true));
+  };
+  root.addEventListener('click', onClick);
+  return () => { hideSkillHover(); };
 }
-export const hideSkillHover = () => { if (floating) floating.hidden = true; };
+function outside(ev) {
+  if (floating && floating.contains(ev.target)) return;
+  // un appui sur une autre compétence remplace la bulle (géré par le clic) ; ailleurs, on ferme
+  if (ev.target.closest && ev.target.closest('[data-skill]')) return;
+  hideSkillHover();
+}
+export const hideSkillHover = () => { if (floating) { floating.hidden = true; floating.classList.remove('sticky'); } document.removeEventListener('pointerdown', outside, true); };
