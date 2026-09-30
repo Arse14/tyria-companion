@@ -76,6 +76,8 @@ const OFFICIAL_GW1 = {
   'gw1-builds': 'assets/gw1/skills/3.webp', // Sceau de capture
   'gw1-heroes': 'assets/gw1/nav/heroes.webp',
   'gw1-map': 'assets/gw1/nav/map.webp',
+  'gw1-endgame': 'assets/gw1/nav/endgame.webp', // Bouclier tourmenté
+  'gw1-start': 'assets/gw1/nav/start.webp', // Boussole céleste
   'gw1-titles': 'assets/gw1/nav/titles.webp',
   'gw1-hom': 'assets/gw1/nav/hom.webp',
   'gw1-trade': 'assets/gw1/nav/trade.webp',

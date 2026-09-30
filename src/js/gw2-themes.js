@@ -105,10 +105,4 @@ export function renderButton() {
   if (pop && document.body.dataset.game !== 'gw2') close();
 }
 
-// Parallaxe douce (comme les fonds récents du jeu) : l'illustration suit un peu la souris.
-let px = 0, py = 0, praf = 0;
-window.addEventListener('pointermove', (e) => {
-  if (e.pointerType !== 'mouse' || document.body.dataset.game !== 'gw2') return;
-  px = (e.clientX / window.innerWidth - 0.5) * 2; py = (e.clientY / window.innerHeight - 0.5) * 2;
-  if (!praf) praf = requestAnimationFrame(() => { praf = 0; document.body.style.setProperty('--px', px.toFixed(3)); document.body.style.setProperty('--py', py.toFixed(3)); });
-}, { passive: true });
+// v0.46 : plus de parallaxe — l'illustration de fond reste fixe.

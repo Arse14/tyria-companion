@@ -670,8 +670,8 @@ body[data-game="gw1"] { --gold: #d9c48c; --gold-soft: #eadcae; }
 .gw1-chat.loading { opacity: .5; }
 .gw1-line { display: grid; grid-template-columns: 42px auto 1fr 22px; gap: 6px; align-items: baseline; padding: 3px 10px; color: #f4b6e0; border-left: 2px solid transparent; }
 .gw1-line:hover { background: rgba(255,255,255,.05); }
-.gw1-line.sell { border-left-color: rgba(126,224,106,.5); }
-.gw1-line.buy { border-left-color: rgba(143,195,232,.55); }
+.gw1-line.sell { border-left-color: var(--tr-sell); }
+.gw1-line.buy { border-left-color: var(--tr-buy); }
 .gw1-line.fresh { animation: freshin 1.8s ease-out; }
 @keyframes freshin { from { background: rgba(240,210,112,.18); } to { background: transparent; } }
 .gw1-ts { color: #8a8a8a; font-size: 11px; }
@@ -685,7 +685,7 @@ body[data-game="gw1"] { --gold: #d9c48c; --gold-soft: #eadcae; }
 .gw1-line:hover .gw1-copy { visibility: visible; }
 .gw1-empty { color: #999; padding: 20px; text-align: center; }
 .gw1-side { font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding-top: 8px !important; }
-.gw1-side.sell { color: #7ee06a; } .gw1-side.buy { color: #8fc3e8; }
+.gw1-side.sell { color: var(--tr-sell-ink); } .gw1-side.buy { color: var(--tr-buy-ink); }
 .gw1-alert { gap: 6px; font-size: 13px; }
 
 /* ===================================================== v0.10.0 — GW1 : Titres */
@@ -2548,3 +2548,42 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 @keyframes egPulse { 0% { box-shadow: 0 0 0 2px #e5b45a, 0 0 0 0 rgba(229,180,90,.7); } 100% { box-shadow: 0 0 0 2px #e5b45a, 0 0 0 18px rgba(229,180,90,0); } }
 .egpin.static { position: static; transform: none; margin: 0; width: 18px; height: 18px; display: inline-grid; vertical-align: middle; } .egpin.static svg { width: 11px; height: 11px; }
 .eg-pop-list { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: var(--text-2); max-height: 150px; overflow: auto; }
+
+/* ---------------- v0.46 — Kamadan Trade : historique 2 mois
+   Couleurs des sens validées (contrôle daltonisme / contraste) : sombre #bd7f28 / #3a8ad0, clair #a8680f / #2f78c0 */
+:root { --tr-sell: #bd7f28; --tr-buy: #3a8ad0; --tr-sell-ink: #e0a85a; --tr-buy-ink: #7fb6ea; }
+[data-theme="light"] { --tr-sell: #a8680f; --tr-buy: #2f78c0; --tr-sell-ink: #8a540a; --tr-buy-ink: #235f9c; }
+.th { position: relative; margin: 0 0 12px; padding: 14px 16px; }
+.th-head { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: flex-start; }
+.th-head h3 { margin: 0; } .th-head p { margin: 4px 0 0; max-width: 760px; }
+.th-units { display: flex; flex-wrap: wrap; gap: 6px; }
+.th-loading { display: flex; align-items: center; gap: 10px; color: var(--text-2); min-height: 44px; }
+.th-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.th-tile { padding: 10px 12px; background: var(--card-2); box-shadow: inset 0 0 0 1px var(--border); border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.th-tile small { color: var(--muted); font-size: 12px; } .th-tile b { font-size: 24px; font-variant-numeric: tabular-nums; color: var(--text); line-height: 1.15; }
+.th-tile span { font-size: 12px; color: var(--text-2); }
+.th-trend { font-style: normal; font-weight: 700; } .th-trend.up { color: var(--tr-sell-ink); } .th-trend.down { color: var(--tr-buy-ink); } .th-trend.flat { color: var(--muted); }
+.th-charts { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; }
+.th-fig { margin: 0; min-width: 0; } .th-fig figcaption { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; justify-content: space-between; font-size: 13.5px; margin-bottom: 4px; }
+.th-legend { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); }
+.th-legend i, .th-tip i.k { display: inline-block; width: 16px; height: 2px; background: var(--tr-sell); margin-left: 6px; vertical-align: middle; }
+.th-legend i.buy, .th-tip i.k.buy { background: var(--tr-buy); } .th-legend i.box, .th-tip i.k.box { width: 10px; height: 10px; border-radius: 2px; }
+.th-plot { outline: none; border-radius: var(--radius-sm); } .th-plot:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+.th-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.th-grid { stroke: var(--border); stroke-width: 1; } .th-ax { fill: var(--muted); font-size: 11px; font-family: var(--font); }
+.th-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .th-line.sell { stroke: var(--tr-sell); } .th-line.buy { stroke: var(--tr-buy); }
+.th-dot { stroke: var(--card); stroke-width: 2; } .th-dot.sell { fill: var(--tr-sell); } .th-dot.buy { fill: var(--tr-buy); }
+.th-dl { fill: var(--text-2); font-size: 11px; font-weight: 700; font-family: var(--font); }
+.th-cross { stroke: var(--text-2); stroke-width: 1; stroke-dasharray: 3 3; }
+.th-bar.sell { fill: var(--tr-sell); } .th-bar.buy { fill: var(--tr-buy); }
+.th-bars { outline: none; cursor: default; } .th-bars:hover .th-bar, .th-bars:focus .th-bar { filter: brightness(1.2); }
+.th-tip { position: absolute; left: 0; top: 0; z-index: 20; pointer-events: none; padding: 7px 10px; min-width: 150px; background: rgba(12, 12, 14, .94); color: #ece6d8; border-radius: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.45); font-size: 12.5px; }
+.th-tip small { display: block; color: #a9a08c; margin-bottom: 3px; } .th-tip div { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.th-tip b { font-size: 14px; font-variant-numeric: tabular-nums; } .th-tip span { color: #c9bfa8; } .th-tip i.k { margin-left: 0; }
+.th-table { margin: 10px 0; } .th-table summary { cursor: pointer; font-size: 13px; color: var(--text-2); min-height: 32px; } .th-table table { margin-top: 6px; }
+.th-h { margin: 14px 0 6px; font-size: 14px; } .th-h span { font-weight: 400; }
+.th-items { max-height: 360px; overflow: auto; }
+.th-item { border: 0; background: none; padding: 2px 0; color: var(--gold); font: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(229,180,90,.35); }
+@media (max-width: 1000px) { .th-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .th-charts { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .th-tile b { font-size: 20px; } .th { padding: 12px; } }
+.th-units .chip.on span { color: inherit; opacity: .75; }

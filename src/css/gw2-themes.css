@@ -1,7 +1,7 @@
 /* =====================================================================
    v0.43.0 — Fonds animés de la section GUILD WARS 2 (js/gw2-themes.js) :
    les 7 fonds de l'écran de sélection des personnages du jeu + « Aquarelle » (ancien fond, sans illustration).
-   Couches de #tc-art : <i> illustration (dérive lente + parallaxe souris), .tca-rays rayons de lumière,
+   Couches de #tc-art : <i> illustration (fixe depuis v0.46), .tca-rays rayons de lumière,
    .tca-fog brume qui roule, .tca-flare halo (soleil, cœur d'énergie) ; particules et oiseaux : canvas #tc-snow.
    Le texte reste sur les panneaux « papier » : le voile ::after assombrit la zone de lecture (à gauche).
    ===================================================================== */
@@ -10,19 +10,11 @@ body[data-game="gw2"]:not([data-gw2theme="aquarelle"]) #tc-art { display: block;
 body[data-game="gw2"]:not([data-gw2theme="aquarelle"]) #tc-washes { display: none; }
 body[data-game="gw2"] #tc-snow:not([hidden]) { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
+/* v0.46 : l'illustration reste fixe (demande de l'utilisateur) ; seuls brume, rayons, halo, oiseaux et particules bougent */
 body[data-game="gw2"] #tc-art i {
-  position: absolute; inset: -4%;
+  position: absolute; inset: 0;
   background: var(--gw2-art, none) var(--art-pos, center) / cover no-repeat, var(--art-fallback, #15161d);
   opacity: var(--bg-alpha, 1);
-  translate: calc(var(--px, 0) * -16px) calc(var(--py, 0) * -10px);
-  transition: translate .8s cubic-bezier(.2, .7, .3, 1);
-  animation: gw2Drift 80s ease-in-out infinite alternate;
-  will-change: transform;
-}
-@keyframes gw2Drift {
-  0% { transform: scale(1.02) translate(0, 0); }
-  50% { transform: scale(1.08) translate(-1.2%, -.6%); }
-  100% { transform: scale(1.05) translate(1%, -1.2%); }
 }
 /* Voile de lecture : sombre à gauche (menu, contenu), l'illustration respire à droite */
 body[data-game="gw2"] #tc-art::after {
@@ -103,10 +95,9 @@ body[data-game="gw2"][data-gw2theme="castora"] {
 }
 
 /* Animations coupées : réglage, « Effets aquarelle » désactivés, mode compact ou préférence système */
-body.gw2-still[data-game="gw2"] #tc-art i, body.gw2-still[data-game="gw2"] #tc-art > b, body.no-fx[data-game="gw2"] #tc-art > b { animation: none !important; }
-body.gw2-still[data-game="gw2"] #tc-art i { translate: none; }
+body.gw2-still[data-game="gw2"] #tc-art > b, body.no-fx[data-game="gw2"] #tc-art > b { animation: none !important; }
 body.no-fx[data-game="gw2"] #tc-art .tca-fog { filter: none; }
-@media (prefers-reduced-motion: reduce) { body[data-game="gw2"] #tc-art i, body[data-game="gw2"] #tc-art > b { animation: none !important; translate: none !important; } }
+@media (prefers-reduced-motion: reduce) { body[data-game="gw2"] #tc-art > b { animation: none !important; } }
 
 /* ---------- Bouton et sélecteur (même composant que le thème Guild Wars 1) ---------- */
 #btn-gw2theme { display: none; }

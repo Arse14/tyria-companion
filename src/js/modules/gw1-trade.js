@@ -6,7 +6,9 @@ import * as state from '../state.js';
 import { t, getLang } from '../i18n.js';
 import { esc } from '../util.js';
 import { copyWithToast, toast } from '../ui.js';
-import { subscribe, search, getRecent, matches, extractPrices, intent, PAGE_SIZE } from '../gw1/trade.js';
+import { subscribe, search, getRecent, matches, intent, PAGE_SIZE } from '../gw1/trade.js';
+import { fetchHistory } from '../gw1/trade-history.js';
+import { renderHistory } from '../gw1/trade-history-view.js';
 
 const LEXICON = [
   ['WTS', { fr: 'Vend (want to sell)', en: 'Want to sell' }],
@@ -16,7 +18,7 @@ const LEXICON = [
   ['B/O', { fr: 'Prix d’achat immédiat (buyout)', en: 'Buyout price' }],
   ['C/O', { fr: 'Meilleure offre actuelle (current offer)', en: 'Current offer' }],
   ['e / ecto', { fr: 'Boule d’ectoplasme — monnaie de référence', en: 'Glob of Ectoplasm — reference currency' }],
-  ['a', { fr: 'Armbrace of Harrowing — monnaie des gros échanges', en: 'Armbrace of Harrowing — high-value currency' }],
+  ['a / arm', { fr: 'Brassard de vérité (Armbrace of Truth) — monnaie des gros échanges', en: 'Armbrace of Truth — high-value currency' }],
   ['k', { fr: '1 000 pièces d’or (100k = 100 000)', en: '1,000 gold (100k = 100,000)' }],
   ['p / plat', { fr: 'Platine (1 000 pièces d’or)', en: 'Platinum (1,000 gold)' }],
   ['z / zkey', { fr: 'Clé Zaishen', en: 'Zaishen Key' }],
@@ -44,7 +46,8 @@ export async function mount(root) {
   let query = '', offset = 0, total = 0;
   let filter = 'all';           // all | sell | buy | trade
   let list = [];                // messages affichés (le plus récent en premier)
-  let prices = null;            // relevé de prix de la recherche en cours
+  let prices = null;            // v0.46 : synthèse de l'historique 2 mois (panneau latéral)
+  let hist = null, histUnit = null, histSeq = 0;
 
   root.innerHTML = `
     <div class="card gw1-tradebar">
@@ -56,6 +59,7 @@ export async function mount(root) {
       </form>
     </div>
     <div class="row" style="gap:6px;margin:10px 0"><div class="chips" id="t-filters"></div><span class="small muted" id="t-info" style="margin-left:auto"></span></div>
+    <section class="card th" id="t-hist" hidden></section>
     <div class="gw1-trade">
       <section class="gw1-chat" id="t-chat"></section>
       <aside class="stack">
@@ -105,18 +109,13 @@ export async function mount(root) {
     const el = $('#t-prices');
     if (mode !== 'search') { el.innerHTML = `<h3>${esc(t('trade.prices'))}</h3><p class="small muted">${esc(t('trade.pricesHint'))}</p>`; return; }
     if (!prices) { el.innerHTML = `<h3>${esc(t('trade.prices'))}</h3><div class="small muted">…</div>`; return; }
-    const units = { e: t('trade.u.e'), a: t('trade.u.a'), k: t('trade.u.k'), z: t('trade.u.z'), p: t('trade.u.p') };
-    const block = (side) => {
-      const byUnit = prices[side];
-      const rows = Object.entries(byUnit).filter(([, v]) => v.length).sort((a, b) => b[1].length - a[1].length);
-      return rows.length ? rows.map(([u, v]) => `<tr><td>${esc(units[u])}</td><td class="num"><b>${median(v).toLocaleString()}${u}</b></td><td class="num small muted">${Math.min(...v)}–${Math.max(...v)}</td><td class="num small muted">${v.length}</td></tr>`).join('')
-        : `<tr><td colspan="4" class="small muted">—</td></tr>`;
-    };
+    const u = prices.unit;
     el.innerHTML = `<h3>${esc(t('trade.prices'))} <span class="small muted">« ${esc(query)} »</span></h3>
       <p class="small muted">${esc(t('trade.pricesNote', { n: prices.n }))}</p>
-      <table class="data small"><thead><tr><th>${esc(t('trade.unit'))}</th><th class="num">${esc(t('trade.median'))}</th><th class="num">min–max</th><th class="num">n</th></tr></thead>
-        <tbody><tr><td colspan="4" class="gw1-side sell">${esc(t('trade.f.sell'))}</td></tr>${block('sell')}
-        <tr><td colspan="4" class="gw1-side buy">${esc(t('trade.f.buy'))}</td></tr>${block('buy')}</tbody></table>`;
+      <table class="data small"><thead><tr><th></th><th class="num">${esc(t('trade.median'))}</th><th class="num">n</th></tr></thead>
+        <tbody><tr><td class="gw1-side sell">${esc(t('trade.f.sell'))}</td><td class="num"><b>${prices.sell == null ? '—' : prices.sell.toLocaleString() + u}</b></td><td class="num small muted">${prices.nSell}</td></tr>
+        <tr><td class="gw1-side buy">${esc(t('trade.f.buy'))}</td><td class="num"><b>${prices.buy == null ? '—' : prices.buy.toLocaleString() + u}</b></td><td class="num small muted">${prices.nBuy}</td></tr></tbody></table>
+      <p class="small"><a href="#t-hist" data-tohist>${esc(t('trade.seeHistory'))}</a></p>`;
   }
   function renderAlerts() {
     const alerts = state.get('gw1TradeAlerts') || [];
@@ -128,6 +127,7 @@ export async function mount(root) {
 
   // ---------------- données
   async function runSearch(q, off = 0) {
+    if (q !== query) histUnit = null;
     mode = q ? 'search' : 'live'; query = q; offset = off;
     $('#t-q').value = q;
     $('#t-chat').classList.add('loading');
@@ -138,32 +138,41 @@ export async function mount(root) {
     } catch { toast(t('trade.error'), 'err'); }
     $('#t-chat').classList.remove('loading');
     renderChat();
-    if (mode === 'search' && off === 0) collectPrices(q); else if (mode === 'live') { prices = null; renderPrices(); }
+    if (mode === 'search' && off === 0) loadHistory(q); else if (mode === 'live') { prices = null; hist = null; $('#t-hist').hidden = true; renderPrices(); }
   }
   const mergeRecent = (arr) => {
     const ids = new Set(arr.map((m) => m.id));
     return [...getRecent().filter((m) => !ids.has(m.id)), ...arr].sort((a, b) => b.id - a.id).slice(0, 150);
   };
-  // Relevé des prix : 4 pages (100 messages) de la recherche, WTS et WTB séparés
-  async function collectPrices(q) {
-    prices = null; renderPrices();
-    const all = [];
-    for (let o = 0; o < 4 * PAGE_SIZE; o += PAGE_SIZE) {
-      try { const r = await search(q, o); all.push(...r.results); if (r.results.length < PAGE_SIZE) break; } catch { break; }
-      if (query !== q) return;
-    }
-    const res = { n: all.length, sell: {}, buy: {} };
-    all.forEach((m) => {
-      const side = intent(m.message);
-      if (side !== 'sell' && side !== 'buy') return;
-      extractPrices(m.message).forEach(({ value, unit }) => { (res[side][unit] ||= []).push(value); });
+  // v0.46 — historique sur 2 mois : pages remontées jusqu'à 9 semaines, prix relevés à côté de l'objet cherché
+  async function loadHistory(q) {
+    const seq = ++histSeq; prices = null; hist = null; renderPrices();
+    const box = $('#t-hist'); box.hidden = false;
+    box.innerHTML = `<div class="th-loading"><span class="spinner"></span> ${esc(t('trade.histLoading', { n: 0, d: '' }))}</div>`;
+    let data;
+    try {
+      data = await fetchHistory(q, ({ n, oldest }) => {
+        if (seq !== histSeq) return;
+        const el = box.querySelector('.th-loading'); if (el) el.lastChild.textContent = ' ' + t('trade.histLoading', { n: n.toLocaleString(), d: new Date(oldest).toLocaleDateString() });
+      });
+    } catch { if (seq === histSeq) box.innerHTML = `<p class="small muted">${esc(t('trade.error'))}</p>`; return; }
+    if (seq !== histSeq || query !== q) return;
+    hist = data; drawHistory();
+  }
+  function drawHistory() {
+    if (!hist) return;
+    const r = renderHistory($('#t-hist'), hist, {
+      unit: histUnit,
+      onUnit: (u) => { histUnit = u; drawHistory(); },
+      onSearch: (q2) => { runSearch(q2); $('#t-hist').scrollIntoView({ block: 'start', behavior: 'smooth' }); },
     });
-    prices = res; renderPrices();
+    prices = { ...r.stats, n: hist.messages.length }; renderPrices();
   }
 
   // ---------------- interactions
   $('#t-form').addEventListener('submit', (ev) => { ev.preventDefault(); runSearch($('#t-q').value.trim()); });
   $('#t-live').addEventListener('click', () => runSearch(''));
+  $('#t-prices').addEventListener('click', (ev) => { if (ev.target.closest('[data-tohist]')) { ev.preventDefault(); $('#t-hist').scrollIntoView({ block: 'start', behavior: 'smooth' }); } });
   $('#t-filters').addEventListener('click', (ev) => { const b = ev.target.closest('[data-filter]'); if (b) { filter = b.dataset.filter; renderFilters(); renderChat(); } });
   $('#t-pager').addEventListener('click', (ev) => { const b = ev.target.closest('[data-page]'); if (b && !b.disabled) { runSearch(query, Number(b.dataset.page)); $('#t-chat').scrollTop = 0; } });
   $('#t-chat').addEventListener('click', (ev) => {
