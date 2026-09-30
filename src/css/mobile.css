@@ -1,0 +1,62 @@
+/* =====================================================================
+   v0.39.0 — Téléphone et pliable (Pixel 9 Pro Fold : ~412 px fermé, ~880 px ouvert).
+   Chargé en dernier : il reprend la main sur les thèmes (GW1 / GW2 / GW3) pour la mise en page seulement.
+   - ≤ 760 px (téléphone, pliable fermé) : menu en tiroir, jeux rangés en haut du tiroir, en-tête compact ;
+   - ≤ 1100 px avec écran tactile (pliable ouvert, tablette) : menu en tiroir, colonne des jeux conservée.
+   ===================================================================== */
+
+#nav-scrim { position: fixed; inset: 0; z-index: 49; background: rgba(0, 0, 0, .55); backdrop-filter: blur(2px); }
+#nav-scrim[hidden] { display: none; }
+body.is-mobile .desk-only, body.is-mobile #btn-compact { display: none !important; }
+
+/* ---------- Tiroir (téléphone + pliable ouvert) ---------- */
+@media (max-width: 760px), (max-width: 1100px) and (pointer: coarse) {
+  html, body { overscroll-behavior: none; }
+  #app { height: 100dvh; }
+  :root body #sidebar {
+    position: fixed !important; z-index: 50; top: 0; bottom: 0; left: 0; margin: 0 !important;
+    width: min(86vw, 320px) !important; max-height: none; overflow-y: auto;
+    padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    transform: translateX(-105%); transition: transform .22s ease; box-shadow: none;
+  }
+  :root body #sidebar.open { transform: none; box-shadow: 0 0 40px rgba(0, 0, 0, .6); }
+  .only-narrow { display: inline-flex !important; }
+  #btn-menu { width: 44px; height: 44px; align-items: center; justify-content: center; font-size: 22px; flex: none; align-self: center; }
+  #main { min-width: 0; flex: 1; }
+  #topbar { padding: calc(10px + env(safe-area-inset-top)) 14px 6px !important; align-items: center !important; gap: 10px !important; }
+  #page-title { font-size: 28px !important; line-height: 1.05; }
+  #page-eyebrow { font-size: 10.5px !important; letter-spacing: .14em !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #view { padding: 10px 14px calc(24px + env(safe-area-inset-bottom)) !important; }
+  #nav a, #nav-settings { min-height: 44px; }
+  .btn, .chip, .segc button, select.input { min-height: 40px; }
+  input[type="checkbox"] { width: 20px; height: 20px; }
+}
+
+/* ---------- Téléphone / pliable fermé ---------- */
+@media (max-width: 760px) {
+  /* Colonne des jeux → rangée en haut du tiroir */
+  #sidebar #rail { display: flex !important; flex-direction: row; justify-content: flex-start; width: auto !important; height: auto; gap: 10px; padding: 0 6px 14px !important;
+    margin-bottom: 10px; background: none !important; border: none !important; border-bottom: 1px solid var(--border) !important; box-shadow: none !important; }
+  #sidebar #rail .rail-sep { width: 1px; height: 32px; margin: 0 2px; }
+  #sidebar #rail .rail-game, #sidebar #rail .rail-logo { width: 46px; height: 46px; }
+  .topbar-right .clock { display: none; }
+  .topbar-right { padding-bottom: 0 !important; }
+  #page-title { font-size: 25px !important; }
+  /* Grilles et colonnes : une seule colonne, rien ne dépasse */
+  #view :is(.row, .kpis, .chips) { flex-wrap: wrap; }
+  #view img, #view video, #view canvas, #view svg:not([width]) { max-width: 100%; }
+  #view table.data { display: block; overflow-x: auto; white-space: nowrap; }
+  #view pre, #view code { white-space: pre-wrap; word-break: break-word; }
+  #view .card { padding: 12px; }
+  #view :is(input.input, select.input) { max-width: 100%; }
+  .map-box, .map-box.map-fixed { height: 62vh !important; }
+  /* Sélecteur de thème GW1 : pleine largeur */
+  #gw1-theme-pop { left: 12px !important; right: 12px !important; width: auto !important; }
+}
+
+/* ---------- Pliable ouvert / tablette (écran tactile) ---------- */
+@media (min-width: 761px) and (max-width: 1100px) and (pointer: coarse) {
+  #rail { width: 64px !important; padding-top: calc(16px + env(safe-area-inset-top)) !important; }
+  .rail-game { width: 46px !important; height: 46px !important; }
+  #page-title { font-size: 34px !important; }
+}

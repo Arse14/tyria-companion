@@ -2,7 +2,9 @@
 // pour pouvoir prévisualiser l'interface sans l'application de bureau.
 
 const tauri = window.__TAURI__;
-export const isDesktop = !!(tauri && tauri.core && tauri.core.invoke);
+export const isDesktop = !!(tauri && tauri.core && tauri.core.invoke); // = application native (bureau OU téléphone)
+// v0.39 — version Android (Tauri mobile) : même pont natif, mais pas de fenêtres de bureau
+export const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent || '');
 const invoke = (cmd, args) => tauri.core.invoke(cmd, args);
 
 const DEV_KEY = 'tc.devApiKey'; // repli navigateur uniquement (aperçu), jamais utilisé dans l'exécutable

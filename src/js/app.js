@@ -230,7 +230,7 @@ async function route() {
   highlightNav();
   $('#page-title').textContent = t(`nav.${mod.id}`);
   $('#page-eyebrow').textContent = `${GAMES.find((g) => g.id === currentGame).name} · ${t(`sub.${mod.id}`)}`;
-  $('#sidebar').classList.remove('open');
+  $('#sidebar').classList.remove('open'); $('#nav-scrim').hidden = true; document.body.classList.remove('drawer-open');
   const view = $('#view');
   view.innerHTML = `<div class="loading"><span class="spinner"></span>${esc(t('common.loading'))}</div>`;
   view.scrollTop = 0;
@@ -299,7 +299,20 @@ function boot() {
   tickClock();
   setInterval(tickClock, 1000);
 
-  $('#btn-menu').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+  // v0.39 — téléphone / pliable : menu en tiroir (avec voile), colonne des jeux rangée dans le tiroir sur petit écran
+  const setDrawer = (on) => { $('#sidebar').classList.toggle('open', on); $('#nav-scrim').hidden = !on; document.body.classList.toggle('drawer-open', on); };
+  $('#btn-menu').addEventListener('click', () => setDrawer(!$('#sidebar').classList.contains('open')));
+  $('#nav-scrim').addEventListener('click', () => setDrawer(false));
+  $('#sidebar').addEventListener('click', (e) => { if (e.target.closest('a[href^="#/"]')) setDrawer(false); });
+  const narrowMQ = window.matchMedia('(max-width: 760px)');
+  const placeRail = () => {
+    const rail = $('#rail'), sb = $('#sidebar'), app = $('#app');
+    if (narrowMQ.matches) { if (rail.parentElement !== sb) sb.prepend(rail); } else if (rail.parentElement !== app) app.prepend(rail);
+    if (!narrowMQ.matches && !window.matchMedia('(max-width: 1100px) and (pointer: coarse)').matches) setDrawer(false);
+  };
+  narrowMQ.addEventListener('change', placeRail); window.addEventListener('resize', placeRail); placeRail();
+  document.body.classList.toggle('is-mobile', native.isMobile);
+  $('#rail').addEventListener('click', (e) => { if (e.target.closest('[data-game]') && narrowMQ.matches) setTimeout(() => setDrawer(false), 50); });
   $('#rail').addEventListener('click', (e) => {
     const b = e.target.closest('[data-game]');
     if (!b) return;

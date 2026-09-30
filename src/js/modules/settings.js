@@ -29,7 +29,7 @@ export async function mount(root) {
           <div class="row small"><span class="dot ${session.status === 'ok' ? 'ok' : session.status === 'invalid' ? 'err' : session.status === 'none' ? '' : 'warn'}"></span>${esc(statusLine)}</div>
           ${session.status === 'ok' && session.missing.length ? `<div class="notice warn small">${esc(t('key.missing'))} : <b>${esc(session.missing.join(', '))}</b></div>` : ''}
           ${session.key ? `<div class="row"><button class="btn danger" id="st-del">${esc(t('settings.deleteKey'))}</button></div>` : ''}
-          <p class="small muted">${esc(native.isDesktop ? t('settings.keyStorageDesktop') : t('settings.keyStorageBrowser'))}</p>
+          <p class="small muted">${esc(native.isDesktop ? t(native.isMobile ? 'settings.keyStorageMobile' : 'settings.keyStorageDesktop') : t('settings.keyStorageBrowser'))}</p>
         </div>
 
         <div class="card stack">
@@ -63,14 +63,14 @@ export async function mount(root) {
               ${['tyrie', 'cantha', 'elona', 'eotn'].map((v) => `<option value="${v}" ${gw1Current() === v ? 'selected' : ''}>${esc(t('gw1theme.' + v))} — ${esc(t('gw1theme.fx.' + v))}</option>`).join('')}
             </select></label>
           <label class="row"><input type="checkbox" id="st-snow" ${s.gw1Snow !== false ? 'checked' : ''}> ${esc(t('gw1theme.particles'))}</label>
-          <label class="row"><input type="checkbox" id="st-top" ${s.onTop ? 'checked' : ''} ${native.isDesktop ? '' : 'disabled'}> ${esc(t('settings.onTop'))}</label>
-          <label class="row">${esc(t('settings.transparency'))}
+          <label class="row desk-only"><input type="checkbox" id="st-top" ${s.onTop ? 'checked' : ''} ${native.isDesktop ? '' : 'disabled'}> ${esc(t('settings.onTop'))}</label>
+          <label class="row desk-only">${esc(t('settings.transparency'))}
             <input type="range" id="st-op" min="0.2" max="1" step="0.05" value="${s.opacity}" style="flex:1" ${native.isDesktop ? '' : ''}>
             <span class="mono small" id="st-op-v">${Math.round((1 - s.opacity) * 100)} %</span></label>
-          <label class="row">${esc(t('settings.shortcut'))}
+          <label class="row desk-only">${esc(t('settings.shortcut'))}
             <input class="input" id="st-sc" value="${esc(s.shortcut)}" style="width:140px" ${native.isDesktop ? '' : 'disabled'}>
             <button class="btn" id="st-sc-save" ${native.isDesktop ? '' : 'disabled'}>${esc(t('common.apply'))}</button></label>
-          <p class="small muted">${esc(t('settings.shortcutHelp'))}</p>
+          <p class="small muted desk-only">${esc(t('settings.shortcutHelp'))}</p>
           ${native.isDesktop ? '' : `<p class="small muted">${esc(t('settings.desktopOnly'))}</p>`}
         </div>
 

@@ -383,6 +383,24 @@ export async function mount(root) {
   };
   box.addEventListener('pointerup', endDrag);
   box.addEventListener('pointercancel', endDrag);
+
+  // v0.39 — écran tactile : pincer pour zoomer (deux doigts), un doigt pour déplacer
+  const touchPts = new Map(); let pinchD = null;
+  const pinchPts = () => [...touchPts.values()];
+  box.addEventListener('pointerdown', (ev) => {
+    if (ev.pointerType !== 'touch') return;
+    touchPts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (touchPts.size === 2) { drag = null; box.classList.remove('dragging'); const [a, c] = pinchPts(); pinchD = Math.hypot(a.x - c.x, a.y - c.y); hideTip(); }
+  });
+  box.addEventListener('pointermove', (ev) => {
+    if (!touchPts.has(ev.pointerId)) return;
+    touchPts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (touchPts.size !== 2 || !pinchD) return;
+    const [a, c] = pinchPts(); const dd = Math.hypot(a.x - c.x, a.y - c.y); const r = box.getBoundingClientRect();
+    if (dd > 0 && Math.abs(dd / pinchD - 1) > 0.02) { zoomAt(dd / pinchD, (a.x + c.x) / 2 - r.left, (a.y + c.y) / 2 - r.top); pinchD = dd; }
+  });
+  const endTouch = (ev) => { touchPts.delete(ev.pointerId); if (touchPts.size < 2) pinchD = null; };
+  box.addEventListener('pointerup', endTouch); box.addEventListener('pointercancel', endTouch);
   box.addEventListener('dblclick', (ev) => {
     if (ev.target.closest('.map-ctrl, .map-pop')) return;
     const r = box.getBoundingClientRect(); zoomAt(2, ev.clientX - r.left, ev.clientY - r.top);

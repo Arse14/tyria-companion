@@ -2,7 +2,8 @@
 <html lang="fr" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#15120f">
   <title>Tyria Companion</title>
   <link rel="icon" href="assets/logo.png">
   <!-- Typographie : Cormorant Garamond (titres) + Karla (texte). Repli hors connexion : Georgia / Segoe UI -->
@@ -13,6 +14,7 @@
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/gw2-aquarelle.css">
   <link rel="stylesheet" href="css/gw1-ascalon.css">
+  <link rel="stylesheet" href="css/mobile.css">
 </head>
 <body>
   <!-- v0.30 — filtres de la direction « Aquarelle » (section GW2) : bords peints, lavis, grain de papier -->
@@ -26,6 +28,7 @@
   <div id="app">
     <!-- Colonne de sélection du jeu (GW1 / GW2 / GW3) -->
     <nav id="rail" aria-label="Jeux"></nav>
+    <div id="nav-scrim" hidden></div>
     <aside id="sidebar">
       <div class="brand">Tyria <b>Companion</b></div>
       <div class="side-game"><img id="game-logo" alt=""><div><div id="game-name"></div><div id="game-sub"></div></div></div>
