@@ -4,6 +4,7 @@
   "private": true,
   "description": "Application compagnon Guild Wars 2 (Tauri)",
   "scripts": {
+    "tauri": "tauri",
     "dev": "tauri dev",
     "build": "tauri build",
     "preview": "npx --yes http-server src -p 5173 -c-1"

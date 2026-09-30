@@ -45,12 +45,12 @@ jobs:
       - name: Projet Android (généré) + icônes
         run: |
           set -o pipefail
-          npx tauri android init --ci 2>&1 | tee -a build.log
-          npx tauri icon src-tauri/icons/icon.png 2>&1 | tee -a build.log
+          npm run tauri -- android init --ci 2>&1 | tee -a build.log
+          npm run tauri -- icon src-tauri/icons/icon.png 2>&1 | tee -a build.log
       - name: "Compilation (arm64 : Pixel et téléphones récents)"
         run: |
           set -o pipefail
-          npx tauri android build --apk --target aarch64 2>&1 | tee -a build.log
+          npm run tauri -- android build --apk --target aarch64 2>&1 | tee -a build.log
       - name: Signature
         id: sign
         run: |
@@ -87,9 +87,12 @@ jobs:
           import re
           t = open('build.log', errors='replace').read()
           t = re.sub(r'\x1b\[[0-9;]*m', '', t)
-          lines = [l for l in t.splitlines() if l.strip()]
-          err = [l for l in lines if re.search(r'error|Error|failed|FAILED|panicked', l)]
-          msg = '\n'.join(err[-25:] + ['----'] + lines[-40:])[-7000:]
+          lines = [l[:300] for l in t.splitlines() if l.strip()]
+          wrong = []
+          for i, l in enumerate(lines):
+              if 'What went wrong' in l: wrong += lines[i:i + 25]
+          err = [l for l in lines if re.search(r'^(error|e: |warning: unused)|error\[|error:|FAILURE|panicked', l)]
+          msg = '\n'.join(wrong[:60] + ['----'] + err[-30:] + ['----'] + lines[-15:])[-9000:]
           msg = msg.replace('%', '%25').replace('\r', '').replace('\n', '%0A')
           print('::error title=android-build::' + msg)
           PY
