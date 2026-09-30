@@ -121,19 +121,20 @@ function wireNavIcons(root) {
 
 // Modules par jeu. « soon » : prévu au cahier des charges (lot à venir), affiché grisé.
 const MODULES = [
-  { id: 'gw2-news', grp: 'live', games: ['gw2'], load: () => import('./modules/gw2-news.js') },
-  { id: 'timers', grp: 'live', games: ['gw2'], load: () => import('./modules/timers.js') },
-  { id: 'map', grp: 'live', games: ['gw2'], load: () => import('./modules/map.js') },
-  { id: 'armory', grp: 'prog', games: ['gw2'], load: () => import('./modules/armory.js') },
+  // v0.53 — même squelette de menu pour GW2 et GW1 : Actualités · Personnage · Exploration · Progression · Commerce
+  { id: 'gw2-news', grp: 'news', games: ['gw2'], load: () => import('./modules/gw2-news.js') },
+  { id: 'timers', grp: 'news', games: ['gw2'], load: () => import('./modules/timers.js') },
+  { id: 'account', grp: 'char', games: ['gw2'], load: () => import('./modules/account.js') },
+  { id: 'builds', grp: 'char', games: ['gw2'], load: () => import('./modules/builds.js') },
+  { id: 'map', grp: 'explore', games: ['gw2'], load: () => import('./modules/map.js') },
+  { id: 'endgame', grp: 'explore', games: ['gw2'], load: () => import('./modules/endgame.js') },
   { id: 'achievements', grp: 'prog', games: ['gw2'], load: () => import('./modules/achievements.js') },
-  { id: 'mounts', grp: 'prog', games: ['gw2'], load: () => import('./modules/mounts.js') },
   { id: 'masteries', grp: 'prog', games: ['gw2'], load: () => import('./modules/masteries.js') },
-  { id: 'endgame', grp: 'prog', games: ['gw2'], load: () => import('./modules/endgame.js') },
+  { id: 'mounts', grp: 'prog', games: ['gw2'], load: () => import('./modules/mounts.js') },
+  { id: 'armory', grp: 'prog', games: ['gw2'], load: () => import('./modules/armory.js') },
   { id: 'wizards-vault', grp: 'prog', games: ['gw2'], load: () => import('./modules/wizards-vault.js') },
-  { id: 'crafting', grp: 'trade', games: ['gw2'], load: () => import('./modules/crafting.js') },
-  { id: 'trading', grp: 'trade', games: ['gw2'], load: () => import('./modules/trading.js') },
-  { id: 'account', grp: 'hero', games: ['gw2'], load: () => import('./modules/account.js') },
-  { id: 'builds', grp: 'hero', games: ['gw2'], load: () => import('./modules/builds.js') },
+  { id: 'trading', grp: 'commerce', games: ['gw2'], load: () => import('./modules/trading.js') },
+  { id: 'crafting', grp: 'commerce', games: ['gw2'], load: () => import('./modules/crafting.js') },
   // Guild Wars 1 (CDCF GW1 — lot 1 : socle & grimoire, lot 2 : builds)
   { id: 'gw1-news', grp: 'news', games: ['gw1'], load: () => import('./modules/gw1-news.js') },
   { id: 'gw1-start', grp: 'news', games: ['gw1'], load: () => import('./modules/gw1-start.js') },
@@ -142,8 +143,8 @@ const MODULES = [
   { id: 'gw1-heroes', grp: 'char', games: ['gw1'], load: () => import('./modules/gw1-heroes.js') },
   { id: 'gw1-map', grp: 'explore', games: ['gw1'], load: () => import('./modules/gw1-map.js') },
   { id: 'gw1-endgame', grp: 'explore', games: ['gw1'], load: () => import('./modules/gw1-endgame.js') },
-  { id: 'gw1-titles', grp: 'prestige', games: ['gw1'], load: () => import('./modules/gw1-titles.js') },
-  { id: 'gw1-hom', grp: 'prestige', games: ['gw1'], load: () => import('./modules/gw1-hom.js') },
+  { id: 'gw1-titles', grp: 'prog', games: ['gw1'], load: () => import('./modules/gw1-titles.js') },
+  { id: 'gw1-hom', grp: 'prog', games: ['gw1'], load: () => import('./modules/gw1-hom.js') },
   { id: 'gw1-trade', grp: 'commerce', games: ['gw1'], load: () => import('./modules/gw1-trade.js') },
   // Guild Wars 3 (CDCF GW3 : veille, vidéos, annuaire, espèces, lore, galerie)
   { id: 'gw3-home', grp: 'une', games: ['gw3'], load: () => import('./modules/gw3-home.js') },
@@ -180,7 +181,7 @@ let current = { id: null, cleanup: null };
 
 function renderRail() {
   $('#rail').innerHTML = `
-    <a class="rail-logo" href="#/timers" aria-label="Tyria Companion">T</a>
+    <a class="rail-logo" href="#/${HOME[currentGame]}" aria-label="Tyria Companion">T</a>
     <span class="rail-sep"></span>
     ${GAMES.map((g) => `<button class="rail-game ${g.id === currentGame ? 'active' : ''} ${g.soon ? 'soon' : ''}" data-game="${g.id}"
       title="${esc(g.name)}${g.soon ? ` — ${esc(t('games.soon'))}` : ''}" aria-label="${esc(g.name)}">${g.icon ? `<img src="${g.icon}" alt="">` : ''}<span class="rail-txt">${g.short}</span></button>`).join('')}`;
@@ -218,8 +219,10 @@ async function route() {
   const id = (location.hash.match(/^#\/([\w-]+)/) || [])[1] || HOME[currentGame];
   const mod = MODULES.find((m) => m.id === id && !m.soon) || MODULES.find((m) => m.id === HOME[currentGame]);
   // Le jeu affiché suit le module (un module commun, comme les réglages, garde le jeu en cours)
-  if (!mod.games.includes(currentGame)) { currentGame = mod.games[0]; renderRail(); renderNav(); }
+  if (!mod.games.includes(currentGame)) { currentGame = mod.games[0]; state.set('game', currentGame); renderRail(); renderNav(); }
   document.body.dataset.game = currentGame;
+  // v0.53 — le mode compact n'affiche que des timers GW2 : bouton masqué dans GW1 et GW3
+  $('#btn-compact').hidden = currentGame !== 'gw2';
   gw2Themes.renderButton(); snow.update(); gw1Themes.renderButton();
   // v0.30 — direction « Aquarelle » (GW2) : illustration de l'écran de chargement propre à chaque section
   document.body.style.setProperty('--hero', currentGame === 'gw2' ? `url("${WIKI_IMG}${HERO[mod.id] || HERO.default}")` : 'none');
