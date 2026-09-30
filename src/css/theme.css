@@ -2403,3 +2403,6 @@ a.eg2-soon:hover { color: var(--gold-soft); }
   .arv.open .arv-grid { max-height: 220px; }
 }
 .arv-col table.data .btn.small { padding: 2px 6px; }
+/* v0.40 — illustration choisie automatiquement (notes de mise à jour GW2) */
+.gw3-illu { position: absolute; bottom: 8px; right: 8px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px;
+  background: rgba(0, 0, 0, .55); color: rgba(255, 255, 255, .85); cursor: help; }

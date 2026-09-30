@@ -1,6 +1,7 @@
 // Fil d'actualité d'un jeu (Guild Wars 1 ou 2) : page d'accueil de l'onglet du jeu.
 // Même principe que « Dernières Nouvelles » de Guild Wars 3, habillé aux couleurs de chaque jeu.
 
+import { fallbackArt } from '../gw2/notes-art.js';
 import { t, getLang } from '../i18n.js';
 import { esc, fmtDate } from '../util.js';
 import { news } from '../news.js';
@@ -54,7 +55,7 @@ export async function mountNews(root, game, hero) {
     const un = feed.unread();
     list.slice(0, f.shown).forEach((i) => { if (un.has(i.id)) shownUnread.add(i.id); });
     $('#nw-list').innerHTML = list.length
-      ? list.slice(0, f.shown).map((i, n) => itemCard(i, { isNew: shownUnread.has(i.id), big: n === 0 && f.kind === 'all' && f.src === 'all', source: srcName })).join('')
+      ? list.slice(0, f.shown).map((i) => (game === 'gw2' && i.kind === 'notes' && !i.img ? { ...i, img: fallbackArt(i.id), imgAuto: true } : i)).map((i, n) => itemCard(i, { isNew: shownUnread.has(i.id), big: n === 0 && f.kind === 'all' && f.src === 'all', source: srcName })).join('')
       : `<div class="notice">${esc(busy || !data.at ? t('gw3.firstLoad') : t('gw3.empty'))}</div>`;
     $('#nw-more').hidden = list.length <= f.shown;
     if (list.slice(0, f.shown).some((i) => un.has(i.id))) feed.markRead(list.slice(0, f.shown).map((i) => i.id));

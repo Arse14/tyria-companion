@@ -23,7 +23,8 @@ export function itemCard(i, { isNew = false, big = false, source = srcName } = {
     <div class="gw3-thumb">${i.img ? `<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
       ${i.kind === 'video' ? '<span class="gw3-play" aria-hidden="true"></span>' : ''}
       <span class="gw3-kind ${i.kind}">${esc(t(i.kind === 'video' ? 'gw3.video' : i.kind === 'notes' ? 'news.kind.notes' : 'gw3.article'))}</span>
-      ${isNew ? `<span class="gw3-new">${esc(t('gw3.new'))}</span>` : ''}</div>
+      ${isNew ? `<span class="gw3-new">${esc(t('gw3.new'))}</span>` : ''}
+      ${i.imgAuto ? `<span class="gw3-illu" title="${esc(t('news.illuHint'))}">${esc(t('news.illu'))}</span>` : ''}</div>
     <div class="gw3-item-body">
       <div class="gw3-meta">${esc(source(i.source))} · ${esc(fmtDate(i.date, getLang()))}</div>
       <h3>${esc(i.title)}</h3>

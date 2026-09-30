@@ -8,6 +8,7 @@ import * as state from './state.js';
 import { fetchText, notify } from './native.js';
 import { getLang, t } from './i18n.js';
 import { loadUpdates } from './gw1/updates.js';
+import { illustrateNotes } from './gw2/notes-art.js';
 
 const EVERY = 30 * 60 * 1000;
 const YT_CHANNEL = 'https://www.youtube.com/feeds/videos.xml?channel_id=UCP_FgMqOxp_VsM0UfrL-DxA';
@@ -30,7 +31,7 @@ const strip = (html) => { const d = document.createElement('div'); d.innerHTML =
 const absUrl = (u) => (u && u.startsWith('//') ? `https:${u}` : u || null);
 
 /** Flux RSS (WordPress, forum). */
-export function parseRss(txt, { source, prefix, kind = 'article', keep = () => true }) {
+export function parseRss(txt, { source, prefix, kind = 'article', keep = () => true, enrich = null }) {
   return [...xml(txt).getElementsByTagName('item')].map((it) => {
     const link = txtOf(it, 'link').replace(/\?.*$/, '');
     const html = txtOf(it, 'content:encoded') || txtOf(it, 'description');
@@ -38,8 +39,9 @@ export function parseRss(txt, { source, prefix, kind = 'article', keep = () => t
     const summary = strip(txtOf(it, 'description')).replace(/\s*(Lire la suite|Read more).*$/i, '').slice(0, 280);
     if (!keep(`${title} ${summary} ${strip(html).slice(0, 2000)}`)) return null;
     const slug = (link.match(/\/(?:news|topic)\/([^/]+)/) || [])[1] || link;
-    return { id: `${prefix}:${slug}`, kind, source, title, summary, date: new Date(txtOf(it, 'pubDate')).toISOString(), url: link,
+    const item = { id: `${prefix}:${slug}`, kind, source, title, summary, date: new Date(txtOf(it, 'pubDate')).toISOString(), url: link,
       img: absUrl((html.match(/<img[^>]+src="([^"]+)"/) || [])[1]) };
+    return enrich ? enrich(item, `${title}\n${strip(html).slice(0, 12000)}`) : item;
   }).filter(Boolean);
 }
 
@@ -75,7 +77,7 @@ export const GAMES = {
   gw2: {
     sources: {
       gw2news: { name: { fr: 'GuildWars2.com', en: 'GuildWars2.com' }, load: (lang) => getText(`https://www.guildwars2.com/${lang}/feed/`).then((x) => parseRss(x, { source: 'gw2news', prefix: 'gw2' })) },
-      notes: { name: { fr: 'Notes de mise à jour', en: 'Update notes' }, load: () => getText('https://en-forum.guildwars2.com/forum/6-game-update-notes.xml/').then((x) => parseRss(x, { source: 'notes', prefix: 'notes', kind: 'notes' })) },
+      notes: { name: { fr: 'Notes de mise à jour', en: 'Update notes' }, load: (lang) => getText('https://en-forum.guildwars2.com/forum/6-game-update-notes.xml/').then((x) => parseRss(x, { source: 'notes', prefix: 'notes', kind: 'notes', enrich: (it, text) => illustrateNotes(it, text, lang) })) },
       youtube: { name: { fr: 'YouTube · Guild Wars', en: 'YouTube · Guild Wars' }, load: () => getText(YT_CHANNEL).then((x) => parseYouTube(x, (s) => /guild\s*wars\s*2|\bgw2\b|#guildwars2/i.test(s) || !(RX_GW3.test(s) || RX_GW1.test(s)))) },
     },
   },
