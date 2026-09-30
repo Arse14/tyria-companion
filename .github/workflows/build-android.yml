@@ -45,7 +45,7 @@ jobs:
           set -o pipefail
           npx tauri android init --ci 2>&1 | tee -a build.log
           npx tauri icon src-tauri/icons/icon.png 2>&1 | tee -a build.log
-      - name: Compilation (arm64 : Pixel et téléphones récents)
+      - name: "Compilation (arm64 : Pixel et téléphones récents)"
         run: |
           set -o pipefail
           npx tauri android build --apk --target aarch64 2>&1 | tee -a build.log
