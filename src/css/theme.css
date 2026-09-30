@@ -475,6 +475,7 @@ table.data tbody tr:hover td { background: rgba(255,255,255,.02); }
   box-shadow: 0 4px 14px rgba(0,0,0,.55); color: #ece6d8;
   font-family: var(--font-display); font-size: 15px; line-height: 1.2;
 }
+.mk-tip[hidden] { display: none !important; } /* v0.45 : display:flex ci-dessus l'emportait sur l'attribut hidden → la bulle ne disparaissait jamais */
 .mk-tip img { width: 20px; height: 20px; flex: none; }
 .mk-tip b { font-weight: 700; }
 .mk-tip i { color: #c9bfa8; }

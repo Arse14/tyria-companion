@@ -1,3 +1,5 @@
+/* v0.45 — l'attribut hidden l'emporte toujours (des règles display:flex le neutralisaient : bulle de carte, résultats de recherche) */
+[hidden] { display: none !important; }
 /* Tyria Companion — thème "Dark Tyria" (CDCF § 5.1, annexe B) */
 :root {
   --bg-alpha: 1;

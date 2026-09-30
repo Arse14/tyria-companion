@@ -354,6 +354,22 @@ export async function mount(root) {
   });
   box.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse' && popup !== null && popArmed) popLater(); });
 
+  // v0.45 — garde-fou : la bulle de survol ne doit jamais rester affichée quand la souris n'est plus sur son point
+  // (sortie rapide de la fenêtre, passage sur le menu, événement de sortie non reçu par WebView2…).
+  const offTip = (target) => !(tipEl && target && (target === tipEl || (tipEl.contains && tipEl.contains(target))));
+  const onDocMove = (ev) => {
+    if (tipEl && offTip(ev.target)) hideTip();
+    if (ev.pointerType === 'mouse' && popup !== null && popArmed && !box.contains(ev.target)) popLater();
+  };
+  const onDocOut = (ev) => { if (!ev.relatedTarget) { hideTip(); if (popup !== null && popArmed) popLater(); } };
+  const onHide = () => { if (document.hidden) hideTip(); };
+  document.addEventListener('pointermove', onDocMove, true);
+  document.addEventListener('mouseout', onDocOut);
+  document.addEventListener('visibilitychange', onHide);
+  // Dernier recours : si le point n'est plus survolé (ou n'existe plus), la bulle disparaît.
+  const tipWatch = setInterval(() => { if (tipEl && (!tipEl.isConnected || !tipEl.matches(':hover'))) hideTip(); }, 200);
+  const unguard = () => { document.removeEventListener('pointermove', onDocMove, true); document.removeEventListener('mouseout', onDocOut); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('blur', hideTip); clearInterval(tipWatch); clearTimeout(popTimer); tip?.remove(); };
+
   // ---------------- info-bulle (CAR-05)
   function popupHtml() {
     const p = points[popup];
@@ -483,5 +499,5 @@ export async function mount(root) {
   });
   ro.observe(box);
 
-  return () => { ro.disconnect(); cancelAnimationFrame(rafFull); cancelAnimationFrame(rafPan); };
+  return () => { ro.disconnect(); cancelAnimationFrame(rafFull); cancelAnimationFrame(rafPan); unguard(); };
 }
