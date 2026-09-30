@@ -32,7 +32,20 @@ const PIN_SVG = {
 
 // Couleur des points en vue d'ensemble (CAR-03 : petits points comme dans l'interface du jeu)
 const dotClass = (type) => (/^city|^challenge|zaishen|vortex|gate_of/.test(type) ? 'gold' : /^mission/.test(type) ? 'gold' : /^outpost|guildhall/.test(type) ? 'white' : 'grey');
-const iconUrl = (type) => `${BASE}resources/icons/${type}.png`;
+// v0.49 — icônes officielles en haute définition (Guild Wars Wiki) pour les points de voyage ; sinon celles de that_shaman
+const GWW = 'https://wiki.guildwars.com/images/';
+const OFFICIAL_ICON = {
+  mission: '4/4a/MissionIcon.png', travel: '3/39/Travel.png',
+  outpost_cantha: 'a/a4/FactionsOutpostIcon.png', outpost_cantha_kurzick: 'a/a4/FactionsOutpostIcon.png', outpost_cantha_luxon: 'a/a4/FactionsOutpostIcon.png',
+  mission_cantha: '2/2d/FactionsMissionIcon.png', mission_cantha_kurzick: '2/2d/FactionsMissionIcon.png', mission_cantha_luxon: '2/2d/FactionsMissionIcon.png',
+  outpost_elona: 'f/fd/NightfallOutpostIcon.png', mission_elona: '7/75/NightfallMissionIcon.png',
+  outpost_realm: '4/4f/NightfallTormentOutpostIcon.png', mission_realm: 'b/b6/NightfallTormentMissionIcon.png',
+};
+const iconUrl = (type) => (OFFICIAL_ICON[type] ? GWW + OFFICIAL_ICON[type] : `${BASE}resources/icons/${type}.png`);
+// Logos officiels des campagnes pour choisir la carte
+const CONT_LOGO = { 1: '6/69/Guild_Wars_Prophecies_logo.png', 2: 'b/ba/Guild_Wars_Factions_logo.png', 3: 'e/e5/Guild_Wars_Nightfall_logo.png', 0: '6/69/Guild_Wars_Prophecies_logo.png', 4: '3/32/Guild_Wars_logo.png', 5: 'e/e5/Guild_Wars_Nightfall_logo.png' };
+// Ports reliés par bateau (voyage entre continents, comme en jeu)
+const PORTS = { 1: { fr: 'Arche du Lion', en: 'Lion’s Arch' }, 2: { fr: 'Centre de Kaineng', en: 'Kaineng Center' }, 3: { fr: 'Kamadan, joyau d’Istan', en: 'Kamadan, Jewel of Istan' }, 4: { fr: 'Plage d’embarquement', en: 'Embark Beach' } };
 const wikiUrl = (w) => `https://wiki.guildwars.com/wiki/${encodeURIComponent(w).replace(/%2F/g, '/')}`;
 
 let dataCache = null;
@@ -101,6 +114,7 @@ export async function mount(root) {
       const locs = [];
       r.locations.forEach(([type, x, y, name, wiki, label]) => {
         const p = { kind: 'loc', type, x, y, name, label: label || name, wiki: wiki || name.replace(/ /g, '_'), region: r.name };
+        if (type === 'travel') { p.name = t('gw1m.voyage'); p.label = t('gw1m.voyage'); }
         points.push(p); locs.push(p);
       });
       r.areas.forEach(([x, y, name, wiki]) => areas.push({ x, y, name, wiki: wiki || name.replace(/ /g, '_'), region: r.name }));
@@ -184,7 +198,8 @@ export async function mount(root) {
     };
     let html = '';
     // Les icônes réservent leur place d'abord
-    if (on.locations && rel >= 1.8) points.forEach((p) => { if (p.kind === 'loc') { const [x, y] = toStage(p.x, p.y); placed.push([x - 11, y - 11, x + 11, y + 11]); } });
+    const half = (rel < 1.8 ? 22 : rel < 3 ? 27 : rel < 6 ? 33 : 40) / 2;
+    if (on.locations && rel >= 1.5) points.forEach((p) => { if (p.kind === 'loc') { const [x, y] = toStage(p.x, p.y); const h2 = p.type === 'travel' ? half * 2 : half; placed.push([x - h2, y - h2, x + h2, y + h2]); } });
     if (on.areas && rel >= 1.5) {
       const px = rel < 3 ? 13 : 15;
       areas.forEach((a) => {
@@ -199,8 +214,9 @@ export async function mount(root) {
         const [x, y] = toStage(p.x, p.y);
         const lines = p.label.split('\n');
         const w = Math.max(...lines.map((l) => l.length)) * 6.3, h = 15 * lines.length;
-        if (!fits(x, y + 14 + h / 2, w, h)) return;
-        html += `<div class="map-label gw1-loc" style="left:${x}px;top:${y + 14 + h / 2}px">${lines.map(esc).join('<br>')}</div>`;
+        const off = (p.type === 'travel' ? half * 2 : half) + 3;
+        if (!fits(x, y + off + h / 2, w, h)) return;
+        html += `<div class="map-label gw1-loc${p.type === 'travel' ? ' gw1-voy' : ''}" style="left:${x}px;top:${y + off + h / 2}px">${lines.map(esc).join('<br>')}</div>`;
       });
     }
     labelsEl.innerHTML = html;
@@ -209,8 +225,9 @@ export async function mount(root) {
   function draw() {
     const on = layersOn();
     const rel = s / sMin();
-    const dots = rel < 1.8; // CAR-03 : points en vue éloignée
-    const size = rel < 3 ? 18 : rel < 6 ? 24 : 30;
+    // v0.49 : plus de petits points — icônes officielles à toutes les échelles, plus grandes (demande de l'utilisateur)
+    const dots = false;
+    const size = rel < 1.8 ? 22 : rel < 3 ? 27 : rel < 6 ? 33 : 40;
     marksEl.style.setProperty('--mk', `${size}px`);
     let html = '';
     points.forEach((p, i) => {
@@ -259,6 +276,16 @@ export async function mount(root) {
         <div class="row" style="gap:6px;margin-top:6px"><a class="btn" href="${wikiUrl(p.wiki)}" target="_blank" rel="noopener">${esc(t('gw1.wiki'))}</a>
         <span class="small muted">${esc(t('gw1m.approx'))}</span></div></div>`;
     }
+    if (p.type === 'travel') {
+      // Bateau : voyage vers les autres continents, comme en jeu
+      const port = PORTS[C.id];
+      const dests = Object.keys(PORTS).map(Number).filter((c) => c !== C.id);
+      return `<div class="map-pop gw1-voypop ${below ? 'below' : ''}" style="left:${x}px;top:${y}px">
+        <div class="row" style="gap:8px"><img src="${iconUrl('travel')}" alt="" width="34" height="34"><div><b>${esc(t('gw1m.voyageTitle'))}</b>
+          <div class="small muted">${esc(t('gw1m.voyageFrom', { p: port ? L(port) : C.name }))}</div></div></div>
+        <div class="gw1-voy-dests">${dests.map((c) => `<button type="button" class="gw1-voy-dest" data-voyage="${c}">
+          <img src="${GWW}${CONT_LOGO[c]}" alt="" referrerpolicy="no-referrer"><span><b>${esc(t(`gw1m.cont.${c}`))}</b><small>${esc(L(PORTS[c]))}</small></span></button>`).join('')}</div></div>`;
+    }
     return `<div class="map-pop ${below ? 'below' : ''}" style="left:${x}px;top:${y}px">
       <div class="row" style="gap:8px"><img src="${iconUrl(p.type)}" alt="" width="22" height="22"><b>${esc(p.name)}</b></div>
       <div class="small muted">${esc(t(`gw1m.type.${p.type.split('_')[0]}`, {}, p.type))} · ${esc(p.region)}</div>
@@ -283,7 +310,7 @@ export async function mount(root) {
   }
   function syncTip(target) {
     const el = target && target.closest ? target.closest('[data-i]') : null;
-    if (el && !drag && marksEl.contains(el) && !el.closest('.map-pop')) { if (el !== tipEl) { tipEl = el; showTip(el); } }
+    if (el && !drag && marksEl.contains(el) && !el.closest('.map-pop') && Number(el.dataset.i) !== popup) { if (el !== tipEl) { tipEl = el; showTip(el); } }
     else if (tipEl) hideTip();
   }
   marksEl.addEventListener('pointerover', (ev) => syncTip(ev.target));
@@ -368,6 +395,14 @@ export async function mount(root) {
   $('#m-home').addEventListener('click', () => { home(); popup = null; scheduleFull(); });
   marksEl.addEventListener('click', (ev) => {
     if (box.dataset.justDragged) return;
+    const vy = ev.target.closest('[data-voyage]');
+    if (vy) {
+      ev.stopPropagation();
+      cid = Number(vy.dataset.voyage); state.set('gw1MapCont', cid); switchContinent();
+      const i = points.findIndex((q) => q.kind === 'loc' && q.type === 'travel');
+      if (i >= 0) { popup = null; pulse = i; centerOn(points[i].x, points[i].y, sMin() * 3); }
+      return;
+    }
     const eg = ev.target.closest('[data-eg]');
     if (eg) { const [tab, id] = eg.dataset.eg.split('|'); state.set('gw1EgGo', { tab, [tab === 'armor' ? 'set' : tab === 'weapons' ? 'wpn' : 'zone']: id }); return; }
     const d = ev.target.closest('[data-i]');
@@ -383,7 +418,8 @@ export async function mount(root) {
   function renderSide() {
     $('#m-conts').innerHTML = CONTINENTS.map((id) => {
       const c = conts.find((x) => x.id === id);
-      return `<button class="chip ${id === cid ? 'on' : ''}" data-cont="${id}">${esc(t(`gw1m.cont.${id}`, {}, c?.name || id))}</button>`;
+      return `<button type="button" class="gw1-cont ${id === cid ? 'on' : ''}" data-cont="${id}" aria-pressed="${id === cid}" title="${esc(t(`gw1m.cont.${id}`, {}, c?.name || id))}">
+        <img src="${GWW}${CONT_LOGO[id]}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><span>${esc(t(`gw1m.cont.${id}`, {}, c?.name || id))}</span></button>`;
     }).join('');
     const on = layersOn();
     const nLoc = points.filter((p) => p.kind === 'loc').length, nBoss = points.filter((p) => p.kind === 'boss').length, nPin = points.filter((p) => p.kind === 'pin').length;
