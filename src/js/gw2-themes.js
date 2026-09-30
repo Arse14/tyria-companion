@@ -6,7 +6,7 @@
 
 import * as state from './state.js';
 import { t } from './i18n.js';
-import { esc } from './util.js';
+import { esc, PALETTE_SVG } from './util.js';
 
 const W = 'https://wiki.guildwars2.com/images/';
 const img = (p) => `${W}${p}`;
@@ -92,12 +92,15 @@ export function renderButton() {
     const host = document.querySelector('#topbar .topbar-right');
     if (!host) return;
     btn = document.createElement('button');
-    btn.id = 'btn-gw2theme'; btn.className = 'icon-btn'; btn.setAttribute('aria-haspopup', 'dialog');
+    btn.id = 'btn-gw2theme'; btn.className = 'icon-btn theme-thumb'; btn.setAttribute('aria-haspopup', 'dialog');
     btn.addEventListener('click', () => (pop ? close() : open(btn)));
     host.insertBefore(btn, host.firstChild);
   }
   const cur = current();
-  btn.innerHTML = svg(choice() === 'random' ? 'random' : cur, 18);
+  // v0.51 : vignette du fond actuel + pastille palette (aléatoire → icône aléatoire)
+  const th = THEMES.find((x) => x.id === cur);
+  btn.style.setProperty('--thumb', th && th.src ? `url("${thumb(th.src)}")` : 'var(--thumb-aq)');
+  btn.innerHTML = `<span class="tt-badge">${choice() === 'random' ? svg('random', 12) : PALETTE_SVG}</span>`;
   btn.title = `${t('gw2theme.title')} — ${t('gw2theme.' + choice())}`;
   btn.setAttribute('aria-label', btn.title);
   document.body.dataset.gw2theme = cur;

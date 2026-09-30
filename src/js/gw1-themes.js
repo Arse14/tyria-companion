@@ -4,7 +4,7 @@
 
 import * as state from './state.js';
 import { t } from './i18n.js';
-import { esc } from './util.js';
+import { esc, PALETTE_SVG } from './util.js';
 
 const WIKI = 'https://wiki.guildwars.com/images/';
 // Emblèmes (SVG 24×24, trait = currentColor)
@@ -70,12 +70,15 @@ export function renderButton() {
     const host = document.querySelector('#topbar .topbar-right');
     if (!host) return;
     btn = document.createElement('button');
-    btn.id = 'btn-gw1theme'; btn.className = 'icon-btn'; btn.setAttribute('aria-haspopup', 'dialog');
+    btn.id = 'btn-gw1theme'; btn.className = 'icon-btn theme-thumb'; btn.setAttribute('aria-haspopup', 'dialog');
     btn.addEventListener('click', () => (pop ? close() : open(btn)));
     host.insertBefore(btn, host.firstChild);
   }
   const cur = current();
-  btn.innerHTML = svg(cur, 18);
+  // v0.51 : vignette du fond actuel + pastille palette
+  const th = THEMES.find((x) => x.id === cur);
+  btn.style.setProperty('--thumb', `url("${new URL(th.thumb, location.href).href}"),${th.bg}`);
+  btn.innerHTML = `<span class="tt-badge">${PALETTE_SVG}</span>`;
   btn.title = `${t('gw1theme.title')} — ${t('gw1theme.' + cur)}`;
   btn.setAttribute('aria-label', btn.title);
   if (pop && document.body.dataset.game !== 'gw1') close();

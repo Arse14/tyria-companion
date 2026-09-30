@@ -2725,3 +2725,21 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .wvw-bought button:disabled { opacity: .3; cursor: default; }
 .wvw-bought b { min-width: 34px; text-align: center; color: #fff; font-size: 13px; }
 @media (max-width: 760px) { .wvw-upd { display: none; } .wvw-refresh { font-size: 13px !important; padding: 0 8px; } }
+
+/* ---------- v0.51 : bouton de thème = vignette du fond actuel + pastille palette (GW1 et GW2) ---------- */
+.icon-btn.theme-thumb {
+  --thumb-aq: radial-gradient(circle at 30% 35%, #e9b8a4 0 18%, transparent 42%), radial-gradient(circle at 72% 65%, #9cc3d6 0 16%, transparent 40%), linear-gradient(150deg, #f2e6cf, #d8c4a0);
+  position: relative; width: 52px; height: 32px; padding: 0; margin-right: 8px; flex: none;
+  border: 0; border-radius: 8px; background-color: var(--card-2); background-image: var(--thumb); background-size: cover; background-position: center; background-repeat: no-repeat;
+  box-shadow: 0 0 0 1.5px var(--gold), 0 2px 8px rgba(0, 0, 0, .45); transition: box-shadow .15s, transform .15s;
+}
+.icon-btn.theme-thumb:hover, .icon-btn.theme-thumb[aria-expanded="true"] {
+  background-color: var(--card-2); background-image: var(--thumb); background-size: cover; background-position: center; background-repeat: no-repeat;
+  box-shadow: 0 0 0 2px var(--gold), 0 0 14px color-mix(in srgb, var(--gold) 55%, transparent); transform: translateY(-1px);
+}
+.icon-btn.theme-thumb:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.theme-thumb .tt-badge {
+  position: absolute; right: -7px; bottom: -7px; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--card); color: var(--gold); box-shadow: 0 0 0 1.5px var(--gold);
+}
+.theme-thumb .tt-badge svg { width: 12px; height: 12px; }
