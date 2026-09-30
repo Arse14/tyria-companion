@@ -6,6 +6,7 @@ import { esc, debounce } from '../util.js';
 import { loading, errorBox } from '../ui.js';
 import { PROFESSIONS, ATTRIBUTES, SKILL_TYPES, CAMPAIGNS, profIcon, skillIcon, attributesOf } from '../gw1/constants.js';
 import { loadSkills, norm, skillTooltip, costsHtml, attachSkillHover, hideSkillHover } from '../gw1/skills.js';
+import { ELITE_ACQ, PROOF } from '../gw1/elite-acquisition.js';
 
 const L = (o) => (o ? o[getLang() === 'en' ? 'en' : 'fr'] : '');
 const PROF_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0];
@@ -95,10 +96,36 @@ export async function mount(root) {
   function captureHtml(s) {
     const seen = new Set();
     const list = bosses.filter((b) => b[3] === s.id && !seen.has(b[1] + b[0]) && seen.add(b[1] + b[0]));
-    return `<div class="gw1-capture"><h3>${esc(t('gw1.capture'))}</h3>${list.length ? list.slice(0, 12).map(([c, name, prof, , , , region]) => `
+    return `<div class="gw1-capture"><h3>${esc(!list.length && ELITE_ACQ[s.id] ? (getLang() === 'en' ? 'How to get it' : 'Obtention') : t('gw1.capture'))}</h3>${list.length ? list.slice(0, 12).map(([c, name, prof, , , , region]) => `
       <div class="gw1-cap"><img src="${profIcon(prof)}" alt=""><span><b>${esc(name)}</b><small>${esc(t(`gw1m.cont.${c}`))} · ${esc(region)}</small></span>
         <a class="btn" href="#/gw1-map" data-mapgo="${c}|${esc(name)}">${esc(t('gw1.onMap'))}</a></div>`).join('')
-      : `<div class="small muted">${esc(t('gw1.noBoss'))}</div>`}</div>`;
+      : acqHtml(s)}</div>`;
+  }
+  // v0.48 — élites sans boss dans la liste : mode d'obtention (boss de zones particulières, quêtes, Preuve de triomphe)
+  function acqHtml(s) {
+    const acq = ELITE_ACQ[s.id];
+    if (!acq) return `<div class="small muted">${esc(t('gw1.noBoss'))}</div>`;
+    const en = getLang() === 'en';
+    const L = (o) => (o ? o[en ? 'en' : 'fr'] : '');
+    const tx = (fr, e) => (en ? e : fr);
+    const cont = (c) => t(`gw1m.cont.${c}`);
+    const mapBtn = (c, place, label, type, sub, wiki, text, approx) => `<a class="btn" href="#/gw1-map" data-mark="${esc(JSON.stringify({ c, place, label, type, sub, wiki, approx: !!approx }))}">${esc(text)}</a>`;
+    return `<div class="gw1-acq">${acq.map((a) => {
+      if (a.kind === 'quest') {
+        return `<div class="gw1-acq-it quest"><span class="gw1-acq-tag">${esc(tx('Récompense de quête', 'Quest reward'))}</span>
+          <b>« ${esc(a.name)} »</b><small>${esc(tx('Donnée par', 'Given by'))} ${esc(a.giver)} — ${esc(a.at)} (${esc(cont(a.c))})${a.after ? ` · ${esc(tx('après', 'after'))} « ${esc(a.after)} »` : ''}</small>
+          <p>${esc(L(a.how))}</p>
+          <div class="row">${mapBtn(a.c, a.at, a.giver, 'quest', tx(`Donne la quête « ${a.name} »`, `Gives the quest “${a.name}”`), a.giver, tx('Donneur de quête', 'Quest giver'))}
+            ${a.where ? mapBtn(a.c, a.where, a.name, 'quest', tx('Lieu de la quête', 'Quest area'), a.name, tx('Lieu de la quête', 'Quest area')) : ''}
+            <a class="btn" href="https://wiki.guildwars.com/wiki/${encodeURIComponent(a.name.replace(/ /g, '_'))}" target="_blank" rel="noopener">${esc(t('gw1.wiki'))}</a></div></div>`;
+      }
+      const cond = a.quest ? tx(`N’apparaît que pendant la quête « ${a.quest.name} » (${a.quest.camp}), donnée par ${a.quest.giver} — ${a.quest.at}.`, `Only appears during the quest “${a.quest.name}” (${a.quest.camp}), given by ${a.quest.giver} at ${a.quest.at}.`) : '';
+      return `<div class="gw1-acq-it ${a.quest ? 'quest' : ''}">${a.quest ? `<span class="gw1-acq-tag">${esc(tx('Pendant une quête', 'During a quest'))}</span>` : a.proof ? `<span class="gw1-acq-tag">${esc(tx('Preuve de triomphe requise', 'Proof of Triumph required'))}</span>` : ''}
+        <b>${esc(a.name)}</b><small>${esc(cont(a.c))} · ${esc(a.area || a.place)}${a.also ? ` ${esc(tx('et', 'and'))} ${esc(a.also)}` : ''}${a.approx ? ` · ${esc(t('gw1m.approx'))}` : ''}</small>
+        ${cond ? `<p>${esc(cond)}</p>` : ''}${a.proof ? `<p>${esc(L(PROOF))}</p>` : ''}${a.note ? `<p>${esc(L(a.note))}</p>` : ''}
+        <div class="row">${mapBtn(a.c, a.place, a.name, 'hunt', a.area ? `${a.area}` : '', a.name, t('gw1.onMap'), a.approx)}
+          ${a.quest ? mapBtn(a.quest.c, a.quest.at, a.quest.giver, 'quest', tx(`Donne la quête « ${a.quest.name} »`, `Gives the quest “${a.quest.name}”`), a.quest.name, tx('Donneur de la quête', 'Quest giver'), a.quest.approx) : ''}</div></div>`;
+    }).join('')}</div>`;
   }
   const rankLabel = () => { $('#g-rankv').textContent = f.rank === null ? t('gw1.rankNone') : String(f.rank); };
 
@@ -128,6 +155,8 @@ export async function mount(root) {
     if (ev.target.id === 'g-lang') { showEn = !showEn; renderPin(); }
     const mg = ev.target.closest('[data-mapgo]');
     if (mg) { const [c, name] = mg.dataset.mapgo.split('|'); state.set('gw1MapFocus', { c: Number(c), name, boss: true }); }
+    const mk = ev.target.closest('[data-mark]');
+    if (mk) { const m = JSON.parse(mk.dataset.mark); state.set('gw1MapFocus', { c: m.c, pin: '__mark', mark: m }); }
     const add = ev.target.closest('[data-addbar]');
     if (add) state.set('gw1AddSkill', Number(add.dataset.addbar));
   });

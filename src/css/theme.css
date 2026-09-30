@@ -2683,3 +2683,14 @@ a.eg2-soon:hover { color: var(--gold-soft); }
   .wvw-track { grid-auto-columns: 72%; }
 }
 .wvw-car.noscroll .wvw-arrow { display: none; }
+.egpin.k-hunt { background: #2a0d0d; color: #ffb0a0; box-shadow: 0 0 0 2px #e0503a, 0 3px 8px rgba(0,0,0,.6); }
+.egpin.k-quest { background: #2b2106; color: #ffd75a; box-shadow: 0 0 0 2px #f0b82a, 0 3px 8px rgba(0,0,0,.6); }
+/* v0.48 — Grimoire : mode d'obtention des élites sans boss connu */
+.gw1-acq { display: grid; gap: 8px; }
+.gw1-acq-it { padding: 8px 10px; border-radius: var(--radius-sm); background: var(--card-2); box-shadow: inset 0 0 0 1px var(--border); }
+.gw1-acq-it.quest { box-shadow: inset 3px 0 0 #f0b82a, inset 0 0 0 1px var(--border); }
+.gw1-acq-it b { display: block; } .gw1-acq-it small { color: var(--muted); }
+.gw1-acq-it p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.gw1-acq-it .row { margin-top: 6px; gap: 6px; flex-wrap: wrap; }
+.gw1-acq-tag { display: inline-block; margin: 4px 0 0; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 700; background: rgba(240,184,42,.15); color: #f0c860; }
+[data-theme="light"] .gw1-acq-tag { color: #8a5c0a; }

@@ -25,6 +25,9 @@ const PIN_SVG = {
   armor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/></svg>',
   weapon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 3H21v6.5L9 21.5 2.5 15z"/><path d="m5 13 6 6"/></svg>',
   entry: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V8a7 7 0 0 1 14 0v13"/><path d="M3 21h18M12 12v4"/></svg>',
+  // v0.48 — repères posés depuis le Grimoire : boss à capturer / quête
+  hunt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>',
+  quest: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M12 19h.01"/></svg>',
 };
 
 // Couleur des points en vue d'ensemble (CAR-03 : petits points comme dans l'interface du jeu)
@@ -51,11 +54,12 @@ export async function mount(root) {
 
   // Point à afficher en arrivant (depuis le Grimoire : « voir sur la carte »)
   const focus = state.get('gw1MapFocus');
+  const mark = focus?.mark ? { ...focus.mark, c: focus.c } : null;
   if (focus) state.set('gw1MapFocus', null);
   let cid = focus?.c ?? (CONTINENTS.includes(state.get('gw1MapCont')) ? state.get('gw1MapCont') : 1);
   const layersOn = () => ({ locations: true, areas: true, bosses: false, endgame: true, ...(state.get('gw1MapLayers') || {}) });
   if (focus?.boss) state.set('gw1MapLayers', { ...layersOn(), bosses: true });
-  if (focus?.pin) state.set('gw1MapLayers', { ...layersOn(), endgame: true });
+  if (focus?.pin && !focus.mark) state.set('gw1MapLayers', { ...layersOn(), endgame: true });
   const isEn = () => getLang() === 'en';
   const placeName = (p) => (isEn() ? p : PLACE_FR[p] || p);
   const pinRole = (k) => t(`gw1m.pin.${k}`);
@@ -107,6 +111,15 @@ export async function mount(root) {
       points.push({ kind: 'boss', type: 'boss', x, y, name, prof, elite, skill: s, region, wiki: name.replace(/ /g, '_') });
     });
     PINS.filter((q) => q.c === C.id).forEach((q) => points.push({ ...q, kind: 'pin', type: q.kind, name: q.npc || q.at }));
+    // Repère temporaire demandé par un autre onglet (Grimoire : boss sans position connue, donneur de quête…)
+    if (mark && mark.c === C.id) {
+      let xy = null;
+      C.regions.forEach((r) => {
+        r.locations.forEach(([, x, y, name]) => { if (!xy && name === mark.place) xy = [x, y]; });
+        r.areas.forEach(([x, y, name]) => { if (!xy && name === mark.place) xy = [x, y]; });
+      });
+      if (xy) points.push({ kind: 'pin', type: mark.type || 'hunt', id: '__mark', tmp: true, x: xy[0], y: xy[1], npc: mark.label, at: mark.place, sub: mark.sub, wiki: mark.wiki, approx: mark.approx, name: mark.label });
+    }
   }
 
   // ---------------- géométrie (même moteur que la carte GW2)
@@ -203,7 +216,7 @@ export async function mount(root) {
     points.forEach((p, i) => {
       if (p.kind === 'loc' && !on.locations) return;
       if (p.kind === 'boss' && !on.bosses) return;
-      if (p.kind === 'pin' && !on.endgame) return;
+      if (p.kind === 'pin' && !on.endgame && !p.tmp) return;
       const [x, y] = toStage(p.x, p.y);
       if (p.kind === 'pin') { html += `<span class="egpin k-${p.type}${pulse === i ? ' pulse' : ''}" data-i="${i}" style="left:${x}px;top:${y}px">${PIN_SVG[p.type]}</span>`; return; }
       if (p.kind === 'boss') {
@@ -234,8 +247,9 @@ export async function mount(root) {
         <div class="row" style="gap:8px"><span class="egpin static k-${p.type}">${PIN_SVG[p.type]}</span><b>${esc(p.npc || placeName(p.at))}</b></div>
         <div class="small muted">${esc(pinRole(p.type))} · ${esc(placeName(p.at))}${p.approx ? ` · ${esc(t('gw1m.approx'))}` : ''}</div>
         ${items ? `<ul class="eg-pop-list">${items}</ul>` : ''}
-        <div class="row" style="gap:6px;margin-top:6px"><a class="btn" href="#/gw1-endgame" data-eg="${p.sets ? 'armor|' + p.sets[0] : p.wpn ? 'weapons|' + p.wpn[0] : 'zones|' + (p.zones || ['fow'])[0]}">${esc(t('gw1m.pin.open'))}</a>
-        <a class="btn" href="${wikiUrl(p.at)}" target="_blank" rel="noopener">${esc(t('gw1.wiki'))}</a></div></div>`;
+        ${p.sub ? `<p class="small" style="margin:6px 0 0;max-width:280px">${esc(p.sub)}</p>` : ''}
+        <div class="row" style="gap:6px;margin-top:6px">${p.tmp ? '' : `<a class="btn" href="#/gw1-endgame" data-eg="${p.sets ? 'armor|' + p.sets[0] : p.wpn ? 'weapons|' + p.wpn[0] : 'zones|' + (p.zones || ['fow'])[0]}">${esc(t('gw1m.pin.open'))}</a>`}
+        <a class="btn" href="${wikiUrl(p.wiki || p.at)}" target="_blank" rel="noopener">${esc(t('gw1.wiki'))}</a></div></div>`;
     }
     if (p.kind === 'boss') {
       return `<div class="map-pop gw1-pop ${below ? 'below' : ''}" style="left:${x}px;top:${y}px">
