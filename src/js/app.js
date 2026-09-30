@@ -12,6 +12,7 @@ import { startWatch as startGw3Watch, getFeed as gw3Feed, unread as gw3Unread, m
 import { news } from './news.js';
 import * as snow from './snow.js';
 import * as gw1Themes from './gw1-themes.js';
+import * as gw2Themes from './gw2-themes.js';
 import { checkGameUpdate } from './patchcheck.js';
 
 // Icônes (trait fin)
@@ -217,7 +218,7 @@ async function route() {
   // Le jeu affiché suit le module (un module commun, comme les réglages, garde le jeu en cours)
   if (!mod.games.includes(currentGame)) { currentGame = mod.games[0]; renderRail(); renderNav(); }
   document.body.dataset.game = currentGame;
-  snow.update(); gw1Themes.renderButton();
+  gw2Themes.renderButton(); snow.update(); gw1Themes.renderButton();
   // v0.30 — direction « Aquarelle » (GW2) : illustration de l'écran de chargement propre à chaque section
   document.body.style.setProperty('--hero', currentGame === 'gw2' ? `url("${WIKI_IMG}${HERO[mod.id] || HERO.default}")` : 'none');
   document.body.dataset.module = mod.id;
@@ -281,6 +282,9 @@ export function applyDisplay() {
   // v0.33 — thème Guild Wars 1 façon lanceur : Tyrie / Cantha / Elona / Eye of the North (par défaut)
   document.body.dataset.gw1theme = gw1Themes.current();
   gw1Themes.renderButton();
+  // v0.43 — fond animé GW2 (écran de sélection des personnages du jeu)
+  gw2Themes.renderButton();
+  document.body.classList.toggle('gw2-still', state.get('gw2Fx') === false || !!state.get('compact'));
   $('#compact-view').hidden = !state.get('compact');
   if (state.get('compact')) renderCompact($('#compact-view'));
   snow.update();
@@ -339,7 +343,7 @@ function boot() {
   });
   state.onChange((k) => {
     if (k === 'lang' || k === '*') { setLang(state.get('lang')); renderRail(); renderNav(); renderApiStatus(); route(); }
-    if (['theme', 'opacity', 'compact', 'fx', 'gw1Theme', 'gw1Snow', '*'].includes(k)) applyDisplay();
+    if (['theme', 'opacity', 'compact', 'fx', 'gw1Theme', 'gw1Snow', 'gw2Theme', 'gw2Fx', '*'].includes(k)) applyDisplay();
     if (k === 'gw3Unread' || k === 'gw3Feed') renderBadges();
   });
 

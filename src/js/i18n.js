@@ -87,6 +87,13 @@ const DICT = {
     'key.missing': 'Permissions manquantes', 'key.needed': 'Cette section nécessite une clé API.',
     'key.goSettings': 'Ajouter / modifier la clé dans les Réglages',
 
+    'display.gw2Theme': 'Fond Guild Wars 2', 'gw2theme.title': 'Fond Guild Wars 2', 'gw2theme.hint': 'Les fonds de l’écran de sélection des personnages du jeu, animés',
+    'gw2theme.anim': 'Animer le fond (dérive, brume, lumière, oiseaux, particules) — coupé automatiquement si le système réduit les animations',
+    'gw2theme.castora': 'Castora', 'gw2theme.janthir': 'Terres sauvages de Janthir', 'gw2theme.horn': 'Corne de Maguuma', 'gw2theme.cantha': 'Cantha', 'gw2theme.desert': 'Désert de Cristal',
+    'gw2theme.maguuma': 'Cœur de Maguuma', 'gw2theme.arche': 'Arche du Lion', 'gw2theme.aquarelle': 'Aquarelle', 'gw2theme.random': 'Aléatoire',
+    'gw2theme.fx.castora': 'pollen lumineux, brume, oiseaux', 'gw2theme.fx.janthir': 'rayons, brume, pétales, oiseaux', 'gw2theme.fx.horn': 'soleil, rayons, aigrettes, oiseaux',
+    'gw2theme.fx.cantha': 'rayons, brume, cerisiers, colombes', 'gw2theme.fx.desert': 'rayons, braises, poussière', 'gw2theme.fx.maguuma': 'brume, oiseaux', 'gw2theme.fx.arche': 'brume, oiseaux',
+    'gw2theme.fx.aquarelle': 'lavis sans illustration', 'gw2theme.fx.random': 'un fond différent à chaque lancement',
     'display.compact': 'Mode compact', 'display.gw1Theme': 'Thème Guild Wars 1', 'gw1theme.title': 'Thème Guild Wars 1', 'gw1theme.hint': 'Comme la « scène d’avant-jeu » du lanceur', 'gw1theme.tyrie': 'Tyrie', 'gw1theme.cantha': 'Cantha', 'gw1theme.elona': 'Elona', 'gw1theme.eotn': 'Eye of the North', 'gw1theme.fx.tyrie': 'pétales de coquelicot', 'gw1theme.fx.cantha': 'pétales de cerisier', 'gw1theme.fx.elona': 'sable doré', 'gw1theme.fx.eotn': 'neige', 'gw1theme.particles': 'Particules animées (neige, pétales, sable) — coupées automatiquement si le système réduit les animations', 'display.fx': 'Effets aquarelle (Guild Wars 2) : bords peints et lavis — à couper si l’affichage rame', 'display.expand': 'Agrandir',
 
     'timers.search': 'Rechercher un événement ou une carte…', 'timers.alertLead': 'Alerte avant le début',
@@ -490,6 +497,13 @@ const DICT = {
     'key.missing': 'Missing permissions', 'key.needed': 'This section requires an API key.',
     'key.goSettings': 'Add / change the key in Settings',
 
+    'display.gw2Theme': 'Guild Wars 2 background', 'gw2theme.title': 'Guild Wars 2 background', 'gw2theme.hint': 'The game’s character selection backgrounds, animated',
+    'gw2theme.anim': 'Animate the background (drift, mist, light, birds, particles) — turned off automatically when the system reduces motion',
+    'gw2theme.castora': 'Castora', 'gw2theme.janthir': 'Janthir Wilds', 'gw2theme.horn': 'Horn of Maguuma', 'gw2theme.cantha': 'Cantha', 'gw2theme.desert': 'Crystal Desert',
+    'gw2theme.maguuma': 'Heart of Maguuma', 'gw2theme.arche': 'Lion’s Arch', 'gw2theme.aquarelle': 'Watercolour', 'gw2theme.random': 'Random',
+    'gw2theme.fx.castora': 'glowing pollen, mist, birds', 'gw2theme.fx.janthir': 'god rays, mist, petals, birds', 'gw2theme.fx.horn': 'sun, god rays, dandelion seeds, birds',
+    'gw2theme.fx.cantha': 'god rays, mist, cherry blossoms, doves', 'gw2theme.fx.desert': 'god rays, embers, dust', 'gw2theme.fx.maguuma': 'mist, birds', 'gw2theme.fx.arche': 'mist, birds',
+    'gw2theme.fx.aquarelle': 'watercolour washes, no artwork', 'gw2theme.fx.random': 'a different background at each launch',
     'display.compact': 'Compact mode', 'display.gw1Theme': 'Guild Wars 1 theme', 'gw1theme.title': 'Guild Wars 1 theme', 'gw1theme.hint': 'Like the launcher’s “pregame scene”', 'gw1theme.tyrie': 'Tyria', 'gw1theme.cantha': 'Cantha', 'gw1theme.elona': 'Elona', 'gw1theme.eotn': 'Eye of the North', 'gw1theme.fx.tyrie': 'poppy petals', 'gw1theme.fx.cantha': 'cherry blossoms', 'gw1theme.fx.elona': 'golden sand', 'gw1theme.fx.eotn': 'snow', 'gw1theme.particles': 'Animated particles (snow, petals, sand) — turned off automatically when the system reduces motion', 'display.fx': 'Watercolour effects (Guild Wars 2): painted edges and washes — turn off if rendering is slow', 'display.expand': 'Expand',
 
     'timers.search': 'Search an event or map…', 'timers.alertLead': 'Alert before start',

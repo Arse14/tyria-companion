@@ -1,0 +1,135 @@
+/* =====================================================================
+   v0.43.0 — Fonds animés de la section GUILD WARS 2 (js/gw2-themes.js) :
+   les 7 fonds de l'écran de sélection des personnages du jeu + « Aquarelle » (ancien fond, sans illustration).
+   Couches de #tc-art : <i> illustration (dérive lente + parallaxe souris), .tca-rays rayons de lumière,
+   .tca-fog brume qui roule, .tca-flare halo (soleil, cœur d'énergie) ; particules et oiseaux : canvas #tc-snow.
+   Le texte reste sur les panneaux « papier » : le voile ::after assombrit la zone de lecture (à gauche).
+   ===================================================================== */
+#tc-art > b { display: none; }
+body[data-game="gw2"]:not([data-gw2theme="aquarelle"]) #tc-art { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+body[data-game="gw2"]:not([data-gw2theme="aquarelle"]) #tc-washes { display: none; }
+body[data-game="gw2"] #tc-snow:not([hidden]) { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+body[data-game="gw2"] #tc-art i {
+  position: absolute; inset: -4%;
+  background: var(--gw2-art, none) var(--art-pos, center) / cover no-repeat, var(--art-fallback, #15161d);
+  opacity: var(--bg-alpha, 1);
+  translate: calc(var(--px, 0) * -16px) calc(var(--py, 0) * -10px);
+  transition: translate .8s cubic-bezier(.2, .7, .3, 1);
+  animation: gw2Drift 80s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes gw2Drift {
+  0% { transform: scale(1.02) translate(0, 0); }
+  50% { transform: scale(1.08) translate(-1.2%, -.6%); }
+  100% { transform: scale(1.05) translate(1%, -1.2%); }
+}
+/* Voile de lecture : sombre à gauche (menu, contenu), l'illustration respire à droite */
+body[data-game="gw2"] #tc-art::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(14, 15, 21, .82) 0%, rgba(14, 15, 21, .62) 28%, rgba(14, 15, 21, .28) 62%, rgba(14, 15, 21, .12) 100%),
+    linear-gradient(180deg, rgba(14, 15, 21, .2), transparent 30%, transparent 70%, rgba(14, 15, 21, .55));
+}
+[data-theme="light"] body[data-game="gw2"] #tc-art::after {
+  background: linear-gradient(90deg, rgba(251, 247, 238, .86) 0%, rgba(251, 247, 238, .66) 28%, rgba(251, 247, 238, .3) 62%, rgba(251, 247, 238, .15) 100%);
+}
+
+/* ---------- Brume qui roule (deux couches à vitesses différentes) ---------- */
+body[data-game="gw2"] #tc-art .tca-fog {
+  display: var(--fog, none); position: absolute; left: 0; width: 200%; pointer-events: none; mix-blend-mode: screen; opacity: var(--fog-a, .35);
+  background:
+    radial-gradient(38% 60% at 10% 55%, var(--fog-c, rgba(255,255,255,.55)), transparent 70%),
+    radial-gradient(30% 50% at 32% 40%, var(--fog-c, rgba(255,255,255,.55)), transparent 70%),
+    radial-gradient(42% 60% at 58% 60%, var(--fog-c, rgba(255,255,255,.55)), transparent 70%),
+    radial-gradient(30% 50% at 82% 45%, var(--fog-c, rgba(255,255,255,.55)), transparent 70%);
+  filter: blur(28px);
+  animation: gw2Fog 110s linear infinite;
+}
+body[data-game="gw2"] #tc-art .tca-fog.f1 { top: var(--fog-y, 52%); height: 42%; }
+body[data-game="gw2"] #tc-art .tca-fog.f2 { top: calc(var(--fog-y, 52%) + 14%); height: 34%; opacity: calc(var(--fog-a, .35) * .8); animation-duration: 170s; animation-direction: reverse; }
+@keyframes gw2Fog { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+[data-theme="light"] body[data-game="gw2"] #tc-art .tca-fog { mix-blend-mode: normal; }
+
+/* ---------- Rayons de lumière (« god rays ») ---------- */
+body[data-game="gw2"] #tc-art .tca-rays {
+  display: var(--rays, none); position: absolute; inset: -30%; pointer-events: none; mix-blend-mode: screen;
+  background: repeating-conic-gradient(from var(--ray-from, 150deg) at var(--ray-x, 78%) var(--ray-y, 0%),
+    transparent 0deg 5deg, var(--ray-c, rgba(255, 236, 190, .16)) 6deg 8deg, transparent 9deg 14deg, var(--ray-c, rgba(255, 236, 190, .1)) 15deg 16deg, transparent 17deg 24deg);
+  -webkit-mask-image: radial-gradient(60% 70% at var(--ray-x, 78%) var(--ray-y, 0%), #000 0%, transparent 75%);
+  mask-image: radial-gradient(60% 70% at var(--ray-x, 78%) var(--ray-y, 0%), #000 0%, transparent 75%);
+  animation: gw2Rays 14s ease-in-out infinite alternate;
+}
+@keyframes gw2Rays { 0% { opacity: .55; transform: rotate(-1.2deg); } 100% { opacity: 1; transform: rotate(1.2deg); } }
+
+/* ---------- Halo (soleil couchant, cœur d'énergie) ---------- */
+body[data-game="gw2"] #tc-art .tca-flare {
+  display: var(--flare, none); position: absolute; left: var(--flare-x, 70%); top: var(--flare-y, 20%); width: var(--flare-s, 38vw); aspect-ratio: 1; translate: -50% -50%;
+  border-radius: 50%; mix-blend-mode: screen; pointer-events: none;
+  background: radial-gradient(circle, var(--flare-c, rgba(255, 220, 150, .55)) 0%, transparent 62%);
+  animation: gw2Flare 7s ease-in-out infinite alternate;
+}
+@keyframes gw2Flare { 0% { opacity: .55; scale: .94; } 100% { opacity: 1; scale: 1.06; } }
+
+/* ---------- Réglages de chaque fond (couleurs d'accent reprises dans l'interface) ---------- */
+body[data-game="gw2"][data-gw2theme="arche"] {
+  --art-pos: 50% 40%; --fog: block; --fog-c: rgba(236, 242, 236, .6); --fog-a: .4; --fog-y: 46%;
+  --aq-red: #b8483a; --aq-ochre: #d9a441; --aq-teal: #6aa99a;
+}
+body[data-game="gw2"][data-gw2theme="maguuma"] {
+  --art-pos: 50% 45%; --fog: block; --fog-c: rgba(230, 236, 232, .6); --fog-a: .45; --fog-y: 40%;
+  --aq-red: #4f8a3a; --aq-ochre: #b9c46a; --aq-teal: #6fa89a;
+}
+body[data-game="gw2"][data-gw2theme="desert"] {
+  --art-pos: 50% 60%; --rays: block; --ray-x: 72%; --ray-y: -5%; --ray-c: rgba(255, 170, 90, .14); --flare: block; --flare-x: 70%; --flare-y: 62%; --flare-c: rgba(255, 120, 50, .35);
+  --aq-red: #c2552c; --aq-ochre: #e0a14a; --aq-teal: #b0784a;
+}
+body[data-game="gw2"][data-gw2theme="cantha"] {
+  --art-pos: 50% 55%; --rays: block; --ray-x: 82%; --ray-y: -8%; --ray-c: rgba(255, 244, 220, .14); --fog: block; --fog-c: rgba(240, 250, 248, .55); --fog-a: .38; --fog-y: 58%;
+  --aq-red: #c24a68; --aq-ochre: #d9a441; --aq-teal: #3fa58c;
+}
+body[data-game="gw2"][data-gw2theme="horn"] {
+  --art-pos: 50% 45%; --rays: block; --ray-x: 55%; --ray-y: 18%; --ray-from: 120deg; --ray-c: rgba(255, 226, 150, .16);
+  --flare: block; --flare-x: 55%; --flare-y: 22%; --flare-s: 46vw; --flare-c: rgba(255, 214, 130, .4); --fog: block; --fog-c: rgba(255, 240, 210, .5); --fog-a: .3; --fog-y: 62%;
+  --aq-red: #b0662a; --aq-ochre: #f0c35a; --aq-teal: #6aa3a0;
+}
+body[data-game="gw2"][data-gw2theme="janthir"] {
+  --art-pos: 50% 50%; --rays: block; --ray-x: 60%; --ray-y: -6%; --ray-c: rgba(255, 255, 240, .15); --fog: block; --fog-c: rgba(235, 248, 255, .6); --fog-a: .35; --fog-y: 44%;
+  --aq-red: #2f7fa6; --aq-ochre: #e6c26a; --aq-teal: #3fa3a0;
+}
+body[data-game="gw2"][data-gw2theme="castora"] {
+  --art-pos: 50% 55%; --fog: block; --fog-c: rgba(190, 150, 255, .55); --fog-a: .4; --fog-y: 58%;
+  --flare: block; --flare-x: 78%; --flare-y: 70%; --flare-s: 30vw; --flare-c: rgba(120, 230, 255, .4);
+  --aq-red: #8a4fd0; --aq-ochre: #5fc9e0; --aq-teal: #b07ae6;
+}
+
+/* Animations coupées : réglage, « Effets aquarelle » désactivés, mode compact ou préférence système */
+body.gw2-still[data-game="gw2"] #tc-art i, body.gw2-still[data-game="gw2"] #tc-art > b, body.no-fx[data-game="gw2"] #tc-art > b { animation: none !important; }
+body.gw2-still[data-game="gw2"] #tc-art i { translate: none; }
+body.no-fx[data-game="gw2"] #tc-art .tca-fog { filter: none; }
+@media (prefers-reduced-motion: reduce) { body[data-game="gw2"] #tc-art i, body[data-game="gw2"] #tc-art > b { animation: none !important; translate: none !important; } }
+
+/* ---------- Bouton et sélecteur (même composant que le thème Guild Wars 1) ---------- */
+#btn-gw2theme { display: none; }
+body[data-game="gw2"] #btn-gw2theme { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; color: var(--aq-ochre); border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 1px var(--border-strong); }
+body[data-game="gw2"] #btn-gw2theme:hover, body[data-game="gw2"] #btn-gw2theme[aria-expanded="true"] { color: var(--aq-on-red); background: var(--aq-red); }
+#gw2-theme-pop {
+  position: fixed; z-index: 60; width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 90px); overflow: auto; padding: 14px; border-radius: 3px;
+  background: var(--aq-paper, #1f2029); color: var(--text); box-shadow: 0 0 0 1px var(--border-strong), 0 18px 40px rgba(0, 0, 0, .5); font-family: var(--font);
+}
+#gw2-theme-pop .gtp-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+#gw2-theme-pop .gtp-head b { font-family: var(--font-display); color: var(--text); font-size: 20px; font-weight: 400; }
+#gw2-theme-pop .gtp-head span { color: var(--muted); font-size: 12.5px; }
+#gw2-theme-pop .gtp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+#gw2-theme-pop .gtp-card { display: flex; flex-direction: column; gap: 4px; padding: 0 0 8px; text-align: left; border: 0; border-radius: 3px; overflow: hidden; cursor: pointer; background: var(--card-2); color: var(--text); font: inherit; box-shadow: inset 0 0 0 1px var(--border); }
+#gw2-theme-pop .gtp-card i { display: grid; place-items: center; height: 92px; background: #1a1b22 center / cover no-repeat; color: var(--aq-ochre); }
+#gw2-theme-pop .gtp-card i.aq { background: radial-gradient(40% 60% at 25% 65%, rgba(79,163,160,.55), transparent 70%), radial-gradient(40% 60% at 75% 35%, rgba(217,87,59,.45), transparent 70%), radial-gradient(40% 50% at 60% 90%, rgba(217,164,65,.45), transparent 70%), #1f2029; }
+#gw2-theme-pop .gtp-card.rnd i { background: repeating-linear-gradient(135deg, #22232c 0 12px, #1b1c24 12px 24px); }
+#gw2-theme-pop .gtp-card .gtp-name { display: flex; align-items: center; gap: 6px; padding: 2px 10px 0; font-family: var(--aq-serif, serif); font-weight: 700; font-size: 15px; }
+#gw2-theme-pop .gtp-card small { padding: 0 10px; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+#gw2-theme-pop .gtp-card:hover { box-shadow: inset 0 0 0 1px var(--border-strong); }
+#gw2-theme-pop .gtp-card.on { box-shadow: inset 0 0 0 2px var(--aq-red), 0 0 14px rgba(0, 0, 0, .3); }
+#gw2-theme-pop .gtp-card.on .gtp-name { color: var(--aq-ochre); }
+#gw2-theme-pop .gtp-card:focus-visible { outline: 2px solid var(--aq-ochre); outline-offset: 2px; }
+#gw2-theme-pop .gtp-fx { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--text-2); }
+@media (max-width: 620px) { #gw2-theme-pop .gtp-grid { grid-template-columns: repeat(2, 1fr); } #gw2-theme-pop .gtp-card i { height: 72px; } }
+@media (max-width: 760px) { #gw2-theme-pop { left: 12px !important; right: 12px !important; width: auto !important; } }

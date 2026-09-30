@@ -1,6 +1,7 @@
 // Réglages : clé API (CPT-01), langue, thème, alertes, affichage (AFF-01..03), cache, mentions légales.
 
 import { current as gw1Current } from '../gw1-themes.js';
+import { choice as gw2Choice } from '../gw2-themes.js';
 import * as state from '../state.js';
 import * as api from '../api.js';
 import * as native from '../native.js';
@@ -62,6 +63,11 @@ export async function mount(root) {
             <select class="input" id="st-gw1theme" style="flex:1">
               ${['tyrie', 'cantha', 'elona', 'eotn'].map((v) => `<option value="${v}" ${gw1Current() === v ? 'selected' : ''}>${esc(t('gw1theme.' + v))} — ${esc(t('gw1theme.fx.' + v))}</option>`).join('')}
             </select></label>
+          <label class="row">${esc(t('display.gw2Theme'))}
+            <select class="input" id="st-gw2theme" style="flex:1">
+              ${['castora', 'janthir', 'horn', 'cantha', 'desert', 'maguuma', 'arche', 'random', 'aquarelle'].map((v) => `<option value="${v}" ${gw2Choice() === v ? 'selected' : ''}>${esc(t('gw2theme.' + v))}</option>`).join('')}
+            </select></label>
+          <label class="row"><input type="checkbox" id="st-gw2fx" ${s.gw2Fx !== false ? 'checked' : ''}> ${esc(t('gw2theme.anim'))}</label>
           <label class="row"><input type="checkbox" id="st-snow" ${s.gw1Snow !== false ? 'checked' : ''}> ${esc(t('gw1theme.particles'))}</label>
           <label class="row desk-only"><input type="checkbox" id="st-top" ${s.onTop ? 'checked' : ''} ${native.isDesktop ? '' : 'disabled'}> ${esc(t('settings.onTop'))}</label>
           <label class="row desk-only">${esc(t('settings.transparency'))}
@@ -117,6 +123,8 @@ export async function mount(root) {
     $('#st-test').addEventListener('click', () => { native.beep(state.get('alertVolume')); if (state.get('alertNotify')) native.notify('Tyria Companion', t('settings.testNotif')); });
     $('#st-fx').addEventListener('change', (e) => state.set('fx', e.target.checked));
     $('#st-gw1theme').addEventListener('change', (e) => state.set('gw1Theme', e.target.value));
+    $('#st-gw2theme').addEventListener('change', (e) => state.set('gw2Theme', e.target.value));
+    $('#st-gw2fx').addEventListener('change', (e) => state.set('gw2Fx', e.target.checked));
     $('#st-snow').addEventListener('change', (e) => state.set('gw1Snow', e.target.checked));
     $('#st-compact').addEventListener('change', async (e) => { const { setCompact } = await import('../app.js'); setCompact(e.target.checked); });
     $('#st-top').addEventListener('change', async (e) => { state.set('onTop', e.target.checked); await native.setAlwaysOnTop(e.target.checked).catch((err) => toast(esc(String(err)), 'error')); });

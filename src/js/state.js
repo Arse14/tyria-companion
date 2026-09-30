@@ -23,6 +23,8 @@ const DEFAULTS = {
   compact: false,
   fx: true, // v0.30 : effets « aquarelle » (bords peints, lavis) de la section Guild Wars 2
   gw1Theme: 'eotn', // v0.33 : 'tyrie' | 'cantha' | 'elona' | 'eotn' (par défaut) — comme le lanceur ; 'ascalon' (v0.31–0.32) = 'tyrie'
+  gw2Theme: 'castora', // v0.43 : fond animé GW2 = « Character Selection Background » du jeu (castora par défaut, comme le jeu) | 'random' | 'aquarelle'
+  gw2Fx: true, // v0.43 : animations du fond GW2 (dérive, brume, rayons, oiseaux, particules)
   gw1Snow: true, // v0.32 : particules d'ambiance GW1 (neige, pétales, sable… selon le thème)
   onTop: false,
   opacity: 1,
