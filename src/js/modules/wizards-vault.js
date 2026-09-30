@@ -59,6 +59,44 @@ const bannerCandidates = (en) => {
   return [...new Set(c)].map((n) => W + wikiPath(`${n} banner.png`));
 };
 
+/**
+ * v0.50 — L'API renvoie « purchased: 0 » même après achat (bogue connu, page API du wiki). Pour les récompenses
+ * uniques qui débloquent quelque chose, on regarde si le compte l'a déjà : apparences (/v2/account/skins),
+ * planeurs, emotes et nouveautés (via leurs « unlock_items »), apparences de monture (par nom anglais).
+ * Renvoie un Set d'identifiants d'annonces déjà débloquées. Permission « unlocks » nécessaire.
+ */
+async function ownedListings(listings, items, itemsEn, force) {
+  const out = new Set();
+  if (!has('unlocks')) return out;
+  const uniq = listings.filter((l) => l.purchase_limit === 1);
+  if (!uniq.length) return out;
+  const acc = (path) => api.account(path, { force, lang: false }).catch(() => null);
+  const pub = (path, opt = {}) => api.get(path, { params: { ids: 'all' }, lang: false, ...opt }).catch(() => null);
+  const [skins, gliders, emotes, novelties, mskins, gDefs, eDefs, nDefs, mDefs] = await Promise.all([
+    acc('/v2/account/skins'), acc('/v2/account/gliders'), acc('/v2/account/emotes'), acc('/v2/account/novelties'), acc('/v2/account/mounts/skins'),
+    pub('/v2/gliders'), pub('/v2/emotes'), pub('/v2/novelties'), api.get('/v2/mounts/skins', { params: { ids: 'all', lang: 'en' }, lang: false }).catch(() => null),
+  ]);
+  const has1 = (arr, id) => Array.isArray(arr) && arr.includes(id);
+  const unlockBy = (defs, accList, key = 'unlock_items') => {
+    const m = new Map(); (defs || []).forEach((d) => (d[key] || []).forEach((it) => m.set(it, d.id)));
+    return (itemId) => m.has(itemId) && has1(accList, m.get(itemId));
+  };
+  const glider = unlockBy(gDefs, gliders), emote = unlockBy(eDefs, emotes), novelty = unlockBy(nDefs, novelties, 'unlock_item');
+  const mountByName = new Map((mDefs || []).map((m) => [String(m.name).toLowerCase(), m.id]));
+  uniq.forEach((l) => {
+    const it = items.get(l.item_id); const d = it?.details || {};
+    let ok = false;
+    if (Array.isArray(d.skins) && d.skins.length) ok = d.skins.some((sk) => has1(skins, sk));
+    else if (glider(l.item_id) || emote(l.item_id) || novelty(l.item_id)) ok = true;
+    else if (d.unlock_type === 'Ms' && itemsEn.get(l.item_id)) {
+      const id = mountByName.get(itemsEn.get(l.item_id).name.replace(/ Skin$/, '').toLowerCase());
+      ok = id != null && has1(mskins, id);
+    }
+    if (ok) out.add(l.id);
+  });
+  return out;
+}
+
 export async function mount(root) {
   const gate = keyGate(['account', 'progression']);
   root.innerHTML = `<div id="wv-body">${gate || loading()}</div>`;
@@ -84,7 +122,8 @@ export async function mount(root) {
       const bigIds = [...new Set(listings.filter((l) => l.type !== 'Normal').map((l) => l.item_id))];
       const [items, itemsEn] = await Promise.all([api.items(ids), api.getMany('/v2/items', bigIds, { langCode: 'en' }).catch(() => new Map())]);
       const balance = wallet ? (wallet.find((w) => w.id === 63)?.value || 0) : null;
-      data = { season, daily, weekly, special, listings, items, itemsEn, balance, fromAccount: !!accListings };
+      const owned = await ownedListings(listings, items, itemsEn, force);
+      data = { season, daily, weekly, special, listings, items, itemsEn, balance, owned, fromAccount: !!accListings, at: Date.now() };
       render();
     } catch (e) { if (!data) body.innerHTML = errorBox(e); }
   }
@@ -122,7 +161,18 @@ export async function mount(root) {
 
     // ---------------- boutique (WV-03)
     const wish = state.get('wvWish') || {};
-    const rows = d.listings.map((l) => ({ ...l, item: d.items.get(l.item_id), en: d.itemsEn.get(l.item_id)?.name, left: l.purchase_limit != null ? Math.max(0, l.purchase_limit - (l.purchased || 0)) : null }));
+    // Achats de la saison : API (souvent 0 à cause d'un bogue) + achats notés à la main + déjà débloqué sur le compte
+    const seasonKey = d.season.start || d.season.title;
+    const boughtAll = state.get('wvBought') || {};
+    const mine = boughtAll[seasonKey] || {};
+    const rows = d.listings.map((l) => {
+      const manual = mine[l.id] || 0;
+      const owned = d.owned.has(l.id);
+      const bought = l.purchase_limit != null ? Math.min(l.purchase_limit, Math.max(l.purchased || 0, manual)) : manual;
+      const left = l.purchase_limit != null ? (owned ? 0 : Math.max(0, l.purchase_limit - bought)) : null;
+      return { ...l, item: d.items.get(l.item_id), en: d.itemsEn.get(l.item_id)?.name, manual, owned, bought, left };
+    });
+    const spent = sum(rows, (l) => l.bought * l.cost);
     const wishCost = () => sum(rows, (l) => (wish[l.id] || 0) * l.cost);
 
     // ---------------- en-tête de fenêtre
@@ -149,7 +199,8 @@ export async function mount(root) {
       };
       content = `
         <div class="wvw-tabs" role="tablist">${TABS.map(([id, lb, l]) => `<button type="button" role="tab" class="${id === tab ? 'on' : ''}" aria-selected="${id === tab}" data-tab="${id}">${esc(lb)}${claimable(l) ? '<i class="wvw-bang" title="' + esc(tx('Récompense à réclamer', 'Reward to claim')) + '">!</i>' : ''}</button>`).join('')}
-          <button type="button" class="wvw-refresh" id="wv-refresh" title="${esc(t('common.refresh'))}" aria-label="${esc(t('common.refresh'))}">⟳</button></div>
+          <span class="wvw-upd">${esc(tx('Mis à jour à', 'Updated at'))} ${new Date(d.at).toLocaleTimeString(getLang(), { hour: '2-digit', minute: '2-digit' })}</span>
+          <button type="button" class="wvw-refresh" id="wv-refresh" title="${esc(tx('Relire tout de suite vos objectifs depuis l’API (après avoir joué)', 'Reload your objectives from the API now (after playing)'))}">⟳ ${esc(tx('Actualiser les objectifs', 'Refresh objectives'))}</button></div>
         <div class="wvw-banner" style="--bn:url('${BANNER[tab]}')">
           <span class="wvw-left">${esc(leftLabel(reset - now))}</span>
           <div class="wvw-meta">
@@ -166,6 +217,10 @@ export async function mount(root) {
           <div><small>${esc(tx('Saison', 'Season'))} « ${esc(d.season.title)} »</small><span>${esc(leftLabel(seasonEnd - now))}</span></div>
         </div>`;
     } else {
+      const avail = (l, unl) => (l.owned ? `<small class="wvw-avail owned">✓ ${esc(tx('Déjà débloqué sur le compte', 'Already unlocked on the account'))}</small>`
+        : `<small class="wvw-avail">${l.left === 0 ? esc(tx('Épuisé', 'Sold out')) : l.left != null ? esc(tx(`${l.left} disponible${l.left > 1 ? 's' : ''}`, `${l.left} available`)) : unl ? esc(tx('Illimité', 'Unlimited')) : ''}</small>`);
+      const boughtCtl = (l) => (l.owned || (l.purchase_limit == null && !l.manual) ? '' : `<div class="wvw-bought" title="${esc(tx('Achats de cette saison (l’API ne les renvoie pas toujours) : notez-les ici', 'Purchases this season (the API does not always return them): note them here'))}">
+          <span>${esc(tx('Acheté', 'Bought'))}</span><button type="button" data-bq="${l.id}|-1" aria-label="−" ${l.bought <= (l.purchased || 0) ? 'disabled' : ''}>−</button><b>${l.bought}${l.purchase_limit != null ? `/${l.purchase_limit}` : ''}</b><button type="button" data-bq="${l.id}|1" aria-label="+" ${l.purchase_limit != null && l.bought >= l.purchase_limit ? 'disabled' : ''}>+</button></div>`);
       const bigCard = (l) => {
         const cands = bannerCandidates(l.en);
         const fallback = l.item?.icon || '';
@@ -173,14 +228,14 @@ export async function mount(root) {
           <div class="wvw-art">${cands.length ? `<img src="${esc(cands[0])}" data-alt="${esc(cands.slice(1).join('|'))}" data-icon="${esc(fallback)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : fallback ? `<img class="ico" src="${esc(fallback)}" alt="">` : ''}</div>
           <div class="wvw-cost">${ac(l.cost, 20)}</div>
           <div class="wvw-name">${l.item_count > 1 ? `${l.item_count} × ` : ''}${esc(l.item?.name || `#${l.item_id}`)}</div>
-          <small class="wvw-avail">${l.left === 0 ? esc(tx('Épuisé', 'Sold out')) : l.left != null ? esc(tx(`${l.left} disponible${l.left > 1 ? 's' : ''}`, `${l.left} available`)) : ''}</small>
+          ${avail(l, false)}${boughtCtl(l)}
           ${wishCtl(l)}</div>`;
       };
       const card = (l) => `<div class="wvw-card ${wish[l.id] ? 'wish' : ''} ${l.left === 0 ? 'soldout' : ''}" data-id="${l.id}">
           ${l.item?.icon ? img(l.item.icon, 'wvw-ico') : '<span class="wvw-ico"></span>'}
           <div class="wvw-cost">${ac(l.cost, 20)}</div>
           <div class="wvw-name">${l.item_count > 1 ? `${l.item_count} × ` : ''}${esc(l.item?.name || `#${l.item_id}`)}</div>
-          <small class="wvw-avail">${l.left === 0 ? esc(tx('Épuisé', 'Sold out')) : l.left != null ? esc(tx(`${l.left} disponible${l.left > 1 ? 's' : ''}`, `${l.left} available`)) : esc(tx('Illimité', 'Unlimited'))}</small>
+          ${avail(l, true)}${boughtCtl(l)}
           ${wishCtl(l)}</div>`;
       const carousel = (title, list) => `<section class="wvw-season"><h3>${esc(title)}</h3>
           <div class="wvw-car"><button type="button" class="wvw-arrow prev" aria-label="${esc(tx('Précédent', 'Previous'))}">‹</button>
@@ -206,7 +261,7 @@ export async function mount(root) {
       }
       content += `<div class="wvw-plan" id="wv-verdict"></div>
         <label class="wvw-only"><input type="checkbox" id="wv-onlywish" ${state.get('wvOnlyWish') ? 'checked' : ''}> ${esc(tx('Seulement mes envies', 'Only my wishlist'))}</label>
-        <p class="wvw-note">${esc(d.fromAccount ? tx('Cochez l’étoile des récompenses qui vous intéressent pour savoir si vous pourrez tout obtenir avant la fin de la saison. Note : l’API renvoie parfois 0 achat même si l’objet a déjà été acheté.', 'Star the rewards you want to see whether you can get them all before the season ends. Note: the API sometimes reports 0 purchases even when the item was bought.')
+        <p class="wvw-note">${esc(d.fromAccount ? tx('Quantités restantes calculées pour votre compte sur la saison. L’API d’ArenaNet renvoie souvent « 0 acheté » (bogue connu) : les récompenses déjà débloquées (apparences, planeurs, emotes, sièges, montures) sont reconnues automatiquement, et vous pouvez noter les autres achats avec « Acheté − / + ». L’étoile ☆ ajoute une récompense à vos envies.', 'Remaining quantities are computed for your account this season. ArenaNet’s API often reports “0 bought” (known bug): rewards already unlocked (skins, gliders, emotes, chairs, mounts) are detected automatically, and you can note other purchases with “Bought − / +”. The ☆ star adds a reward to your wishlist.')
           : tx('Achats du compte indisponibles (permission « progression ») : quantités affichées sans vos achats.', 'Account purchases unavailable (“progression” permission): quantities shown without your purchases.'))}</p>`;
     }
 
@@ -244,11 +299,11 @@ export async function mount(root) {
     const verdict = () => {
       const el = body.querySelector('#wv-verdict'); if (!el) return;
       const cost = wishCost(); const bal = d.balance || 0;
-      if (!cost) { el.className = 'wvw-plan'; el.innerHTML = `<span>${esc(tx('Mes envies : aucune pour le moment (étoile ☆ sur une récompense).', 'My wishlist: empty (star ☆ a reward).'))}</span>`; return; }
+      if (!cost) { el.className = 'wvw-plan'; el.innerHTML = `<div><small>${esc(tx('Déjà acheté cette saison', 'Already bought this season'))}</small>${ac(spent, 20)}</div><span>${esc(tx('Mes envies : aucune pour le moment (étoile ☆ sur une récompense).', 'My wishlist: empty (star ☆ a reward).'))}</span>`; return; }
       const withRate = bal + seasonAtRate; const withMax = bal + seasonMax;
       const ok = bal >= cost ? 'now' : withRate >= cost ? 'rate' : withMax >= cost ? 'max' : 'no';
       el.className = `wvw-plan ${ok}`;
-      el.innerHTML = `<div><small>${esc(tx('Mes envies', 'My wishlist'))}</small>${ac(cost, 20)}</div>
+      el.innerHTML = `<div><small>${esc(tx('Déjà acheté cette saison', 'Already bought this season'))}</small>${ac(spent, 20)}</div><div><small>${esc(tx('Mes envies', 'My wishlist'))}</small>${ac(cost, 20)}</div>
         <div><small>${esc(tx('Solde + fin de saison estimée', 'Balance + estimated season end'))}</small>${ac(withRate, 20)}</div>
         <p>${ok === 'now' ? esc(tx('✓ Votre solde suffit déjà.', '✓ Your balance already covers it.'))
           : ok === 'rate' ? esc(tx('✓ Atteignable avant la fin de la saison à votre rythme actuel.', '✓ Reachable before the season ends at your current pace.'))
@@ -274,8 +329,22 @@ export async function mount(root) {
       const b = (s) => e.target.closest(s); let x;
       if ((x = b('[data-page]'))) { page = x.dataset.page; state.set('wvPage', page); render(); return; }
       if ((x = b('[data-tab]'))) { tab = x.dataset.tab; state.set('wvTab', tab); render(); return; }
-      if ((x = b('#wv-refresh'))) { load(true); return; }
+      if ((x = b('#wv-refresh'))) { x.disabled = true; x.textContent = tx('Actualisation…', 'Refreshing…'); load(true); return; }
       if ((x = b('[data-star]'))) { const id = x.dataset.star; setWish(id, wish[id] ? 0 : 1); return; }
+      if ((x = b('[data-bq]'))) {
+        const [id, dlt] = x.dataset.bq.split('|'); const l = rows.find((r) => String(r.id) === id); if (!l) return;
+        const n = Math.max(l.purchased || 0, Math.min(l.purchase_limit ?? 9999, l.bought + Number(dlt)));
+        const all = { ...(state.get('wvBought') || {}) }; const cur = { ...(all[seasonKey] || {}) };
+        if (n > (l.purchased || 0)) cur[id] = n; else delete cur[id];
+        all[seasonKey] = cur;
+        // on ne garde que la saison en cours et la précédente
+        Object.keys(all).filter((k) => k !== seasonKey).slice(0, -1).forEach((k) => delete all[k]);
+        state.set('wvBought', all);
+        if (wish[id] && l.purchase_limit != null && n >= l.purchase_limit) { delete wish[id]; state.set('wvWish', { ...wish }); }
+        const sc = document.scrollingElement; const y = sc.scrollTop; const tr = x.closest('.wvw-track'); const tl = tr?.scrollLeft;
+        render(); sc.scrollTop = y; if (tr) body.querySelector(`[data-id="${id}"]`)?.closest('.wvw-track')?.scrollTo({ left: tl });
+        return;
+      }
       if ((x = b('[data-q]'))) { const [id, dlt] = x.dataset.q.split('|'); setWish(id, (wish[id] || 0) + Number(dlt)); return; }
       if ((x = b('.wvw-arrow'))) { const tr = x.parentElement.querySelector('.wvw-track'); tr.scrollBy({ left: (x.classList.contains('next') ? 1 : -1) * tr.clientWidth * 0.85, behavior: 'smooth' }); }
     });

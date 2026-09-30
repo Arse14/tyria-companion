@@ -2713,3 +2713,15 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .gw1-cont:hover { border-color: var(--border-strong); } .gw1-cont:hover img { filter: none; }
 .gw1-cont.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 14px rgba(229,180,90,.3); color: #fff; } .gw1-cont.on img { filter: none; }
 @media (max-width: 760px) { .gw1-conts { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .gw1-cont { width: 118px; flex: none; } .gw1-cont img { width: 96px; height: 30px; } }
+
+/* v0.50 — Chambre forte : achats de la saison, bouton d'actualisation */
+.wvw-refresh { width: auto !important; padding: 0 12px; font-size: 14px !important; font-weight: 600; white-space: nowrap; }
+.wvw-refresh:disabled { opacity: .6; cursor: progress; }
+.wvw-upd { margin-left: auto; align-self: center; font-size: 12px; color: var(--wv-muted); padding-right: 8px; }
+.wvw-upd + .wvw-refresh { margin-left: 0; }
+.wvw-avail.owned { color: #7fd06a; font-weight: 600; }
+.wvw-bought { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; padding: 2px 4px 2px 8px; border-radius: 3px; background: rgba(255,255,255,.05); font-size: 12px; color: var(--wv-muted); }
+.wvw-bought button { width: 26px; height: 26px; border: 1px solid #3a3833; background: #1c1c20; color: #fff; border-radius: 3px; cursor: pointer; font-size: 15px; line-height: 1; }
+.wvw-bought button:disabled { opacity: .3; cursor: default; }
+.wvw-bought b { min-width: 34px; text-align: center; color: #fff; font-size: 13px; }
+@media (max-width: 760px) { .wvw-upd { display: none; } .wvw-refresh { font-size: 13px !important; padding: 0 8px; } }
