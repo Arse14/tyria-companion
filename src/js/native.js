@@ -24,6 +24,14 @@ export async function deleteApiKey() {
 
 export async function notify(title, body) {
   try {
+    if (isDesktop && isMobile) {
+      // Android 13+ : l'autorisation d'afficher des notifications se demande une fois à l'utilisateur
+      try {
+        if (!(await invoke('plugin:notification|is_permission_granted'))) {
+          if ((await invoke('plugin:notification|request_permission')) !== 'granted') return;
+        }
+      } catch { /* on tente quand même */ }
+    }
     if (isDesktop) return await invoke('notify', { title, body });
     if (!('Notification' in window)) return;
     if (Notification.permission === 'default') await Notification.requestPermission();

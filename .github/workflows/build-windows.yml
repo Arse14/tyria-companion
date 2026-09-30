@@ -6,7 +6,7 @@ name: Build Windows
 on:
   workflow_dispatch:
   push:
-    branches: [main, android-test]
+    branches: [main]
 
 permissions:
   contents: write
@@ -37,7 +37,6 @@ jobs:
         shell: bash
         run: echo "v=$(node -p "require('./src-tauri/tauri.conf.json').version")" >> "$GITHUB_OUTPUT"
       - uses: softprops/action-gh-release@v2
-        if: github.ref == 'refs/heads/main'
         with:
           tag_name: v${{ steps.ver.outputs.v }}
           name: Tyria Companion ${{ steps.ver.outputs.v }}
