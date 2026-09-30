@@ -341,6 +341,19 @@ export async function mount(root) {
   box.addEventListener('pointerleave', hideTip);
   window.addEventListener('blur', hideTip);
 
+  // v0.44 — la fiche ouverte d'un point se ferme quand la souris quitte le point et la fiche
+  // (petit délai pour pouvoir glisser du point vers la fiche et cliquer ses boutons ; au doigt, rien ne change).
+  let popArmed = false, popTimer = 0;
+  const popCancel = () => { clearTimeout(popTimer); popTimer = 0; };
+  const popLater = () => { if (!popTimer) popTimer = setTimeout(() => { popTimer = 0; if (popup !== null && popArmed) { popup = null; popArmed = false; draw(); } }, 350); };
+  box.addEventListener('pointermove', (ev) => {
+    if (ev.pointerType !== 'mouse' || popup === null || drag) return;
+    const m = ev.target.closest && ev.target.closest('.mk');
+    const inside = ev.target.closest && (ev.target.closest('.map-pop') || (m && Number(m.dataset.i) === popup));
+    if (inside) { popArmed = true; popCancel(); } else if (popArmed) popLater();
+  });
+  box.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse' && popup !== null && popArmed) popLater(); });
+
   // ---------------- info-bulle (CAR-05)
   function popupHtml() {
     const p = points[popup];
@@ -421,7 +434,7 @@ export async function mount(root) {
     const c = ev.target.closest('[data-copycode]');
     if (c) { copyWithToast(c.dataset.copycode, points[popup]?.name || ''); return; }
     const d = ev.target.closest('.mk');
-    if (d) { popup = Number(d.dataset.i); pulse = null; draw(); return; }
+    if (d) { popup = Number(d.dataset.i); pulse = null; popArmed = ev.pointerType !== 'touch'; popCancel(); draw(); return; }
     if (!ev.target.closest('.map-pop')) { popup = null; draw(); }
   });
   box.addEventListener('click', (ev) => {
