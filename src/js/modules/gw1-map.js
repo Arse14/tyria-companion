@@ -11,12 +11,21 @@ import { esc, debounce } from '../util.js';
 import { loading, errorBox } from '../ui.js';
 import { PROFESSIONS, profIcon, skillIcon } from '../gw1/constants.js';
 import { loadSkills, skillTooltip, norm } from '../gw1/skills.js';
+import { PINS } from '../gw1/endgame-pins.js';
+import { ZONES, WEAPONS, PLACE_FR } from '../gw1/endgame-guides.js';
+import { SETS } from '../gw1/endgame-armor.js';
 
 const BASE = 'https://www.thatshaman.com/tools/gw1map/';
 const TILE = 256;
 const NATIVE_ZOOM = 4;
 const CONTINENTS = [1, 2, 3, 0, 4, 5]; // ordre du menu
-const LAYERS = ['locations', 'areas', 'bosses'];
+const LAYERS = ['locations', 'areas', 'bosses', 'endgame'];
+// v0.42 — épingles End game : armuriers, fabricants d'armes d'élite et accès aux zones d'élite
+const PIN_SVG = {
+  armor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/></svg>',
+  weapon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 3H21v6.5L9 21.5 2.5 15z"/><path d="m5 13 6 6"/></svg>',
+  entry: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V8a7 7 0 0 1 14 0v13"/><path d="M3 21h18M12 12v4"/></svg>',
+};
 
 // Couleur des points en vue d'ensemble (CAR-03 : petits points comme dans l'interface du jeu)
 const dotClass = (type) => (/^city|^challenge|zaishen|vortex|gate_of/.test(type) ? 'gold' : /^mission/.test(type) ? 'gold' : /^outpost|guildhall/.test(type) ? 'white' : 'grey');
@@ -44,8 +53,12 @@ export async function mount(root) {
   const focus = state.get('gw1MapFocus');
   if (focus) state.set('gw1MapFocus', null);
   let cid = focus?.c ?? (CONTINENTS.includes(state.get('gw1MapCont')) ? state.get('gw1MapCont') : 1);
-  const layersOn = () => ({ locations: true, areas: true, bosses: false, ...(state.get('gw1MapLayers') || {}) });
+  const layersOn = () => ({ locations: true, areas: true, bosses: false, endgame: true, ...(state.get('gw1MapLayers') || {}) });
   if (focus?.boss) state.set('gw1MapLayers', { ...layersOn(), bosses: true });
+  if (focus?.pin) state.set('gw1MapLayers', { ...layersOn(), endgame: true });
+  const isEn = () => getLang() === 'en';
+  const placeName = (p) => (isEn() ? p : PLACE_FR[p] || p);
+  const pinRole = (k) => t(`gw1m.pin.${k}`);
 
   root.innerHTML = `
     <div class="gw1-conts" id="m-conts"></div>
@@ -93,6 +106,7 @@ export async function mount(root) {
       const s = db.byId.get(elite);
       points.push({ kind: 'boss', type: 'boss', x, y, name, prof, elite, skill: s, region, wiki: name.replace(/ /g, '_') });
     });
+    PINS.filter((q) => q.c === C.id).forEach((q) => points.push({ ...q, kind: 'pin', type: q.kind, name: q.npc || q.at }));
   }
 
   // ---------------- géométrie (même moteur que la carte GW2)
@@ -189,7 +203,9 @@ export async function mount(root) {
     points.forEach((p, i) => {
       if (p.kind === 'loc' && !on.locations) return;
       if (p.kind === 'boss' && !on.bosses) return;
+      if (p.kind === 'pin' && !on.endgame) return;
       const [x, y] = toStage(p.x, p.y);
+      if (p.kind === 'pin') { html += `<span class="egpin k-${p.type}${pulse === i ? ' pulse' : ''}" data-i="${i}" style="left:${x}px;top:${y}px">${PIN_SVG[p.type]}</span>`; return; }
       if (p.kind === 'boss') {
         html += `<img class="mk gw1-boss${pulse === i ? ' pulse' : ''}" data-i="${i}" src="${skillIcon(p.elite)}" alt="" draggable="false" style="left:${x}px;top:${y}px">`;
       } else if (dots) {
@@ -207,6 +223,20 @@ export async function mount(root) {
     const p = points[popup];
     const [x, y] = toStage(p.x, p.y);
     const below = y + ty < 220;
+    if (p.kind === 'pin') {
+      const nm = (o) => o[isEn() ? 'en' : 'fr'];
+      const items = [
+        ...(p.sets || []).map((id) => { const s = SETS.find((x) => x.id === id); return s ? `<li><a href="#/gw1-endgame" data-eg="armor|${s.id}">${esc(isEn() ? s.en : s.fr)}</a></li>` : ''; }),
+        ...(p.wpn || []).map((id) => { const w = WEAPONS.find((x) => x.id === id); return w ? `<li><a href="#/gw1-endgame" data-eg="weapons|${w.id}">${esc(nm(w.name))}</a></li>` : ''; }),
+        ...(p.zones || []).map((id) => { const z = ZONES.find((x) => x.id === id); return z ? `<li><a href="#/gw1-endgame" data-eg="zones|${z.id}">${esc(nm(z.name))}</a></li>` : ''; }),
+      ].join('');
+      return `<div class="map-pop ${below ? 'below' : ''}" style="left:${x}px;top:${y}px">
+        <div class="row" style="gap:8px"><span class="egpin static k-${p.type}">${PIN_SVG[p.type]}</span><b>${esc(p.npc || placeName(p.at))}</b></div>
+        <div class="small muted">${esc(pinRole(p.type))} · ${esc(placeName(p.at))}${p.approx ? ` · ${esc(t('gw1m.approx'))}` : ''}</div>
+        ${items ? `<ul class="eg-pop-list">${items}</ul>` : ''}
+        <div class="row" style="gap:6px;margin-top:6px"><a class="btn" href="#/gw1-endgame" data-eg="${p.sets ? 'armor|' + p.sets[0] : p.wpn ? 'weapons|' + p.wpn[0] : 'zones|' + (p.zones || ['fow'])[0]}">${esc(t('gw1m.pin.open'))}</a>
+        <a class="btn" href="${wikiUrl(p.at)}" target="_blank" rel="noopener">${esc(t('gw1.wiki'))}</a></div></div>`;
+    }
     if (p.kind === 'boss') {
       return `<div class="map-pop gw1-pop ${below ? 'below' : ''}" style="left:${x}px;top:${y}px">
         <div class="row" style="gap:8px"><img src="${profIcon(p.prof)}" alt="" width="22" height="22"><b>${esc(p.name)}</b></div>
@@ -225,7 +255,9 @@ export async function mount(root) {
   tip = document.createElement('div'); tip.className = 'mk-tip'; tip.hidden = true; box.appendChild(tip);
   function showTip(el) {
     const p = points[Number(el.dataset.i)]; if (!p) return;
-    tip.innerHTML = p.kind === 'boss'
+    tip.innerHTML = p.kind === 'pin'
+      ? `<span class="egpin static k-${p.type}">${PIN_SVG[p.type]}</span><span><b>${esc(p.npc || placeName(p.at))}</b> <i>— ${esc(pinRole(p.type))}</i><small>${esc(placeName(p.at))}</small></span>`
+      : p.kind === 'boss'
       ? `<img src="${skillIcon(p.elite)}" alt=""><span><b>${esc(p.name)}</b> <i>— ${esc(p.skill?.name || '')}</i><small>${esc(L(PROFESSIONS[p.prof]))} · ${esc(p.region)}</small></span>`
       : `<img src="${iconUrl(p.type)}" alt=""><span><b>${esc(p.name)}</b> <i>— ${esc(t(`gw1m.type.${p.type.split('_')[0]}`, {}, p.type))}</i><small>${esc(p.region)}</small></span>`;
     const rb = box.getBoundingClientRect(), re = el.getBoundingClientRect();
@@ -293,6 +325,8 @@ export async function mount(root) {
   $('#m-home').addEventListener('click', () => { home(); popup = null; scheduleFull(); });
   marksEl.addEventListener('click', (ev) => {
     if (box.dataset.justDragged) return;
+    const eg = ev.target.closest('[data-eg]');
+    if (eg) { const [tab, id] = eg.dataset.eg.split('|'); state.set('gw1EgGo', { tab, [tab === 'armor' ? 'set' : tab === 'weapons' ? 'wpn' : 'zone']: id }); return; }
     const d = ev.target.closest('[data-i]');
     if (d) { popup = Number(d.dataset.i); pulse = null; hideTip(); draw(); return; }
     if (!ev.target.closest('.map-pop')) { popup = null; draw(); }
@@ -309,10 +343,10 @@ export async function mount(root) {
       return `<button class="chip ${id === cid ? 'on' : ''}" data-cont="${id}">${esc(t(`gw1m.cont.${id}`, {}, c?.name || id))}</button>`;
     }).join('');
     const on = layersOn();
-    const nLoc = points.filter((p) => p.kind === 'loc').length, nBoss = points.filter((p) => p.kind === 'boss').length;
-    $('#m-layers').innerHTML = LAYERS.map((l) => `<label><input type="checkbox" data-layer="${l}" ${on[l] ? 'checked' : ''} ${l === 'bosses' && !nBoss ? 'disabled' : ''}>
-      ${l === 'locations' ? `<img class="mk-ico" src="${iconUrl('outpost')}" alt="">` : l === 'bosses' ? '<span class="gw1-dot gold static"></span>' : '<span class="mk-ico gw1-a">A</span>'}
-      ${esc(t(`gw1m.layer.${l}`))} <span class="muted small">(${l === 'locations' ? nLoc : l === 'areas' ? areas.length : nBoss})</span></label>`).join('');
+    const nLoc = points.filter((p) => p.kind === 'loc').length, nBoss = points.filter((p) => p.kind === 'boss').length, nPin = points.filter((p) => p.kind === 'pin').length;
+    $('#m-layers').innerHTML = LAYERS.map((l) => `<label><input type="checkbox" data-layer="${l}" ${on[l] ? 'checked' : ''} ${(l === 'bosses' && !nBoss) || (l === 'endgame' && !nPin) ? 'disabled' : ''}>
+      ${l === 'locations' ? `<img class="mk-ico" src="${iconUrl('outpost')}" alt="">` : l === 'bosses' ? '<span class="gw1-dot gold static"></span>' : l === 'endgame' ? `<span class="egpin static k-armor">${PIN_SVG.armor}</span>` : '<span class="mk-ico gw1-a">A</span>'}
+      ${esc(t(`gw1m.layer.${l}`))} <span class="muted small">(${l === 'locations' ? nLoc : l === 'areas' ? areas.length : l === 'endgame' ? nPin : nBoss})</span></label>`).join('');
     $('#m-regions').innerHTML = regions.map((r) => `<details><summary>${esc(r.name)} <span class="muted small">(${r.locs.length})</span></summary>
       ${r.locs.map((p) => `<a data-pt="${points.indexOf(p)}"><img class="mk-ico" src="${iconUrl(p.type)}" alt=""> ${esc(p.name)}</a>`).join('')}</details>`).join('');
   }
@@ -320,6 +354,7 @@ export async function mount(root) {
     const p = points[i];
     const on = layersOn();
     if (p.kind === 'boss' && !on.bosses) { state.set('gw1MapLayers', { ...on, bosses: true }); renderSide(); }
+    if (p.kind === 'pin' && !on.endgame) { state.set('gw1MapLayers', { ...on, endgame: true }); renderSide(); }
     popup = i; pulse = i; centerOn(p.x, p.y, Math.max(s, sMin() * 5));
   }
   $('#m-conts').addEventListener('click', (ev) => {
@@ -344,17 +379,19 @@ export async function mount(root) {
       const sk = db.byId.get(elite);
       if (norm(name).includes(q) || (sk && norm(`${sk.name} ${sk.nameEn}`).includes(q))) hits.push({ c, name, boss: true, elite, sub: `${sk?.name || ''} · ${region}` });
     });
+    PINS.forEach((pn) => { if (norm(`${pn.npc} ${pn.at} ${PLACE_FR[pn.at] || ''}`).includes(q)) hits.unshift({ c: pn.c, name: pn.npc || pn.at, pin: pn.id, type: pn.kind, sub: placeName(pn.at) }); });
+    const hIco = (h) => (h.pin ? `<span class="egpin static k-${h.type}">${PIN_SVG[h.type]}</span>` : h.boss ? `<img class="mk-ico" src="${skillIcon(h.elite)}" alt="">` : `<img class="mk-ico" src="${iconUrl(h.type)}" alt="">`);
     out.innerHTML = hits.length ? `<div class="region-list">${hits.slice(0, 30).map((h) => {
-      if (h.c !== cid) return `<a data-go="${h.c}:${-1}" data-name="${esc(h.name)}">${h.boss ? `<img class="mk-ico" src="${skillIcon(h.elite)}" alt="">` : `<img class="mk-ico" src="${iconUrl(h.type)}" alt="">`} ${esc(h.name)} <span class="small">${esc(t(`gw1m.cont.${h.c}`))} · ${esc(h.sub)}</span></a>`;
-      const i = points.findIndex((p) => p.name === h.name && (h.boss ? p.kind === 'boss' && p.elite === h.elite : p.kind === 'loc'));
-      return `<a data-pt="${i}">${h.boss ? `<img class="mk-ico" src="${skillIcon(h.elite)}" alt="">` : `<img class="mk-ico" src="${iconUrl(h.type)}" alt="">`} ${esc(h.name)} <span class="small">${esc(h.sub)}</span></a>`;
+      if (h.c !== cid) return `<a data-go="${h.c}:${-1}" data-name="${esc(h.name)}"${h.pin ? ` data-pin="${h.pin}"` : ''}>${hIco(h)} ${esc(h.name)} <span class="small">${esc(t(`gw1m.cont.${h.c}`))} · ${esc(h.sub)}</span></a>`;
+      const i = h.pin ? points.findIndex((p) => p.kind === 'pin' && p.id === h.pin) : points.findIndex((p) => p.name === h.name && (h.boss ? p.kind === 'boss' && p.elite === h.elite : p.kind === 'loc'));
+      return `<a data-pt="${i}">${hIco(h)} ${esc(h.name)} <span class="small">${esc(h.sub)}</span></a>`;
     }).join('')}</div>` : `<div class="small muted">${esc(t('common.noResult'))}</div>`;
     // liens vers un autre continent : on résout l'index après changement
     out.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => {
       e.stopPropagation();
       const c = Number(a.dataset.go.split(':')[0]);
       cid = c; state.set('gw1MapCont', cid); switchContinent();
-      const i = points.findIndex((p) => p.name === a.dataset.name);
+      const i = a.dataset.pin ? points.findIndex((p) => p.kind === 'pin' && p.id === a.dataset.pin) : points.findIndex((p) => p.name === a.dataset.name);
       if (i >= 0) goTo(i);
     }));
   }, 150));
@@ -374,7 +411,8 @@ export async function mount(root) {
     if (first) {
       first = false; home();
       if (focus) {
-        const i = points.findIndex((p) => p.name === focus.name && (focus.boss ? p.kind === 'boss' : true));
+        const i = focus.pin ? points.findIndex((p) => p.kind === 'pin' && p.id === focus.pin)
+          : points.findIndex((p) => p.name === focus.name && (focus.boss ? p.kind === 'boss' : p.kind === 'loc'));
         if (i >= 0) goTo(i);
       }
     } else clampView();
