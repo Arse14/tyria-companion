@@ -60,3 +60,13 @@ body.is-mobile .desk-only, body.is-mobile #btn-compact { display: none !importan
   .rail-game { width: 46px !important; height: 46px !important; }
   #page-title { font-size: 34px !important; }
 }
+
+/* v0.56 — mode compact sur téléphone / pliable : sous la barre d'état d'Android (heure, batterie), et bouton « Agrandir »
+   assez grand pour le doigt (il se retrouvait sous l'icône de batterie, inutilisable). */
+body.compact #compact-view {
+  padding-top: calc(10px + env(safe-area-inset-top, 0px)) !important;
+  padding-left: calc(10px + env(safe-area-inset-left, 0px)) !important;
+  padding-right: calc(10px + env(safe-area-inset-right, 0px)) !important;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+}
+body.is-mobile.compact #compact-view .cv-head [data-expand] { min-height: 44px; padding: 0 16px; font-size: 15px; }
