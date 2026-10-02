@@ -70,3 +70,9 @@ body.compact #compact-view {
   padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
 }
 body.is-mobile.compact #compact-view .cv-head [data-expand] { min-height: 44px; padding: 0 16px; font-size: 15px; }
+
+/* v0.57 — bouton retour dans l'en-tête, téléphone et pliable seulement, quand il y a une page ou une sous-vue où revenir */
+#btn-back { display: none; }
+@media (max-width: 760px), (max-width: 1100px) and (pointer: coarse) {
+  body.can-back #btn-back { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; flex: none; align-self: center; margin-left: -6px; color: var(--text); }
+}

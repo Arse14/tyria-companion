@@ -75,7 +75,7 @@ const DICT = {
     'mst.progress': 'Progression', 'mst.region': 'Région', 'mst.mapPoints': '{n} points de maîtrise sur la carte',
 
     'common.loading': 'Chargement…', 'common.error': 'Erreur', 'common.copy': 'Copier', 'common.copied': 'Copié :',
-    'common.copyFail': 'Copie impossible', 'common.noResult': 'Aucun résultat', 'common.refresh': 'Actualiser',
+    'common.copyFail': 'Copie impossible', 'common.noResult': 'Aucun résultat', 'common.back': 'Retour', 'common.refresh': 'Actualiser',
     'common.lastSync': 'Dernière synchronisation :', 'common.offlineData': 'données hors connexion',
     'common.total': 'Total', 'common.apply': 'Appliquer', 'common.clockHint': 'Heure locale · heure serveur (UTC)',
 
@@ -485,7 +485,7 @@ const DICT = {
     'mst.progress': 'Progress', 'mst.region': 'Region', 'mst.mapPoints': '{n} mastery points on the map',
 
     'common.loading': 'Loading…', 'common.error': 'Error', 'common.copy': 'Copy', 'common.copied': 'Copied:',
-    'common.copyFail': 'Copy failed', 'common.noResult': 'No result', 'common.refresh': 'Refresh',
+    'common.copyFail': 'Copy failed', 'common.noResult': 'No result', 'common.back': 'Back', 'common.refresh': 'Refresh',
     'common.lastSync': 'Last sync:', 'common.offlineData': 'offline data',
     'common.total': 'Total', 'common.apply': 'Apply', 'common.clockHint': 'Local time · server time (UTC)',
 

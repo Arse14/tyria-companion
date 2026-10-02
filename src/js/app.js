@@ -13,6 +13,7 @@ import { news } from './news.js';
 import * as snow from './snow.js';
 import * as gw1Themes from './gw1-themes.js';
 import * as gw2Themes from './gw2-themes.js';
+import * as navBack from './nav-back.js';
 import { checkGameUpdate } from './patchcheck.js';
 
 // Icônes (trait fin)
@@ -222,6 +223,7 @@ async function route() {
   const seq = ++routeSeq;
   const id = (location.hash.match(/^#\/([\w-]+)/) || [])[1] || HOME[currentGame];
   const mod = MODULES.find((m) => m.id === id && !m.soon) || MODULES.find((m) => m.id === HOME[currentGame]);
+  navBack.onRoute();
   // Le jeu affiché suit le module (un module commun, comme les réglages, garde le jeu en cours)
   if (!mod.games.includes(currentGame)) { currentGame = mod.games[0]; state.set('game', currentGame); renderRail(); renderNav(); }
   document.body.dataset.game = currentGame;
@@ -338,6 +340,10 @@ function boot() {
     renderRail(); renderNav();
     location.hash = `#/${HOME[g.id]}`;
   });
+  // v0.57 — bouton retour (téléphone / pliable) : page précédente ou fermeture de la sous-vue ouverte
+  $('#btn-back').addEventListener('click', () => navBack.back());
+  $('#btn-back').title = $('#btn-back').ariaLabel = t('common.back');
+  navBack.onBackChange((can) => document.body.classList.toggle('can-back', can));
   $('#btn-compact').addEventListener('click', () => setCompact(true));
   $('#btn-compact').title = t('display.compact');
   $('#compact-view').addEventListener('click', (e) => { if (e.target.closest('[data-expand]')) setCompact(false); });

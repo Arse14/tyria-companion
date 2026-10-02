@@ -14,6 +14,7 @@ import { characters } from '../inventory.js';
 import { GUIDES, WING_IMAGES as GUIDE_WING_IMAGES, GUIDES_VERSION } from '../data/raid-guides.js';
 import { AGONY_TABLE, AGONY_START, MIST_ATTUNEMENT, reach } from '../data/agony.js';
 import { WINGS, BOSSES, ENCOUNTERS, EXPANSIONS, ROLES, LEXICON, LEXICON_CATS, LFG_SAMPLES, ENCOUNTER_ACH, QUICKPLAY_ACH, BOUNTY_CAT, RAID_GOD_KILLS, EXTRA_WING_IMAGES, BOSS_IMAGES, ENCOUNTER_IMAGES } from '../data/endgame.js';
+import { openSub, closeSub } from '../nav-back.js';
 const WING_IMAGES = { ...GUIDE_WING_IMAGES, ...EXTRA_WING_IMAGES };
 const bossImage = (id) => GUIDES[id]?.image || BOSS_IMAGES[id] || '';
 
@@ -206,6 +207,10 @@ export async function mount(root) {
   stamp();
 
   const go = (v, opts = {}) => {
+    // v0.57 — un guide de boss est une sous-vue : « retour » revient à la liste d'où il a été ouvert
+    const before = view;
+    if (v.startsWith('guide:')) { const from = before.startsWith('guide:') ? 'raids' : before; openSub('eg-guide', () => go(from)); }
+    else if (before.startsWith('guide:')) closeSub('eg-guide');
     view = v; state.set('egTab', v);
     const tab = v.startsWith('guide:') ? 'raids' : v;
     root.querySelectorAll('#eg2-tabs [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));

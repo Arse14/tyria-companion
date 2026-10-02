@@ -22,6 +22,7 @@ import { FORGE } from '../data/forge.js';
 import { discover, expand, summarize, craftSteps, requirements, vendorInfo, bundleInfo, COIN_CURRENCY } from '../craft.js';
 import { priceChart } from '../chart.js';
 import { classifyLegendary, collectionsFor, wikiFr, wikiEn } from '../data/legendary.js';
+import { openSub, closeSub } from '../nav-back.js';
 
 const CATS = ['weapon', 'armor', 'trinket', 'back', 'rune', 'sigil', 'relic'];
 const SUBS = {
@@ -323,7 +324,7 @@ export async function mount(root) {
     }
     renderFilters(); renderList();
 
-    const closeDrawer = () => { selected = null; current = null; clearInterval(timer); detail.hidden = true; wrap.classList.remove('open'); renderList(); };
+    const closeDrawer = () => { closeSub('armory'); selected = null; current = null; clearInterval(timer); detail.hidden = true; wrap.classList.remove('open'); renderList(); };
     wrap.addEventListener('click', (e) => {
       if (e.target.closest('#ar-detail')) return;
       const b = e.target.closest('[data-cat],[data-sub],[data-src],[data-weight]');
@@ -338,7 +339,7 @@ export async function mount(root) {
       if (it) {
         const id = Number(it.dataset.id);
         if (selected === id) { closeDrawer(); return; }
-        selected = id; renderList(); detail.hidden = false; wrap.classList.add('open'); showDetail(byId.get(selected));
+        selected = id; renderList(); detail.hidden = false; wrap.classList.add('open'); showDetail(byId.get(selected)); openSub('armory', closeDrawer);
       }
     });
     $('#ar-q').addEventListener('input', debounce((e) => { f.q = e.target.value; renderList(); }, 100));

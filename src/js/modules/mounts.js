@@ -15,6 +15,7 @@ import { loading, errorBox } from '../ui.js';
 import { has } from '../session.js';
 import { MOUNTS, EXPANSIONS, MOUNT_GUIDES, wikiUrl } from '../data/mounts.js';
 import { ACH_GUIDE, wikiFr, wikiEn } from '../data/legendary.js';
+import { openSub, closeSub } from '../nav-back.js';
 
 const L = (o) => (o == null ? '' : typeof o === 'string' ? o : o[getLang() === 'en' ? 'en' : 'fr'] ?? o.fr);
 
@@ -182,6 +183,8 @@ export async function mount(root) {
     selected = selected === b.dataset.mount ? null : b.dataset.mount;
     state.set('mntSel', selected);
     renderGrid(); renderDetail();
+    if (selected) openSub('mount', () => { selected = null; state.set('mntSel', null); renderGrid(); renderDetail(); $('#mn-grid').scrollIntoView({ block: 'start' }); });
+    else closeSub('mount');
     if (selected) $('#mn-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   renderGrid(); renderDetail();

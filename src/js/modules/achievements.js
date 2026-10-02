@@ -17,6 +17,7 @@ import { has } from '../session.js';
 import { REGION_BY_ID } from '../data/masteries.js';
 import { modal } from '../gw3/ui.js';
 import * as A from '../achievements.js';
+import { openSub, closeSub } from '../nav-back.js';
 
 const PAGE = 60;
 const strip = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -223,6 +224,7 @@ export async function mount(root) {
     if (!def) return;
     $('#ac-main').querySelectorAll('.ach-detail').forEach((b) => { if (b !== box) { b.hidden = true; b.innerHTML = ''; } });
     S.open = id; box.hidden = false;
+    openSub('ach', () => { if (S.open === id) { S.open = null; box.hidden = true; } });
     const p = prog(def);
     const cat = game.achCat.get(id);
     const busNodes = bus?.byAch.get(id) || [];
@@ -331,7 +333,7 @@ export async function mount(root) {
     if (e.target.closest('#ac-more')) { S.shown += PAGE; renderMain(); return; }
     if (e.target.closest('a')) return;
     const o = e.target.closest('[data-open]');
-    if (o) { const id = Number(o.dataset.open); if (S.open === id) { S.open = null; o.parentElement.querySelector('.ach-detail').hidden = true; } else openDetail(id); }
+    if (o) { const id = Number(o.dataset.open); if (S.open === id) { S.open = null; o.parentElement.querySelector('.ach-detail').hidden = true; closeSub('ach'); } else openDetail(id); }
   });
   $('#ac-main').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const o = e.target.closest('[data-open]'); if (o) openDetail(Number(o.dataset.open)); } });
 

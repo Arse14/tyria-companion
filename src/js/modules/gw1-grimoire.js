@@ -7,6 +7,7 @@ import { loading, errorBox } from '../ui.js';
 import { PROFESSIONS, ATTRIBUTES, SKILL_TYPES, CAMPAIGNS, profIcon, skillIcon, attributesOf } from '../gw1/constants.js';
 import { loadSkills, norm, skillTooltip, costsHtml, attachSkillHover, hideSkillHover } from '../gw1/skills.js';
 import { ELITE_ACQ, PROOF } from '../gw1/elite-acquisition.js';
+import { openSub, closeSub } from '../nav-back.js';
 
 const L = (o) => (o ? o[getLang() === 'en' ? 'en' : 'fr'] : '');
 const PROF_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0];
@@ -157,18 +158,20 @@ export async function mount(root) {
   const narrow = window.matchMedia('(max-width: 1100px)');
   const pin = $('#g-pin');
   function openSheet() {
+    openSub('grim', closeSheet);
     pin.classList.add('sheet');
     if (!pin.querySelector('.g-sheet-x')) pin.insertAdjacentHTML('afterbegin', `<button class="g-sheet-x" aria-label="${esc(getLang() === 'en' ? 'Close' : 'Fermer')}">✕</button>`);
     setTimeout(() => document.addEventListener('pointerdown', sheetOutside, true));
   }
   function closeSheet() {
+    closeSub('grim');
     pin.classList.remove('sheet'); pin.querySelector('.g-sheet-x')?.remove();
     document.removeEventListener('pointerdown', sheetOutside, true);
     root.querySelectorAll('.gw1-card.on').forEach((x) => x.classList.remove('on'));
   }
   function sheetOutside(ev) {
     if (!root.isConnected) { document.removeEventListener('pointerdown', sheetOutside, true); return; }
-    if (pin.contains(ev.target) || ev.target.closest?.('#g-grid [data-skill]')) return;
+    if (pin.contains(ev.target) || ev.target.closest?.('#g-grid [data-skill], #btn-back')) return; // ‹ retour : il ferme lui-même la fiche
     closeSheet();
   }
   narrow.addEventListener?.('change', () => { if (!narrow.matches) closeSheet(); });
