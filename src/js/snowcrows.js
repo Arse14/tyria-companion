@@ -16,10 +16,16 @@ export const DIFF_EN = ['', 'Low Effort', 'Appropriately Average', 'Requires Som
 
 let snapshot = null;
 export async function loadCatalog() {
-  if (!snapshot) snapshot = await fetch('assets/gw2/snowcrows.json').then((r) => r.json());
+  if (!snapshot) {
+    snapshot = await fetch('assets/gw2/snowcrows.json').then((r) => r.json());
+    // v0.62 — vidéos de démonstration relevées par la CI (fetch-sc-videos.yml) : { href: id YouTube }
+    const vids = await fetch('assets/gw2/sc-videos.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    snapshot.builds.forEach((b) => { if (!b.video && vids[b.href]) b.video = vids[b.href]; });
+    snapshot.videos = vids;
+  }
   const sync = state.get('scSync') || {};
   const byHref = new Map(snapshot.builds.map((b) => [b.href, b]));
-  Object.values(sync.builds || {}).forEach((b) => byHref.set(b.href, b));
+  Object.values(sync.builds || {}).forEach((b) => byHref.set(b.href, b.video || !snapshot.videos?.[b.href] ? b : { ...b, video: snapshot.videos[b.href] }));
   return { updated: sync.at && sync.at > Date.parse(snapshot.updated) ? new Date(sync.at).toISOString() : snapshot.updated, snapshot: snapshot.updated, syncAt: sync.at || 0, builds: [...byHref.values()] };
 }
 
@@ -45,7 +51,9 @@ export function parseBuild(html) {
   // v0.34 (EVO-01) — difficulté Snow Crows : nombre de pastilles orange (1 à 5) du bloc « Build Difficulty »
   const dtip = d.querySelector('[data-tippy-content="Build Difficulty"]');
   const diff = dtip ? dtip.querySelectorAll('.text-orange-400').length || null : null;
-  return { h1: d.querySelector('h1')?.textContent.trim() || '', code, bmax: stat('Last Benchmark Max'), bavg: stat('Last Benchmark Average'), diff, gear };
+  // v0.62 — vidéo de démonstration du build (lecteur YouTube intégré à la page), si elle existe
+  const video = (html.match(/(?:youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?v=)|youtu\.be\/)([\w-]{11})/) || [])[1] || null;
+  return { h1: d.querySelector('h1')?.textContent.trim() || '', code, video, bmax: stat('Last Benchmark Max'), bavg: stat('Last Benchmark Average'), diff, gear };
 }
 
 /** Liste des builds d'une profession (page de catalogue). */

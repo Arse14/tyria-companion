@@ -8,6 +8,7 @@ import { loading, errorBox, keyGate, copyWithToast, toast } from '../ui.js';
 import { has } from '../session.js';
 import { characters } from '../inventory.js';
 import * as SC from '../snowcrows.js';
+import * as MS from '../gw2/meta-sheet.js';
 import { specBadge, eliteFromCode, eliteFromText, PROF_COLORS, ELITES, charElite } from '../data/specs.js';
 import { getLang as lang } from '../i18n.js';
 
@@ -79,6 +80,7 @@ export async function renderMeta(el) {
     </button>`).join('') || `<div class="notice">${esc(t('common.noResult'))}</div>`;
   };
 
+  // v0.62 — fiche « de jeu » (proposition A) : en-tête, barre de compétences + vidéo, aptitudes, équipement en 3 blocs, comparateur
   async function detail(b) {
     const box = $('#sc-detail');
     box.innerHTML = loading();
@@ -88,23 +90,27 @@ export async function renderMeta(el) {
       const statIds = [...new Set(gear.map((g) => g.stat).filter(Boolean))];
       const [items, stats] = await Promise.all([api.items(ids), api.getMany('/v2/itemstats', statIds)]);
       const statLabel = (g) => (g.stat && stats.get(g.stat)?.name) || g.statName || '';
-      box.innerHTML = `<div class="card stack">
-        <div class="row" style="gap:8px;align-items:flex-start">
-          ${badge(b, 44)}
-          <div style="flex:1"><h2 style="margin:0">${esc(b.parent ? `${b.parent} — ${b.name}` : (b.h1 || b.name))}</h2>
-            <div class="small muted"><b style="color:${PROF_COLORS[SC.profApi(b.prof)]}">${esc(specName(b))}</b> · ${esc(t(`prof.${SC.profApi(b.prof)}`, {}, b.prof))} · ${esc(t('sc.updated'))} ${esc(b.date)}${b.bmax ? ` · ${esc(t('sc.bench'))} ${fmtNumber(b.bmax)} (${esc(t('sc.avg'))} ${fmtNumber(b.bavg || 0)})` : ` · ${esc(t('sc.benchPendingLong'))}`}</div>
-            ${b.diff ? `<div class="sc-dlv big" title="${SC.DIFF_EN[b.diff]}">${esc(t('sc.difficulty'))} : ${stars(b.diff)} <b>${esc(t(`sc.diff.${b.diff}`))}</b> <small class="muted">(${b.diff}/5)</small></div>` : ''}</div>
-          <a class="btn" href="https://snowcrows.com${esc(b.href)}" target="_blank" rel="noopener">${esc(t('sc.open'))}</a>
+      const S = await MS.loadSheet(b, gear, items).catch(() => ({ skills: new Map(), traits: new Map(), specs: [], bar: null, sets: [] }));
+      const weaponsTxt = S.sets.map((st) => [st.main, st.off].filter(Boolean).map(MS.weaponName).join(' + ')).join(' / ');
+      box.innerHTML = `<div class="bm">
+        <div class="card bm-head" style="--pc:${PROF_COLORS[SC.profApi(b.prof)] || 'var(--gold)'}">
+          ${badge(b, 56)}
+          <div class="bm-htx"><small>${esc(specName(b))} · ${esc(t(`prof.${SC.profApi(b.prof)}`, {}, b.prof))}${(b.tags || '').split(' ').filter(Boolean).map((tg) => ` · ${esc(t(`sc.role.${tg}`, {}, tg))}`).join('')}</small>
+            <h2>${esc(b.parent ? `${b.parent} — ${b.name}` : (b.h1 || b.name))}</h2>
+            <div class="bm-chips">${weaponsTxt ? `<span class="bm-chip w">${esc(weaponsTxt)}</span>` : ''}${b.bmax ? `<span class="bm-chip d">${fmtNumber(b.bmax)} DPS</span>` : `<span class="bm-chip">${esc(t('sc.benchPending'))}</span>`}
+              ${b.diff ? `<span class="bm-chip" title="${SC.DIFF_EN[b.diff]}">${stars(b.diff)} ${esc(t(`sc.diff.${b.diff}`))}</span>` : ''}<span class="muted small">${esc(t('sc.updated'))} ${esc(b.date)}</span></div></div>
+          <div class="bm-hact">${b.code ? `<button class="btn primary" id="sc-copy">${esc(t('sc.copyCode'))}</button>` : ''}<a class="small" href="https://snowcrows.com${esc(b.href)}" target="_blank" rel="noopener">${esc(t('sc.open'))} ↗</a></div>
         </div>
-        ${b.code ? `<div class="row" style="gap:8px"><code class="small" style="flex:1;word-break:break-all">${esc(b.code)}</code><button class="btn primary" id="sc-copy">📋 ${esc(t('sc.copyCode'))}</button></div>` : ''}
-        <h3 style="margin:6px 0 0">${esc(t('sc.gear'))}</h3>
-        <table class="data"><tbody>${gear.map((g) => `<tr><td class="small muted">${esc(g.api ? t(`slot.${g.api}`, {}, g.slot) : g.slot)}</td>
-          <td>${itemLabel(items.get(g.id) || { name: `#${g.id}` })}${g.ups.length ? `<div class="small muted sc-ups">${g.ups.map((u) => `${items.get(u)?.icon ? `<img class="icon" src="${esc(items.get(u).icon)}" alt="" loading="lazy">` : ''}${esc(items.get(u)?.name || `#${u}`)}`).join(' · ')}</div>` : ''}</td>
-          <td class="small">${esc(statLabel(g))}</td></tr>`).join('')}</tbody></table>
-        <h3 style="margin:10px 0 0">${esc(t('sc.compare'))}</h3>
-        <div id="sc-cmp"></div>
+        <div class="bm-row2">
+          <section class="card"><h3 class="bm-h">${esc(lang() === 'en' ? 'Skill bar' : 'Barre de compétences')}</h3>${MS.skillBarHtml(S)}</section>
+          <section class="card"><h3 class="bm-h">${esc(lang() === 'en' ? 'Rotation video' : 'Rotation en vidéo')}</h3>${MS.videoHtml(b)}</section>
+        </div>
+        <section class="card"><h3 class="bm-h">${esc(lang() === 'en' ? 'Traits' : 'Aptitudes')}</h3>${MS.traitsHtml(S)}</section>
+        ${MS.gearHtml(gear, items, statLabel)}
+        <section class="card"><h3 class="bm-h">${esc(t('sc.compare'))}</h3><div id="sc-cmp"></div></section>
       </div>`;
       box.querySelector('#sc-copy')?.addEventListener('click', () => copyWithToast(b.code, b.h1 || b.name));
+      MS.wireSheet(box, S, b);
       compare(box.querySelector('#sc-cmp'), b, gear, items, stats);
     } catch (e) { box.innerHTML = errorBox(e); }
   }
