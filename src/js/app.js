@@ -53,6 +53,8 @@ const ICONS = {
 
 // Icônes officielles GW2 (API /v2/files, succès, montures, maîtrises — © ArenaNet) ; le tracé SVG sert de secours hors ligne.
 const R = 'https://render.guildwars2.com/file/';
+// v0.55 — Réglages : roue crantée « Options » de la barre de menu de GW2 (GW2 Wiki, Options_Menu_Bar_icon.png), dans les trois jeux
+const SETTINGS_ICON = 'https://wiki.guildwars2.com/images/7/7e/Options_Menu_Bar_icon.png';
 const OFFICIAL = {
   'gw2-news': 'assets/games/gw2.webp',
   timers: `${R}1273C427032320DDDB63062C140E72DCB0D9B411/502087.png`,
@@ -67,7 +69,7 @@ const OFFICIAL = {
   trading: `${R}1608A16AF9B0EEE466699380AA30F54A36A0EEDA/102496.png`,
   account: `${R}B497533A51E879284D029DD10A2CDE23D04F6A4D/102494.png`,
   builds: `${R}0BA90BAA02D468ABF8CB9FD90AEB4DFCC1F1D43A/102363.png`,
-  settings: `${R}3D62FB2A98A76E29A8B55B57F7C70C523C240BD6/2700777.png`,
+  settings: SETTINGS_ICON,
 };
 // Guild Wars 1 : icônes du Guild Wars Wiki officiel (© ArenaNet), embarquées dans assets/gw1/nav
 const OFFICIAL_GW1 = {
@@ -81,6 +83,7 @@ const OFFICIAL_GW1 = {
   'gw1-titles': 'assets/gw1/nav/titles.webp',
   'gw1-hom': 'assets/gw1/nav/hom.webp',
   'gw1-trade': 'assets/gw1/nav/trade.webp',
+  settings: SETTINGS_ICON,
 };
 // Guild Wars 3 : pas encore d'icônes d'interface officielles → vignettes recadrées dans les illustrations de guildwars3.com (© ArenaNet)
 const OFFICIAL_GW3 = {
@@ -91,6 +94,7 @@ const OFFICIAL_GW3 = {
   'gw3-lore': 'assets/gw3/nav/lore.webp',
   'gw3-gallery': 'assets/gw3/nav/gallery.webp',
   'gw3-sites': 'assets/gw3/nav/sites.webp',
+  settings: SETTINGS_ICON,
 };
 const officialIcon = (id) => ({ gw2: OFFICIAL, gw1: OFFICIAL_GW1, gw3: OFFICIAL_GW3 }[currentGame] || {})[id];
 
