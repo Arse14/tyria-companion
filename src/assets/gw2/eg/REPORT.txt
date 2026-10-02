@@ -51,16 +51,63 @@ OK enc-1 https://wiki.guildwars2.com/images/thumb/e/ec/The_Invitation_loading_sc
 OK enc-2 https://wiki.guildwars2.com/images/thumb/e/ec/The_Invitation_loading_screen.jpg/800px-The_Invitation_loading_screen.jpg
 OK enc-3 https://wiki.guildwars2.com/images/thumb/d/d4/Voice_in_the_Deep_loading_screen.jpg/800px-Voice_in_the_Deep_loading_screen.jpg
 OK enc-4 https://wiki.guildwars2.com/images/thumb/e/ec/The_Invitation_loading_screen.jpg/800px-The_Invitation_loading_screen.jpg
-OK enc-5 https://wiki.guildwars2.com/images/thumb/6/6d/Cold_War_loading_screen.jpg/800px-Cold_War_loading_screen.jpg
-OK enc-6 https://wiki.guildwars2.com/images/thumb/d/d3/Strike_Mission-_Aetherblade_Hideout_loading_screen.png/800px-Strike_Mission-_Aetherblade_Hideout_loading_screen.png
-OK enc-7 https://wiki.guildwars2.com/images/thumb/e/e9/Empty_loading_screen.png/800px-Empty_loading_screen.png
-OK enc-8 https://wiki.guildwars2.com/images/thumb/2/2d/Ministry_of_Security-_Main_Headquarters_loading_screen.png/800px-Ministry_of_Security-_Main_Headquarters_loading_screen.png
-OK enc-9 https://wiki.guildwars2.com/images/thumb/c/ce/The_Only_One_loading_screen.png/800px-The_Only_One_loading_screen.png
-  enc-10: 400 text/html https://wiki.guildwars2.com/images/thumb/f/f9/Cosmic_Observatory_map.jpg/800px-Cosmic_Observatory_map.jpg
-OK enc-10 https://wiki.guildwars2.com/images/f/f9/Cosmic_Observatory_map.jpg
-  enc-11: 404 text/html https://wiki.guildwars2.com/images/thumb/9/9c/Temple_of_Febe_map.jpg/800px-Temple_of_Febe_map.jpg
-  enc-11: 200 text/html https://wiki.guildwars2.com/images/9/9c/Temple_of_Febe_map.jpg
+  enc-5: 403 text/html https://wiki.guildwars2.com/images/thumb/6/6d/Cold_War_loading_screen.jpg/800px-Cold_War_loading_screen.jpg
+  enc-5: 403 text/html https://wiki.guildwars2.com/images/6/6d/Cold_War_loading_screen.jpg
+FAIL enc-5 https://wiki.guildwars2.com/images/6/6d/Cold_War_loading_screen.jpg
+  enc-6: 403 text/html https://wiki.guildwars2.com/images/thumb/d/d3/Strike_Mission-_Aetherblade_Hideout_loading_screen.png/800px-Strike_Mission-_Aetherblade_Hideout_loading_screen.png
+  enc-6: 403 text/html https://wiki.guildwars2.com/images/d/d3/Strike_Mission-_Aetherblade_Hideout_loading_screen.png
+FAIL enc-6 https://wiki.guildwars2.com/images/d/d3/Strike_Mission-_Aetherblade_Hideout_loading_screen.png
+  enc-7: 403 text/html https://wiki.guildwars2.com/images/thumb/e/e9/Empty_loading_screen.png/800px-Empty_loading_screen.png
+  enc-7: 403 text/html https://wiki.guildwars2.com/images/e/e9/Empty_loading_screen.png
+FAIL enc-7 https://wiki.guildwars2.com/images/e/e9/Empty_loading_screen.png
+  enc-8: 403 text/html https://wiki.guildwars2.com/images/thumb/2/2d/Ministry_of_Security-_Main_Headquarters_loading_screen.png/800px-Ministry_of_Security-_Main_Headquarters_loading_screen.png
+  enc-8: 403 text/html https://wiki.guildwars2.com/images/2/2d/Ministry_of_Security-_Main_Headquarters_loading_screen.png
+FAIL enc-8 https://wiki.guildwars2.com/images/2/2d/Ministry_of_Security-_Main_Headquarters_loading_screen.png
+  enc-9: 403 text/html https://wiki.guildwars2.com/images/thumb/c/ce/The_Only_One_loading_screen.png/800px-The_Only_One_loading_screen.png
+  enc-9: 403 text/html https://wiki.guildwars2.com/images/c/ce/The_Only_One_loading_screen.png
+FAIL enc-9 https://wiki.guildwars2.com/images/c/ce/The_Only_One_loading_screen.png
+  enc-10: 403 text/html https://wiki.guildwars2.com/images/thumb/f/f9/Cosmic_Observatory_map.jpg/800px-Cosmic_Observatory_map.jpg
+  enc-10: 403 text/html https://wiki.guildwars2.com/images/f/f9/Cosmic_Observatory_map.jpg
+FAIL enc-10 https://wiki.guildwars2.com/images/f/f9/Cosmic_Observatory_map.jpg
+  enc-11: 403 text/html https://wiki.guildwars2.com/images/thumb/9/9c/Temple_of_Febe_map.jpg/800px-Temple_of_Febe_map.jpg
+  enc-11: 403 text/html https://wiki.guildwars2.com/images/9/9c/Temple_of_Febe_map.jpg
 FAIL enc-11 https://wiki.guildwars2.com/images/9/9c/Temple_of_Febe_map.jpg
-  enc-12: 400 text/html https://wiki.guildwars2.com/images/thumb/2/27/Old_Lion%27s_Court_map.jpg/800px-Old_Lion%27s_Court_map.jpg
-OK enc-12 https://wiki.guildwars2.com/images/2/27/Old_Lion%27s_Court_map.jpg
-OK enc-13 https://wiki.guildwars2.com/images/thumb/0/09/Shipwreck_Strand_loading_screen.png/800px-Shipwreck_Strand_loading_screen.png
+  enc-12: 403 text/html https://wiki.guildwars2.com/images/thumb/2/27/Old_Lion%27s_Court_map.jpg/800px-Old_Lion%27s_Court_map.jpg
+  enc-12: 403 text/html https://wiki.guildwars2.com/images/2/27/Old_Lion%27s_Court_map.jpg
+FAIL enc-12 https://wiki.guildwars2.com/images/2/27/Old_Lion%27s_Court_map.jpg
+  enc-13: 403 text/html https://wiki.guildwars2.com/images/thumb/0/09/Shipwreck_Strand_loading_screen.png/800px-Shipwreck_Strand_loading_screen.png
+  enc-13: 403 text/html https://wiki.guildwars2.com/images/0/09/Shipwreck_Strand_loading_screen.png
+FAIL enc-13 https://wiki.guildwars2.com/images/0/09/Shipwreck_Strand_loading_screen.png
+  wv-acclaim: 403 text/html https://wiki.guildwars2.com/images/thumb/a/a7/Astral_Acclaim.png/800px-Astral_Acclaim.png
+  wv-acclaim: 403 text/html https://wiki.guildwars2.com/images/a/a7/Astral_Acclaim.png
+FAIL wv-acclaim https://wiki.guildwars2.com/images/a/a7/Astral_Acclaim.png
+  wv-vault: 403 text/html https://wiki.guildwars2.com/images/thumb/6/60/Wizard%27s_Vault_interface_icon.png/800px-Wizard%27s_Vault_interface_icon.png
+  wv-vault: 403 text/html https://wiki.guildwars2.com/images/6/60/Wizard%27s_Vault_interface_icon.png
+FAIL wv-vault https://wiki.guildwars2.com/images/6/60/Wizard%27s_Vault_interface_icon.png
+  wv-obj: 403 text/html https://wiki.guildwars2.com/images/thumb/b/b2/Wizard%27s_Vault_Objectives.png/800px-Wizard%27s_Vault_Objectives.png
+  wv-obj: 403 text/html https://wiki.guildwars2.com/images/b/b2/Wizard%27s_Vault_Objectives.png
+FAIL wv-obj https://wiki.guildwars2.com/images/b/b2/Wizard%27s_Vault_Objectives.png
+  wv-astral: 403 text/html https://wiki.guildwars2.com/images/thumb/1/15/Wizard%27s_Vault_Astral_Rewards.png/800px-Wizard%27s_Vault_Astral_Rewards.png
+  wv-astral: 403 text/html https://wiki.guildwars2.com/images/1/15/Wizard%27s_Vault_Astral_Rewards.png
+FAIL wv-astral https://wiki.guildwars2.com/images/1/15/Wizard%27s_Vault_Astral_Rewards.png
+  wv-legacy: 403 text/html https://wiki.guildwars2.com/images/thumb/2/2e/Wizard%27s_Vault_Legacy_Rewards.png/800px-Wizard%27s_Vault_Legacy_Rewards.png
+  wv-legacy: 403 text/html https://wiki.guildwars2.com/images/2/2e/Wizard%27s_Vault_Legacy_Rewards.png
+FAIL wv-legacy https://wiki.guildwars2.com/images/2/2e/Wizard%27s_Vault_Legacy_Rewards.png
+  wv-PvE: 403 text/html https://wiki.guildwars2.com/images/thumb/c/c1/Wizard%27s_Vault_PvE.png/800px-Wizard%27s_Vault_PvE.png
+  wv-PvE: 403 text/html https://wiki.guildwars2.com/images/c/c1/Wizard%27s_Vault_PvE.png
+FAIL wv-PvE https://wiki.guildwars2.com/images/c/c1/Wizard%27s_Vault_PvE.png
+  wv-PvP: 403 text/html https://wiki.guildwars2.com/images/thumb/e/eb/Wizard%27s_Vault_PvP.png/800px-Wizard%27s_Vault_PvP.png
+  wv-PvP: 403 text/html https://wiki.guildwars2.com/images/e/eb/Wizard%27s_Vault_PvP.png
+FAIL wv-PvP https://wiki.guildwars2.com/images/e/eb/Wizard%27s_Vault_PvP.png
+  wv-WvW: 403 text/html https://wiki.guildwars2.com/images/thumb/7/70/Wizard%27s_Vault_WvW.png/800px-Wizard%27s_Vault_WvW.png
+  wv-WvW: 403 text/html https://wiki.guildwars2.com/images/7/70/Wizard%27s_Vault_WvW.png
+FAIL wv-WvW https://wiki.guildwars2.com/images/7/70/Wizard%27s_Vault_WvW.png
+  wv-banner-daily: 403 text/html https://wiki.guildwars2.com/images/thumb/6/63/Wizard%27s_Vault_banner_04.png/800px-Wizard%27s_Vault_banner_04.png
+  wv-banner-daily: 403 text/html https://wiki.guildwars2.com/images/6/63/Wizard%27s_Vault_banner_04.png
+FAIL wv-banner-daily https://wiki.guildwars2.com/images/6/63/Wizard%27s_Vault_banner_04.png
+  wv-banner-weekly: 403 text/html https://wiki.guildwars2.com/images/thumb/6/68/Wizard%27s_Vault_banner_01.png/800px-Wizard%27s_Vault_banner_01.png
+  wv-banner-weekly: 403 text/html https://wiki.guildwars2.com/images/6/68/Wizard%27s_Vault_banner_01.png
+FAIL wv-banner-weekly https://wiki.guildwars2.com/images/6/68/Wizard%27s_Vault_banner_01.png
+  wv-banner-special: 403 text/html https://wiki.guildwars2.com/images/thumb/1/16/Wizard%27s_Vault_banner_03.png/800px-Wizard%27s_Vault_banner_03.png
+  wv-banner-special: 403 text/html https://wiki.guildwars2.com/images/1/16/Wizard%27s_Vault_banner_03.png
+FAIL wv-banner-special https://wiki.guildwars2.com/images/1/16/Wizard%27s_Vault_banner_03.png
