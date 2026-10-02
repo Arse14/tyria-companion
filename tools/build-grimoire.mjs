@@ -30,7 +30,7 @@ async function many(path, ids, lang) {
   return out;
 }
 const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
-const SKILL_KEYS = ['id', 'name', 'description', 'icon', 'chat_link', 'type', 'weapon_type', 'professions', 'slot', 'facts', 'traited_facts', 'categories', 'attunement', 'dual_attunement', 'cost', 'dual_wield', 'flip_skill', 'initiative', 'next_chain', 'prev_chain', 'transform_skills', 'bundle_skills', 'toolbelt_skill', 'flags', 'specialization', 'subskills'];
+const SKILL_KEYS = ['id', 'name_fr', 'name_en', 'name', 'description', 'icon', 'chat_link', 'type', 'weapon_type', 'professions', 'slot', 'facts', 'traited_facts', 'categories', 'attunement', 'dual_attunement', 'cost', 'dual_wield', 'flip_skill', 'initiative', 'next_chain', 'prev_chain', 'transform_skills', 'bundle_skills', 'toolbelt_skill', 'flags', 'specialization', 'subskills'];
 const TRAIT_KEYS = ['id', 'name', 'description', 'icon', 'specialization', 'tier', 'slot', 'order', 'facts', 'traited_facts', 'skills'];
 
 fs.mkdirSync(OUT, { recursive: true });
@@ -66,13 +66,27 @@ const statsFr = await get('/v2/itemstats', { ids: 'all', lang: 'fr' });
 const petsFr = await get('/v2/pets', { ids: 'all', lang: 'fr' });
 const petsEn = await get('/v2/pets', { ids: 'all', lang: 'en' });
 
+// Élagage : on ne garde que les compétences atteignables depuis les professions (armes, emplacements, palette),
+// les légendes, les familiers, les aptitudes, et leurs compétences liées (chaînes, flips, kits, transformations…).
+const keep = new Set();
+profs.forEach((p) => { (p.skills || []).forEach((s) => keep.add(s.id)); Object.values(p.weapons || {}).forEach((w) => (w.skills || []).forEach((s) => keep.add(s.id))); (p.skills_by_palette || []).forEach(([, s]) => keep.add(s)); });
+legendsEn.forEach((l) => { [l.swap, l.heal, l.elite, ...(l.utilities || [])].forEach((x) => x && keep.add(x)); });
+petsEn.forEach((p) => (p.skills || []).forEach((s) => keep.add(s.id)));
+Object.values(traitsEn).forEach((t) => (t.skills || []).forEach((s) => keep.add(s.id)));
+Object.values(skillsEn).forEach((s) => { if (/^Downed_/.test(s.slot || '')) keep.add(s.id); });
+const link = (s) => { const out = []; ['flip_skill', 'next_chain', 'prev_chain', 'toolbelt_skill'].forEach((k) => s[k] && out.push(s[k])); ['transform_skills', 'bundle_skills'].forEach((k) => (s[k] || []).forEach((x) => out.push(x))); (s.subskills || []).forEach((x) => out.push(x.id)); return out; };
+let frontier = [...keep];
+while (frontier.length) { const next = []; frontier.forEach((id) => { const s = skillsEn[id]; if (s) link(s).forEach((x) => { if (!keep.has(x)) { keep.add(x); next.push(x); } }); }); frontier = next; }
+for (const id of Object.keys(skillsEn)) if (!keep.has(Number(id))) { delete skillsEn[id]; delete skillsFr[id]; }
+console.log('compétences conservées', Object.keys(skillsEn).length);
 const slim = (o, keys, fr) => Object.fromEntries(Object.entries(o).map(([id, s]) => [id, fr ? pick({ ...s, name: fr[id]?.name ?? s.name, description: fr[id]?.description ?? s.description, facts: fr[id]?.facts ?? s.facts, traited_facts: fr[id]?.traited_facts ?? s.traited_facts }, keys) : pick(s, keys)]));
 const write = (f, o) => { fs.writeFileSync(`${OUT}/${f}`, JSON.stringify(o)); console.log(f, (fs.statSync(`${OUT}/${f}`).size / 1024).toFixed(0) + ' Ko'); };
 write('meta.json', { build: build.id, at: new Date().toISOString(), skills: Object.keys(skillsEn).length, traits: traitIds.length, specializations: specIds.length });
 write('professions.json', profs.map((p) => ({ ...pick(p, ['id', 'code', 'name', 'icon', 'icon_big', 'specializations', 'weapons', 'skills', 'training', 'skills_by_palette', 'flags']), name_fr: frName[p.id]?.name })));
 write('specializations.json', Object.values(specsEn).map((s) => ({ ...pick(s, ['id', 'name', 'profession', 'elite', 'icon', 'background', 'minor_traits', 'major_traits', 'weapon_trait']), name_fr: specsFr[s.id]?.name })));
-write('skills-en.json', slim(skillsEn, SKILL_KEYS));
-write('skills-fr.json', slim(skillsEn, SKILL_KEYS, skillsFr));
+const withAlt = (obj, src, key) => { Object.entries(obj).forEach(([id, s]) => { if (src[id]?.name && src[id].name !== s.name) s[key] = src[id].name; }); return obj; };
+write('skills-en.json', withAlt(slim(skillsEn, SKILL_KEYS), skillsFr, 'name_fr'));
+write('skills-fr.json', withAlt(slim(skillsEn, SKILL_KEYS, skillsFr), skillsEn, 'name_en'));
 write('traits-en.json', slim(traitsEn, TRAIT_KEYS));
 write('traits-fr.json', slim(traitsEn, TRAIT_KEYS, traitsFr));
 write('legends.json', legendsEn);
