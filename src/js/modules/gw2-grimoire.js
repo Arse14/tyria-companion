@@ -12,6 +12,7 @@ import { PROF_COLORS } from '../data/specs.js';
 import { weaponName } from '../gw2/meta-sheet.js';
 import { loadGrimoire, profIndex, norm, related, chainOf, catLabel, slotLabel, attunementLabel, ATTUNEMENTS, refreshIfOutdated } from '../gw2/grimoire-data.js';
 import { skillTooltip, attachSkillHover, hideSkillHover, effectsOf, EFFECTS, effectName, wikiUrl, costHtml } from '../gw2/skill-render.js';
+import { LEX_BY_ID } from '../gw2/start/lexicon.js';
 
 const tx = (fr, en) => (getLang() === 'en' ? en : fr);
 const SLOTS_W = ['Weapon_1', 'Weapon_2', 'Weapon_3', 'Weapon_4', 'Weapon_5'];
@@ -26,6 +27,8 @@ export async function mount(root) {
 
   // ---------- état (mémorisé) ----------
   const saved = state.get('g2grim') || {};
+  const qs = new URLSearchParams((location.hash.split('?')[1] || ''));
+  if (qs.get('prof') && G.prof(qs.get('prof'))) { saved.prof = qs.get('prof'); saved.spec = 0; history.replaceState(null, '', '#/gw2-grimoire'); }
   const st = {
     view: saved.view === 'list' ? 'list' : 'bar',
     prof: G.prof(saved.prof) ? saved.prof : 'Guardian',
@@ -180,14 +183,16 @@ export async function mount(root) {
   function sheetHtml(s) {
     if (!s) return `<div class="g2-steplbl">${esc(tx('Fiche de la compétence', 'Skill sheet'))}</div><p class="small muted">${esc(tx('Survolez ou cliquez une compétence pour afficher sa fiche complète : description, recharge, facts rendus comme en jeu.', 'Hover or click a skill to show its full sheet: description, recharge and facts rendered as in game.'))}</p>`;
     const hasTraited = (s.traited_facts || []).length > 0;
-    const spec = s.specialization && G.specById.get(s.specialization);
+    const nodeOf = () => { const I = idx(); const all = [...I.weapons.flatMap((w) => w.skills), ...I.mech, ...I.heal, ...I.utility, ...I.elite]; return all.find((x) => x.id === s.id)?.node || 0; };
+    const spec = G.specById.get(s.specialization || nodeOf());
     return `<div class="g2-steplbl">${esc(tx('Fiche de la compétence', 'Skill sheet'))}</div>
       ${skillTooltip(G, s, { traited: st.traited })}
       ${hasTraited ? `<label class="small g2-trt"><input type="checkbox" id="g2-traited" ${st.traited ? 'checked' : ''}> ${esc(tx('Afficher les variantes avec aptitude', 'Show traited variants'))}</label>` : ''}
       <div class="g2-actions">
         <button type="button" class="btn" data-copy="${esc(s.chat_link || '')}" ${s.chat_link ? '' : 'disabled'}>${esc(tx('Copier le code de discussion', 'Copy chat link'))} <code>${esc(s.chat_link || '')}</code></button>
         <a class="btn" href="${esc(wikiUrl(s))}" target="_blank" rel="noopener">${esc(tx('Page du wiki', 'Wiki page'))} ↗</a>
-        ${spec ? `<a class="btn" href="#/builds?spec=${spec.id}">${esc(tx('Builds de', 'Builds for'))} ${esc(G.name(spec))} →</a>` : ''}
+        ${spec ? `<a class="btn" href="#/gw2-start?page=specialisations&prof=${esc(s.professions?.[0] || st.prof)}">${esc(tx('Comprendre la spécialisation', 'Understand the specialization'))} ${esc(G.name(spec))} →</a>` : ''}
+        ${(() => { const terms = effectsOf(s, { traited: true }).map((e) => LEX_BY_ID.get(e.id) || [...LEX_BY_ID.values()].find((t) => t.icon === e.icon)).filter(Boolean); const u = [...new Map(terms.map((t) => [t.id, t])).values()].slice(0, 4); return u.length ? `<a class="btn" href="#/gw2-start?page=lexique">${esc(tx('Comprendre', 'Understand'))} : ${esc(u.map((t) => (getLang() === 'en' ? t.en : t.fr)).join(', '))} →</a>` : ''; })()}
       </div>
       <p class="small muted">${esc(tx('Source : API officielle /v2/skills', 'Source: official API /v2/skills'))} · ${esc(tx('instantané du', 'snapshot of'))} ${esc(dateFmt(G.meta.at))} · build ${G.meta.build}</p>`;
   }
