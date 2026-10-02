@@ -57,3 +57,14 @@ enc-10 https://wiki.guildwars2.com/images/f/f9/Cosmic_Observatory_map.jpg
 enc-11 https://wiki.guildwars2.com/images/9/9c/Temple_of_Febe_map.jpg
 enc-12 https://wiki.guildwars2.com/images/2/27/Old_Lion%27s_Court_map.jpg
 enc-13 https://wiki.guildwars2.com/images/0/09/Shipwreck_Strand_loading_screen.png
+wv-acclaim https://wiki.guildwars2.com/images/a/a7/Astral_Acclaim.png
+wv-vault https://wiki.guildwars2.com/images/6/60/Wizard%27s_Vault_interface_icon.png
+wv-obj https://wiki.guildwars2.com/images/b/b2/Wizard%27s_Vault_Objectives.png
+wv-astral https://wiki.guildwars2.com/images/1/15/Wizard%27s_Vault_Astral_Rewards.png
+wv-legacy https://wiki.guildwars2.com/images/2/2e/Wizard%27s_Vault_Legacy_Rewards.png
+wv-PvE https://wiki.guildwars2.com/images/c/c1/Wizard%27s_Vault_PvE.png
+wv-PvP https://wiki.guildwars2.com/images/e/eb/Wizard%27s_Vault_PvP.png
+wv-WvW https://wiki.guildwars2.com/images/7/70/Wizard%27s_Vault_WvW.png
+wv-banner-daily https://wiki.guildwars2.com/images/6/63/Wizard%27s_Vault_banner_04.png
+wv-banner-weekly https://wiki.guildwars2.com/images/6/68/Wizard%27s_Vault_banner_01.png
+wv-banner-special https://wiki.guildwars2.com/images/1/16/Wizard%27s_Vault_banner_03.png
