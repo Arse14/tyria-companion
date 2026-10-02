@@ -1,0 +1,30 @@
+# Construit l'instantané des données GW2 (professions, spécialisations, compétences FR/EN, aptitudes, légendes, préfixes)
+# pour les onglets Bien débuter et Grimoire. Lancé à la main, quand le script change, ou chaque lundi (équilibrages).
+name: Fetch GW2 skills snapshot
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 6 * * 1'
+  push:
+    branches: [main]
+    paths: ['tools/build-grimoire.mjs', 'tools/grimoire.trigger']
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/build-grimoire.mjs
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add src/assets/gw2/grimoire
+          git commit -m "Instantané des compétences GW2 (API) [skip ci]" || echo "rien à committer"
+          git pull --rebase -q && git push
