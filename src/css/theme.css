@@ -3128,3 +3128,22 @@ a.eg2-soon:hover { color: var(--gold-soft); }
   .g2s-pathhead .btn { margin-left: 0; }
 }
 @media (max-width: 760px) { .g2s-builds, .g2s-upgs, .g2s-terms, .g2s-profs { grid-template-columns: 1fr; } .g2s-dl { grid-template-columns: 1fr; } .g2s-step > a { white-space: normal; } .g2s-chaplist b { min-width: 100%; } }
+/* v0.65 : Bien débuter — lot 3 (questionnaire, FAQ, glossaire) */
+.g2s-quiz { padding: 14px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--border); margin-bottom: 12px; }
+.g2s-qdots { display: flex; gap: 6px; margin-bottom: 8px; } .g2s-qdot { width: 22px; height: 6px; border-radius: 3px; background: var(--border-strong); } .g2s-qdot.done { background: #7fd18a; } .g2s-qdot.cur { background: var(--gold); }
+.g2s-quiz h4 { margin: 4px 0 10px; font-size: 18px; }
+.g2s-qans { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.g2s-qbtn { font: inherit; text-align: left; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; font-size: 13.5px; line-height: 1.4; }
+.g2s-qbtn:hover { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--card)); }
+.g2s-qres { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; } .g2s-pcard.first { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.g2s-badge { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); margin-left: 6px; }
+.g2s-qact { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.g2s-faq { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.g2s-faqitem { padding: 8px 12px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--border); }
+.g2s-faqitem summary { cursor: pointer; font-weight: 700; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; } .g2s-faqitem summary small { font-weight: 400; font-size: 11px; }
+.g2s-faqitem p { margin: 8px 0 4px; font-size: 13.5px; } .g2s-faqlinks { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12.5px; }
+.g2s-gloss { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.g2s-gterm { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--border); font-size: 13px; }
+.g2s-gterm > img { width: 32px; height: 32px; border-radius: 4px; border: 1px solid #000; flex: none; } .g2s-gterm > div { min-width: 0; flex: 1; }
+.g2s-gthead { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .g2s-gthead b { font-size: 14px; } .g2s-gthead .badge { margin-left: auto; } .g2s-gterm p { margin: 3px 0; }
+.g2s-article .g2s-chips { margin: 8px 0; }

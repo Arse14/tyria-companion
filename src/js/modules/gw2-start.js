@@ -16,6 +16,9 @@ import { LEXICON, LEX_BY_ID, KIND_LABEL, STACK_LABEL, COMBO_FIELDS, COMBO_FINISH
 import { ARMOR, ARMOR_LABEL, HEALTH, HEALTH_LABEL, PROFS, CORE, ELITE, ROLE_LABEL, expansionOf } from '../gw2/start/professions.js';
 import { FIRST_BUILDS } from '../gw2/start/first-builds.js';
 import { CHAPTERS, PAGES, PATH, REV } from '../gw2/start/pages.js';
+import { QUIZ, WHY, quizResult } from '../gw2/start/quiz.js';
+import { FAQ, FAQ_THEMES } from '../gw2/start/faq.js';
+import { glossary, GLOSSARY_CATS } from '../data/glossary.js';
 
 const tx = (fr, en) => (getLang() === 'en' ? en : fr);
 const L = (a) => (Array.isArray(a) ? a[getLang() === 'en' ? 1 : 0] : (a?.[getLang() === 'en' ? 'en' : 'fr'] ?? a ?? ''));
@@ -33,6 +36,7 @@ export async function mount(root) {
 
   // ---------- état ----------
   const saved = state.get('g2start') || {};
+  const ui = { quiz: [], faqTheme: 'all', faqQ: '', glossCat: 'all', glossGame: 'all', glossQ: '' };
   const st = { page: PAGES.some((p) => p.id === saved.page) ? saved.page : null, hidePath: !!saved.hidePath, done: saved.done || [], prof: saved.prof || 'Guardian', buildProf: saved.buildProf || 'all' };
   // Liens profonds depuis le Grimoire et les autres modules : #/gw2-start?page=lexique&prof=Guardian
   const qs = new URLSearchParams((location.hash.split('?')[1] || ''));
@@ -73,7 +77,57 @@ export async function mount(root) {
     upgrades: (b) => upgradesBlock(b),
     steps: (b) => `<ol class="g2s-steps">${b.items.map((s, i) => `<li><span class="g2s-num">${i + 1}</span><div><b>${esc(L(s.title))}</b><p>${inline(L(s.text))}</p>${s.page ? `<a href="#" data-page="${s.page}">${esc(tx('Lire la page', 'Read the page'))} →</a>` : s.route ? `<a href="#/${s.route}">${esc(tx('Ouvrir le module', 'Open the module'))} →</a>` : ''}</div></li>`).join('')}</ol>`,
     builds: () => buildsBlock(),
+    quiz: () => quizBlock(),
+    faq: () => faqBlock(),
+    glossary: () => glossaryBlock(),
+    salvage: () => salvageBlock(),
   };
+
+  // ---------- questionnaire (DEB-14) ----------
+  function quizBlock() {
+    const cur = Math.min(ui.quiz.length, QUIZ.length);
+    const dots = QUIZ.map((_, k) => `<span class="g2s-qdot ${k < cur ? 'done' : k === cur ? 'cur' : ''}"></span>`).join('');
+    if (cur >= QUIZ.length) {
+      const res = quizResult(ui.quiz);
+      return `<div class="g2s-quiz"><div class="g2s-qdots">${dots}</div><h4>${esc(tx('Nos propositions', 'Our suggestions'))}</h4><div class="g2s-qres">${res.map(({ prof }, k) => { const p = G.prof(prof); return `<a href="#" class="g2s-pcard ${k === 0 ? 'first' : ''}" data-page="prof-${prof}" style="--pc:${PROF_COLORS[prof]}"><img src="${esc(p.icon_big || p.icon)}" alt=""><div><b>${esc(G.name(p))}${k === 0 ? ` <small class="g2s-badge">${esc(tx('meilleur accord', 'best match'))}</small>` : ''}</b><small>${esc(L(ARMOR_LABEL[ARMOR[prof]]))} · ${esc(L(HEALTH_LABEL[HEALTH[prof]]).replace(/ \(.*\)/, ''))}</small><p>${esc(L(WHY[prof]))}</p></div></a>`; }).join('')}</div>
+        <div class="g2s-qact"><button type="button" class="btn" data-quiz="reset">${esc(tx('Recommencer', 'Start over'))}</button><a href="#" class="btn primary" data-page="premier-build">${esc(tx('Voir leurs builds « premier 80 »', 'See their “first 80” builds'))} →</a></div></div>`;
+    }
+    const q = QUIZ[cur];
+    return `<div class="g2s-quiz"><div class="g2s-qdots">${dots}</div><div class="small muted">${esc(tx('Question', 'Question'))} ${cur + 1} / ${QUIZ.length}</div><h4>${esc(L(q.q))}</h4>
+      <div class="g2s-qans">${q.a.map((a, k) => `<button type="button" class="g2s-qbtn" data-quiz="${k}">${esc(L(a.t))}</button>`).join('')}</div>
+      ${cur > 0 ? `<button type="button" class="btn small" data-quiz="back">← ${esc(tx('Question précédente', 'Previous question'))}</button>` : ''}</div>`;
+  }
+
+  // ---------- FAQ (DEB-20) ----------
+  function faqBlock() {
+    const nq = norm(ui.faqQ);
+    const list = FAQ.filter((f) => (ui.faqTheme === 'all' || f.theme === ui.faqTheme) && (!nq || norm(`${L(f.q)} ${L(f.a)}`).includes(nq)));
+    const themes = `<div class="g2s-chips"><button type="button" class="g2-wchip ${ui.faqTheme === 'all' ? 'on' : ''}" data-faqtheme="all">${esc(tx('Tout', 'All'))} <small>${FAQ.length}</small></button>${FAQ_THEMES.map(([id, fr, en]) => `<button type="button" class="g2-wchip ${ui.faqTheme === id ? 'on' : ''}" data-faqtheme="${id}">${esc(L([fr, en]))} <small>${FAQ.filter((f) => f.theme === id).length}</small></button>`).join('')}</div>`;
+    const link = (l) => (l.page ? `<a href="#" data-page="${l.page}">${esc(pageTitle(pageById(l.page)))} →</a>` : l.route ? `<a href="#/${l.route}">${esc(tx('Ouvrir le module', 'Open the module'))} →</a>` : '');
+    return `<input class="input" data-faqq="1" type="search" value="${esc(ui.faqQ)}" placeholder="${esc(tx('Chercher une question (ex. « extension », « sac plein », « monture »)…', 'Search a question (e.g. “expansion”, “bags full”, “mount”)…'))}">${themes}
+      <div class="g2s-faq">${list.map((f) => `<details class="g2s-faqitem" ${nq ? 'open' : ''}><summary>${esc(L(f.q))}<small class="muted">${esc(L(FAQ_THEMES.find((t) => t[0] === f.theme).slice(1)))}</small></summary><p>${esc(L(f.a))}</p>${f.links.length ? `<div class="g2s-faqlinks">${f.links.map(link).join('')}</div>` : ''}</details>`).join('') || `<p class="muted">${esc(tx('Aucune question ne correspond.', 'No matching question.'))}</p>`}</div>`;
+  }
+
+  // ---------- glossaire commun (DEB-21) ----------
+  function glossaryBlock() {
+    const all = glossary(); const nq = norm(ui.glossQ);
+    const list = all.filter((t) => (ui.glossCat === 'all' || t.cat === ui.glossCat) && (ui.glossGame === 'all' || t.game === ui.glossGame) && (!nq || norm(`${t.term} ${t.termEn || ''} ${t.long} ${L(t.def)}`).includes(nq)));
+    const cats = `<div class="g2s-chips"><button type="button" class="g2-wchip ${ui.glossCat === 'all' ? 'on' : ''}" data-glosscat="all">${esc(tx('Toutes', 'All'))} <small>${all.length}</small></button>${GLOSSARY_CATS.map(([id, fr, en]) => `<button type="button" class="g2-wchip ${ui.glossCat === id ? 'on' : ''}" data-glosscat="${id}">${esc(L([fr, en]))} <small>${all.filter((t) => t.cat === id).length}</small></button>`).join('')}</div>
+      <div class="g2s-chips"><span class="small muted">${esc(tx('Jeu', 'Game'))}</span>${[['all', tx('Tous', 'All')], ['gw2', 'Guild Wars 2'], ['gw1', 'Guild Wars 1']].map(([v, l]) => `<button type="button" class="g2-wchip ${ui.glossGame === v ? 'on' : ''}" data-glossgame="${v}">${esc(l)}</button>`).join('')}</div>`;
+    const sorted = list.sort((a, b) => a.term.localeCompare(b.term, lang));
+    return `<input class="input" data-glossq="1" type="search" value="${esc(ui.glossQ)}" placeholder="${esc(tx('Chercher un terme…', 'Search a term…'))}">${cats}
+      <div class="g2s-gloss">${sorted.slice(0, 200).map((t) => `<div class="g2s-gterm">${t.icon ? `<img src="${esc(t.icon)}" alt="">` : ''}<div><div class="g2s-gthead"><b>${esc(lang === 'en' && t.termEn ? t.termEn : t.term)}</b>${t.long ? `<small class="muted">${esc(t.long)}</small>` : ''}${t.termEn && lang !== 'en' ? `<small class="muted">${esc(t.termEn)}</small>` : ''}<span class="badge">${esc(L(GLOSSARY_CATS.find((c) => c[0] === t.cat)?.slice(1) || [t.cat, t.cat]))}${t.game === 'gw1' ? ' · GW1' : ''}</span></div><p>${esc(L(t.def))}</p>${t.ex ? `<small class="muted">${esc(tx('Ex.', 'E.g.'))} ${esc(L(t.ex))}</small>` : ''}</div></div>`).join('')}${sorted.length > 200 ? `<p class="small muted">${sorted.length - 200} ${esc(tx('autres termes : affinez la recherche.', 'more terms: refine the search.'))}</p>` : ''}</div>`;
+  }
+
+  // ---------- kits de recyclage (DEB-16) ----------
+  function salvageBlock() {
+    if (!upgrades) return `<div class="small muted">${esc(tx('Chargement…', 'Loading…'))}</div>`;
+    const name = (x) => (lang === 'en' ? x.name : x.name_fr || x.name);
+    const want = ['Basic Salvage Kit', 'Copper-Fed Salvage-o-Matic', "Master's Salvage Kit", 'Silver-Fed Salvage-o-Matic', 'Mystic Salvage Kit', 'Black Lion Salvage Kit', 'Ascended Salvage Tool'];
+    const seen = new Set(); const kits = want.map((n) => upgrades.items.find((x) => x.type === 'Salvage' && x.name === n && !seen.has(n) && seen.add(n))).filter(Boolean);
+    const USE = { 'Basic Salvage Kit': ['Blanc, bleu, vert. Pas cher chez tout marchand.', 'White, blue, green. Cheap at any merchant.'], 'Copper-Fed Salvage-o-Matic': ['Le même, infini (boutique aux gemmes) : l’achat de confort n° 1.', 'Same, infinite (gem store): the number one comfort purchase.'], "Master's Salvage Kit": ['Jaune (rare) 68+ pour les ectoplasmes ; récupère souvent l’amélioration.', 'Yellow (rare) 68+ for ectoplasm; often recovers the upgrade.'], 'Silver-Fed Salvage-o-Matic': ['Kit de maître infini (gemmes).', 'Infinite master’s kit (gems).'], 'Mystic Salvage Kit': ['250 charges au prix du maître : via la Forge mystique (3 kits + cristal).', '250 charges at master’s odds: through the Mystic Forge (3 kits + crystal).'], 'Black Lion Salvage Kit': ['Récupère l’amélioration à coup sûr : pour les runes et cachets chers.', 'Always recovers the upgrade: for expensive runes and sigils.'], 'Ascended Salvage Tool': ['Pour l’équipement élevé uniquement (matériaux élevés).', 'For ascended gear only (ascended materials).'] };
+    return `<h4>${esc(tx('Quel kit de recyclage ?', 'Which salvage kit?'))} <small class="muted">/v2/items</small></h4><div class="g2s-upgs">${kits.map((x) => `<div class="g2s-upg"><img src="${esc(x.icon)}" alt=""><div><div class="g2s-upghead"><b class="r-${x.rarity}">${esc(name(x))}</b>${x.charges ? `<span class="small muted">${x.charges} ${esc(tx('charges', 'charges'))}</span>` : ''}</div><p>${esc(L(USE[x.name] || ['', '']))}</p><div class="small muted">${descHtml(lang === 'en' ? x.description : x.description_fr || x.description)}</div></div></div>`).join('')}</div>`;
+  }
   const FIELD_COLOR = { Dark: '#6b4fa0', Ethereal: '#c48bff', Fire: '#ff6a3a', Ice: '#9ad8ea', Light: '#fff2b0', Lightning: '#c9a0ff', Poison: '#7fd18a', Smoke: '#9a9a9a', Water: '#4ea3d9' };
   const fieldLbl = (f) => L([{ Dark: 'Ténèbres', Ethereal: 'Éthérée', Fire: 'Feu', Ice: 'Glace', Light: 'Lumière', Lightning: 'Foudre', Poison: 'Poison', Smoke: 'Fumée', Water: 'Eau' }[f], f]);
   const fin = (f) => L([{ Blast: 'Explosion', Leap: 'Saut', Projectile: 'Projectile', Whirl: 'Tourbillon' }[f], f]);
@@ -247,11 +301,15 @@ export async function mount(root) {
     for (const p of PAGES) { const text = norm([pageTitle(p), ...(lang === 'en' ? p.summaryEn || [] : p.summary || []), ...(p.blocks || []).flatMap((b) => [L(b), ...(b.items || []).map((x) => L(x.title || x)), ...(b.rows || []).flat().map(L)]), ...(p.remember || []).map(L)].join(' ').replace(/<[^>]+>/g, '')); if (text.includes(nq)) hits.push({ p, kind: 'page' }); }
     const terms = LEXICON.filter((t) => norm(`${t.fr} ${t.en} ${L(t.effect)}`).includes(nq));
     const builds = FIRST_BUILDS.filter((b) => norm(L(b.name)).includes(nq));
+    const faq = FAQ.filter((f) => norm(`${L(f.q)} ${L(f.a)}`).includes(nq)).slice(0, 8);
+    const gl = glossary().filter((t) => norm(`${t.term} ${t.termEn || ''} ${t.long}`).includes(nq)).slice(0, 12);
     return `<article class="card g2s-article"><h1>${esc(tx('Résultats pour', 'Results for'))} « ${esc(q)} »</h1>
+      ${faq.length ? `<h4>${esc(tx('Foire aux questions', 'FAQ'))}</h4><div class="g2s-faq">${faq.map((f) => `<details class="g2s-faqitem" open><summary>${esc(L(f.q))}</summary><p>${esc(L(f.a))}</p></details>`).join('')}</div>` : ''}
+      ${gl.length ? `<h4>${esc(tx('Glossaire', 'Glossary'))}</h4><div class="g2s-gloss">${gl.map((t) => `<div class="g2s-gterm">${t.icon ? `<img src="${esc(t.icon)}" alt="">` : ''}<div><b>${esc(lang === 'en' && t.termEn ? t.termEn : t.term)}</b><p>${esc(L(t.def))}</p></div></div>`).join('')}</div>` : ''}
       ${hits.length ? `<h4>${esc(tx('Pages', 'Pages'))}</h4><div class="g2s-hits">${hits.map(({ p }) => `<a href="#" data-page="${p.id}"><b>${esc(pageTitle(p))}</b><small>${esc(L(CHAPTERS.find((c) => c.id === p.chap).title))}${p.prof ? '' : ` · ${esc((lang === 'en' ? p.summaryEn : p.summary)[0])}`}</small></a>`).join('')}</div>` : ''}
       ${terms.length ? `<h4>${esc(tx('Lexique', 'Lexicon'))}</h4><div class="g2s-terms">${terms.map(termCard).join('')}</div>` : ''}
       ${builds.length ? `<h4>${esc(tx('Builds', 'Builds'))}</h4><div class="g2s-hits">${builds.map((b) => `<a href="#" data-page="premier-build" data-buildprof="${b.prof}"><b>${esc(L(b.name))}</b><small>${esc(G.name(G.prof(b.prof)))}</small></a>`).join('')}</div>` : ''}
-      ${!hits.length && !terms.length && !builds.length ? `<p class="muted">${esc(tx('Aucun résultat. La FAQ et le glossaire arrivent au prochain lot.', 'No result. The FAQ and glossary arrive with the next lot.'))}</p>` : ''}</article>`;
+      ${!hits.length && !terms.length && !builds.length && !faq.length && !gl.length ? `<p class="muted">${esc(tx('Aucun résultat.', 'No result.'))}</p>` : ''}</article>`;
   }
   function articleHtml(p) {
     const i = PAGES.indexOf(p); const prev = PAGES[i - 1]; const next = PAGES[i + 1];
@@ -295,6 +353,10 @@ export async function mount(root) {
     if (t.closest('#g2s-tocbtn')) { tocOpen = !tocOpen; root.querySelector('.g2s-toc')?.classList.toggle('open', tocOpen); const bt = root.querySelector('#g2s-tocbtn'); bt.setAttribute('aria-expanded', tocOpen); bt.textContent = `${tx('Sommaire', 'Contents')} ${tocOpen ? '▴' : '▾'}`; return; }
     if (t.closest('#g2s-hidepath')) { st.hidePath = true; persist(); render(); return; }
     if (t.closest('#g2s-showpath')) { st.hidePath = false; persist(); render(); return; }
+    const qz = t.closest('[data-quiz]'); if (qz) { const v = qz.dataset.quiz; if (v === 'reset') ui.quiz = []; else if (v === 'back') ui.quiz.pop(); else ui.quiz.push(Number(v)); render(); return; }
+    const ft = t.closest('[data-faqtheme]'); if (ft) { ui.faqTheme = ft.dataset.faqtheme; render(); return; }
+    const gc = t.closest('[data-glosscat]'); if (gc) { ui.glossCat = gc.dataset.glosscat; render(); return; }
+    const gg = t.closest('[data-glossgame]'); if (gg) { ui.glossGame = gg.dataset.glossgame; render(); return; }
     const sp = t.closest('[data-specprof]'); if (sp) { st.prof = sp.dataset.specprof; persist(); render(); return; }
     const bp = t.closest('[data-buildprof]'); if (bp && !bp.dataset.page) { st.buildProf = bp.dataset.buildprof; persist(); render(); return; }
     const cp = t.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); const old = cp.textContent; cp.textContent = tx('Copié !', 'Copied!'); setTimeout(() => { cp.textContent = old; }, 1200); } catch { /* presse-papiers indisponible */ } return; }
@@ -305,6 +367,8 @@ export async function mount(root) {
   root.addEventListener('change', (ev) => { if (ev.target.id === 'g2s-prefall') { prefixAll = ev.target.checked; render(); } });
   root.addEventListener('input', debounce((ev) => {
     if (ev.target.id === 'g2s-q') { q = ev.target.value; render(); const el = root.querySelector('#g2s-q'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+    if (ev.target.dataset?.faqq) { ui.faqQ = ev.target.value; render(); const el = root.querySelector('[data-faqq]'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } return; }
+    if (ev.target.dataset?.glossq) { ui.glossQ = ev.target.value; render(); const el = root.querySelector('[data-glossq]'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } return; }
     const uk = ev.target.dataset?.upgq; if (uk) { upgSearch[uk] = ev.target.value; render(); const el = root.querySelector(`[data-upgq="${uk}"]`); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
   }, 180));
 

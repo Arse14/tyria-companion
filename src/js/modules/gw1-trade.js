@@ -10,33 +10,7 @@ import { subscribe, search, getRecent, matches, intent, PAGE_SIZE } from '../gw1
 import { fetchHistory } from '../gw1/trade-history.js';
 import { renderHistory } from '../gw1/trade-history-view.js';
 
-const LEXICON = [
-  ['WTS', { fr: 'Vend (want to sell)', en: 'Want to sell' }],
-  ['WTB', { fr: 'Achète (want to buy)', en: 'Want to buy' }],
-  ['WTT', { fr: 'Échange (want to trade)', en: 'Want to trade' }],
-  ['PM', { fr: 'Envoyer un message privé au vendeur / acheteur', en: 'Private message the trader' }],
-  ['B/O', { fr: 'Prix d’achat immédiat (buyout)', en: 'Buyout price' }],
-  ['C/O', { fr: 'Meilleure offre actuelle (current offer)', en: 'Current offer' }],
-  ['e / ecto', { fr: 'Boule d’ectoplasme — monnaie de référence', en: 'Glob of Ectoplasm — reference currency' }],
-  ['a / arm', { fr: 'Brassard de vérité (Armbrace of Truth) — monnaie des gros échanges', en: 'Armbrace of Truth — high-value currency' }],
-  ['k', { fr: '1 000 pièces d’or (100k = 100 000)', en: '1,000 gold (100k = 100,000)' }],
-  ['p / plat', { fr: 'Platine (1 000 pièces d’or)', en: 'Platinum (1,000 gold)' }],
-  ['z / zkey', { fr: 'Clé Zaishen', en: 'Zaishen Key' }],
-  ['ea', { fr: 'Chacun, prix à l’unité', en: 'Each (unit price)' }],
-  ['stk / stack', { fr: 'Pile de 250 objets', en: 'Stack of 250 items' }],
-  ['q9 / r9', { fr: 'Condition d’attribut 9 (le minimum)', en: 'Requirement 9 (the minimum)' }],
-  ['OS', { fr: '« Old school » : arme aux améliorations fixes, sans inscription changeable', en: 'Old school: fixed-mod weapon, no changeable inscription' }],
-  ['inscr / insc', { fr: 'Inscribable : arme dont l’inscription peut être changée', en: 'Inscribable weapon' }],
-  ['15^50', { fr: '+15 % de dégâts tant que la santé est au-dessus de 50 %', en: '+15% damage while health is above 50%' }],
-  ['20/20', { fr: 'Arme avec 20 % de recharge et 20 % d’incantation plus rapides', en: '20% faster recharge and casting' }],
-  ['-2we', { fr: '−2 dégâts subis sous enchantement (bouclier / focus)', en: '−2 damage taken while enchanted' }],
-  ['+10vs…', { fr: '+10 armure contre un type de dégâts ou de créature (vs Demons, vs Earth…)', en: '+10 armor vs a damage or creature type' }],
-  ['conset', { fr: 'Essence de célérité + Coupe de puissance + Armure du salut', en: 'Essence of Celerity + Grail of Might + Armor of Salvation' }],
-  ['pcons', { fr: 'Consommables de festival (bonbons, gâteaux, alcools…)', en: 'Festival consumables' }],
-  ['EL', { fr: 'Everlasting : tonique à usage illimité', en: 'Everlasting (unlimited-use tonic)' }],
-  ['unid / uned', { fr: 'Objet non identifié', en: 'Unidentified item' }],
-  ['max / perfect', { fr: 'Dégâts maximaux / améliorations parfaites', en: 'Max damage / perfect mods' }],
-];
+import { LEXICON } from '../data/gw1-trade-lexicon.js';
 
 const fmtTime = (ts) => { const d = new Date(ts); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const median = (a) => { const s = [...a].sort((x, y) => x - y); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : 0; };
