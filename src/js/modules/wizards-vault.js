@@ -109,13 +109,14 @@ export async function mount(root) {
   async function load(force = false) {
     if (!data) body.innerHTML = loading();
     try {
-      const [season, daily, weekly, special, accListings, wallet] = await Promise.all([
+      const [season, daily, weekly, special, accListings, wallet, account] = await Promise.all([
         api.get('/v2/wizardsvault'),
         api.account('/v2/account/wizardsvault/daily', { force }),
         api.account('/v2/account/wizardsvault/weekly', { force }),
         api.account('/v2/account/wizardsvault/special', { force }).catch(() => ({ objectives: [] })),
         api.account('/v2/account/wizardsvault/listings', { force, lang: false }).catch(() => null),
         has('wallet') ? api.account('/v2/account/wallet', { force, lang: false }).catch(() => null) : null,
+        api.account('/v2/account', { force, lang: false }).catch(() => null),
       ]);
       const listings = accListings || await api.get('/v2/wizardsvault/listings', { params: { ids: 'all' }, lang: false });
       const ids = [...new Set(listings.map((l) => l.item_id))];
@@ -123,9 +124,21 @@ export async function mount(root) {
       const [items, itemsEn] = await Promise.all([api.items(ids), api.getMany('/v2/items', bigIds, { langCode: 'en' }).catch(() => new Map())]);
       const balance = wallet ? (wallet.find((w) => w.id === 63)?.value || 0) : null;
       const owned = await ownedListings(listings, items, itemsEn, force);
-      data = { season, daily, weekly, special, listings, items, itemsEn, balance, owned, fromAccount: !!accListings, at: Date.now() };
+      data = { season, daily, weekly, special, listings, items, itemsEn, balance, owned, fromAccount: !!accListings, at: Date.now(), lastMod: account?.last_modified ? Date.parse(account.last_modified) : null };
       render();
     } catch (e) { if (!data) body.innerHTML = errorBox(e); }
+  }
+
+  // Objectifs d'avant le reset : on ne les présente plus comme ceux du jour (ils seront tirés à la prochaine connexion)
+  function staleHtml(k, list, row) {
+    const when = new Date(data.lastMod).toLocaleString(getLang(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    const what = { daily: tx('quotidiens', 'daily'), weekly: tx('hebdomadaires', 'weekly'), special: tx('spéciaux', 'special') }[k];
+    return `<div class="wvw-stale">
+        <b>${esc(tx(`Nouveaux objectifs ${what} à ta prochaine connexion`, `New ${what} objectives at your next login`))}</b>
+        <p>${esc(tx(`Le reset est passé depuis ta dernière connexion (${when}). L’API de Guild Wars 2 ne tire les nouveaux objectifs qu’une fois connecté en jeu : ils s’afficheront ici ensuite (bouton « Actualiser les objectifs »).`, `The reset happened after your last login (${when}). The Guild Wars 2 API only draws the new objectives once you log in: they will show here afterwards (“Refresh objectives” button).`))}</p>
+      </div>
+      <details class="wvw-old"><summary>${esc(tx('Objectifs de ta dernière connexion (périmés)', 'Objectives from your last login (outdated)'))}</summary>
+        <div class="wvw-list">${(data[k]?.objectives || []).map(row).join('')}</div></details>`;
   }
 
   function render() {
@@ -133,13 +146,21 @@ export async function mount(root) {
     const now = Date.now();
     const R = resets(now);
     const seasonEnd = Date.parse(d.season.end);
-    const dObj = d.daily.objectives || []; const wObj = d.weekly.objectives || []; const sObj = d.special?.objectives || [];
+    // v0.54 — l'API ne met ces objectifs à jour qu'après une connexion en jeu (gw2-api/issues#126) : si la dernière
+    // connexion (last_modified du compte) est antérieure au reset, les objectifs affichés sont ceux d'avant le reset.
+    const startOf = { daily: R.daily - DAY, weekly: R.weekly - 7 * DAY, special: Date.parse(d.season.start) || 0 };
+    const stale = { daily: false, weekly: false, special: false };
+    if (d.lastMod) Object.keys(stale).forEach((k) => { stale[k] = d.lastMod < startOf[k]; });
+    const fresh = (list, k) => (stale[k] ? list.map((o) => ({ ...o, progress_current: 0, claimed: false })) : list);
+    const freshMeta = (m, k) => (m && stale[k] ? { ...m, meta_progress_current: 0, meta_reward_claimed: false } : m);
+    const dObj = fresh(d.daily.objectives || [], 'daily'); const wObj = fresh(d.weekly.objectives || [], 'weekly'); const sObj = fresh(d.special?.objectives || [], 'special');
+    const dMeta = freshMeta(d.daily, 'daily'); const wMeta = freshMeta(d.weekly, 'weekly');
 
     // ---------------- projection (WV-02)
     const dayPotential = sum(dObj, (o) => o.acclaim) + (d.daily.meta_reward_astral || 0);
     const weekPotential = sum(wObj, (o) => o.acclaim) + (d.weekly.meta_reward_astral || 0);
-    const leftToday = sum(dObj.filter((o) => !o.claimed), (o) => o.acclaim) + (d.daily.meta_reward_claimed ? 0 : d.daily.meta_reward_astral || 0);
-    const leftWeek = sum(wObj.filter((o) => !o.claimed), (o) => o.acclaim) + (d.weekly.meta_reward_claimed ? 0 : d.weekly.meta_reward_astral || 0);
+    const leftToday = sum(dObj.filter((o) => !o.claimed), (o) => o.acclaim) + (dMeta.meta_reward_claimed ? 0 : dMeta.meta_reward_astral || 0);
+    const leftWeek = sum(wObj.filter((o) => !o.claimed), (o) => o.acclaim) + (wMeta.meta_reward_claimed ? 0 : wMeta.meta_reward_astral || 0);
     const leftSpecial = sum(sObj.filter((o) => !o.claimed), (o) => o.acclaim);
     const weekEnd = Math.min(R.weekly, seasonEnd);
     const futureDays = Math.max(0, Math.ceil((weekEnd - R.daily) / DAY));
@@ -152,7 +173,8 @@ export async function mount(root) {
     const gotWeek = weekPotential - leftWeek; const gotToday = dayPotential - leftToday;
     let rate = state.get('wvRate');
     const dayRate = dayPotential ? gotToday / dayPotential : 0;
-    if (elapsed >= 0.15 && weekPotential) {
+    // objectifs du jour pas encore tirés (pas connecté depuis le reset) : on ne recalcule pas le rythme sur une journée vide
+    if (stale.daily || stale.weekly) { if (typeof rate !== 'number') rate = 0.5; } else if (elapsed >= 0.15 && weekPotential) {
       const wkRate = Math.min(1, gotWeek / (weekPotential * elapsed));
       rate = Math.min(1, 0.5 * wkRate + 0.5 * Math.max(dayRate, typeof rate === 'number' ? rate : dayRate));
       state.set('wvRate', Math.round(rate * 100) / 100);
@@ -182,7 +204,7 @@ export async function mount(root) {
 
     let content = '';
     if (page === 'obj') {
-      const TABS = [['daily', tx('Quotidien', 'Daily'), dObj, d.daily, R.daily], ['weekly', tx('Hebdomadaire', 'Weekly'), wObj, d.weekly, R.weekly], ['special', tx('Spécial', 'Special'), sObj, null, seasonEnd]];
+      const TABS = [['daily', tx('Quotidien', 'Daily'), dObj, dMeta, R.daily], ['weekly', tx('Hebdomadaire', 'Weekly'), wObj, wMeta, R.weekly], ['special', tx('Spécial', 'Special'), sObj, null, seasonEnd]];
       const cur = TABS.find((x) => x[0] === tab);
       const [, label, list, meta, reset] = cur;
       const metaCur = meta ? meta.meta_progress_current : list.filter(done).length;
@@ -209,7 +231,7 @@ export async function mount(root) {
             ${meta ? `<span class="wvw-mrew ${meta.meta_reward_claimed ? 'claimed' : ''}" title="${esc(tx('Coffre de complétion', 'Completion chest'))}">${img(IC.astral, 'wvw-chest')}<b>${fmtNumber(meta.meta_reward_astral || 0)}</b>${acImg(18)}${meta.meta_reward_claimed ? '<i>✓</i>' : ''}</span>` : ''}
           </div>
         </div>
-        <div class="wvw-list">${list.length ? list.map(row).join('') : `<p class="wvw-empty">${esc(tx('Aucun objectif dans cet onglet pour le moment.', 'No objective in this tab right now.'))}</p>`}</div>
+        ${stale[tab] ? staleHtml(tab, list, row) : `<div class="wvw-list">${list.length ? list.map(row).join('') : `<p class="wvw-empty">${esc(tx('Aucun objectif dans cet onglet pour le moment.', 'No objective in this tab right now.'))}</p>`}</div>`}
         <div class="wvw-proj">
           <div><small>${esc(tx('Encore gagnable cette semaine', 'Still to earn this week'))}</small>${ac(thisWeek)}</div>
           <div><small>${esc(tx('Dont aujourd’hui', 'Of which today'))}</small>${ac(leftToday)}</div>

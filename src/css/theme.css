@@ -2808,3 +2808,18 @@ a.eg2-soon:hover { color: var(--gold-soft); }
   .acb-where { grid-column: 1 / -1; margin-top: -4px; font-size: 12px; }
   .acb-name { font-size: 24px; }
 }
+
+/* v0.54 — Chambre des Sorciers : objectifs d'avant le reset (pas encore renouvelés par l'API) */
+.wvw-stale { margin: 10px 0; padding: 16px 18px; border: 1px dashed rgba(229, 180, 90, .55); background: rgba(229, 180, 90, .07); border-radius: 4px; }
+.wvw-stale b { display: block; font-size: 16px; color: var(--gold-soft); margin-bottom: 6px; }
+.wvw-stale p { margin: 0; color: var(--text-2); line-height: 1.45; }
+.wvw-old { margin-top: 8px; }
+.wvw-old summary { cursor: pointer; color: var(--muted); font-size: 13px; padding: 6px 2px; }
+.wvw-old .wvw-list { opacity: .55; filter: grayscale(.6); }
+/* v0.54 — téléphone et pliable : « Actualiser les objectifs » passe sur une ligne à lui, au-dessus des onglets */
+@media (max-width: 1100px) {
+  .wvw-tabs { flex-wrap: wrap; }
+  .wvw-tabs .wvw-upd { order: -2; margin-left: 0; flex: 1; }
+  .wvw-tabs .wvw-refresh { order: -1; flex: 1 0 100%; margin: 0 0 8px; height: 34px; }
+  .wvw-tabs .wvw-upd { display: none; }
+}

@@ -61,7 +61,7 @@ export async function mount(root) {
       <div class="acb-cols">
         <div class="acb-col">${wealthHtml(currencies, wallet)}${extHtml(acc)}</div>
         <div class="acb-col">${charsHtml(chars)}</div>
-        <div class="acb-col">${progHtml(acc, mastery, titles, ownedTitles)}${shortcutsHtml(daily, titles, ownedTitles)}</div>
+        <div class="acb-col">${progHtml(acc, mastery, titles, ownedTitles)}${shortcutsHtml(daily, acc)}</div>
       </div>
       ${collectionsHtml(titles, ownedTitles)}
     </div>`;
@@ -186,14 +186,17 @@ export async function mount(root) {
       ${items.map(([l, v, pct]) => `<div class="acb-prog"><div class="acb-row"><span>${esc(l)}</span><b>${esc(v)}</b></div>${pct != null ? `<div class="progress"><div style="width:${Math.min(100, pct)}%"></div></div>` : ''}</div>`).join('')}
     </section>`;
   }
-  function shortcutsHtml(daily) {
-    const objs = daily?.objectives || [];
+  function shortcutsHtml(daily, acc) {
+    // L'API ne renouvelle les objectifs qu'à la connexion : avant, ceux d'hier s'afficheraient comme ceux du jour
+    const now = new Date(); const dayStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const stale = acc?.last_modified && Date.parse(acc.last_modified) < dayStart;
+    const objs = stale ? [] : daily?.objectives || [];
     const done = objs.filter((o) => o.progress_current >= o.progress_complete).length;
     const link = (href, label, extra) => `<a class="acb-link" href="${href}"><span>${esc(label)}</span>${extra ? `<b>${esc(extra)}</b>` : ''}</a>`;
     return `<section class="card acb-card">
       <h3 class="acb-h">${esc(tx('Raccourcis', 'Shortcuts'))}</h3>
       ${link('#/achievements', tx('Succès', 'Achievements'))}
-      ${link('#/wizards-vault', t('nav.wizards-vault'), objs.length ? tx(`${done}/${objs.length} du jour`, `${done}/${objs.length} today`) : '')}
+      ${link('#/wizards-vault', t('nav.wizards-vault'), objs.length ? tx(`${done}/${objs.length} du jour`, `${done}/${objs.length} today`) : stale ? tx(`0/${daily?.meta_progress_complete || 4} du jour`, `0/${daily?.meta_progress_complete || 4} today`) : '')}
       ${link('#/masteries', t('nav.masteries'))}
       ${link('#/builds', t('nav.builds'))}
     </section>`;
