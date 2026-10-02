@@ -1,7 +1,8 @@
 // Guides de boss de raid (END-06 à END-10) — données locales bilingues, versionnées.
 // Contenu vérifié sur le Guild Wars 2 Wiki (source de chaque guide : champ « wiki ») ; illustrations : GW2 Wiki ;
 // vidéos : chaîne YouTube « MuklukYoutube » (série Get To The Point), identifiants vérifiés le 2026-09-29.
-// Lot 1 : ailes 1 à 4. Pour ajouter un boss : même forme, clé = id de /v2/raids.
+// Lot 1 : ailes 1 à 4. Lot 2 (v0.58, 2026-10-02) : ailes 5 à 8 (GW2 Wiki ; aile 8 complétée par metabattle/guides communautaires
+// là où le wiki est incomplet). Pour ajouter un boss : même forme, clé = id de /v2/raids.
 export const GUIDES_VERSION = '2026-09-29';
 export const WING_IMAGES = {
   "spirit_vale": "https://wiki.guildwars2.com/images/9/97/Spirit_Vale_loading_screen.jpg",
@@ -3382,5 +3383,3641 @@ export const GUIDES = {
    "title": "Get To The Point"
   },
   "rev": "2026-09-29"
+ },
+ "soulless_horror": {
+  "wing": "hall_of_chains",
+  "nick": [
+   "SH",
+   "Desmina",
+   "Soulless Horror"
+  ],
+  "hp": "35 391 600",
+  "enrage": "8:00",
+  "difficulty": 2,
+  "cm": true,
+  "comp": [
+   [
+    "tank",
+    2,
+    "Rune rouge et rune verte : alternent la fixation (Issue Challenge) pour gérer la Nécrose",
+    "Red and green runes: alternate fixation (Issue Challenge) to manage Necrosis"
+   ],
+   [
+    "hQuick",
+    1,
+    "",
+    ""
+   ],
+   [
+    "aDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "pDps",
+    6,
+    "",
+    ""
+   ]
+  ],
+  "fr": {
+   "summary": "Combat sur une plateforme circulaire qui rétrécit à 90 %, 66 % et 33 %. Deux tanks récupèrent les runes rouge et verte pour se passer la fixation avec Issue Challenge et répartir les cumuls de Nécrose. Traversez les murs d’âmes par leur ouverture, évitez les attaques en cônes et, dès 66 %, cassez la barre de défiance pendant Howling Death.",
+   "phases": [
+    {
+     "name": "100 % → 90 %",
+     "text": "Les tanks prennent leurs runes et le boss est placé au bord de l’arène. Les murs d’âmes (Surging Souls) commencent à traverser la plateforme depuis l’extérieur."
+    },
+    {
+     "name": "90 % → 66 %",
+     "text": "Le premier anneau de la plateforme s’effondre : quiconque s’y trouve tombe et meurt. Les Morts tourmentés (Tormented Dead) apparaissent régulièrement à partir de ce moment."
+    },
+    {
+     "name": "66 % → 33 %",
+     "text": "Nouvel effondrement de l’arène. Howling Death s’ajoute au cycle du boss : gardez vos contrôles pour casser sa barre de défiance."
+    },
+    {
+     "name": "33 % → 0 %",
+     "text": "Dernier rétrécissement, l’espace devient étroit. Gérez murs, cônes et Morts tourmentés en restant serrés. Enrage à 8:00 (+200 % de dégâts infligés)."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Nécrose (Necrosis)",
+     "text": "Chaque attaque du boss sur sa cible ajoute des cumuls qui augmentent fortement les dégâts subis. Les deux tanks doivent se relayer la fixation avec Issue Challenge avant que les cumuls ne deviennent mortels.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Effondrement de la plateforme",
+     "text": "À 90 %, 66 % et 33 %, l’anneau extérieur de l’arène s’effondre. Ne restez jamais sur le bord au moment du palier : la chute est mortelle.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Murs d’âmes (Surging Souls)",
+     "text": "Des murs d’âmes traversent l’arène depuis l’extérieur selon des motifs prédéfinis et tuent au contact. Passez par l’ouverture du mur, jamais au travers.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Howling Death",
+     "text": "Ajouté à partir de 66 %. Si la barre de défiance n’est pas cassée en quelques secondes, tout le groupe est terrorisé et fuit, ce qui provoque généralement un wipe.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Vortex Slash",
+     "text": "Cercle qui s’étend autour du boss et inflige des dégâts extrêmes : esquivez au bon moment ou sortez de sa trajectoire.",
+     "sev": "major"
+    },
+    {
+     "name": "Quad Slash / Death Bloom",
+     "text": "Attaques en quatre puis huit cônes autour du boss. Placez-vous entre les cônes ; la rune réduit les dégâts de Quad Slash pour son porteur.",
+     "sev": "major"
+    },
+    {
+     "name": "Slice / Fingers of the Dead",
+     "text": "Cône frontal sur la cible qui laisse des doigts de mort au sol : le tank oriente le boss loin du groupe.",
+     "sev": "major"
+    },
+    {
+     "name": "Faux tournoyantes (Spinning Scythes)",
+     "text": "Des faux balaient l’arène et corrompent les avantages des joueurs touchés : évitez-les.",
+     "sev": "minor"
+    },
+    {
+     "name": "Morts tourmentés (Tormented Dead)",
+     "text": "Adds qui apparaissent après 90 % et laissent une zone de dégâts à leur mort : tuez-les en bordure, loin du groupe.",
+     "sev": "major"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Tanks (runes)",
+     "text": "Prenez chacun une rune, alternez Issue Challenge pour vous répartir la Nécrose et placez le boss pour que Slice ne vise pas le groupe."
+    },
+    {
+     "role": "Contrôle (CC)",
+     "text": "Gardez vos compétences de contrôle pour Howling Death à partir de 66 %."
+    },
+    {
+     "role": "Gestion des adds",
+     "text": "Tuez les Morts tourmentés en bordure de l’arène pour que leur zone ne gêne pas le groupe."
+    }
+   ],
+   "calls": [
+    {
+     "k": "SWAP",
+     "v": "Changement de tank : utiliser Issue Challenge."
+    },
+    {
+     "k": "CC",
+     "v": "Howling Death : casser la barre de défiance."
+    },
+    {
+     "k": "MUR",
+     "v": "Mur d’âmes : passer par l’ouverture."
+    },
+    {
+     "k": "CENTRE",
+     "v": "Palier imminent : quitter le bord de l’arène."
+    },
+    {
+     "k": "ADD",
+     "v": "Mort tourmenté : le tuer en bordure."
+    }
+   ],
+   "brief": "SH : tanks alternent la fixation (Nécrose), passer les murs par l’ouverture, quitter le bord à 90/66/33 %, CC sur Howling Death dès 66 %. Enrage 8:00.",
+   "cm": "Les PV du boss ne changent pas, mais la Nécrose se cumule plus vite, des Vers de chair d’élite réapparaissent régulièrement et la plateforme perd un anneau supplémentaire dès le début du combat."
+  },
+  "en": {
+   "summary": "Fight on a circular platform that shrinks at 90%, 66% and 33%. Two tanks take the red and green runes to pass fixation with Issue Challenge and share Necrosis stacks. Cross the Surging Souls walls through their gap, avoid the cone attacks and, from 66%, break the defiance bar during Howling Death.",
+   "phases": [
+    {
+     "name": "100% → 90%",
+     "text": "Tanks grab their runes and the boss is positioned at the edge of the arena. Surging Souls walls start sweeping across the platform from outside."
+    },
+    {
+     "name": "90% → 66%",
+     "text": "The first ring of the platform collapses: anyone standing on it falls and dies. Tormented Dead start spawning regularly from now on."
+    },
+    {
+     "name": "66% → 33%",
+     "text": "The arena shrinks again. Howling Death joins the boss rotation: save your CC to break its defiance bar."
+    },
+    {
+     "name": "33% → 0%",
+     "text": "Final shrink, space gets tight. Handle walls, cones and Tormented Dead while staying stacked. Enrage at 8:00 (+200% damage dealt)."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Necrosis",
+     "text": "Every boss hit on its target adds stacks that sharply increase damage taken. The two tanks must pass fixation with Issue Challenge before stacks become lethal.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Platform collapse",
+     "text": "At 90%, 66% and 33% the outer ring of the arena collapses. Never stand on the edge at a threshold: falling is lethal.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Surging Souls",
+     "text": "Soul walls sweep the arena from outside in predetermined patterns and kill on contact. Go through the wall's gap, never through the wall.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Howling Death",
+     "text": "Added from 66%. If the defiance bar is not broken within a few seconds, the whole squad is feared and flees, usually causing a wipe.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Vortex Slash",
+     "text": "An expanding circle around the boss dealing extreme damage: dodge it on time or get out of its path.",
+     "sev": "major"
+    },
+    {
+     "name": "Quad Slash / Death Bloom",
+     "text": "Four-cone then eight-cone attacks around the boss. Stand between the cones; the rune reduces Quad Slash damage for its carrier.",
+     "sev": "major"
+    },
+    {
+     "name": "Slice / Fingers of the Dead",
+     "text": "Frontal cone on the target leaving Fingers of the Dead on the ground: the tank faces the boss away from the squad.",
+     "sev": "major"
+    },
+    {
+     "name": "Spinning Scythes",
+     "text": "Scythes sweep the arena and corrupt the boons of players they hit: avoid them.",
+     "sev": "minor"
+    },
+    {
+     "name": "Tormented Dead",
+     "text": "Adds spawning after 90% that leave a damaging field when they die: kill them at the edge, away from the squad.",
+     "sev": "major"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Tanks (runes)",
+     "text": "Each takes a rune, alternate Issue Challenge to share Necrosis and position the boss so Slice does not hit the squad."
+    },
+    {
+     "role": "Crowd control",
+     "text": "Save your CC skills for Howling Death from 66%."
+    },
+    {
+     "role": "Add control",
+     "text": "Kill Tormented Dead at the arena edge so their field does not bother the squad."
+    }
+   ],
+   "calls": [
+    {
+     "k": "SWAP",
+     "v": "Tank swap: use Issue Challenge."
+    },
+    {
+     "k": "CC",
+     "v": "Howling Death: break the defiance bar."
+    },
+    {
+     "k": "WALL",
+     "v": "Surging Souls: go through the gap."
+    },
+    {
+     "k": "MIDDLE",
+     "v": "Threshold incoming: leave the edge of the arena."
+    },
+    {
+     "k": "ADD",
+     "v": "Tormented Dead: kill it at the edge."
+    }
+   ],
+   "brief": "SH: tanks swap fixation (Necrosis), cross walls through the gap, leave the edge at 90/66/33%, CC Howling Death from 66%. Enrage 8:00.",
+   "cm": "Boss health is unchanged, but Necrosis stacks faster, Elite Flesh Wurms respawn periodically and the platform loses an extra ring at the start of the fight."
+  },
+  "wiki": "https://wiki.guildwars2.com/wiki/Soulless_Horror",
+  "image": "https://wiki.guildwars2.com/images/2/2b/Soulless_Horror.jpg",
+  "video": {
+   "id": "Nw6D9_RcJhs",
+   "channel": "MuklukYoutube",
+   "title": "Get To The Point"
+  },
+  "rev": "2026-10-02"
+ },
+ "river_of_souls": {
+  "wing": "hall_of_chains",
+  "nick": [
+   "River",
+   "Rivière",
+   "RoS"
+  ],
+  "hp": "",
+  "enrage": "",
+  "difficulty": 1,
+  "cm": false,
+  "comp": [
+   [
+    "hAlac",
+    1,
+    "",
+    ""
+   ],
+   [
+    "hQuick",
+    1,
+    "",
+    ""
+   ],
+   [
+    "aDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "qDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "pDps",
+    6,
+    "Quelques joueurs mobiles devant pour tuer les Bombardiers",
+    "A few mobile players ahead to kill Bombers"
+   ]
+  ],
+  "fr": {
+   "summary": "Événement d’escorte, pas un boss : protégez Desmina pendant qu’elle descend la rivière vers les Statues de Grenth. Restez dans son dôme protecteur, tuez les Bombardiers évidés avant qu’ils n’explosent près d’elle et évitez les murs, bombes à retardement et failles.",
+   "phases": [
+    {
+     "name": "Départ",
+     "text": "Parlez à Desmina pour lancer l’escorte. Elle avance lentement et projette un dôme qui protège le groupe de l’aspiration d’âme de la rivière."
+    },
+    {
+     "name": "Descente de la rivière",
+     "text": "Des vagues d’ennemis (Bombardiers, Énervateurs, Hordes spirituelles) attaquent Desmina pendant que des murs d’âmes, des bombes à retardement et des failles spatiales traversent le chemin."
+    },
+    {
+     "name": "Arrivée",
+     "text": "Quand Desmina atteint la fin du parcours sans mourir, l’événement est réussi et l’accès aux Statues de Grenth s’ouvre."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Soul Siphon",
+     "text": "Hors du dôme de Desmina, la rivière draine vos PV en continu. Restez à l’intérieur sauf pour intercepter un ennemi.",
+     "sev": "major"
+    },
+    {
+     "name": "Bombardiers évidés (Hollowed Bombers)",
+     "text": "Ils foncent sur Desmina et explosent à son contact : tuez-les avant qu’ils ne l’atteignent, c’est la principale cause d’échec.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Énervateurs (Enervators)",
+     "text": "Ils désactivent le dôme de Desmina : éliminez-les en priorité pour rétablir la protection.",
+     "sev": "major"
+    },
+    {
+     "name": "Failles spatiales (Spatial Rifts)",
+     "text": "Elles attirent les joueurs et font apparaître des Hordes spirituelles. Ne restez pas à proximité.",
+     "sev": "minor"
+    },
+    {
+     "name": "Bombes à retardement",
+     "text": "Zones qui s’étendent puis se transforment en mines : contournez-les.",
+     "sev": "major"
+    },
+    {
+     "name": "Murs d’âmes",
+     "text": "Ici, les murs mettent à terre au lieu de tuer. Un joueur vaincu devient un esprit et doit ramasser des orbes violettes pour revenir.",
+     "sev": "major"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Éclaireurs",
+     "text": "Quelques joueurs mobiles avancent devant Desmina pour tuer les Bombardiers et Énervateurs avant qu’ils n’arrivent."
+    },
+    {
+     "role": "Groupe principal",
+     "text": "Restez dans le dôme, nettoyez les Hordes et relevez rapidement les joueurs à terre."
+    },
+    {
+     "role": "Soutien",
+     "text": "Gardez avantages et vitesse sur le groupe ; préparez des compétences de déplacement pour rattraper les ennemis."
+    }
+   ],
+   "calls": [
+    {
+     "k": "BOMBARDIER",
+     "v": "Bombardier en approche : le tuer avant Desmina."
+    },
+    {
+     "k": "DÔME",
+     "v": "Énervateur : le tuer pour rétablir le dôme."
+    },
+    {
+     "k": "MUR",
+     "v": "Mur d’âmes : passer par l’ouverture."
+    },
+    {
+     "k": "REZ",
+     "v": "Joueur à terre : relever ou ramasser les orbes."
+    }
+   ],
+   "brief": "Rivière : rester dans le dôme, tuer les Bombardiers avant Desmina, Énervateurs en priorité, éviter murs et bombes.",
+   "cm": ""
+  },
+  "en": {
+   "summary": "Escort event, not a boss: protect Desmina as she travels down the river towards the Statues of Grenth. Stay inside her protective dome, kill Hollowed Bombers before they explode near her and avoid walls, time bombs and rifts.",
+   "phases": [
+    {
+     "name": "Start",
+     "text": "Talk to Desmina to start the escort. She moves slowly and projects a dome that shields the squad from the river's Soul Siphon."
+    },
+    {
+     "name": "River descent",
+     "text": "Waves of enemies (Bombers, Enervators, Spirit Hordes) attack Desmina while soul walls, time bombs and Spatial Rifts cross the path."
+    },
+    {
+     "name": "Arrival",
+     "text": "Once Desmina reaches the end of the route alive, the event succeeds and the way to the Statues of Grenth opens."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Soul Siphon",
+     "text": "Outside Desmina's dome the river constantly drains your health. Stay inside unless intercepting an enemy.",
+     "sev": "major"
+    },
+    {
+     "name": "Hollowed Bombers",
+     "text": "They rush Desmina and explode on contact: kill them before they reach her; this is the main cause of failure.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Enervators",
+     "text": "They disable Desmina's dome: kill them first to restore protection.",
+     "sev": "major"
+    },
+    {
+     "name": "Spatial Rifts",
+     "text": "They pull players in and spawn Spirit Hordes. Do not stay nearby.",
+     "sev": "minor"
+    },
+    {
+     "name": "Time bombs",
+     "text": "Expanding fields that turn into mines: walk around them.",
+     "sev": "major"
+    },
+    {
+     "name": "Soul walls",
+     "text": "Here walls down players instead of killing them. A defeated player becomes a spirit and must collect purple orbs to come back.",
+     "sev": "major"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Scouts",
+     "text": "A few mobile players move ahead of Desmina to kill Bombers and Enervators before they arrive."
+    },
+    {
+     "role": "Main group",
+     "text": "Stay in the dome, clear Hordes and quickly revive downed players."
+    },
+    {
+     "role": "Support",
+     "text": "Keep boons and speed on the squad; save movement skills to catch enemies."
+    }
+   ],
+   "calls": [
+    {
+     "k": "BOMBER",
+     "v": "Bomber incoming: kill it before Desmina."
+    },
+    {
+     "k": "DOME",
+     "v": "Enervator: kill it to restore the dome."
+    },
+    {
+     "k": "WALL",
+     "v": "Soul wall: go through the gap."
+    },
+    {
+     "k": "REZ",
+     "v": "Player down: revive or collect the orbs."
+    }
+   ],
+   "brief": "River: stay in the dome, kill Bombers before Desmina, Enervators first, avoid walls and bombs.",
+   "cm": ""
+  },
+  "wiki": "https://wiki.guildwars2.com/wiki/Hall_of_Chains",
+  "image": "https://wiki.guildwars2.com/images/e/e8/River_of_Souls_Mechanics.jpg",
+  "video": {
+   "id": "-84PZQGCmyI",
+   "channel": "MuklukYoutube",
+   "title": "Get To The Point"
+  },
+  "rev": "2026-10-02"
+ },
+ "statues_of_grenth": {
+  "wing": "hall_of_chains",
+  "nick": [
+   "Statues",
+   "Broken King",
+   "Eater",
+   "Eyes"
+  ],
+  "hp": "",
+  "enrage": "",
+  "difficulty": 2,
+  "cm": false,
+  "comp": [
+   [
+    "tank",
+    1,
+    "Plus forte robustesse : Roi brisé et Mangeur d’âmes",
+    "Highest toughness: Broken King and Eater of Souls"
+   ],
+   [
+    "hAlac",
+    1,
+    "",
+    ""
+   ],
+   [
+    "qDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "pDps",
+    7,
+    "",
+    ""
+   ]
+  ],
+  "fr": {
+   "summary": "Trois statues corrompues à purifier dans l’ordre de votre choix. Statue de glace : tuez le Roi brisé en 3:30 en absorbant ses cercles verts. Statue de la mort : faites brûler les torches en récoltant les orbes du Mangeur d’âmes. Statue des ténèbres : tuez les deux Yeux à moins de 15 secondes d’écart grâce aux orbes de lumière.",
+   "phases": [
+    {
+     "name": "Statue de glace (Roi brisé)",
+     "text": "Le Roi brisé (9 831 000 PV) vise le joueur à plus forte robustesse et doit mourir en 3:30, sinon tout le groupe est tué. Tous les 2 % de PV, un cercle vert apparaît : des joueurs doivent s’y trouver quand le glaçon tombe."
+    },
+    {
+     "name": "Statue de la mort (Mangeur d’âmes)",
+     "text": "Le Mangeur d’âmes se soigne tant que les six torches au-dessus du portail ne brûlent pas. Tuez les Esprits tordus, lancez leurs orbes dorées sur les dominos, puis récupérez les 20 orbes rouges pour allumer les torches et tuer le boss."
+    },
+    {
+     "name": "Statue des ténèbres (Œil du Jugement et Œil du Destin)",
+     "text": "Deux Yeux dans des labyrinthes séparés. Prenez les orbes de lumière sur la plateforme centrale pour les rendre vulnérables, puis tuez-les à moins de 15 secondes l’un de l’autre."
+    },
+    {
+     "name": "Fin",
+     "text": "Une fois les trois statues purifiées, un coffre apparaît et le chemin vers Dhuum s’ouvre."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Hailstorm (Roi brisé)",
+     "text": "Un cercle vert qui rétrécit annonce la chute d’un glaçon. Placez-y des joueurs : sinon Ice Breaker inflige de lourds dégâts à toute l’arène. Chaque absorption donne un cumul de Frozen Wind ; au-delà de 3 cumuls, le joueur est gelé (Glaciate).",
+     "sev": "deadly"
+    },
+    {
+     "name": "Enrage du Roi brisé",
+     "text": "3:30 pour tuer le boss, sinon tout le groupe meurt. Un DPS trop élevé peut cependant faire apparaître trop de cercles verts en même temps : surveillez la rotation des absorbeurs.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Numbing Breach / King’s Wrath",
+     "text": "Fissures glacées et cônes de glaçons infligeant de gros dégâts et du givre : sortez des fissures bleues.",
+     "sev": "major"
+    },
+    {
+     "name": "Torches et soins du Mangeur d’âmes",
+     "text": "Tant que les torches ne brûlent pas, le Mangeur d’âmes se régénère. Chargez les dominos avec les orbes dorées des Esprits tordus et récupérez les orbes rouges pour les allumer.",
+     "sev": "major"
+    },
+    {
+     "name": "Cercle vert (Mangeur d’âmes)",
+     "text": "Le joueur qui prend le vert est projeté en l’air et doit récolter 5 orbes rouges en 30 secondes, sinon il meurt. Il ne peut pas reprendre de vert pendant 90 secondes ; cassez la barre de défiance qui apparaît.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Lumière et Exposé (Yeux)",
+     "text": "Les Yeux ne sont vulnérables que s’ils sont exposés à la lumière. Les porteurs lancent la lumière (Throw Light) et étourdissent avec Flare pour bloquer téléportations et invocations.",
+     "sev": "major"
+    },
+    {
+     "name": "Despairing Darkness (Yeux)",
+     "text": "Sans lumière, un Œil inflige de forts dégâts dans son labyrinthe. Les Voleurs de lumière (Light Thieves) tentent de vous prendre vos orbes : tuez-les.",
+     "sev": "major"
+    },
+    {
+     "name": "Mort synchronisée des Yeux",
+     "text": "Si un Œil meurt et que l’autre survit plus de 15 secondes, le premier revient à 10 % de PV. Équilibrez les dégâts entre les deux groupes.",
+     "sev": "major"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Tank",
+     "text": "Le joueur à plus forte robustesse tient le Roi brisé et le Mangeur d’âmes et les oriente loin du groupe."
+    },
+    {
+     "role": "Absorbeurs de verts",
+     "text": "Organisez une rotation pour les cercles verts du Roi brisé afin qu’aucun joueur ne dépasse 3 cumuls de Frozen Wind."
+    },
+    {
+     "role": "Porteurs de lumière",
+     "text": "Sur les Yeux, un ou deux joueurs par labyrinthe gardent la lumière, étourdissent l’Œil et tuent les Voleurs de lumière."
+    }
+   ],
+   "calls": [
+    {
+     "k": "VERT",
+     "v": "Cercle vert : absorbeurs dans le cercle."
+    },
+    {
+     "k": "ORBES",
+     "v": "Récupérer les orbes et les lancer sur le domino."
+    },
+    {
+     "k": "CC",
+     "v": "Casser la barre de défiance."
+    },
+    {
+     "k": "LUMIÈRE",
+     "v": "Porteurs de lumière : exposer l’Œil."
+    },
+    {
+     "k": "STOP DPS",
+     "v": "Équilibrer les Yeux : attendre l’autre groupe."
+    }
+   ],
+   "brief": "Statues : Roi brisé en 3:30 avec rotation des verts, torches allumées sur le Mangeur d’âmes, Yeux exposés à la lumière et tués à moins de 15 s d’écart.",
+   "cm": ""
+  },
+  "en": {
+   "summary": "Three corrupted statues to cleanse in any order. Statue of Ice: kill the Broken King within 3:30 while soaking its green circles. Statue of Death: light the torches by collecting orbs at the Eater of Souls. Statue of Darkness: kill both Eyes within 15 seconds of each other using light orbs.",
+   "phases": [
+    {
+     "name": "Statue of Ice (Broken King)",
+     "text": "The Broken King (9,831,000 HP) targets the highest-toughness player and must die within 3:30, or the whole squad is killed. Every 2% health a green circle appears: players must stand in it when the ice shard lands."
+    },
+    {
+     "name": "Statue of Death (Eater of Souls)",
+     "text": "The Eater of Souls heals as long as the six torches above the portal are not lit. Kill Twisted Spirits, throw their golden orbs at the dominoes, then collect the 20 red orbs to light the torches and kill the boss."
+    },
+    {
+     "name": "Statue of Darkness (Eye of Judgment and Eye of Fate)",
+     "text": "Two Eyes in separate labyrinths. Take light orbs from the central platform to make them vulnerable, then kill them within 15 seconds of each other."
+    },
+    {
+     "name": "End",
+     "text": "Once all three statues are cleansed, a chest spawns and the way to Dhuum opens."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Hailstorm (Broken King)",
+     "text": "A shrinking green circle telegraphs a falling ice shard. Put players in it, or Ice Breaker deals heavy arena-wide damage. Each soak gives a Frozen Wind stack; past 3 stacks the player is frozen (Glaciate).",
+     "sev": "deadly"
+    },
+    {
+     "name": "Broken King enrage",
+     "text": "3:30 to kill the boss or the whole squad dies. Very high DPS can however spawn too many green circles at once: watch the soaker rotation.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Numbing Breach / King's Wrath",
+     "text": "Frozen fissures and icicle cones dealing heavy damage and chill: get out of the blue cracks.",
+     "sev": "major"
+    },
+    {
+     "name": "Eater of Souls torches and healing",
+     "text": "While the torches are unlit, the Eater of Souls regenerates. Charge the dominoes with golden orbs from Twisted Spirits and collect the red orbs to light them.",
+     "sev": "major"
+    },
+    {
+     "name": "Green circle (Eater of Souls)",
+     "text": "The player taking the green is launched into the air and must collect 5 red orbs within 30 seconds or die. They cannot take another green for 90 seconds; break the defiance bar that appears.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Light and Exposed (Eyes)",
+     "text": "Eyes are only vulnerable while exposed to light. Carriers use Throw Light and stun with Flare to stop teleports and summons.",
+     "sev": "major"
+    },
+    {
+     "name": "Despairing Darkness (Eyes)",
+     "text": "Without light, an Eye deals heavy damage in its labyrinth. Light Thieves try to steal your orbs: kill them.",
+     "sev": "major"
+    },
+    {
+     "name": "Synchronized Eye kill",
+     "text": "If one Eye dies and the other survives more than 15 seconds, the first comes back at 10% health. Balance damage between the two groups.",
+     "sev": "major"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Tank",
+     "text": "The highest-toughness player holds the Broken King and the Eater of Souls and faces them away from the squad."
+    },
+    {
+     "role": "Green soakers",
+     "text": "Set up a rotation for the Broken King's green circles so nobody exceeds 3 Frozen Wind stacks."
+    },
+    {
+     "role": "Light carriers",
+     "text": "On the Eyes, one or two players per labyrinth keep light up, stun the Eye and kill Light Thieves."
+    }
+   ],
+   "calls": [
+    {
+     "k": "GREEN",
+     "v": "Green circle: soakers in the circle."
+    },
+    {
+     "k": "ORBS",
+     "v": "Collect orbs and throw them at the domino."
+    },
+    {
+     "k": "CC",
+     "v": "Break the defiance bar."
+    },
+    {
+     "k": "LIGHT",
+     "v": "Light carriers: expose the Eye."
+    },
+    {
+     "k": "STOP DPS",
+     "v": "Balance the Eyes: wait for the other group."
+    }
+   ],
+   "brief": "Statues: Broken King in 3:30 with green rotation, torches lit at the Eater of Souls, Eyes exposed to light and killed within 15 s of each other.",
+   "cm": ""
+  },
+  "wiki": "https://wiki.guildwars2.com/wiki/Restore_the_three_statues_of_Grenth",
+  "image": "https://wiki.guildwars2.com/images/f/ff/Statue_of_Ice.jpg",
+  "video": {
+   "id": "cKUcf_ez9Ec",
+   "channel": "MuklukYoutube",
+   "title": "Get To The Point"
+  },
+  "rev": "2026-10-02"
+ },
+ "voice_in_the_void": {
+  "wing": "hall_of_chains",
+  "nick": [
+   "Dhuum",
+   "Voice in the Void"
+  ],
+  "hp": "32 000 000",
+  "enrage": "10:00",
+  "difficulty": 3,
+  "cm": true,
+  "comp": [
+   [
+    "tank",
+    1,
+    "Plus forte robustesse, souvent heal",
+    "Highest toughness, often a healer"
+   ],
+   [
+    "hAlac",
+    1,
+    "",
+    ""
+   ],
+   [
+    "qDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "kite",
+    1,
+    "Kite des Messagers",
+    "Kites the Messengers"
+   ],
+   [
+    "pDps",
+    6,
+    "",
+    ""
+   ]
+  ],
+  "fr": {
+   "summary": "Dhuum vise le joueur à plus forte robustesse pendant que sept Faucheurs accomplissent un rituel pour l’emprisonner. Protégez les Faucheurs des adds, prenez les cercles verts à tour de rôle, gérez bombes, chaînes et Death Mark, puis terminez le rituel des sceaux à 10 %.",
+   "phases": [
+    {
+     "name": "Début (trône)",
+     "text": "Dhuum commence sur son trône. Messagers et Enforcers apparaissent déjà : tuez-les et protégez les Faucheurs. Les bombes (Arcing Affliction) commencent à 9:00 restantes."
+    },
+    {
+     "name": "Combat principal (100 % → 10 %)",
+     "text": "Dhuum descend dans l’arène. Death Mark arrive vers 7:05 restantes, puis Greater Death Mark toutes les 80 secondes dès 6:25. Les chaînes (Soul Shackle) s’ajoutent à 60 %, le coup de cône aspirant à 30 %. Enrage à 10:00 (+500 % de dégâts)."
+    },
+    {
+     "name": "Rituel final (10 % → 0 %)",
+     "text": "Le chrono passe à 1:45. Dhuum devient invulnérable et soulève tout le groupe : chacun récolte 5 orbes en 30 secondes. Ensuite, activez les sept sceaux aux emplacements des Faucheurs (10 secondes entre le premier et les autres), puis infligez un maximum de dégâts pendant 20 secondes. Répétez jusqu’à la mort de Dhuum."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Cercle vert (sacrifice)",
+     "text": "Toutes les 30 secondes, un joueur doit se sacrifier dans le vert pour protéger un Faucheur. Il est soulevé et doit récolter 5 orbes rouges en 15 secondes (30 en phase finale), sinon il meurt. Établissez un ordre de passage.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Greater Death Mark",
+     "text": "Toutes les 80 secondes, Dhuum surgit au centre et sépare l’âme de chaque joueur (perte d’avantages, 20 % des PV, Tourment). Rejoignez votre âme au plus vite, puis sortez de l’attraction vers la zone orange centrale.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Death Mark",
+     "text": "Dhuum plonge puis ressort à un endroit ciblé en laissant une grande zone verte qui finit par infliger de lourds dégâts : quittez-la à temps.",
+     "sev": "major"
+    },
+    {
+     "name": "Bombe (Arcing Affliction)",
+     "text": "Un joueur reçoit une bombe qui explose après 13 secondes ou manuellement via une action spéciale. Faites-la sauter à l’écart du groupe et des Faucheurs.",
+     "sev": "major"
+    },
+    {
+     "name": "Chaînes (Soul Shackle)",
+     "text": "Dès 60 %, deux joueurs (hors tank) sont liés toutes les 30 secondes : éloignez-vous d’environ 1200 de portée en 4 secondes, sinon vous êtes mis à terre.",
+     "sev": "major"
+    },
+    {
+     "name": "Scythe Slash / fissures",
+     "text": "Dès 90 %, zone orange qui s’étend et fissures explosives toutes les 30 secondes environ : sortez-en.",
+     "sev": "major"
+    },
+    {
+     "name": "Cône aspirant (Slash)",
+     "text": "Dès 30 %, cône qui attire les joueurs, retire les avantages et inflige des dégâts : restez hors de l’axe du tank.",
+     "sev": "major"
+    },
+    {
+     "name": "Messagers, Enforcers et Deathlings",
+     "text": "Les grosses et moyennes orbes qui tombent peuvent être interceptées en l’air pour empêcher l’apparition d’Enforcers et de Messagers. Les Deathlings attaquent les Faucheurs : nettoyez-les.",
+     "sev": "minor"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Tank",
+     "text": "Le joueur à plus forte robustesse garde Dhuum orienté loin du groupe et des Faucheurs."
+    },
+    {
+     "role": "Kite",
+     "text": "Prend l’aggro des Messagers et les promène autour de l’arène, loin du groupe, jusqu’à leur disparition."
+    },
+    {
+     "role": "Ordre des verts",
+     "text": "Chaque joueur connaît son tour pour le cercle vert ; l’Enforcer qui en résulte apparaît dans le sens horaire."
+    },
+    {
+     "role": "Rituel",
+     "text": "À 10 %, utilisez la Célérité pour activer les sceaux rapidement."
+    }
+   ],
+   "calls": [
+    {
+     "k": "VERT",
+     "v": "Joueur suivant dans le cercle vert."
+    },
+    {
+     "k": "ÂME",
+     "v": "Greater Death Mark : rejoindre son âme."
+    },
+    {
+     "k": "BOMBE",
+     "v": "Faire exploser la bombe à l’écart."
+    },
+    {
+     "k": "CHAÎNE",
+     "v": "Joueurs enchaînés : s’éloigner."
+    },
+    {
+     "k": "SCEAUX",
+     "v": "Phase finale : activer les sept sceaux."
+    }
+   ],
+   "brief": "Dhuum : rotation des verts toutes les 30 s, rejoindre son âme sur Greater Death Mark, bombes à l’écart, chaînes séparées, sceaux à 10 %. Enrage 10:00, puis 1:45.",
+   "cm": "Dhuum passe à 40 000 000 PV et les Faucheurs perdent leur bonus de soins reçus. Un Écho d’Ender (Ender's Echo) charge les joueurs en ligne droite, rebondit sur les murs et entraîne les joueurs capturés ; ses dégâts ignorent l’état à terre si sa barre de défiance n’est pas cassée. Il revient à sa position à chaque Greater Death Mark."
+  },
+  "en": {
+   "summary": "Dhuum targets the highest-toughness player while seven Reapers perform a ritual to imprison him. Protect the Reapers from adds, take green circles in turn, handle bombs, shackles and Death Mark, then complete the seal ritual at 10%.",
+   "phases": [
+    {
+     "name": "Start (throne)",
+     "text": "Dhuum starts on his throne. Messengers and Enforcers already spawn: kill them and protect the Reapers. Bombs (Arcing Affliction) start at 9:00 remaining."
+    },
+    {
+     "name": "Main fight (100% → 10%)",
+     "text": "Dhuum descends into the arena. Death Mark comes around 7:05 remaining, then Greater Death Mark every 80 seconds from 6:25. Soul Shackle joins at 60%, the pulling cone at 30%. Enrage at 10:00 (+500% damage)."
+    },
+    {
+     "name": "Final ritual (10% → 0%)",
+     "text": "The timer resets to 1:45. Dhuum becomes invulnerable and lifts the whole squad: everyone collects 5 orbs within 30 seconds. Then interact with the seven seals at the Reaper locations (10 seconds between the first and the others) and deal maximum damage for 20 seconds. Repeat until Dhuum dies."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Green circle (sacrifice)",
+     "text": "Every 30 seconds a player must sacrifice themselves in the green to protect a Reaper. They are lifted and must collect 5 red orbs within 15 seconds (30 in the final phase) or die. Set a rotation order.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Greater Death Mark",
+     "text": "Every 80 seconds Dhuum emerges in the centre and splits every player's soul (boon strip, 20% health, Torment). Rejoin your soul quickly, then escape the pull towards the central orange field.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Death Mark",
+     "text": "Dhuum dives and emerges at a targeted spot, leaving a large green field that eventually deals heavy damage: leave it in time.",
+     "sev": "major"
+    },
+    {
+     "name": "Bomb (Arcing Affliction)",
+     "text": "One player gets a bomb that detonates after 13 seconds or manually via a special action. Detonate it away from the squad and the Reapers.",
+     "sev": "major"
+    },
+    {
+     "name": "Soul Shackle",
+     "text": "From 60%, two non-tank players are linked every 30 seconds: move about 1200 range apart within 4 seconds or get downed.",
+     "sev": "major"
+    },
+    {
+     "name": "Scythe Slash / cracks",
+     "text": "From 90%, an expanding orange field and explosive cracks roughly every 30 seconds: get out.",
+     "sev": "major"
+    },
+    {
+     "name": "Pulling cone (Slash)",
+     "text": "From 30%, a cone that pulls players, strips boons and deals damage: stay out of the tank's line.",
+     "sev": "major"
+    },
+    {
+     "name": "Messengers, Enforcers and Deathlings",
+     "text": "Large and medium falling orbs can be caught mid-air to prevent Enforcer and Messenger spawns. Deathlings attack the Reapers: clean them up.",
+     "sev": "minor"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Tank",
+     "text": "The highest-toughness player keeps Dhuum facing away from the squad and Reapers."
+    },
+    {
+     "role": "Kiter",
+     "text": "Takes aggro of the Messengers and kites them around the arena, away from the squad, until they expire."
+    },
+    {
+     "role": "Green order",
+     "text": "Every player knows their turn for the green circle; the resulting Enforcer spawns clockwise."
+    },
+    {
+     "role": "Ritual",
+     "text": "At 10%, use Quickness to interact with the seals faster."
+    }
+   ],
+   "calls": [
+    {
+     "k": "GREEN",
+     "v": "Next player into the green circle."
+    },
+    {
+     "k": "SOUL",
+     "v": "Greater Death Mark: rejoin your soul."
+    },
+    {
+     "k": "BOMB",
+     "v": "Detonate the bomb away from the squad."
+    },
+    {
+     "k": "SHACKLE",
+     "v": "Shackled players: separate."
+    },
+    {
+     "k": "SEALS",
+     "v": "Final phase: interact with the seven seals."
+    }
+   ],
+   "brief": "Dhuum: green rotation every 30 s, rejoin your soul on Greater Death Mark, bombs away from the squad, separate shackles, seals at 10%. Enrage 10:00, then 1:45.",
+   "cm": "Dhuum's health rises to 40,000,000 and Reapers lose their incoming healing bonus. Ender's Echo charges players in a straight line, bounces off walls and drags captured players; its damage bypasses the downed state if its defiance bar is not broken. It returns to its spot on every Greater Death Mark."
+  },
+  "wiki": "https://wiki.guildwars2.com/wiki/Dhuum",
+  "image": "https://wiki.guildwars2.com/images/d/d9/Dhuum.jpg",
+  "video": null,
+  "rev": "2026-10-02"
+ },
+ "conjured_amalgamate": {
+  "wing": "mythwright_gambit",
+  "nick": [
+   "CA",
+   "Conjured Amalgamate"
+  ],
+  "hp": "52 290 000",
+  "enrage": "8:00",
+  "difficulty": 2,
+  "cm": true,
+  "comp": [
+   [
+    "hAlac",
+    1,
+    "",
+    ""
+   ],
+   [
+    "hQuick",
+    1,
+    "",
+    ""
+   ],
+   [
+    "aDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "qDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "pDps",
+    6,
+    "Dégâts de zone ; 1-2 joueurs par quadrant éloigné pour les orbes",
+    "AoE damage; 1-2 players per far quadrant for orbs"
+   ]
+  ],
+  "fr": {
+   "summary": "L’Amalgame est protégé : tuez les Épées et Boucliers conjurés qui apparaissent à chaque frappe de bras pour récupérer leurs actions spéciales. Détruisez un bras avec les épées, interceptez les orbes, survivez à Thunderclap avec un bouclier, puis frappez la tête posée au sol pendant 20 secondes.",
+   "phases": [
+    {
+     "name": "100 % → 25 %",
+     "text": "Un seul bras frappe à la fois la section où se trouvent le plus de joueurs (Pulverize) et fait apparaître des Épées ou Boucliers conjurés. Tuez-les, utilisez Conjured Slash sur le bras ; quand il meurt, le boss lance Junk Wall et des vagues d’orbes, puis pose sa tête au sol 20 s : tout le monde frappe. Thunderclap tombe après la 3e Pulverize. Plus de Junk Wall sous 50 %."
+    },
+    {
+     "name": "25 % → 0 %",
+     "text": "Les deux bras frappent en même temps, chacun avec son propre temps de recharge, et réapparaissent 1 minute après leur destruction. Un Thunderclap supplémentaire suit le passage à 25 %. Enrage à 8:00."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Shielded",
+     "text": "Le boss est immunisé aux dégâts tant qu’il n’a pas perdu son bouclier : ne gaspillez pas votre DPS sur lui, concentrez-vous sur les adds et les bras.",
+     "sev": "minor"
+    },
+    {
+     "name": "Pulverize",
+     "text": "Le bras frappe la section de la plateforme qui contient le plus de joueurs : dégâts énormes et renversement. Sortez de la zone ciblée. Le choc retire aussi les altérations du boss.",
+     "sev": "major"
+    },
+    {
+     "name": "Thunderclap",
+     "text": "Si les deux bras sont présents, il les frappe l’un contre l’autre : dégâts mortels pour tout le monde. Activez Conjured Protection (au moins 1 cumul, chaque cumul réduit les dégâts de 10 %).",
+     "sev": "deadly"
+    },
+    {
+     "name": "Conjured Slash / Conjured Protection",
+     "text": "Les Épées conjurées vaincues donnent l’action spéciale épée (affaiblit le bras, cumul de 10 % jusqu’à 10). Les Boucliers conjurés ont une barre de défiance : cassez-la, tuez-les, et gardez leur bouclier pour Thunderclap.",
+     "sev": "major"
+    },
+    {
+     "name": "Orbes (Junk Absorption)",
+     "text": "À la mort d’un bras, des orbes convergent vers le boss : vertes (épée), grandes à anneau (bouclier) et violettes (dégâts). Chaque orbe qui l’atteint lui donne bouclier ou dégâts (Augmented Power, +10 % par cumul) : interceptez-les.",
+     "sev": "major"
+    },
+    {
+     "name": "Junk Wall",
+     "text": "Après l’absorption, un laser balaie l’arène pendant 15 s et laisse un sol endommagé (Ruptured Ground). Regroupez-vous et évitez le faisceau.",
+     "sev": "major"
+    },
+    {
+     "name": "Junk Fall",
+     "text": "Après deux Pulverize avec un seul bras, des débris tombent dans des cercles orange : être touché retire tous vos cumuls d’épée et de bouclier.",
+     "sev": "minor"
+    },
+    {
+     "name": "Sword Spin / Frigid Aura",
+     "text": "Les Épées conjurées appliquent Fractured (+50 % de dégâts subis par cumul) ; les Boucliers appliquent givre et lenteur. Tuez-les vite.",
+     "sev": "minor"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Collecteurs d’orbes",
+     "text": "1-2 joueurs par quadrant éloigné interceptent les orbes d’épée et de bouclier ; le reste gère les adds et les dégâts."
+    },
+    {
+     "role": "Contrôle (CC)",
+     "text": "Cassez rapidement la barre de défiance des Boucliers conjurés."
+    },
+    {
+     "role": "DPS",
+     "text": "Privilégiez les dégâts directs : le boss purge les altérations à chaque frappe. Gardez vos cumuls d’épée pour le bras et un bouclier pour Thunderclap."
+    }
+   ],
+   "calls": [
+    {
+     "k": "BOUCLIER",
+     "v": "Thunderclap : activer Conjured Protection maintenant."
+    },
+    {
+     "k": "ÉPÉES SUR LE BRAS",
+     "v": "Utiliser Conjured Slash sur le bras actif."
+    },
+    {
+     "k": "ORBES",
+     "v": "Intercepter les orbes avant qu’elles atteignent le boss."
+    },
+    {
+     "k": "LASER",
+     "v": "Junk Wall : se regrouper et éviter le faisceau."
+    },
+    {
+     "k": "BURN",
+     "v": "Tête au sol : tout le DPS sur le boss 20 s."
+    }
+   ],
+   "brief": "CA : tuer épées/boucliers, Conjured Slash sur le bras, intercepter les orbes, bouclier pour Thunderclap, burn de 20 s sur la tête. Enrage 8:00.",
+   "cm": "PV inchangés. Les bras ne restent vulnérables que 8 s après chaque frappe (au lieu de 10). Trois épées ou boucliers apparaissent d’un coup à chaque frappe. Après le premier burn, quatre Sceptres conjurés apparaissent (toutes les 28-30 s) et visent un joueur marqué avec un laser qui met à terre : impossible à esquiver, renvoyer ou ignorer en invulnérabilité, mais il peut être bloqué ou intercepté par un autre joueur."
+  },
+  "en": {
+   "summary": "The Amalgamate is shielded: kill the Conjured Swords and Shields spawned by each arm slam to grab their special actions. Destroy an arm with the swords, intercept the orbs, survive Thunderclap with a shield, then burn the head while it rests on the platform for 20 seconds.",
+   "phases": [
+    {
+     "name": "100% → 25%",
+     "text": "One arm at a time slams the section with the most players (Pulverize) and spawns Conjured Swords or Shields. Kill them and use Conjured Slash on the arm; when it dies the boss casts Junk Wall and orb waves, then drops its head for 20 s: everyone burns. Thunderclap comes after the 3rd Pulverize. No more Junk Wall below 50%."
+    },
+    {
+     "name": "25% → 0%",
+     "text": "Both arms attack at once on independent cooldowns and respawn 1 minute after being destroyed. An extra Thunderclap follows the 25% threshold. Enrage at 8:00."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Shielded",
+     "text": "The boss is immune to damage until its shielding drops: do not waste DPS on it, focus adds and arms.",
+     "sev": "minor"
+    },
+    {
+     "name": "Pulverize",
+     "text": "The arm slams the platform section holding the most players: massive damage and knockdown. Leave the targeted section. Slams also clear conditions from the boss.",
+     "sev": "major"
+    },
+    {
+     "name": "Thunderclap",
+     "text": "If both arms are present, it claps them together for fatal damage to everyone. Use Conjured Protection (at least 1 stack, each stack reduces damage by 10%).",
+     "sev": "deadly"
+    },
+    {
+     "name": "Conjured Slash / Conjured Protection",
+     "text": "Defeated Conjured Swords grant the sword special action (weakens the arm, 10% debuff stacking up to 10). Conjured Shields have a defiance bar: break it, kill them and keep their shield for Thunderclap.",
+     "sev": "major"
+    },
+    {
+     "name": "Orbs (Junk Absorption)",
+     "text": "When an arm dies, orbs fly to the boss: green (sword), large ringed (shield) and purple (damage). Each orb that reaches it grants shielding or damage (Augmented Power, +10% per stack): intercept them.",
+     "sev": "major"
+    },
+    {
+     "name": "Junk Wall",
+     "text": "After absorption, a laser sweeps the arena for 15 s, leaving damaging Ruptured Ground. Stack and avoid the beam.",
+     "sev": "major"
+    },
+    {
+     "name": "Junk Fall",
+     "text": "After two Pulverizes with a single arm, debris rains in orange circles: getting hit removes all your sword and shield stacks.",
+     "sev": "minor"
+    },
+    {
+     "name": "Sword Spin / Frigid Aura",
+     "text": "Conjured Swords apply Fractured (+50% damage taken per stack); Shields apply chill and slow. Kill them fast.",
+     "sev": "minor"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Orb catchers",
+     "text": "1-2 players per far quadrant intercept sword and shield orbs; the rest handle adds and damage."
+    },
+    {
+     "role": "Crowd control",
+     "text": "Break the Conjured Shields' defiance bars quickly."
+    },
+    {
+     "role": "DPS",
+     "text": "Favour direct damage: the boss cleanses conditions with each slam. Save sword stacks for the arm and a shield for Thunderclap."
+    }
+   ],
+   "calls": [
+    {
+     "k": "SHIELD",
+     "v": "Thunderclap: use Conjured Protection now."
+    },
+    {
+     "k": "SWORDS ON ARM",
+     "v": "Use Conjured Slash on the active arm."
+    },
+    {
+     "k": "ORBS",
+     "v": "Intercept the orbs before they reach the boss."
+    },
+    {
+     "k": "LASER",
+     "v": "Junk Wall: stack and avoid the beam."
+    },
+    {
+     "k": "BURN",
+     "v": "Head down: all DPS on the boss for 20 s."
+    }
+   ],
+   "brief": "CA: kill swords/shields, Conjured Slash on the arm, intercept orbs, shield for Thunderclap, 20 s burn on the head. Enrage 8:00.",
+   "cm": "Health unchanged. Arms are only vulnerable for 8 s after each slam (instead of 10). Three swords or shields spawn at once per slam. After the first burn, four Conjured Scepters appear (every 28-30 s) and target a marked player with a downing laser: it cannot be evaded, reflected or ignored with invulnerability, but it can be blocked or body-blocked."
+  },
+  "wiki": "https://wiki.guildwars2.com/wiki/Conjured_Amalgamate",
+  "image": "https://wiki.guildwars2.com/images/6/68/Conjured_Amalgamate.jpg",
+  "video": {
+   "id": "B7VQAZuV-6o",
+   "channel": "MuklukYoutube",
+   "title": "Get To The Point"
+  },
+  "rev": "2026-10-02"
+ },
+ "twin_largos": {
+  "wing": "mythwright_gambit",
+  "nick": [
+   "Largos",
+   "Twins",
+   "Twin Largos"
+  ],
+  "hp": "17 548 336 / 15 877 066",
+  "enrage": "",
+  "difficulty": 3,
+  "cm": true,
+  "comp": [
+   [
+    "hAlac",
+    1,
+    "Tank (robustesse) d’un groupe en split",
+    "Tank (toughness) for one split group"
+   ],
+   [
+    "hQuick",
+    1,
+    "Tank (robustesse) de l’autre groupe",
+    "Tank (toughness) for the other group"
+   ],
+   [
+    "aDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "qDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "cDps",
+    6,
+    "Split 5/5 : équilibrez les dégâts entre les deux groupes",
+    "5/5 split: balance damage between both groups"
+   ]
+  ],
+  "fr": {
+   "summary": "Deux largos, Nikare (17,5 M PV) et Kenut (15,9 M PV), sur des plateformes qui sombrent en 2 minutes : si une plateforme est submergée, c’est la défaite. Descendez Nikare puis Kenut à 50 %, changez de plateforme, puis tuez-les quasiment en même temps, car le survivant devient enragé.",
+   "phases": [
+    {
+     "name": "Plateforme 1 : Nikare 100 % → 50 %",
+     "text": "Nikare seule. Le tank (plus haute robustesse) la tourne dos au groupe. Placez les Tidal Pools en bord de plateforme."
+    },
+    {
+     "name": "Plateforme 2 : Kenut 100 % → 50 %",
+     "text": "Kenut seul. Esquivez l’onde de choc et l’attaque en horloge, évitez les trombes d’eau."
+    },
+    {
+     "name": "50 % → 25 %",
+     "text": "Chaque boss passe sur une nouvelle plateforme. Sous 50 %, ils gagnent parfois une barre de défiance à casser."
+    },
+    {
+     "name": "25 % → 0 %",
+     "text": "Plateformes finales, les deux boss en même temps. Split 5/5 ou stratégie du portail (mesmer). Tuez-les ensemble : le survivant inflige le double de dégâts."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Submersion de la plateforme",
+     "text": "Chaque plateforme sombre au bout de 2 minutes : si elle est entièrement submergée, toute l’escouade meurt. Gardez un DPS suffisant.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Waterlogged",
+     "text": "Toucher l’eau (bassins, trombes) donne des cumuls ; à 10 cumuls, mort instantanée.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Tidal Pool (Nikare)",
+     "text": "Toutes les 14 s, un joueur (hors tank) est marqué ; 5 s plus tard, une flaque grandissante tombe à ses pieds. Allez la déposer au bord de la plateforme.",
+     "sev": "major"
+    },
+    {
+     "name": "Ruées de Nikare",
+     "text": "Trois ruées rapides toutes les ~22 s : deux sur le joueur le plus éloigné, la troisième sur la plus haute robustesse. Esquivez ou ne restez pas dans l’axe.",
+     "sev": "major"
+    },
+    {
+     "name": "Bulles de Nikare (Float)",
+     "text": "Toutes les ~13 s, petits cercles sous chaque joueur : sortez-en en 2 s, sinon Float pendant 5 s avec dégâts. Ses attaques appliquent givre et lenteur.",
+     "sev": "minor"
+    },
+    {
+     "name": "Trombes d’eau (Kenut)",
+     "text": "Trois trombes avancent en ligne droite et rebondissent : givre et Waterlogged au contact. Très dangereuses, surveillez-les en permanence.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Onde de choc (Kenut)",
+     "text": "Toutes les ~22 s, cercle d’1 s puis onde qui s’étend pendant 3 s, à coups multiples : sautez ou esquivez plutôt que bloquer. Kenut gagne Protection par joueur touché.",
+     "sev": "major"
+    },
+    {
+     "name": "Horloge (Kenut)",
+     "text": "Toutes les ~12 s, trois cônes en alternance : 5 cumuls de Tourment et Pouvoir pour Kenut par joueur touché. Changez de section.",
+     "sev": "major"
+    },
+    {
+     "name": "Furtivité et vol de faveurs (Kenut)",
+     "text": "Toutes les ~25 s (~21 s sous 50 %), Kenut devient furtif, vole des faveurs et frappe le joueur le plus éloigné.",
+     "sev": "minor"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Tank",
+     "text": "La plus haute robustesse fixe le boss : se placer au plus près et le tourner dos au groupe. Un tank par groupe en split."
+    },
+    {
+     "role": "Groupes du split",
+     "text": "Chaque groupe de 5 doit avoir dégâts, faveurs, soins, contrôle et tank, avec des dégâts équilibrés pour tuer en même temps."
+    },
+    {
+     "role": "Mesmer (portail)",
+     "text": "Stratégie du portail : pose Portal Entre pour faire passer l’escouade d’une plateforme à l’autre."
+    }
+   ],
+   "calls": [
+    {
+     "k": "FLAQUE AU BORD",
+     "v": "Tidal Pool : déposer la flaque au bord."
+    },
+    {
+     "k": "TROMBES",
+     "v": "Surveiller et éviter les trombes de Kenut."
+    },
+    {
+     "k": "SAUT",
+     "v": "Onde de choc de Kenut : sauter ou esquiver."
+    },
+    {
+     "k": "CC",
+     "v": "Barre de défiance : casser maintenant."
+    },
+    {
+     "k": "SPLIT",
+     "v": "Séparer l’escouade 5/5 sur les deux plateformes."
+    }
+   ],
+   "brief": "Largos : Nikare puis Kenut à 50 %, plateformes de 2 min, flaques au bord, éviter trombes et ondes, 10 Waterlogged = mort, tuer les deux ensemble.",
+   "cm": "Nikare passe à 19 219 604 PV et Kenut à 17 548 336. Les boss gagnent une énorme barrière tous les 20 % de PV et déclenchent un effacement de plateforme (comme le World Eater de Gorseval) : sautez sur les fontaines autour, puis revenez sur la plateforme principale. La barrière tombe une fois la mécanique terminée."
+  },
+  "en": {
+   "summary": "Two largos, Nikare (17.5M HP) and Kenut (15.9M HP), on platforms that sink within 2 minutes: if a platform fully submerges, the squad wipes. Bring Nikare then Kenut to 50%, move platforms, then kill both at roughly the same time because the survivor enrages.",
+   "phases": [
+    {
+     "name": "Platform 1: Nikare 100% → 50%",
+     "text": "Nikare alone. The tank (highest toughness) faces her away from the squad. Drop Tidal Pools at the platform edge."
+    },
+    {
+     "name": "Platform 2: Kenut 100% → 50%",
+     "text": "Kenut alone. Dodge the shockwave and clock attack, avoid the waterspouts."
+    },
+    {
+     "name": "50% → 25%",
+     "text": "Each boss moves to a new platform. Below 50% they occasionally gain a defiance bar to break."
+    },
+    {
+     "name": "25% → 0%",
+     "text": "Final platforms, both bosses at once. 5/5 split or portal strategy (mesmer). Kill them together: the survivor deals double damage."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Platform submerging",
+     "text": "Each platform sinks after 2 minutes: if it fully submerges, the whole squad dies. Keep DPS high enough.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Waterlogged",
+     "text": "Touching water (pools, waterspouts) gives stacks; at 10 stacks you die instantly.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Tidal Pool (Nikare)",
+     "text": "Every 14 s a non-tank player is marked; 5 s later an expanding pool drops at their feet. Place it at the platform edge.",
+     "sev": "major"
+    },
+    {
+     "name": "Nikare dashes",
+     "text": "Three quick dashes every ~22 s: two on the furthest player, the third on the highest toughness. Dodge or stay out of the line.",
+     "sev": "major"
+    },
+    {
+     "name": "Nikare bubbles (Float)",
+     "text": "Every ~13 s, small circles under each player: leave within 2 s or get Floated for 5 s with damage. Her attacks apply chill and slow.",
+     "sev": "minor"
+    },
+    {
+     "name": "Waterspouts (Kenut)",
+     "text": "Three waterspouts travel in straight lines and bounce: chill and Waterlogged on contact. Very dangerous, track them constantly.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Shockwave (Kenut)",
+     "text": "Every ~22 s, a 1 s circle then a wave expanding for 3 s that multi-hits: jump or dodge instead of blocking. Kenut gains Protection per player hit.",
+     "sev": "major"
+    },
+    {
+     "name": "Clock attack (Kenut)",
+     "text": "Every ~12 s, three alternating cones: 5 Torment stacks and Might for Kenut per player hit. Change section.",
+     "sev": "major"
+    },
+    {
+     "name": "Stealth and boon steal (Kenut)",
+     "text": "Every ~25 s (~21 s below 50%), Kenut stealths, steals boons and strikes the furthest player.",
+     "sev": "minor"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Tank",
+     "text": "Highest toughness gets fixation: stand closest and face the boss away from the squad. One tank per group when splitting."
+    },
+    {
+     "role": "Split groups",
+     "text": "Each group of 5 needs damage, boons, heals, CC and a tank, with balanced damage to kill simultaneously."
+    },
+    {
+     "role": "Mesmer (portal)",
+     "text": "Portal strategy: uses Portal Entre to move the squad between platforms."
+    }
+   ],
+   "calls": [
+    {
+     "k": "POOL TO EDGE",
+     "v": "Tidal Pool: drop the pool at the edge."
+    },
+    {
+     "k": "SPOUTS",
+     "v": "Track and avoid Kenut's waterspouts."
+    },
+    {
+     "k": "JUMP",
+     "v": "Kenut shockwave: jump or dodge."
+    },
+    {
+     "k": "CC",
+     "v": "Defiance bar: break it now."
+    },
+    {
+     "k": "SPLIT",
+     "v": "Split the squad 5/5 across both platforms."
+    }
+   ],
+   "brief": "Largos: Nikare then Kenut to 50%, 2-min platforms, pools to the edge, avoid spouts and waves, 10 Waterlogged = death, kill both together.",
+   "cm": "Nikare rises to 19,219,604 HP and Kenut to 17,548,336. The bosses gain a massive barrier every 20% health and trigger a platform wipe (like Gorseval's World Eater): jump to the surrounding fountains, then return to the main platform. The barrier drops once the mechanic ends."
+  },
+  "wiki": "https://wiki.guildwars2.com/wiki/Mythwright_Gambit#Twin_Largos:_Nikare_and_Kenut",
+  "image": "https://wiki.guildwars2.com/images/9/96/Kenut.jpg",
+  "video": {
+   "id": "RUQQhyE_YiA",
+   "channel": "MuklukYoutube",
+   "title": "Get To The Point"
+  },
+  "rev": "2026-10-02"
+ },
+ "qadim": {
+  "wing": "mythwright_gambit",
+  "nick": [
+   "Q1",
+   "Qadim"
+  ],
+  "hp": "19 268 760",
+  "enrage": "13:00",
+  "difficulty": 3,
+  "cm": true,
+  "comp": [
+   [
+    "hAlac",
+    1,
+    "Souvent tank des créatures (robustesse)",
+    "Often tanks the creatures (toughness)"
+   ],
+   [
+    "hQuick",
+    1,
+    "",
+    ""
+   ],
+   [
+    "aDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "qDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "kite",
+    2,
+    "1 kiteur de Qadim (élémentaires de lave) + 1 joueur lampe",
+    "1 Qadim kiter (lava elementals) + 1 lamp player"
+   ],
+   [
+    "cDps",
+    4,
+    "",
+    ""
+   ]
+  ],
+  "fr": {
+   "summary": "Qadim invoque une créature légendaire par phase (Hydre, Apocalypse Bringer, puis Wyvernes). Un kiteur garde Qadim sur sa plateforme et tue les élémentaires de lave, l’escouade tue la créature, et un ou plusieurs joueurs passent par la lampe pour ramener un allié. Finissez par un petit parcours de sauts et le burn de Qadim.",
+   "phases": [
+    {
+     "name": "100 % → 66 % : Hydre",
+     "text": "L’Ancient Invoked Hydra attaque l’escouade (saignement, poison, givre, souffle de feu) et avance d’une plateforme après sa 3e série d’attaques. Après sa mort, trois Greater Magma Elementals apparaissent, et trois Pyre Guardians donnent stabilité, résolution et protection à Qadim : tuez-les."
+    },
+    {
+     "name": "66 % → 33 % : Apocalypse Bringer",
+     "text": "Il commence avec une barre de défiance et invoque des Reapers of Flesh. Évitez son balayage de la main droite et sautez par-dessus son onde de choc."
+    },
+    {
+     "name": "33 % → 0 % : Wyvernes",
+     "text": "Patriarche et Matriarche attaquent ensemble. Le Patriarche a une barre de défiance pendant qu’il tente de détruire la plateforme ; la Matriarche essaie de souffler les joueurs hors de la plateforme. Au retour de l’équipe de la lampe, Zommoros inflige 3 × 25 % de PV à chaque wyverne."
+    },
+    {
+     "name": "Phase finale",
+     "text": "Parcours de sauts sur des plateformes triangulaires tournantes, deux Pyre Guardians à tuer, puis burn de Qadim qui change de coin régulièrement et s’installe à sa position finale à 15 %. Enrage à 13:00."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Fiery Surge",
+     "text": "Chaque élémentaire de lave qui atteint Qadim lui donne un cumul : +20 % de dégâts et +2 % de vitesse pendant 120 s. Le kiteur doit les tuer avant.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Lampe (Lamp Bond)",
+     "text": "Un ou plusieurs joueurs se laissent capturer, traversent l’intérieur de la lampe jusqu’au coin opposé et ramènent une créature alliée. Quand l’escouade détruit la lampe, ils sont libérés avec Power of the Lamp et l’action Drop pour revenir où ils veulent.",
+     "sev": "major"
+    },
+    {
+     "name": "Big Hit / Fire Wave",
+     "text": "Frappe de masse qui crée des dégâts en cascade et mur de feu qui repousse et inflige des altérations : sautez ou esquivez.",
+     "sev": "major"
+    },
+    {
+     "name": "Meteor",
+     "text": "Qadim se téléporte et détruit une plateforme : quittez-la.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Swap",
+     "text": "Téléporte les joueurs entre les colonnes de flammes : esquivable, imblocable.",
+     "sev": "minor"
+    },
+    {
+     "name": "Riposte",
+     "text": "Quand sa barre de défiance est ouverte, Qadim pare et emmagasine l’énergie : cassez-la vite, sinon il contre-attaque violemment.",
+     "sev": "major"
+    },
+    {
+     "name": "Burning Crucible / Fire Dance",
+     "text": "Aura de chaleur sur toute la salle et dégâts le long des surfaces métalliques : gardez les soins et ne restez pas sur le métal.",
+     "sev": "minor"
+    },
+    {
+     "name": "Djinn’s Gaze",
+     "text": "Qadim se téléporte sur la plateforme du joueur le plus proche si elle est inoccupée : le kiteur doit rester sur sa plateforme.",
+     "sev": "major"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Kiteur de Qadim",
+     "text": "Reste sur la plateforme de Qadim, tue les élémentaires de lave aux coins. Assis vers un coin, ses attaques automatiques passent à gauche et à droite."
+    },
+    {
+     "role": "Tank",
+     "text": "Se place au plus près de la créature et la tourne dos au groupe."
+    },
+    {
+     "role": "Lampe",
+     "text": "Joueur(s) capturé(s) : traversent la lampe, ramènent l’allié et redescendent avec Drop. Changez de joueur à chaque lampe si possible."
+    },
+    {
+     "role": "Contrôle (CC)",
+     "text": "Barres de défiance : Apocalypse Bringer, Patriarche et Qadim (Riposte)."
+    }
+   ],
+   "calls": [
+    {
+     "k": "LAMPE",
+     "v": "Détruire la lampe pour libérer l’équipe."
+    },
+    {
+     "k": "ÉLÉMENTAIRES",
+     "v": "Kiteur : tuer les élémentaires avant qu’ils atteignent Qadim."
+    },
+    {
+     "k": "SAUT",
+     "v": "Onde de choc : sauter ou esquiver."
+    },
+    {
+     "k": "CC",
+     "v": "Casser la barre de défiance maintenant."
+    },
+    {
+     "k": "PYRES",
+     "v": "Tuer les Pyre Guardians."
+    }
+   ],
+   "brief": "Q1 : kiteur sur Qadim (pas d’élémentaire au boss), tank face à la créature, lampe pour l’allié, CC les barres, sauter les ondes, tuer les Pyres. Enrage 13:00.",
+   "cm": "Qadim passe à 21 195 636 PV. Une grosse boule de feu rebondit dans le sens antihoraire sur toutes les plateformes et met à terre au contact ; une chute est mortelle. Qadim gagne une barre de défiance après chaque onde de choc. Les zones grandissantes détruisent les plateformes au lieu de les couvrir de lave, les Pyre Guardians pulsent des zones de brûlure et les ennemis de la lampe ont 10 cumuls de Fiery Surge au lieu de 5."
+  },
+  "en": {
+   "summary": "Qadim summons one legendary creature per phase (Hydra, Apocalypse Bringer, then Wyverns). A kiter keeps Qadim on his platform and kills lava elementals, the squad kills the creature, and one or more players go through the lamp to bring back an ally. Finish with a short jumping puzzle and the Qadim burn.",
+   "phases": [
+    {
+     "name": "100% → 66%: Hydra",
+     "text": "The Ancient Invoked Hydra attacks the squad (bleeding, poison, chill, flame breath) and moves one platform forward after its 3rd attack chain. After it dies, three Greater Magma Elementals spawn, and three Pyre Guardians grant Qadim stability, resolution and protection: kill them."
+    },
+    {
+     "name": "66% → 33%: Apocalypse Bringer",
+     "text": "Starts with a defiance bar and summons Reapers of Flesh. Avoid its right-hand swipe and jump over its shockwave."
+    },
+    {
+     "name": "33% → 0%: Wyverns",
+     "text": "Patriarch and Matriarch attack together. The Patriarch gets a defiance bar while trying to destroy the platform; the Matriarch tries to gust players off. When the lamp team returns, Zommoros deals 3 × 25% health to each wyvern."
+    },
+    {
+     "name": "Final phase",
+     "text": "Jumping puzzle over rotating triangular platforms, two Pyre Guardians to kill, then burn Qadim, who moves to corners periodically and settles in his final spot at 15%. Enrage at 13:00."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Fiery Surge",
+     "text": "Each lava elemental reaching Qadim grants a stack: +20% damage and +2% attack speed for 120 s. The kiter must kill them first.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Lamp (Lamp Bond)",
+     "text": "One or more players get captured, fight through the lamp to the opposite corner and bring back an allied creature. When the squad destroys the lamp, they are freed with Power of the Lamp and the Drop action to return wherever they want.",
+     "sev": "major"
+    },
+    {
+     "name": "Big Hit / Fire Wave",
+     "text": "Mace slam creating cascading damage and a wall of fire that knocks back and applies conditions: jump or dodge.",
+     "sev": "major"
+    },
+    {
+     "name": "Meteor",
+     "text": "Qadim teleports and destroys a platform: get off it.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Swap",
+     "text": "Teleports players between flame columns: evadable, unblockable.",
+     "sev": "minor"
+    },
+    {
+     "name": "Riposte",
+     "text": "When his defiance bar is up, Qadim parries and stores energy: break it fast or he counterattacks hard.",
+     "sev": "major"
+    },
+    {
+     "name": "Burning Crucible / Fire Dance",
+     "text": "Room-wide heat aura and damage along metal surfaces: keep healing up and stay off the metal.",
+     "sev": "minor"
+    },
+    {
+     "name": "Djinn's Gaze",
+     "text": "Qadim teleports to the nearest player's platform if it is unoccupied: the kiter must stay on his platform.",
+     "sev": "major"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Qadim kiter",
+     "text": "Stays on Qadim's platform and kills lava elementals at the corners. Sitting toward a corner, his autoattacks pass left and right."
+    },
+    {
+     "role": "Tank",
+     "text": "Stands closest to the creature and faces it away from the squad."
+    },
+    {
+     "role": "Lamp",
+     "text": "Captured player(s): cross the lamp, bring the ally and come back down with Drop. Rotate players between lamps if possible."
+    },
+    {
+     "role": "Crowd control",
+     "text": "Defiance bars: Apocalypse Bringer, Patriarch and Qadim (Riposte)."
+    }
+   ],
+   "calls": [
+    {
+     "k": "LAMP",
+     "v": "Destroy the lamp to free the team."
+    },
+    {
+     "k": "ELEMENTALS",
+     "v": "Kiter: kill elementals before they reach Qadim."
+    },
+    {
+     "k": "JUMP",
+     "v": "Shockwave: jump or dodge."
+    },
+    {
+     "k": "CC",
+     "v": "Break the defiance bar now."
+    },
+    {
+     "k": "PYRES",
+     "v": "Kill the Pyre Guardians."
+    }
+   ],
+   "brief": "Q1: kiter on Qadim (no elementals reaching him), tank faces the creature, lamp for the ally, CC the bars, jump the waves, kill the Pyres. Enrage 13:00.",
+   "cm": "Qadim rises to 21,195,636 HP. A large fireball bounces anticlockwise across all platforms and downs on contact; falling is instant death. Qadim gains a defiance bar after every shockwave. Expanding AoEs destroy platforms instead of covering them in lava, Pyre Guardians pulse burning AoEs and lamp enemies have 10 Fiery Surge stacks instead of 5."
+  },
+  "wiki": "https://wiki.guildwars2.com/wiki/Qadim",
+  "image": "https://wiki.guildwars2.com/images/8/8e/Qadim.jpg",
+  "video": null,
+  "rev": "2026-10-02"
+ },
+ "gate": {
+  "wing": "the_key_of_ahdashim",
+  "nick": [
+   "Gate",
+   "Porte",
+   "Glenna"
+  ],
+  "hp": "",
+  "enrage": "",
+  "difficulty": 1,
+  "cm": false,
+  "comp": [
+   [
+    "hAlac",
+    1,
+    "",
+    ""
+   ],
+   [
+    "hQuick",
+    1,
+    "",
+    ""
+   ],
+   [
+    "aDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "qDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "pDps",
+    6,
+    "",
+    ""
+   ]
+  ],
+  "fr": {
+   "summary": "Événement d'ouverture : escortez Scholar Glenna et la Clé d'Ahdashim à travers la cour en sécurisant quatre zones tenues par les Branded, puis protégez Glenna pendant qu'elle déverrouille la porte (5:00), ou tuez tous les champions Branded.",
+   "phases": [
+    {
+     "name": "Capture de la cour",
+     "text": "Nettoyez les Branded vétérans et élites sur chaque point (cour sud, sud-ouest, nord-ouest puis nord) pour ouvrir la voie à Glenna et à la Clé."
+    },
+    {
+     "name": "Déverrouillage de la porte",
+     "text": "Un compteur « Gate unlocked in: 5:00 » apparaît. Protégez Glenna jusqu'à la fin du compteur, ou éliminez les trois Branded Djinn champions qui circulent entre les zones."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Branded Djinn (champions)",
+     "text": "Trois Djinns champions patrouillent entre les zones. Les tuer termine l'événement plus tôt ; sinon, contrôlez-les loin de Glenna.",
+     "sev": "major"
+    },
+    {
+     "name": "Protection de Glenna",
+     "text": "Glenna doit survivre pendant le déverrouillage : gardez les ennemis focalisés sur le groupe et non sur elle.",
+     "sev": "major"
+    },
+    {
+     "name": "Points de capture",
+     "text": "Chaque zone doit être vidée de ses Branded pour être capturée ; ne laissez pas d'ennemis derrière vous.",
+     "sev": "minor"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Groupe",
+     "text": "Restez groupés pour tuer vite les packs sur chaque point de capture."
+    },
+    {
+     "role": "Soutien",
+     "text": "Gardez Glenna en vie pendant le compteur de 5:00."
+    }
+   ],
+   "calls": [
+    {
+     "k": "POINT SUIVANT",
+     "v": "Point capturé : on avance vers la zone suivante."
+    },
+    {
+     "k": "DJINN",
+     "v": "Champion Branded Djinn en approche : focus dessus."
+    },
+    {
+     "k": "GLENNA",
+     "v": "Protéger Glenna pendant le déverrouillage."
+    }
+   ],
+   "brief": "Porte : capturer les 4 zones de la cour, puis protéger Glenna 5:00 ou tuer les 3 Djinns champions.",
+   "cm": ""
+  },
+  "en": {
+   "summary": "Opening event: escort Scholar Glenna and the Key of Ahdashim through the courtyard by securing four areas held by the Branded, then protect Glenna while she unlocks the gate (5:00), or kill all the Branded champions.",
+   "phases": [
+    {
+     "name": "Courtyard capture",
+     "text": "Clear the Branded veterans and elites on each point (South, Southwest, Northwest then North Courtyard) to open the way for Glenna and the Key."
+    },
+    {
+     "name": "Gate unlock",
+     "text": "A \"Gate unlocked in: 5:00\" timer appears. Protect Glenna until it ends, or kill the three champion Branded Djinn roaming between the areas."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Branded Djinn (champions)",
+     "text": "Three champion Djinn roam between the areas. Killing them ends the event early; otherwise keep them away from Glenna.",
+     "sev": "major"
+    },
+    {
+     "name": "Protect Glenna",
+     "text": "Glenna must survive the unlock: keep enemies focused on the squad, not on her.",
+     "sev": "major"
+    },
+    {
+     "name": "Capture points",
+     "text": "Each area must be cleared of Branded to be captured; do not leave enemies behind.",
+     "sev": "minor"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Squad",
+     "text": "Stay stacked to kill the packs on each capture point quickly."
+    },
+    {
+     "role": "Support",
+     "text": "Keep Glenna alive during the 5:00 timer."
+    }
+   ],
+   "calls": [
+    {
+     "k": "NEXT POINT",
+     "v": "Point captured: move to the next area."
+    },
+    {
+     "k": "DJINN",
+     "v": "Champion Branded Djinn incoming: focus it."
+    },
+    {
+     "k": "GLENNA",
+     "v": "Protect Glenna during the unlock."
+    }
+   ],
+   "brief": "Gate: capture the 4 courtyard areas, then protect Glenna for 5:00 or kill the 3 champion Djinn.",
+   "cm": ""
+  },
+  "wiki": "https://wiki.guildwars2.com/wiki/Get_Glenna_and_the_Key_to_Ahdashim's_front_gate",
+  "image": "https://wiki.guildwars2.com/images/5/52/The_Key_of_Ahdashim_map.jpg",
+  "video": null,
+  "rev": "2026-10-02"
+ },
+ "adina": {
+  "wing": "the_key_of_ahdashim",
+  "nick": [
+   "Adina"
+  ],
+  "hp": "22 611 300",
+  "enrage": "8:00",
+  "difficulty": 2,
+  "cm": true,
+  "comp": [
+   [
+    "hAlac",
+    1,
+    "",
+    ""
+   ],
+   [
+    "hQuick",
+    1,
+    "Souvent tank (robustesse la plus élevée)",
+    "Often tank (highest toughness)"
+   ],
+   [
+    "aDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "qDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "pDps",
+    6,
+    "Power ou condi à montée rapide",
+    "Power or fast-ramping condi"
+   ]
+  ],
+  "fr": {
+   "summary": "Djinn de terre qui cible le joueur à la plus haute robustesse. Tournez-lui le dos pendant Diamond Palisade, protégez les piliers (chaque pilier détruit la renforce de 20 %), évitez les murs de sable de Quantum Quake et tuez les Mains à 75, 50 et 25 %.",
+   "phases": [
+    {
+     "name": "100 % → 75 %",
+     "text": "Phase de dégâts : Tectonic Upheaval fait surgir un pilier sous les cinq joueurs les plus éloignés, Stalagmites pose des mines et Boulder Barrage bombarde des joueurs au hasard."
+    },
+    {
+     "name": "75 % : Mains",
+     "text": "Adina devient intouchable et lance Quantum Quake (murs de sable mortels en rotation). Deux Mains apparaissent : tuez d'abord la Hand of Erosion, puis la Hand of Eruption."
+    },
+    {
+     "name": "75 % → 50 %",
+     "text": "Mêmes mécaniques que la phase 1 sur une arène remodelée par Terraform."
+    },
+    {
+     "name": "50 % : 4 Mains",
+     "text": "Quatre Mains apparaissent (deux par coin). Tuez-les dans le sens horaire en commençant par le sud-est."
+    },
+    {
+     "name": "50 % → 25 %",
+     "text": "Nouvelle phase de dégâts."
+    },
+    {
+     "name": "25 % : 4 Mains",
+     "text": "Quatre Mains réapparaissent ; même routine."
+    },
+    {
+     "name": "25 % → 0 %",
+     "text": "Phase finale. Des Mains surgissent aussi à 20 % et 10 %, généralement ignorées. Enrage à 8:00."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Diamond Palisade",
+     "text": "Adina durcit sa peau (renvoi des projectiles, avantages). Après deux secondes, tout joueur qui lui fait face reçoit Radiant Blindness : tournez-lui le dos.",
+     "sev": "major"
+    },
+    {
+     "name": "Radiant Blindness",
+     "text": "Aveuglement impossible à purifier : toutes vos attaques ratent. Causé par Diamond Palisade, Boulder Barrage, les sables mouvants ou un pilier qui la touche.",
+     "sev": "major"
+    },
+    {
+     "name": "Pillar Pandemonium",
+     "text": "Chaque pilier endommagé donne une charge : +20 % de dégâts infligés et -20 % de dégâts subis pour Adina. Ne détruisez pas les piliers inutilement.",
+     "sev": "major"
+    },
+    {
+     "name": "Stalagmites",
+     "text": "Mines imblocables et inesquivables qui explosent quand on s'en approche, infligent de lourds dégâts et détruisent le pilier dessous : contournez-les.",
+     "sev": "major"
+    },
+    {
+     "name": "Boulder Barrage",
+     "text": "Rochers sur des cibles au hasard (dégâts, saignement, aveuglement). Les piliers bloquent les rochers mais en sont endommagés.",
+     "sev": "minor"
+    },
+    {
+     "name": "Tectonic Upheaval",
+     "text": "Fait surgir un pilier et une onde de choc : sautez par-dessus pour éviter infirmité et immobilisation.",
+     "sev": "minor"
+    },
+    {
+     "name": "Quantum Quake",
+     "text": "Murs de sable mortels qui tournent autour de l'arène pendant les phases de Mains : suivez les zones sûres.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Perilous Pulse",
+     "text": "Tremblement qui assomme les joueurs et détruit les piliers dressés dans la zone.",
+     "sev": "major"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Tank",
+     "text": "Joueur à la plus haute robustesse : encaisse les attaques automatiques et Perilous Pulse, garde Adina orientée loin du groupe."
+    },
+    {
+     "role": "Soigneurs",
+     "text": "Quickness et alacrité constantes ; gardez une bulle ou un renvoi en réserve pour Boulder Barrage."
+    },
+    {
+     "role": "DPS",
+     "text": "Phases courtes : privilégiez le burst. Tuez Hand of Erosion en premier aux phases de Mains."
+    }
+   ],
+   "calls": [
+    {
+     "k": "DOS",
+     "v": "Diamond Palisade : tourner le dos à Adina."
+    },
+    {
+     "k": "MAINS",
+     "v": "Phase de Mains : Erosion d'abord."
+    },
+    {
+     "k": "SENS HORAIRE",
+     "v": "Mains à 50/25 % : sens horaire depuis le sud-est."
+    },
+    {
+     "k": "MURS",
+     "v": "Quantum Quake : suivre la zone sûre."
+    },
+    {
+     "k": "MINES",
+     "v": "Ne pas marcher sur les stalagmites."
+    }
+   ],
+   "brief": "Adina : dos au boss sur Diamond Palisade, ne pas casser les piliers, éviter les stalagmites, Mains à 75/50/25 % (Erosion d'abord, puis sens horaire). Enrage 8:00.",
+   "cm": "Le boss passe à 24 872 430 PV. Tomber dans les sables mouvants tue instantanément. Trois murs de sable apparaissent au lieu de deux et les piliers détruits laissent des trous mortels."
+  },
+  "en": {
+   "summary": "Earth djinn that targets the player with the highest toughness. Face away during Diamond Palisade, protect the pillars (each destroyed pillar empowers her by 20%), avoid Quantum Quake sand walls and kill the Hands at 75, 50 and 25%.",
+   "phases": [
+    {
+     "name": "100% → 75%",
+     "text": "Damage phase: Tectonic Upheaval raises a pillar under the five furthest players, Stalagmites drops mines and Boulder Barrage hits random players."
+    },
+    {
+     "name": "75%: Hands",
+     "text": "Adina becomes untargetable and casts Quantum Quake (rotating lethal sand walls). Two Hands spawn: kill the Hand of Erosion first, then the Hand of Eruption."
+    },
+    {
+     "name": "75% → 50%",
+     "text": "Same mechanics as phase 1 on an arena reshaped by Terraform."
+    },
+    {
+     "name": "50%: 4 Hands",
+     "text": "Four Hands spawn (two per corner). Kill them clockwise starting south-east."
+    },
+    {
+     "name": "50% → 25%",
+     "text": "Another damage phase."
+    },
+    {
+     "name": "25%: 4 Hands",
+     "text": "Four Hands spawn again; same routine."
+    },
+    {
+     "name": "25% → 0%",
+     "text": "Final phase. Hands also spawn at 20% and 10%, usually ignored. Enrage at 8:00."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Diamond Palisade",
+     "text": "Adina hardens her skin (reflects projectiles, gains boons). After two seconds, anyone facing her gets Radiant Blindness: turn your back.",
+     "sev": "major"
+    },
+    {
+     "name": "Radiant Blindness",
+     "text": "Uncleansable blind: all your attacks miss. Caused by Diamond Palisade, Boulder Barrage, quicksand or a pillar shockwave hitting her.",
+     "sev": "major"
+    },
+    {
+     "name": "Pillar Pandemonium",
+     "text": "Each damaged pillar gives a stack: +20% outgoing and -20% incoming damage for Adina. Do not destroy pillars needlessly.",
+     "sev": "major"
+    },
+    {
+     "name": "Stalagmites",
+     "text": "Unblockable, unevadable mines that detonate when approached, deal heavy damage and destroy the pillar beneath: walk around them.",
+     "sev": "major"
+    },
+    {
+     "name": "Boulder Barrage",
+     "text": "Boulders on random targets (damage, bleeding, blind). Pillars block them but get damaged.",
+     "sev": "minor"
+    },
+    {
+     "name": "Tectonic Upheaval",
+     "text": "Raises a pillar and a shockwave: jump over it to avoid cripple and immobilize.",
+     "sev": "minor"
+    },
+    {
+     "name": "Quantum Quake",
+     "text": "Lethal sand walls rotating around the arena during Hand phases: follow the safe spots.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Perilous Pulse",
+     "text": "Tremor that knocks out players and destroys raised pillars in its area.",
+     "sev": "major"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Tank",
+     "text": "Highest-toughness player: takes the autoattacks and Perilous Pulse, keeps Adina facing away from the squad."
+    },
+    {
+     "role": "Healers",
+     "text": "Constant quickness and alacrity; keep a bubble or reflect ready for Boulder Barrage."
+    },
+    {
+     "role": "DPS",
+     "text": "Short phases: favour burst. Kill Hand of Erosion first during Hand phases."
+    }
+   ],
+   "calls": [
+    {
+     "k": "BACK",
+     "v": "Diamond Palisade: turn your back to Adina."
+    },
+    {
+     "k": "HANDS",
+     "v": "Hand phase: Erosion first."
+    },
+    {
+     "k": "CLOCKWISE",
+     "v": "Hands at 50/25%: clockwise from south-east."
+    },
+    {
+     "k": "WALLS",
+     "v": "Quantum Quake: follow the safe spot."
+    },
+    {
+     "k": "MINES",
+     "v": "Do not walk into the stalagmites."
+    }
+   ],
+   "brief": "Adina: back to boss on Diamond Palisade, keep pillars intact, avoid stalagmites, Hands at 75/50/25% (Erosion first, then clockwise). Enrage 8:00.",
+   "cm": "Boss health rises to 24,872,430. Falling into quicksand is instant death. Three sand walls spawn instead of two and destroyed pillars leave lethal holes."
+  },
+  "wiki": "https://wiki.guildwars2.com/wiki/Cardinal_Adina",
+  "image": "https://wiki.guildwars2.com/images/5/53/Earth_Djinn.jpg",
+  "video": null,
+  "rev": "2026-10-02"
+ },
+ "sabir": {
+  "wing": "the_key_of_ahdashim",
+  "nick": [
+   "Sabir"
+  ],
+  "hp": "29 493 000",
+  "enrage": "9:00",
+  "difficulty": 2,
+  "cm": true,
+  "comp": [
+   [
+    "hAlac",
+    1,
+    "",
+    ""
+   ],
+   [
+    "hQuick",
+    1,
+    "",
+    ""
+   ],
+   [
+    "aDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "qDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "pDps",
+    6,
+    "Beaucoup de CC (ex. guerrier power)",
+    "Heavy CC (e.g. power warrior)"
+   ]
+  ],
+  "fr": {
+   "summary": "Djinn de l'air sur trois plateformes reliées par des passages à feux follets. Restez devant lui pour cumuler Violent Currents et débloquer Flash Discharge, cassez ses barres de défiance, montez dans une tornade pendant Unbridled Tempest et fuyez les tornades orange.",
+   "phases": [
+    {
+     "name": "100 % → 80 %",
+     "text": "Restez groupés devant Sabir. À 90 %, barre de défiance ; Electrical Repulsion vous repousse en continu et Dynamic Deterrent trace des lignes orange qui repoussent. Après la casse, écartez-vous pour Bolt Break."
+    },
+    {
+     "name": "80 % : transition",
+     "text": "Walloping Wind vous projette. Feux follets Voltaic et Paralyzing sur de petites plateformes : tuez-en un par plateforme pour avancer. Le passage en tornades contient une tornade orange mortelle."
+    },
+    {
+     "name": "80 % → 60 %",
+     "text": "Petites tornades blanches sur la plateforme. À 75 % et 65 %, Unbridled Tempest : montez dans une tornade. À 70 %, barre Ion Shield qui se recharge vite."
+    },
+    {
+     "name": "60 % : transition",
+     "text": "Deuxième passage à feux follets, avec deux tornades orange mortelles sur la longue plateforme."
+    },
+    {
+     "name": "60 % → 40 %",
+     "text": "Unbridled Tempest 17 s après l'arrivée, puis barre Ion Shield : attendez que 6+ joueurs aient Flash Discharge. À 50 %, Titanic Twister orange tourne dans le sens horaire ; sur Fury of the Storm, entrez dans l'une des deux bulles sûres."
+    },
+    {
+     "name": "40 % → 0 %",
+     "text": "Paralyzing Wisps sur les plateformes ouest (40 %), nord (30 %) et est (20 %), réapparaissant toutes les 40 s. À 30 %, Unbridled Tempest avec barre Electrical Repulsion. Enrage à 9:00."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Unbridled Tempest",
+     "text": "Onde électrique qui part du centre et met à terre. Montez dans une tornade, téléportez-vous ou utilisez une invulnérabilité.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Titanic Twister (Dire Drafts)",
+     "text": "Tornade orange qui soulève et inflige des dégâts massifs jusqu'à la mort : ne la touchez jamais.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Violent Currents / Flash Discharge",
+     "text": "Cumul de +5 % de dégâts infligés et subis en restant devant Sabir ; il débloque Flash Discharge (étourdissement 5 s) pour casser les barres. Les tornades blanches retirent les charges.",
+     "sev": "major"
+    },
+    {
+     "name": "Ion Shield",
+     "text": "Barre de défiance qui se recharge vite : lancez Flash Discharge ensemble avec le CC du groupe.",
+     "sev": "major"
+    },
+    {
+     "name": "Dynamic Deterrent",
+     "text": "Lignes orange en rotation qui repoussent : esquivez-les pour ne pas tomber.",
+     "sev": "major"
+    },
+    {
+     "name": "Fury of the Storm",
+     "text": "Bombardement de foudre hors de la zone sûre : entrez dans une des deux bulles opposées.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Voltaic / Paralyzing Wisp",
+     "text": "Electrospark explose à retardement ; Venomous Voltage paralyse. Tuez-les vite, bloquez ou renvoyez leurs projectiles.",
+     "sev": "minor"
+    }
+   ],
+   "roles": [
+    {
+     "role": "DPS à fort CC",
+     "text": "Gardez votre CC pour les barres de défiance et pour tuer les feux follets."
+    },
+    {
+     "role": "Soigneurs",
+     "text": "Deux soigneurs recommandés : dégâts constants modérés à élevés."
+    },
+    {
+     "role": "Feux follets",
+     "text": "Joueurs mobiles à distance pour les plateformes de feux follets, avec blocages ou renvois."
+    }
+   ],
+   "calls": [
+    {
+     "k": "TORNADE",
+     "v": "Unbridled Tempest : monter dans une tornade."
+    },
+    {
+     "k": "FLASH",
+     "v": "Tous Flash Discharge ensemble sur la barre."
+    },
+    {
+     "k": "ÉCARTEZ",
+     "v": "Bolt Break : s'écarter après la casse."
+    },
+    {
+     "k": "BULLE",
+     "v": "Fury of the Storm : entrer dans une bulle sûre."
+    },
+    {
+     "k": "ORANGE",
+     "v": "Tornade orange : ne pas la toucher."
+    }
+   ],
+   "brief": "Sabir : rester devant pour Violent Currents, Flash Discharge ensemble sur les barres, tornade sur Unbridled Tempest, jamais de tornade orange. Enrage 9:00.",
+   "cm": "Le boss passe à 32 442 300 PV. Cinq lignes de Dynamic Deterrent au lieu de trois et barre de CC coordonnée plus grande. Les joueurs à terre reçoivent Stasis Cage (6 s) et des Paralyzing Wisps apparaissent parfois sur les plateformes principales."
+  },
+  "en": {
+   "summary": "Air djinn fought across three platforms linked by wisp sections. Stay in front of him to stack Violent Currents and unlock Flash Discharge, break his defiance bars, ride a tornado during Unbridled Tempest and stay clear of orange tornadoes.",
+   "phases": [
+    {
+     "name": "100% → 80%",
+     "text": "Stack in front of Sabir. At 90%, defiance bar; Electrical Repulsion pushes you back constantly and Dynamic Deterrent draws orange knockback lines. After the break, spread for Bolt Break."
+    },
+    {
+     "name": "80%: transition",
+     "text": "Walloping Wind knocks you back. Voltaic and Paralyzing Wisps on small platforms: kill one per platform to progress. The tornado section includes one lethal orange tornado."
+    },
+    {
+     "name": "80% → 60%",
+     "text": "Small white tornadoes on the platform. At 75% and 65%, Unbridled Tempest: get into a tornado. At 70%, a fast-refilling Ion Shield bar."
+    },
+    {
+     "name": "60%: transition",
+     "text": "Second wisp section, with two lethal orange tornadoes on the long platform."
+    },
+    {
+     "name": "60% → 40%",
+     "text": "Unbridled Tempest 17 s after arrival, then an Ion Shield bar: wait until 6+ players have Flash Discharge. At 50%, the orange Titanic Twister rotates clockwise; on Fury of the Storm, enter one of the two safe bubbles."
+    },
+    {
+     "name": "40% → 0%",
+     "text": "Paralyzing Wisps on the west (40%), north (30%) and east (20%) platforms, respawning every 40 s. At 30%, Unbridled Tempest uses an Electrical Repulsion bar. Enrage at 9:00."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Unbridled Tempest",
+     "text": "Electric wave expanding from the centre that downs players. Ride a tornado, teleport or use an invulnerability.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Titanic Twister (Dire Drafts)",
+     "text": "Orange tornado that lifts and deals massive damage until death: never touch it.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Violent Currents / Flash Discharge",
+     "text": "Stacks +5% outgoing and incoming damage while in front of Sabir; unlocks Flash Discharge (5 s stun) for breakbars. White tornadoes remove the stacks.",
+     "sev": "major"
+    },
+    {
+     "name": "Ion Shield",
+     "text": "Fast-refilling defiance bar: use Flash Discharge together with the squad's CC.",
+     "sev": "major"
+    },
+    {
+     "name": "Dynamic Deterrent",
+     "text": "Rotating orange knockback lines: dodge them to avoid falling.",
+     "sev": "major"
+    },
+    {
+     "name": "Fury of the Storm",
+     "text": "Lightning bombardment outside the safe zone: get into one of the two opposite bubbles.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Voltaic / Paralyzing Wisp",
+     "text": "Electrospark explodes on a delay; Venomous Voltage paralyses. Kill them fast, block or reflect their projectiles.",
+     "sev": "minor"
+    }
+   ],
+   "roles": [
+    {
+     "role": "High-CC DPS",
+     "text": "Save your CC for defiance bars and to kill the wisps."
+    },
+    {
+     "role": "Healers",
+     "text": "Two healers recommended: moderate to high constant damage."
+    },
+    {
+     "role": "Wisps",
+     "text": "Mobile ranged players for the wisp platforms, with blocks or reflects."
+    }
+   ],
+   "calls": [
+    {
+     "k": "TORNADO",
+     "v": "Unbridled Tempest: get into a tornado."
+    },
+    {
+     "k": "FLASH",
+     "v": "Everyone Flash Discharge together on the bar."
+    },
+    {
+     "k": "SPREAD",
+     "v": "Bolt Break: spread after the break."
+    },
+    {
+     "k": "BUBBLE",
+     "v": "Fury of the Storm: get into a safe bubble."
+    },
+    {
+     "k": "ORANGE",
+     "v": "Orange tornado: do not touch it."
+    }
+   ],
+   "brief": "Sabir: stay in front for Violent Currents, Flash Discharge together on bars, tornado on Unbridled Tempest, never touch orange tornadoes. Enrage 9:00.",
+   "cm": "Boss health rises to 32,442,300. Five Dynamic Deterrent lines instead of three and a larger coordinated CC bar. Downed players get Stasis Cage (6 s) and Paralyzing Wisps occasionally spawn on the main platforms."
+  },
+  "wiki": "https://wiki.guildwars2.com/wiki/Cardinal_Sabir",
+  "image": "https://wiki.guildwars2.com/images/8/8d/Cardinal_Sabir.jpg",
+  "video": {
+   "id": "jwjqrsBQhEo",
+   "channel": "MuklukYoutube",
+   "title": "Get To The Point"
+  },
+  "rev": "2026-10-02"
+ },
+ "qadim_the_peerless": {
+  "wing": "the_key_of_ahdashim",
+  "nick": [
+   "QTP",
+   "Q2",
+   "Qadim the Peerless"
+  ],
+  "hp": "47 188 800",
+  "enrage": "12:00",
+  "difficulty": 3,
+  "cm": true,
+  "comp": [
+   [
+    "tank",
+    1,
+    "Place Force of Havoc",
+    "Places Force of Havoc"
+   ],
+   [
+    "kite",
+    3,
+    "Kiteurs de pylônes (ex. Deadeye fusil, Scourge condi)",
+    "Pylon kiters (e.g. rifle Deadeye, condi Scourge)"
+   ],
+   [
+    "hAlac",
+    1,
+    "",
+    ""
+   ],
+   [
+    "hQuick",
+    1,
+    "",
+    ""
+   ],
+   [
+    "cDps",
+    4,
+    "Condi efficace ; retrait d'avantages utile sous 30 %",
+    "Condi works well; boon strip helps below 30%"
+   ]
+  ],
+  "fr": {
+   "summary": "Combat autour de trois pylônes : capturez-les (barre de défiance de 1000), reliez-vous à eux pour vos avantages et la vulnérabilité Erratic Energy du boss, attrapez les orbes de Shower of Chaos, contrôlez les anomalies et placez les zones de lave des largages à 80 % et 60 %.",
+   "phases": [
+    {
+     "name": "100 % → 80 %",
+     "text": "Capturez les trois pylônes. Tous les 5 % (sauf 80 et 60 %), Shower of Chaos lance des orbes : attrapez-les et ramenez-les aux pylônes."
+    },
+    {
+     "name": "80 % : largage de feu",
+     "text": "Les joueurs sont soulevés puis lâchés ; une grande zone de lave apparaît quelques secondes après et reste tout le combat. Placez-la entre pylônes et points d'orbes."
+    },
+    {
+     "name": "80 % → 60 %",
+     "text": "Dès 75 %, des Entropic Distortions apparaissent toutes les 40 s et marchent vers les pylônes : cassez leur barre (400) et tuez-les."
+    },
+    {
+     "name": "60 % : largage de feu",
+     "text": "Deuxième largage. À partir de 60 %, Caustic Chaos (flèche suivie de trois frappes électriques) s'ajoute."
+    },
+    {
+     "name": "60 % → 40 %",
+     "text": "Même routine : orbes, anomalies, placement de Force of Havoc par le tank."
+    },
+    {
+     "name": "40 % → 0 %",
+     "text": "Qadim charge le pylône nord avec Battering Blitz (renverse tout sur son passage) et le détruit ; une grande zone de lave le remplace. Anomalies toutes les 30 s. Enrage à 12:00."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Pylônes / Kinetic Abundance",
+     "text": "Reliez-vous à un pylône capturé : might, quickness, fury et alacrité chaque seconde, et charges Erratic Energy (+5 % de dégâts subis) sur Qadim.",
+     "sev": "major"
+    },
+    {
+     "name": "Shower of Chaos / Chaotic Surcharge",
+     "text": "Orbes lancés à des emplacements fixes. Un orbe non attrapé rejoint Qadim, qui déclenche Chaotic Surcharge : dégâts extrêmes sur tout le groupe.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Entropic Distortion",
+     "text": "Anomalie qui charge un pylône ; à 10 charges de Flare-Up, Eclipsed Backlash inflige des dégâts massifs. Cassez sa barre de 400 et tuez-la.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Force of Havoc",
+     "text": "Route électrique violette vers le tank, dégâts lourds persistants ; elle reprend instantanément un pylône qu'elle traverse.",
+     "sev": "major"
+    },
+    {
+     "name": "Ether Strikes",
+     "text": "Grand cône orange vers le tank, suivi d'un barrage qui applique de la vulnérabilité.",
+     "sev": "major"
+    },
+    {
+     "name": "Rain of Chaos",
+     "text": "Triple frappe de foudre sur un joueur : éloignez-vous du groupe.",
+     "sev": "major"
+    },
+    {
+     "name": "Caustic Chaos",
+     "text": "Dès 60 % : flèche ciblée puis trois frappes électriques ; explose en grande zone à l'impact.",
+     "sev": "major"
+    },
+    {
+     "name": "Chaos Called",
+     "text": "Courant électrique qui parcourt les lignes blanches de l'arène (brûlure, faiblesse).",
+     "sev": "minor"
+    },
+    {
+     "name": "Brandstorm Lightning",
+     "text": "Zones orange à bord épais aléatoires dans l'arène, dégâts modérés quelques secondes après.",
+     "sev": "minor"
+    },
+    {
+     "name": "Largages de feu (Fire drops)",
+     "text": "À 80 % et 60 %, les joueurs lâchés laissent une lave aux dégâts extrêmes qui reste jusqu'à la fin : placez-la de façon coordonnée.",
+     "sev": "major"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Kiteurs de pylônes",
+     "text": "Un par pylône : tenez le pylône, gérez orbes et anomalies. Mobilité et autonomie indispensables."
+    },
+    {
+     "role": "Tank",
+     "text": "Encaisse les attaques et oriente Force of Havoc loin des pylônes et du groupe."
+    },
+    {
+     "role": "DPS",
+     "text": "Restez reliés aux pylônes, cassez les barres des anomalies et retirez les avantages sous 30 %."
+    }
+   ],
+   "calls": [
+    {
+     "k": "ORBES",
+     "v": "Shower of Chaos : attraper les orbes."
+    },
+    {
+     "k": "ANOMALIE",
+     "v": "Entropic Distortion : CC et tuer avant le pylône."
+    },
+    {
+     "k": "LARGAGE",
+     "v": "Largage de feu : placer la lave au point prévu."
+    },
+    {
+     "k": "PLUIE",
+     "v": "Rain of Chaos : sortir du groupe."
+    },
+    {
+     "k": "NORD",
+     "v": "40 % : Battering Blitz sur le pylône nord, dégager la trajectoire."
+    }
+   ],
+   "brief": "QTP : 3 kiteurs sur les pylônes, attraper les orbes, CC et tuer les anomalies, lave placée à 80/60 %, pylône nord détruit à 40 %. Enrage 12:00.",
+   "cm": "Le boss passe à 51 000 000 PV."
+  },
+  "en": {
+   "summary": "Fight around three pylons: capture them (1000 defiance bar), tether to them for boons and the Erratic Energy vulnerability on the boss, catch Shower of Chaos orbs, control the anomalies and place the fire drops at 80% and 60%.",
+   "phases": [
+    {
+     "name": "100% → 80%",
+     "text": "Capture the three pylons. Every 5% (except 80 and 60%), Shower of Chaos launches orbs: catch them and bring them to the pylons."
+    },
+    {
+     "name": "80%: fire drop",
+     "text": "Players are lifted then dropped; a large lava field spawns a few seconds later and stays for the whole fight. Place it between pylons and orb spots."
+    },
+    {
+     "name": "80% → 60%",
+     "text": "From 75%, Entropic Distortions spawn every 40 s and walk to the pylons: break their bar (400) and kill them."
+    },
+    {
+     "name": "60%: fire drop",
+     "text": "Second drop. From 60%, Caustic Chaos (arrow followed by three electric strikes) is added."
+    },
+    {
+     "name": "60% → 40%",
+     "text": "Same routine: orbs, anomalies, tank placing Force of Havoc."
+    },
+    {
+     "name": "40% → 0%",
+     "text": "Qadim rushes the north pylon with Battering Blitz (knocks down everyone in his path) and destroys it; a large lava field replaces it. Anomalies every 30 s. Enrage at 12:00."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Pylons / Kinetic Abundance",
+     "text": "Tether to a captured pylon: might, quickness, fury and alacrity every second, and Erratic Energy stacks (+5% damage taken) on Qadim.",
+     "sev": "major"
+    },
+    {
+     "name": "Shower of Chaos / Chaotic Surcharge",
+     "text": "Orbs launched at fixed spots. An uncaught orb reaches Qadim, who casts Chaotic Surcharge: extreme damage to the whole squad.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Entropic Distortion",
+     "text": "Anomaly that charges a pylon; at 10 Flare-Up stacks, Eclipsed Backlash deals massive damage. Break its 400 bar and kill it.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Force of Havoc",
+     "text": "Purple electric road toward the tank, heavy persistent damage; it instantly recaptures any pylon it crosses.",
+     "sev": "major"
+    },
+    {
+     "name": "Ether Strikes",
+     "text": "Huge orange cone toward the tank, followed by a barrage applying vulnerability.",
+     "sev": "major"
+    },
+    {
+     "name": "Rain of Chaos",
+     "text": "Triple lightning strike on one player: move away from the squad.",
+     "sev": "major"
+    },
+    {
+     "name": "Caustic Chaos",
+     "text": "From 60%: tracked arrow then three electric strikes; explodes in a large radius on impact.",
+     "sev": "major"
+    },
+    {
+     "name": "Chaos Called",
+     "text": "Electric current running along the arena's white lines (burning, weakness).",
+     "sev": "minor"
+    },
+    {
+     "name": "Brandstorm Lightning",
+     "text": "Random thick-bordered orange circles across the arena, moderate damage a few seconds later.",
+     "sev": "minor"
+    },
+    {
+     "name": "Fire drops",
+     "text": "At 80% and 60%, dropped players leave extreme-damage lava that lasts the whole fight: place it in a coordinated way.",
+     "sev": "major"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Pylon kiters",
+     "text": "One per pylon: hold the pylon, handle orbs and anomalies. Mobility and self-sustain are essential."
+    },
+    {
+     "role": "Tank",
+     "text": "Takes the hits and aims Force of Havoc away from pylons and the squad."
+    },
+    {
+     "role": "DPS",
+     "text": "Stay tethered to pylons, break anomaly bars and strip boons below 30%."
+    }
+   ],
+   "calls": [
+    {
+     "k": "ORBS",
+     "v": "Shower of Chaos: catch the orbs."
+    },
+    {
+     "k": "ANOMALY",
+     "v": "Entropic Distortion: CC and kill before the pylon."
+    },
+    {
+     "k": "DROP",
+     "v": "Fire drop: place the lava on the planned spot."
+    },
+    {
+     "k": "RAIN",
+     "v": "Rain of Chaos: leave the squad."
+    },
+    {
+     "k": "NORTH",
+     "v": "40%: Battering Blitz on the north pylon, clear the path."
+    }
+   ],
+   "brief": "QTP: 3 kiters on pylons, catch orbs, CC and kill anomalies, place lava at 80/60%, north pylon destroyed at 40%. Enrage 12:00.",
+   "cm": "Boss health rises to 51,000,000."
+  },
+  "wiki": "https://wiki.guildwars2.com/wiki/Qadim_the_Peerless",
+  "image": "https://wiki.guildwars2.com/images/9/98/Qadim_the_Peerless.jpg",
+  "video": null,
+  "rev": "2026-10-02"
+ },
+ "camp": {
+  "wing": "mount_balrior",
+  "nick": [
+   "Camp",
+   "Camp W8"
+  ],
+  "hp": "",
+  "enrage": "",
+  "difficulty": 1,
+  "cm": false,
+  "comp": [
+   [
+    "hAlac",
+    1,
+    "",
+    ""
+   ],
+   [
+    "hQuick",
+    1,
+    "",
+    ""
+   ],
+   [
+    "aDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "qDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "pDps",
+    6,
+    "",
+    ""
+   ]
+  ],
+  "fr": {
+   "summary": "Événement d’entrée « Cleanse the Camp » : aidez Scholar Glenna à nettoyer le campement des rejetons de Titan. Vaincre les ennemis débloque le point de passage du camp en ruine et l’accès aux chemins ouest (Decima) et est (Greer).",
+   "phases": [
+    {
+     "name": "Montée",
+     "text": "Utilisez vos montures pour escalader la montagne et contourner les ennemis de l’entrée."
+    },
+    {
+     "name": "Nettoyage du camp",
+     "text": "Éliminez les sept rejetons de Titan du camp : un Lucid Boulder champion (5 112 120 PV, barre de défiance de 1000) et des élites (Blighted Beast, Lucid Boulder, Sentient Conduit, 471 888 PV, défiance 500)."
+    },
+    {
+     "name": "Fin",
+     "text": "Le point de passage du camp en ruine se débloque : choisissez le chemin ouest (Decima) ou est (Greer). Ura (nord) vient après."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Lucid Boulder (champion)",
+     "text": "Gros sac à PV avec une barre de défiance de 1000 : gardez vos contrôles pour la casser et ouvrir une fenêtre de dégâts.",
+     "sev": "minor"
+    },
+    {
+     "name": "Élites rejetons de Titan",
+     "text": "Blighted Beast, Lucid Boulder et Sentient Conduit élites : regroupez-les et tuez-les en cleave, cassez leur défiance (500) si besoin.",
+     "sev": "minor"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Escouade",
+     "text": "Restez groupés derrière les soutiens et nettoyez les ennemis un paquet à la fois."
+    }
+   ],
+   "calls": [
+    {
+     "k": "CC",
+     "v": "Casser la défiance du Lucid Boulder."
+    },
+    {
+     "k": "CAMP",
+     "v": "Tout le monde au camp, on nettoie les rejetons."
+    }
+   ],
+   "brief": "Camp W8 : montez en monture, tuez les 7 rejetons (Lucid Boulder champion + élites), CC le champion, puis checkpoint.",
+   "cm": ""
+  },
+  "en": {
+   "summary": "Entry event “Cleanse the Camp”: help Scholar Glenna clear the campsite of titanspawn. Defeating them unlocks the ruined camp checkpoint and access to the western (Decima) and eastern (Greer) paths.",
+   "phases": [
+    {
+     "name": "Climb",
+     "text": "Use your mounts to scale the mountain and bypass the entrance enemies."
+    },
+    {
+     "name": "Clearing the camp",
+     "text": "Kill the seven titanspawn in the camp: one Champion Lucid Boulder (5,112,120 HP, 1000 defiance) and elites (Blighted Beast, Lucid Boulder, Sentient Conduit, 471,888 HP, 500 defiance)."
+    },
+    {
+     "name": "End",
+     "text": "The ruined camp checkpoint unlocks: take the western (Decima) or eastern (Greer) path. Ura (north) comes after."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Lucid Boulder (champion)",
+     "text": "Large health pool with a 1000 defiance bar: save your CC to break it and open a damage window.",
+     "sev": "minor"
+    },
+    {
+     "name": "Elite titanspawn",
+     "text": "Elite Blighted Beast, Lucid Boulder and Sentient Conduit: group them up and cleave, break their defiance (500) when needed.",
+     "sev": "minor"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Squad",
+     "text": "Stay grouped behind the supports and clear one pack at a time."
+    }
+   ],
+   "calls": [
+    {
+     "k": "CC",
+     "v": "Break the Lucid Boulder defiance bar."
+    },
+    {
+     "k": "CAMP",
+     "v": "Everyone to the camp, clear the titanspawn."
+    }
+   ],
+   "brief": "W8 camp: climb on mounts, kill the 7 titanspawn (champion Lucid Boulder + elites), CC the champion, then checkpoint.",
+   "cm": ""
+  },
+  "wiki": "https://wiki.guildwars2.com/wiki/Mount_Balrior",
+  "image": "https://wiki.guildwars2.com/images/e/eb/Mount_Balrior_map.jpg",
+  "video": null,
+  "rev": "2026-10-02"
+ },
+ "greer": {
+  "wing": "mount_balrior",
+  "nick": [
+   "Greer"
+  ],
+  "hp": "42 469 920",
+  "enrage": "10:00",
+  "difficulty": 2,
+  "cm": true,
+  "comp": [
+   [
+    "hQuick",
+    1,
+    "Tanke souvent le boss, dos au groupe",
+    "Often tanks the boss, facing away from the squad"
+   ],
+   [
+    "hAlac",
+    1,
+    "",
+    ""
+   ],
+   [
+    "aDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "qDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "pDps",
+    6,
+    "Prévoir réflexion/destruction de projectiles",
+    "Bring projectile reflect/destruction"
+   ]
+  ],
+  "fr": {
+   "summary": "Greer fixe le joueur le plus proche devant lui et accumule des cumuls d’Empowered (+5 % de dégâts chacun). Cassez sa défiance à 80, 50 et 20 %, tuez les Elite Empowering Beasts, gérez Gree et Reeg en phase de séparation, remplissez les cercles verts et bloquez ou renvoyez les projectiles.",
+   "phases": [
+    {
+     "name": "100 % → 65 %",
+     "text": "Greer seul. Le tank le garde dos au groupe. À 80 %, il devient invulnérable et sa barre de défiance s’ouvre : cassez-la, puis tuez les 2 Elite Empowering Beasts qui apparaissent."
+    },
+    {
+     "name": "65 % : séparation",
+     "text": "Gree et Reeg entrent en jeu. Répartissez l’escouade sur les titans mineurs ; ils s’enfuient en atteignant un seuil de PV. Bloquez leurs Empowering Blast pour éviter qu’ils renforcent les titans."
+    },
+    {
+     "name": "65 % → 35 %",
+     "text": "Retour sur Greer. À 50 % : nouvelle barre de défiance, puis 3 Elite Empowering Beasts. À 35 % : seconde séparation avec Gree et Reeg."
+    },
+    {
+     "name": "35 % → 0 %",
+     "text": "À 20 % : dernière barre de défiance et 4 Elite Empowering Beasts. Toutes les mécaniques s’enchaînent : gardez stabilité et purges. Enrage à 10:00 (The World Ends in Decay)."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Ripples of Rot",
+     "text": "Si personne n’est à portée devant lui, Greer bondit sur le joueur le plus proche : le centre tue instantanément, l’anneau extérieur repousse et applique Infectious Rot (20 s). Laisse des murs de végétation qui repoussent au contact.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Eruption of Rot",
+     "text": "Cercles verts sur des joueurs : il faut assez de joueurs dedans (au moins 2 par cercle, sans superposer les cercles). Un échec crée une flaque Noxious Blight et donne +2 Empowered au lanceur.",
+     "sev": "major"
+    },
+    {
+     "name": "Blob of Blight",
+     "text": "Grosse orbe qui suit jusqu’à 3 joueurs (les plus éloignés) pendant 12 s en tirant des projectiles. Esquivez à travers ou utilisez une invulnérabilité pour la dissiper ; un blocage la fait aussi disparaître.",
+     "sev": "major"
+    },
+    {
+     "name": "Empowered",
+     "text": "+5 % de dégâts par cumul pour les titans, jusqu’à 99 cumuls où toutes leurs attaques deviennent imblocables. Gagné via les Empowering Blast et les cercles verts ratés : renvoyez les orbes et cassez la défiance pour les retirer.",
+     "sev": "major"
+    },
+    {
+     "name": "Infectious Rot",
+     "text": "Zone rouge autour du joueur atteint qui corrompt les avantages et empoisonne, et se propage au contact. Écartez-vous du groupe jusqu’à expiration.",
+     "sev": "major"
+    },
+    {
+     "name": "Rain of Spores / Scattering Sporeblast",
+     "text": "Barrages de projectiles (poison, confusion) sur le joueur éloigné ou devant le boss : bloquez ou renvoyez-les.",
+     "sev": "minor"
+    },
+    {
+     "name": "Enfeebling Miasma",
+     "text": "Trois cônes de miasme qui corrompent les avantages et empoisonnent : placez-vous entre les cônes ou esquivez à travers le boss.",
+     "sev": "minor"
+    },
+    {
+     "name": "Stomp the Growth / Sweep the Mold",
+     "text": "Coups au corps à corps et onde finale imblocable qui corrompt la stabilité et repousse : très dangereux avec beaucoup d’Empowered.",
+     "sev": "major"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Tank",
+     "text": "Restez devant Greer, à portée, et orientez-le dos au groupe pour éviter les Ripples of Rot sur l’escouade."
+    },
+    {
+     "role": "Réflexion",
+     "text": "Couvrez les Empowering Blast et barrages avec des réflexions/destructions de projectiles."
+    },
+    {
+     "role": "Contrôle (CC)",
+     "text": "Gardez vos contrôles pour les barres de défiance à 80, 50 et 20 %."
+    },
+    {
+     "role": "Soins",
+     "text": "Purgez le poison en continu et relevez à distance."
+    }
+   ],
+   "calls": [
+    {
+     "k": "VERTS",
+     "v": "Au moins 2 par cercle vert, ne pas superposer."
+    },
+    {
+     "k": "ORBE",
+     "v": "Blob of Blight : esquiver à travers."
+    },
+    {
+     "k": "CC",
+     "v": "Barre de défiance ouverte : tout le contrôle."
+    },
+    {
+     "k": "BÊTES",
+     "v": "Tuer les Elite Empowering Beasts."
+    },
+    {
+     "k": "SPLIT",
+     "v": "Séparation : groupes sur Gree et Reeg."
+    },
+    {
+     "k": "RÉFLEXION",
+     "v": "Renvoyer les projectiles maintenant."
+    }
+   ],
+   "brief": "Greer : tank dos au groupe, 2+ par vert, esquiver à travers l’orbe, CC à 80/50/20 % puis tuer les bêtes, split sur Gree/Reeg, réflexion en continu. Enrage 10:00.",
+   "cm": "Mode défi « Godspoil Greer ». Un troisième titan mineur, Ereg, the Enabler, rejoint le combat ; l’épargner donne le succès « Spare the Ereg ». À 10 %, des Champion Proto-Greerlings apparaissent pendant que Greer reste actif."
+  },
+  "en": {
+   "summary": "Greer fixates the closest player in front of him and builds Empowered stacks (+5% damage each). Break his defiance bar at 80, 50 and 20%, kill the Elite Empowering Beasts, handle Gree and Reeg during split phases, fill the green circles and block or reflect projectiles.",
+   "phases": [
+    {
+     "name": "100% → 65%",
+     "text": "Greer alone. The tank keeps him facing away from the squad. At 80% he becomes invulnerable and his defiance bar unlocks: break it, then kill the 2 Elite Empowering Beasts that spawn."
+    },
+    {
+     "name": "65%: split",
+     "text": "Gree and Reeg join. Split the squad on the lesser titans; they flee at a health threshold. Block their Empowering Blast so they do not empower the titans."
+    },
+    {
+     "name": "65% → 35%",
+     "text": "Back on Greer. At 50%: new defiance bar, then 3 Elite Empowering Beasts. At 35%: second split with Gree and Reeg."
+    },
+    {
+     "name": "35% → 0%",
+     "text": "At 20%: last defiance bar and 4 Elite Empowering Beasts. All mechanics overlap: keep stability and cleanses up. Enrage at 10:00 (The World Ends in Decay)."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Ripples of Rot",
+     "text": "If nobody is in range in front of him, Greer leaps to the closest player: the centre kills instantly, the outer ring knocks back and applies Infectious Rot (20 s). Leaves vine walls that knock back on contact.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Eruption of Rot",
+     "text": "Green circles on players: enough players must stand inside (at least 2 per circle, never overlap circles). Failing spawns a Noxious Blight pool and gives the caster +2 Empowered.",
+     "sev": "major"
+    },
+    {
+     "name": "Blob of Blight",
+     "text": "Large orb following up to 3 players (furthest first) for 12 s while firing projectiles. Dodge through it or use invulnerability to dissipate it; blocking also removes it.",
+     "sev": "major"
+    },
+    {
+     "name": "Empowered",
+     "text": "+5% damage per stack for the titans, up to 99 stacks where all their attacks become unblockable. Gained from Empowering Blast and failed greens: reflect the orbs and break the defiance bar to remove them.",
+     "sev": "major"
+    },
+    {
+     "name": "Infectious Rot",
+     "text": "Red area around the affected player that corrupts boons, poisons and spreads on contact. Move away from the squad until it expires.",
+     "sev": "major"
+    },
+    {
+     "name": "Rain of Spores / Scattering Sporeblast",
+     "text": "Projectile barrages (poison, confusion) on the far player or in front of the boss: block or reflect them.",
+     "sev": "minor"
+    },
+    {
+     "name": "Enfeebling Miasma",
+     "text": "Three miasma cones that corrupt boons and poison: stand between the cones or dodge through the boss.",
+     "sev": "minor"
+    },
+    {
+     "name": "Stomp the Growth / Sweep the Mold",
+     "text": "Melee hits and an unblockable final wave that corrupts stability and knocks back: very dangerous with many Empowered stacks.",
+     "sev": "major"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Tank",
+     "text": "Stay in front of Greer, within range, and face him away from the squad so Ripples of Rot never hits the group."
+    },
+    {
+     "role": "Reflect",
+     "text": "Cover Empowering Blast and barrages with projectile reflects/destruction."
+    },
+    {
+     "role": "Crowd control",
+     "text": "Save your CC for the defiance bars at 80, 50 and 20%."
+    },
+    {
+     "role": "Healers",
+     "text": "Cleanse poison constantly and revive from range."
+    }
+   ],
+   "calls": [
+    {
+     "k": "GREENS",
+     "v": "At least 2 per green circle, do not overlap."
+    },
+    {
+     "k": "ORB",
+     "v": "Blob of Blight: dodge through it."
+    },
+    {
+     "k": "CC",
+     "v": "Defiance bar up: all CC now."
+    },
+    {
+     "k": "BEASTS",
+     "v": "Kill the Elite Empowering Beasts."
+    },
+    {
+     "k": "SPLIT",
+     "v": "Split: groups on Gree and Reeg."
+    },
+    {
+     "k": "REFLECT",
+     "v": "Reflect projectiles now."
+    }
+   ],
+   "brief": "Greer: tank facing away, 2+ per green, dodge through the orb, CC at 80/50/20% then kill the beasts, split on Gree/Reeg, keep reflects up. Enrage 10:00.",
+   "cm": "Challenge mode “Godspoil Greer”. A third lesser titan, Ereg, the Enabler, joins the fight; sparing him grants the “Spare the Ereg” achievement. At 10%, Champion Proto-Greerlings spawn while Greer stays active."
+  },
+  "wiki": "https://wiki.guildwars2.com/wiki/Greer,_the_Blightbringer",
+  "image": "https://wiki.guildwars2.com/images/8/8d/Greer%2C_the_Blightbringer.jpg",
+  "video": {
+   "id": "A6FJfTURwsw",
+   "channel": "MuklukYoutube",
+   "title": "Get To The Point"
+  },
+  "rev": "2026-10-02"
+ },
+ "decima": {
+  "wing": "mount_balrior",
+  "nick": [
+   "Deci",
+   "Decima"
+  ],
+  "hp": "60 165 720",
+  "enrage": "10:00",
+  "difficulty": 3,
+  "cm": true,
+  "comp": [
+   [
+    "kite",
+    1,
+    "Prend les flèches rouges derrière un conducteur non chargé",
+    "Takes red arrows behind an uncharged conduit"
+   ],
+   [
+    "hAlac",
+    1,
+    "",
+    ""
+   ],
+   [
+    "hQuick",
+    1,
+    "",
+    ""
+   ],
+   [
+    "aDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "qDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "pDps",
+    5,
+    "Groupe mêlée + groupe distance",
+    "Melee group + ranged group"
+   ]
+  ],
+  "fr": {
+   "summary": "Decima gagne des cumuls de Charge quand des étincelles des conducteurs chargés l’atteignent : à 10 cumuls, c’est le wipe. Absorbez les cercles verts, cachez les flèches rouges derrière un conducteur non chargé, éloignez les flèches orange des conducteurs et cassez la défiance à 75 % et 40 %.",
+   "phases": [
+    {
+     "name": "100 % → 75 %",
+     "text": "Decima commence avec 5 Peal of Harmony. Le kiteur gère les flèches (Fluxlance) ; mêlée et distance restent en place. À 75 %, Nova Shield : elle devient invulnérable et sa barre de défiance s’ouvre."
+    },
+    {
+     "name": "75 % → 40 %",
+     "text": "Fluxlance Fusillade : 5 joueurs les plus éloignés ciblés à la suite par des flèches orange, plus une rouge. Le groupe distance s’éloigne des conducteurs pour les flèches orange. À 40 % : nouvelle barre de défiance et nouveaux conducteurs."
+    },
+    {
+     "name": "40 % → 0 %",
+     "text": "Fluxlance Salvo : toutes les flèches partent en même temps. Les flèches vertes (Focused Fluxlance) demandent 3 joueurs pour partager les dégâts. Enrage à 10:00."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Fluxlance (flèche rouge)",
+     "text": "Mortelle sauf si elle est bloquée par un conducteur non chargé : le kiteur se place derrière un conducteur.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Fluxlance (flèche orange)",
+     "text": "Vise le joueur le plus éloigné et applique Galvanic Sensitivity (dégâts accrus des cercles verts). Prenez-la loin des conducteurs et du groupe, sinon elle les charge.",
+     "sev": "major"
+    },
+    {
+     "name": "Sparking Aura / Charge",
+     "text": "Les conducteurs chargés libèrent des étincelles (cercles verts) qui avancent vers Decima. Assez de joueurs doivent se tenir dedans pour les arrêter ; chaque étincelle qui l’atteint donne 1 Charge, 10 = wipe.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Chorus of Thunder",
+     "text": "Consomme les Peal : cercles orange sur les joueurs non ciblés les plus proches, qui chargent les conducteurs voisins. Écartez-vous des conducteurs.",
+     "sev": "major"
+    },
+    {
+     "name": "Thrumming Presence",
+     "text": "Zone rouge autour du boss dont les dégâts augmentent avec chaque cumul de Charge.",
+     "sev": "major"
+    },
+    {
+     "name": "Earthrend / Seismic Crash / Mainshock",
+     "text": "Attaques de zone qui repoussent ou projettent : gardez la stabilité pour ne pas être projeté dans les barrières électrifiées.",
+     "sev": "major"
+    },
+    {
+     "name": "Flux Nova",
+     "text": "Pendant Nova Shield, elle charge une orbe instable : cassez la défiance pour l’étourdir et l’exposer 10 s. Si elle atteint 10 Charges pendant l’incantation, les dégâts sont insurvivables.",
+     "sev": "deadly"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Kiteur",
+     "text": "Le joueur le plus éloigné : flèches rouges derrière un conducteur non chargé, flèches orange en terrain dégagé ; une téléportation aide."
+    },
+    {
+     "role": "Groupe mêlée",
+     "text": "Collé au boss : absorbe les cercles verts (1 à 3 joueurs selon la taille) et gère les flèches vertes en phase 3."
+    },
+    {
+     "role": "Groupe distance",
+     "text": "Toujours les mêmes 5 joueurs : éloignent les flèches orange des conducteurs pendant Fusillade et Salvo."
+    },
+    {
+     "role": "Contrôle (CC)",
+     "text": "Gardez un gros contrôle pour chaque barre de défiance (75 % et 40 %)."
+    }
+   ],
+   "calls": [
+    {
+     "k": "ROUGE",
+     "v": "Flèche rouge : derrière un conducteur non chargé."
+    },
+    {
+     "k": "VERTS",
+     "v": "Absorber les étincelles vertes."
+    },
+    {
+     "k": "ORANGE",
+     "v": "Flèches orange loin des conducteurs."
+    },
+    {
+     "k": "SPREAD",
+     "v": "S’écarter des conducteurs pour Chorus of Thunder."
+    },
+    {
+     "k": "CC",
+     "v": "Nova Shield : casser la défiance."
+    },
+    {
+     "k": "STAB",
+     "v": "Stabilité avant le repoussement."
+    }
+   ],
+   "brief": "Decima : rouge derrière un conducteur non chargé, absorber les verts (10 Charges = wipe), orange loin des conducteurs, CC à 75 % et 40 %. Enrage 10:00.",
+   "cm": "Mode défi « Godsquall Decima » : 87 318 152 PV. Elle commence avec 5 Peal of Discord et ajoute Discordant Thunder, Seismic Reposition (bond vers une nouvelle position qui change les conducteurs), Seismoelectricity (arcs qui retirent les avantages) et Sparking Reverberation (à interrompre sous 19,75 s, sinon Debilitated : −25 % de dégâts par cumul). Des Transcendent Boulders liés apparaissent à 80, 50 et 30 % et doivent mourir en même temps. Nova Shield arrive à 70 % au lieu de 75 %."
+  },
+  "en": {
+   "summary": "Decima gains Charge stacks when sparks from charged conduits reach her: 10 stacks means a wipe. Soak the green circles, hide red arrows behind an uncharged conduit, take orange arrows away from conduits and break the defiance bar at 75% and 40%.",
+   "phases": [
+    {
+     "name": "100% → 75%",
+     "text": "Decima starts with 5 Peal of Harmony. The kiter handles the arrows (Fluxlance); melee and ranged hold position. At 75%, Nova Shield: she becomes invulnerable and her defiance bar unlocks."
+    },
+    {
+     "name": "75% → 40%",
+     "text": "Fluxlance Fusillade: the 5 furthest players are targeted in sequence by orange arrows, plus one red. The ranged group takes orange arrows away from conduits. At 40%: another defiance bar and new conduits."
+    },
+    {
+     "name": "40% → 0%",
+     "text": "Fluxlance Salvo: all arrows fire at once. Green arrows (Focused Fluxlance) need 3 players to share the damage. Enrage at 10:00."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Fluxlance (red arrow)",
+     "text": "Lethal unless blocked by an uncharged conduit: the kiter stands behind a conduit.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Fluxlance (orange arrow)",
+     "text": "Targets the furthest player and applies Galvanic Sensitivity (more damage from green circles). Take it away from conduits and the squad, or it charges them.",
+     "sev": "major"
+    },
+    {
+     "name": "Sparking Aura / Charge",
+     "text": "Charged conduits release sparks (green circles) moving toward Decima. Enough players must stand in them to stop them; each spark reaching her grants 1 Charge, 10 = wipe.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Chorus of Thunder",
+     "text": "Consumes Peal stacks: orange circles on the closest untargeted players that charge nearby conduits. Move away from conduits.",
+     "sev": "major"
+    },
+    {
+     "name": "Thrumming Presence",
+     "text": "Red area around the boss whose damage scales with each Charge stack.",
+     "sev": "major"
+    },
+    {
+     "name": "Earthrend / Seismic Crash / Mainshock",
+     "text": "AoE attacks that knock back or away: keep stability so you are not thrown into the electrified fences.",
+     "sev": "major"
+    },
+    {
+     "name": "Flux Nova",
+     "text": "During Nova Shield she charges an unstable orb: break the defiance bar to stun and expose her for 10 s. If she reaches 10 Charge during the cast, the damage is unsurvivable.",
+     "sev": "deadly"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Kiter",
+     "text": "The furthest player: red arrows behind an uncharged conduit, orange arrows in the open; a teleport helps."
+    },
+    {
+     "role": "Melee group",
+     "text": "Stacked on the boss: soaks green circles (1 to 3 players depending on size) and handles green arrows in phase 3."
+    },
+    {
+     "role": "Ranged group",
+     "text": "Always the same 5 players: take orange arrows away from conduits during Fusillade and Salvo."
+    },
+    {
+     "role": "Crowd control",
+     "text": "Save a heavy CC for each defiance bar (75% and 40%)."
+    }
+   ],
+   "calls": [
+    {
+     "k": "RED",
+     "v": "Red arrow: behind an uncharged conduit."
+    },
+    {
+     "k": "GREENS",
+     "v": "Soak the green sparks."
+    },
+    {
+     "k": "ORANGE",
+     "v": "Orange arrows away from conduits."
+    },
+    {
+     "k": "SPREAD",
+     "v": "Move away from conduits for Chorus of Thunder."
+    },
+    {
+     "k": "CC",
+     "v": "Nova Shield: break the bar."
+    },
+    {
+     "k": "STAB",
+     "v": "Stability before the knockback."
+    }
+   ],
+   "brief": "Decima: red behind an uncharged conduit, soak greens (10 Charge = wipe), orange away from conduits, CC at 75% and 40%. Enrage 10:00.",
+   "cm": "Challenge mode “Godsquall Decima”: 87,318,152 HP. She starts with 5 Peal of Discord and adds Discordant Thunder, Seismic Reposition (leaps to a new spot, reshuffling the conduits), Seismoelectricity (boon-stripping arcs) and Sparking Reverberation (interrupt within 19.75 s or get Debilitated: −25% damage per stack). Linked Transcendent Boulders spawn at 80, 50 and 30% and must die together. Nova Shield comes at 70% instead of 75%."
+  },
+  "wiki": "https://wiki.guildwars2.com/wiki/Decima,_the_Stormsinger",
+  "image": "https://wiki.guildwars2.com/images/b/bd/Decima%2C_the_Stormsinger.jpg",
+  "video": null,
+  "rev": "2026-10-02"
+ },
+ "ura": {
+  "wing": "mount_balrior",
+  "nick": [
+   "Ura"
+  ],
+  "hp": "61 345 440",
+  "enrage": "10:00",
+  "difficulty": 2,
+  "cm": true,
+  "comp": [
+   [
+    "hAlac",
+    1,
+    "CC sur les geysers",
+    "CC on geysers"
+   ],
+   [
+    "hQuick",
+    1,
+    "CC sur les geysers",
+    "CC on geysers"
+   ],
+   [
+    "aDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "qDps",
+    1,
+    "",
+    ""
+   ],
+   [
+    "pDps",
+    6,
+    "Dont 2 porteurs d’éclats en rotation",
+    "Including 2 rotating shard carriers"
+   ]
+  ],
+  "fr": {
+   "summary": "Deux joueurs ramassent les éclats de bloodstone au centre pour lancer le combat ; ils servent à dissiper les bulles et à retirer la carapace des geysers sulfuriques. Ura gagne 1 Rising Pressure toutes les 10 s : cassez sa défiance régulièrement pour les retirer, contrôlez les geysers et alternez les porteurs.",
+   "phases": [
+    {
+     "name": "100 % → 70 %",
+     "text": "Deux joueurs prennent les Bloodstone Shards pour démarrer. Ura utilise Acid Spray, Propel (charge sur le plus éloigné) et Pressure Blast ; des geysers toxiques apparaissent (Sulfuric Froth)."
+    },
+    {
+     "name": "70 % : Return",
+     "text": "Un tourbillon attire tout le monde vers Ura et la téléporte au centre. Utilisez un éclat comme prévu, sinon l’escouade tombe."
+    },
+    {
+     "name": "70 % → 40 %",
+     "text": "Propel est remplacé par Create Titanspawn Geyser (geyser + Elite Fumaroller), Eruption Vent (geyser sulfurique sur un joueur) et Steam Prison."
+    },
+    {
+     "name": "40 % → 0 %",
+     "text": "Dernière phase : les mécaniques s’intensifient. Continuez à casser la défiance pour contenir Rising Pressure. Enrage à 10:00."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Bloodstone Shards",
+     "text": "Les porteurs reçoivent Deterrence et une compétence spéciale de dissipation qui pose l’éclat au sol puis applique Bloodstone Saturation. Reprendre un éclat avec Saturation fait mal : faites tourner les porteurs.",
+     "sev": "major"
+    },
+    {
+     "name": "Pressure Blast",
+     "text": "Cercle orange sur deux joueurs qui les enferme dans une bulle montante. Les porteurs d’éclats dissipent la bulle.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Rising Pressure",
+     "text": "Ura gagne 1 cumul toutes les 10 s (+5 % de dégâts et de réduction de dégâts par cumul). Casser sa barre de défiance retire des cumuls.",
+     "sev": "major"
+    },
+    {
+     "name": "Sulfuric Geyser (Eruption Vent)",
+     "text": "Geyser sur un joueur qui inflige poison, Sulfuric Acid et Exposed autour de lui. Impossible à contrôler : posez un éclat dessus pour retirer sa carapace, puis détruisez-le.",
+     "sev": "major"
+    },
+    {
+     "name": "Titanspawn Geyser",
+     "text": "Create Titanspawn Geyser : grand cercle puis saut qui fait apparaître un geyser (448 200 PV, défiance ~800) et un Elite Fumaroller. Contrôlez le geyser puis tuez l’ajout en cleave.",
+     "sev": "major"
+    },
+    {
+     "name": "Steam Prison",
+     "text": "Anneau qui crée un mur circulaire autour d’un joueur, empêche de sortir et renvoie les projectiles : placez-le au centre du groupe.",
+     "sev": "minor"
+    },
+    {
+     "name": "Propel",
+     "text": "Ura charge le joueur le plus éloigné et frappe fort à l’atterrissage : esquivez l’impact.",
+     "sev": "major"
+    },
+    {
+     "name": "Scalding Aura / Bloodstone Radiation",
+     "text": "Aura brûlante près d’Ura et impulsion qui touche toute l’arène toutes les 3 s : pression de soins constante.",
+     "sev": "minor"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Porteurs d’éclats",
+     "text": "Deux joueurs : dissipent les bulles de Pressure Blast et retirent la carapace des geysers sulfuriques ; alternez à cause de Bloodstone Saturation."
+    },
+    {
+     "role": "Contrôle (CC)",
+     "text": "Les soutiens cassent la défiance des Titanspawn Geysers (moindre perte de DPS) ; tout le monde participe sur la barre d’Ura."
+    },
+    {
+     "role": "Soins",
+     "text": "Gardez le groupe serré et soigné face à la radiation constante, avec stabilité et égide."
+    }
+   ],
+   "calls": [
+    {
+     "k": "BULLE",
+     "v": "Pressure Blast : porteur d’éclat, dissiper."
+    },
+    {
+     "k": "CC",
+     "v": "Barre d’Ura : casser pour retirer Rising Pressure."
+    },
+    {
+     "k": "GEYSER",
+     "v": "Contrôler le Titanspawn Geyser, puis cleave."
+    },
+    {
+     "k": "ÉCLAT GEYSER",
+     "v": "Poser un éclat sur le geyser sulfurique."
+    },
+    {
+     "k": "RETURN",
+     "v": "70 % : tourbillon, éclat prêt."
+    },
+    {
+     "k": "PRISON",
+     "v": "Steam Prison : au centre du groupe."
+    }
+   ],
+   "brief": "Ura : 2 porteurs d’éclats qui alternent, dissiper les bulles, éclat sur les geysers sulfuriques, CC les Titanspawn Geysers et la barre d’Ura (Rising Pressure). Enrage 10:00.",
+   "cm": "Mode défi légendaire « Godscream Ura ». Quitter l’arène applique une pluie acide, même à terre. À 1 %, l’armure d’Ura se brise et le chronomètre gagne du temps supplémentaire pour l’achever."
+  },
+  "en": {
+   "summary": "Two players pick up the bloodstone shards in the centre to start the fight; they dispel bubbles and strip the crust from sulfuric geysers. Ura gains 1 Rising Pressure every 10 s: break her defiance bar regularly to remove stacks, CC the geysers and rotate carriers.",
+   "phases": [
+    {
+     "name": "100% → 70%",
+     "text": "Two players take the Bloodstone Shards to start. Ura uses Acid Spray, Propel (charge on the furthest player) and Pressure Blast; toxic geysers spawn (Sulfuric Froth)."
+    },
+    {
+     "name": "70%: Return",
+     "text": "A whirlpool pulls everyone to Ura and teleports her to the centre. Use a shard as planned or the squad goes down."
+    },
+    {
+     "name": "70% → 40%",
+     "text": "Propel is replaced by Create Titanspawn Geyser (geyser + Elite Fumaroller), Eruption Vent (sulfuric geyser on a player) and Steam Prison."
+    },
+    {
+     "name": "40% → 0%",
+     "text": "Final phase: mechanics intensify. Keep breaking the defiance bar to contain Rising Pressure. Enrage at 10:00."
+    }
+   ],
+   "mechanics": [
+    {
+     "name": "Bloodstone Shards",
+     "text": "Carriers get Deterrence and a dispel special action skill that drops the shard below them, then applies Bloodstone Saturation. Picking up a shard with Saturation hurts: rotate carriers.",
+     "sev": "major"
+    },
+    {
+     "name": "Pressure Blast",
+     "text": "Orange circle on two players that traps them in a rising bubble. Shard carriers dispel the bubble.",
+     "sev": "deadly"
+    },
+    {
+     "name": "Rising Pressure",
+     "text": "Ura gains 1 stack every 10 s (+5% damage and damage reduction per stack). Breaking her defiance bar removes stacks.",
+     "sev": "major"
+    },
+    {
+     "name": "Sulfuric Geyser (Eruption Vent)",
+     "text": "Geyser on a player that inflicts poison, Sulfuric Acid and Exposed around it. Cannot be CC'd: drop a shard on it to strip its crust, then destroy it.",
+     "sev": "major"
+    },
+    {
+     "name": "Titanspawn Geyser",
+     "text": "Create Titanspawn Geyser: large circle then a leap that spawns a geyser (448,200 HP, ~800 defiance) and an Elite Fumaroller. CC the geyser, then cleave the add.",
+     "sev": "major"
+    },
+    {
+     "name": "Steam Prison",
+     "text": "Ring that creates a circular wall around a player, prevents escape and reflects projectiles: bring it to the centre of the squad.",
+     "sev": "minor"
+    },
+    {
+     "name": "Propel",
+     "text": "Ura charges the furthest player and hits hard on landing: dodge the impact.",
+     "sev": "major"
+    },
+    {
+     "name": "Scalding Aura / Bloodstone Radiation",
+     "text": "Scalding aura near Ura and an arena-wide pulse every 3 s: constant healing pressure.",
+     "sev": "minor"
+    }
+   ],
+   "roles": [
+    {
+     "role": "Shard carriers",
+     "text": "Two players: dispel Pressure Blast bubbles and strip the crust from sulfuric geysers; rotate because of Bloodstone Saturation."
+    },
+    {
+     "role": "Crowd control",
+     "text": "Supports break the Titanspawn Geyser defiance bars (smaller DPS loss); everyone joins on Ura's bar."
+    },
+    {
+     "role": "Healers",
+     "text": "Keep the squad tight and topped up against constant radiation, with stability and aegis."
+    }
+   ],
+   "calls": [
+    {
+     "k": "BUBBLE",
+     "v": "Pressure Blast: shard carrier, dispel."
+    },
+    {
+     "k": "CC",
+     "v": "Ura's bar: break it to remove Rising Pressure."
+    },
+    {
+     "k": "GEYSER",
+     "v": "CC the Titanspawn Geyser, then cleave."
+    },
+    {
+     "k": "SHARD GEYSER",
+     "v": "Drop a shard on the sulfuric geyser."
+    },
+    {
+     "k": "RETURN",
+     "v": "70%: whirlpool, shard ready."
+    },
+    {
+     "k": "PRISON",
+     "v": "Steam Prison: to the centre of the squad."
+    }
+   ],
+   "brief": "Ura: 2 rotating shard carriers, dispel bubbles, shard on sulfuric geysers, CC Titanspawn Geysers and Ura's bar (Rising Pressure). Enrage 10:00.",
+   "cm": "Legendary challenge mode “Godscream Ura”. Leaving the arena applies an acid rain debuff, even while downed. At 1%, Ura's armor shatters and the timer gains extra time to finish her."
+  },
+  "wiki": "https://wiki.guildwars2.com/wiki/Ura,_the_Steamshrieker",
+  "image": "https://wiki.guildwars2.com/images/0/05/Ura.jpg",
+  "video": {
+   "id": "zu2ps3YZtpE",
+   "channel": "MuklukYoutube",
+   "title": "Get To The Point"
+  },
+  "rev": "2026-10-02"
  }
 };
