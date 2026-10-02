@@ -15,6 +15,7 @@ import { GUIDES, WING_IMAGES as GUIDE_WING_IMAGES, GUIDES_VERSION } from '../dat
 import { AGONY_TABLE, AGONY_START, MIST_ATTUNEMENT, reach } from '../data/agony.js';
 import { WINGS, BOSSES, ENCOUNTERS, EXPANSIONS, ROLES, LEXICON, LEXICON_CATS, LFG_SAMPLES, ENCOUNTER_ACH, QUICKPLAY_ACH, BOUNTY_CAT, RAID_GOD_KILLS, EXTRA_WING_IMAGES, BOSS_IMAGES, ENCOUNTER_IMAGES } from '../data/endgame.js';
 import { openSub, closeSub } from '../nav-back.js';
+import { EG_ASSETS } from '../data/eg-assets.js';
 const WING_IMAGES = { ...GUIDE_WING_IMAGES, ...EXTRA_WING_IMAGES };
 const WK = 'https://wiki.guildwars2.com/images/';
 // Écrans de chargement des ailes (noms vus sur le GW2 Wiki, 2026-10-02) : secours quand la carte ou le portrait ne se charge pas
@@ -328,10 +329,12 @@ function wikiImg(srcs, cls, w = 640) {
   (Array.isArray(srcs) ? srcs : [srcs]).filter(Boolean).forEach((u) => { const t = thumbOf(u, w); if (t) list.push(t); list.push(u); });
   const uniqL = [...new Set(list)];
   if (!uniqL.length) return '';
-  return `<img class="${cls}" src="${esc(uniqL[0])}" data-alt="${esc(uniqL.slice(1).join('|'))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="tcImgNext(this)">`;
+  return `<img class="${cls}" src="${esc(uniqL[0])}" data-alt="${esc(uniqL.slice(1).join('|'))}" alt="" decoding="async" onerror="tcImgNext(this)">`;
 }
-const wingPics = (w) => [WING_IMAGES[w], WING_ALT[w]].filter(Boolean);
-const bossPics = (id) => [GUIDES[id]?.image, BOSS_IMAGES[id], ...wingPics(wingOf(id))].filter(Boolean);
+const local = (key) => (EG_ASSETS.has(key) ? `assets/gw2/eg/${key}.webp` : '');
+const wingPics = (w) => [local(`wing-${w}`), local(`load-${w}`), WING_IMAGES[w], WING_ALT[w]].filter(Boolean);
+const bossPics = (id) => [local(`boss-${id}`), local(`boss2-${id}`), GUIDES[id]?.image, BOSS_IMAGES[id], ...wingPics(wingOf(id))].filter(Boolean);
+const encPics = (n) => [local(`enc-${n}`), ENCOUNTER_IMAGES[n]].filter(Boolean);
 function bossChip(id, done, { guide = true } = {}) {
   const hasGuide = !!GUIDES[id];
   return `<button type="button" class="eg2-chip ${done ? 'ok' : ''}" ${guide ? `data-go="guide:${id}"` : ''} title="${esc(nm(BOSSES[id]))}${hasGuide ? '' : ` — ${esc(tx('guide à venir', 'guide coming'))}`}">${done ? '✓ ' : ''}${esc(bossName(id))}</button>`;
@@ -375,7 +378,7 @@ async function home(el, { go, ctx }) {
     box1.innerHTML = `<div class="eg2-ch"><b>${esc(tx('Primes de raid du jour', 'Daily raid bounties'))}</b><span>${list.length ? `${n} / ${list.length}` : ''}</span></div>
       ${list.length ? `<div class="eg2-bounties">${list.map((b) => {
         const api0 = !!prog?.get(b.id)?.done; const d = bDone(b);
-        const pic = b.boss ? bossPics(b.boss) : (b.enc && ENCOUNTER_IMAGES[b.enc.bit] ? [ENCOUNTER_IMAGES[b.enc.bit]] : []);
+        const pic = b.boss ? bossPics(b.boss) : (b.enc ? encPics(b.enc.bit) : []);
         const target = b.boss ? `guide:${b.boss}` : (b.enc ? `encounters#${b.enc.bit}` : '');
         return `<div role="button" tabindex="0" class="eg2-bounty ${d ? 'done' : ''}" ${target ? `data-go="${target}"` : ''}>
           <span class="eg2-bimg">${pic.length ? wikiImg(pic, '', 320) : img(b.icon || ICON.strike, 40)}</span>
