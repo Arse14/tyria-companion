@@ -126,7 +126,9 @@ export async function renderSimulator(el, c, ctx) {
     const attrText = (e) => itemAttrs(e).filter(([k]) => k !== 'AgonyResistance').map(([k, v]) => `+${v} ${LBL(API2K[k] || k)}`);
 
     // Types d'armes : noms de l'API objets (LongBow) ↔ clés de /v2/professions (Longbow)
-    const wKey = (type) => (type ? Object.keys(W).find((k) => k.toLowerCase() === String(type).toLowerCase()) : null);
+    // Types d'objets ↔ clés de /v2/professions : LongBow/Longbow…, et la lance (objets « Harpoon », utilisable sur terre depuis Janthir Wilds) = Spear
+    const ITEM2KEY = { harpoon: 'Spear', spear: 'Spear' };
+    const wKey = (type) => { if (!type) return null; const t = String(type).toLowerCase(); const k = ITEM2KEY[t] && Object.keys(W).find((x) => x === ITEM2KEY[t]); return k || Object.keys(W).find((x) => x.toLowerCase() === t) || null; };
     const bdWeapon = (key) => BD.weapons[Object.keys(BD.weapons).find((k) => k.toLowerCase() === String(key).toLowerCase())] || BD.weapons.Hammer;
     const weaponType = (e) => SC.detailsOf(e, gearData.items)?.details?.type;
 

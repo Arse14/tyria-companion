@@ -140,7 +140,8 @@ export async function mount(root) {
     const wrows = I.weapons.sort((a, b) => weaponName(a.key).localeCompare(weaponName(b.key))).map((w) => {
       const hands = w.flags.includes('TwoHand') ? tx('Deux mains', 'Two-handed') : w.flags.filter((f) => f !== 'Aquatic').map((f) => ({ Mainhand: tx('Main droite', 'Main hand'), Offhand: tx('Main gauche', 'Off hand') }[f])).join(' / ');
       const req = w.spec ? `<span class="g2s-req"><img src="${esc(G.specById.get(w.spec)?.icon)}" alt="">${esc(G.name(G.specById.get(w.spec)))}</span>` : `<span class="muted">${esc(tx('Base', 'Core'))}</span>`;
-      return `<tr><td><b>${esc(weaponName(w.key))}</b></td><td>${esc(hands)}${w.flags.includes('Aquatic') ? ` · ${esc(tx('sous l’eau', 'underwater'))}` : ''}</td><td>${req}</td></tr>`;
+      const aqua = w.flags.includes('Aquatic') ? ` · ${esc(w.key === 'Spear' ? tx('terre et sous l’eau (Janthir Wilds)', 'land and underwater (Janthir Wilds)') : tx('sous l’eau', 'underwater'))}` : '';
+      return `<tr><td><b>${esc(weaponName(w.key))}</b></td><td>${esc(hands)}${aqua}</td><td>${req}</td></tr>`;
     }).join('');
     const mech = I.mech.filter((e) => e.node === 0 && /^Profession_/.test(e.slot)); const seen = new Set();
     const mechTiles = mech.filter((e) => { const s = sk(e.id); if (!s || seen.has(s.name)) return false; seen.add(s.name); return true; }).slice(0, 8).map((e) => `<button type="button" class="g2-tile f" data-skill="${e.id}" aria-label="${esc(sk(e.id).name)}"><img src="${esc(sk(e.id).icon)}" alt=""><span class="g2-key">${esc(slotLabel(e.slot))}</span></button>`).join('');

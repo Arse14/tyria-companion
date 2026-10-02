@@ -66,7 +66,7 @@ export async function mount(root) {
   function compose() {
     const I = idx(); const spec = specOk(); const avail = weaponsAvail();
     const byKey = Object.fromEntries(avail.map((w) => [w.key, w]));
-    if (!byKey[st.main]) st.main = (avail.find((w) => w.flags.includes('TwoHand') && !w.flags.includes('Aquatic')) || avail.find((w) => w.flags.includes('Mainhand')) || avail[0])?.key || null;
+    if (!byKey[st.main]) st.main = (avail.find((w) => w.flags.includes('TwoHand') && (!w.flags.includes('Aquatic') || w.key === 'Spear')) || avail.find((w) => w.flags.includes('Mainhand')) || avail[0])?.key || null;
     const main = byKey[st.main]; const two = main && (main.flags.includes('TwoHand') || main.flags.includes('Aquatic'));
     const offs = avail.filter((w) => w.flags.includes('Offhand') && !w.flags.includes('Aquatic'));
     if (!two && (!st.off || !byKey[st.off] || !byKey[st.off].flags.includes('Offhand'))) st.off = st.off === 'Nothing' ? 'Nothing' : (offs[0]?.key || 'Nothing');
@@ -138,9 +138,11 @@ export async function mount(root) {
     const C = compose();
     const chip = (key, on, label, extra = '') => `<button type="button" class="g2-wchip ${on ? 'on' : ''}" ${extra}>${esc(label)}</button>`;
     const grp = (label, ws, attr) => (ws.length ? `<div class="g2-wgrp"><span class="small muted">${esc(label)}</span>${ws.map((w) => chip(w.key, attr === 'main' ? st.main === w.key : st.off === w.key, weaponName(w.key) + (w.spec ? ' ★' : ''), `data-${attr}="${w.key}"`)).join('')}</div>` : '');
-    const two = C.avail.filter((w) => w.flags.includes('TwoHand') && !w.flags.includes('Aquatic'));
+    // la lance (Spear) est utilisable sur terre depuis Janthir Wilds : rangée avec les armes à deux mains
+    const isAqua = (w) => w.flags.includes('Aquatic') && w.key !== 'Spear';
+    const two = C.avail.filter((w) => w.flags.includes('TwoHand') && !isAqua(w));
     const mains = C.avail.filter((w) => w.flags.includes('Mainhand'));
-    const aqua = C.avail.filter((w) => w.flags.includes('Aquatic'));
+    const aqua = C.avail.filter(isAqua);
     const offRow = !C.two ? `<div class="g2-wgrp"><span class="small muted">${esc(tx('Main gauche', 'Off hand'))}</span>${chip('Nothing', st.off === 'Nothing', tx('Aucune', 'None'), 'data-off="Nothing"')}${C.offs.map((w) => chip(w.key, st.off === w.key, weaponName(w.key) + (w.spec ? ' ★' : ''), `data-off="${w.key}"`)).join('')}</div>` : '';
     const att = st.prof === 'Elementalist' ? `<div class="g2-wgrp g2-att"><span class="small muted">${esc(tx('Affinité', 'Attunement'))}</span>${ATTUNEMENTS.map((a) => `<button type="button" class="g2-wchip att-${a.toLowerCase()} ${st.att === a ? 'on' : ''}" data-att="${a}">${esc(attunementLabel(a))}</button>`).join('')}</div>` : '';
     const leg = st.prof === 'Revenant' ? `<div class="g2-wgrp"><span class="small muted">${esc(tx('Légende', 'Legend'))}</span>${legendsAvail().map((l) => { const s = sk(l.swap); return `<button type="button" class="g2-wchip ${C.legend?.id === l.id ? 'on' : ''}" data-legend="${l.id}"><img src="${esc(s?.icon)}" alt="">${esc(s?.name.replace(/^Posture (de |du |d’|de l')|^Legendary |Stance$/g, '').trim() || l.id)}</button>`; }).join('')}</div>` : '';
@@ -214,7 +216,7 @@ export async function mount(root) {
     for (const w of byW) {
       const list = w.skills.filter(isNode);
       const ids = [...new Map(list.map((x) => [x.id, x])).values()];
-      groups.push({ kind: 'weapon', title: weaponName(w.key), sub: [w.flags.includes('TwoHand') ? tx('deux mains', 'two-handed') : w.flags.filter((x) => x !== 'Aquatic').map((x) => ({ Mainhand: tx('main droite', 'main hand'), Offhand: tx('main gauche', 'off hand') }[x] || x)).join(' / '), w.flags.includes('Aquatic') ? tx('sous l’eau', 'underwater') : '', w.spec && w.spec === node ? tx('arme débloquée par la spécialisation', 'weapon unlocked by the specialization') : ''].filter(Boolean).join(' · '), items: ids.map((x) => ({ s: sk(x.id), key: x.slot.replace('Weapon_', ''), att: x.attunement, off: x.offhand })) });
+      groups.push({ kind: 'weapon', title: weaponName(w.key), sub: [w.flags.includes('TwoHand') ? tx('deux mains', 'two-handed') : w.flags.filter((x) => x !== 'Aquatic').map((x) => ({ Mainhand: tx('main droite', 'main hand'), Offhand: tx('main gauche', 'off hand') }[x] || x)).join(' / '), w.flags.includes('Aquatic') ? (w.key === 'Spear' ? tx('terre et sous l’eau', 'land and underwater') : tx('sous l’eau', 'underwater')) : '', w.spec && w.spec === node ? tx('arme débloquée par la spécialisation', 'weapon unlocked by the specialization') : ''].filter(Boolean).join(' · '), items: ids.map((x) => ({ s: sk(x.id), key: x.slot.replace('Weapon_', ''), att: x.attunement, off: x.offhand })) });
     }
     const mech = I.mech.filter(isNode);
     if (mech.length) groups.push({ kind: 'mech', title: tx('Mécanique de profession', 'Profession mechanic'), sub: tx('F1 à F5, linceul, à terre…', 'F1 to F5, shroud, downed…'), items: [...new Map(mech.map((e) => [e.id, e])).values()].map((e) => ({ s: sk(e.id), key: slotLabel(e.slot) })) });
