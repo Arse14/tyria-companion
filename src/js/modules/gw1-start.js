@@ -24,7 +24,7 @@ export async function mount(root) {
   let tab = state.get('gw1StartTab') === 'guide' ? 'guide' : 'path';
   let chap = CHAPTERS.some((c) => c.id === state.get('gw1GuideChap')) ? state.get('gw1GuideChap') : CHAPTERS[0].id;
   const ELITE = new Set([381, 395, 282, 121, 39, 884, 1652, 1217, 1773, 1759]);
-  const img = (src, cls = '', alt = '') => `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`;
+  const img = (src, cls = '', alt = '') => `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="this.style.visibility='hidden'">`;
   const tabsHtml = () => `<div class="gst-tabs" role="tablist">
       <button type="button" role="tab" class="${tab === 'path' ? 'on' : ''}" aria-selected="${tab === 'path'}" data-tab="path">${esc(tx('Parcours', 'Path'))}</button>
       <button type="button" role="tab" class="${tab === 'guide' ? 'on' : ''}" aria-selected="${tab === 'guide'}" data-tab="guide">${esc(tx('Guide du débutant', 'Beginner’s guide'))}</button>

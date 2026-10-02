@@ -284,7 +284,7 @@ export async function mount(root) {
         <div class="row" style="gap:8px"><img src="${iconUrl('travel')}" alt="" width="34" height="34"><div><b>${esc(t('gw1m.voyageTitle'))}</b>
           <div class="small muted">${esc(t('gw1m.voyageFrom', { p: port ? L(port) : C.name }))}</div></div></div>
         <div class="gw1-voy-dests">${dests.map((c) => `<button type="button" class="gw1-voy-dest" data-voyage="${c}">
-          <img src="${GWW}${CONT_LOGO[c]}" alt="" referrerpolicy="no-referrer"><span><b>${esc(t(`gw1m.cont.${c}`))}</b><small>${esc(L(PORTS[c]))}</small></span></button>`).join('')}</div></div>`;
+          <img src="${GWW}${CONT_LOGO[c]}" alt=""><span><b>${esc(t(`gw1m.cont.${c}`))}</b><small>${esc(L(PORTS[c]))}</small></span></button>`).join('')}</div></div>`;
     }
     return `<div class="map-pop ${below ? 'below' : ''}" style="left:${x}px;top:${y}px">
       <div class="row" style="gap:8px"><img src="${iconUrl(p.type)}" alt="" width="22" height="22"><b>${esc(p.name)}</b></div>
@@ -419,7 +419,7 @@ export async function mount(root) {
     $('#m-conts').innerHTML = CONTINENTS.map((id) => {
       const c = conts.find((x) => x.id === id);
       return `<button type="button" class="gw1-cont ${id === cid ? 'on' : ''}" data-cont="${id}" aria-pressed="${id === cid}" title="${esc(t(`gw1m.cont.${id}`, {}, c?.name || id))}">
-        <img src="${GWW}${CONT_LOGO[id]}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><span>${esc(t(`gw1m.cont.${id}`, {}, c?.name || id))}</span></button>`;
+        <img src="${GWW}${CONT_LOGO[id]}" alt="" onerror="this.remove()"><span>${esc(t(`gw1m.cont.${id}`, {}, c?.name || id))}</span></button>`;
     }).join('');
     const on = layersOn();
     const nLoc = points.filter((p) => p.kind === 'loc').length, nBoss = points.filter((p) => p.kind === 'boss').length, nPin = points.filter((p) => p.kind === 'pin').length;

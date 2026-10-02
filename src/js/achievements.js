@@ -146,7 +146,7 @@ function sanitize(node, base) {
       }
       if (tag === 'IMG') {
         try { c.setAttribute('src', new URL(c.getAttribute('src') || '', base).href.replace(/^http:/, 'https:')); } catch { c.remove(); return; }
-        c.setAttribute('loading', 'lazy'); c.setAttribute('referrerpolicy', 'no-referrer');
+        c.setAttribute('loading', 'lazy');
       }
     });
   };

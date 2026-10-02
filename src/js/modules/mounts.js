@@ -76,7 +76,7 @@ export async function mount(root) {
       const u = unlocked(m);
       const done = m.ach.filter(achDone).length;
       return `<button class="mnt-card ${selected === m.id ? 'sel' : ''} ${u === false ? 'locked' : ''}" data-mount="${m.id}" style="--mc:${m.color}">
-        <div class="mnt-art"><img src="${esc(m.art)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=()=>this.remove();this.classList.add('fallback');this.src='${esc(m.icon)}'"></div>
+        <div class="mnt-art"><img src="${esc(m.art)}" alt="" loading="lazy" onerror="this.onerror=()=>this.remove();this.classList.add('fallback');this.src='${esc(m.icon)}'"></div>
         <div class="mnt-card-body">
           <img class="mnt-icon" src="${esc(m.icon)}" alt="" loading="lazy">
           <div style="flex:1;min-width:0"><b>${esc(type.name)}</b><div class="small muted">${esc(L(EXPANSIONS[m.exp]))}</div></div>
@@ -112,7 +112,7 @@ export async function mount(root) {
     el.innerHTML = `
       <div class="card mnt-detail" style="--mc:${m.color}">
         <div class="mnt-hero">
-          <img class="mnt-hero-art" src="${esc(m.art)}" alt="" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('noart');this.remove()">
+          <img class="mnt-hero-art" src="${esc(m.art)}" alt="" onerror="this.parentElement.classList.add('noart');this.remove()">
           <div class="mnt-hero-txt">
             <div class="row" style="gap:10px"><img class="mnt-icon lg" src="${esc(m.icon)}" alt=""><h2 style="margin:0">${esc(type.name)}</h2>
               ${u === true ? `<span class="badge done">✔ ${esc(t('mnt.unlocked'))}</span>` : u === false ? `<span class="badge">🔒 ${esc(t('mnt.locked'))}</span>` : ''}</div>

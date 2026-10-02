@@ -16,9 +16,11 @@ import { loading, errorBox, keyGate } from '../ui.js';
 import { has } from '../session.js';
 import { wikiPath } from '../md5.js';
 import { LEGACY_SEASONS } from '../data/wv-legacy.js';
+import { localOr } from '../data/eg-assets.js';
 
 const W = 'https://wiki.guildwars2.com/images/';
-const IC = {
+// v0.61 — icônes embarquées dans l'application (le GW2 Wiki refuse désormais souvent l'affichage direct de ses images : 403)
+const IC0 = {
   acclaim: `${W}a/a7/Astral_Acclaim.png`,
   vault: `${W}6/60/Wizard%27s_Vault_interface_icon.png`,
   obj: `${W}b/b2/Wizard%27s_Vault_Objectives.png`,
@@ -26,13 +28,18 @@ const IC = {
   legacy: `${W}2/2e/Wizard%27s_Vault_Legacy_Rewards.png`,
   PvE: `${W}c/c1/Wizard%27s_Vault_PvE.png`, PvP: `${W}e/eb/Wizard%27s_Vault_PvP.png`, WvW: `${W}7/70/Wizard%27s_Vault_WvW.png`,
 };
-const BANNER = { daily: `${W}6/63/Wizard%27s_Vault_banner_04.png`, weekly: `${W}6/68/Wizard%27s_Vault_banner_01.png`, special: `${W}1/16/Wizard%27s_Vault_banner_03.png` };
+const IC = Object.fromEntries(Object.entries(IC0).map(([k, u]) => [k, localOr(`wv-${k}`, u)]));
+const BANNER = {
+  daily: localOr('wv-banner-daily', `${W}6/63/Wizard%27s_Vault_banner_04.png`),
+  weekly: localOr('wv-banner-weekly', `${W}6/68/Wizard%27s_Vault_banner_01.png`),
+  special: localOr('wv-banner-special', `${W}1/16/Wizard%27s_Vault_banner_03.png`),
+};
 const CAP = 1300; // plafond d'acclamations astrales détenues (affiché « solde/1300 » en jeu)
 const tx = (fr, en) => (getLang() === 'en' ? en : fr);
 const acImg = (s = 16) => `<img class="wvw-aci" src="${IC.acclaim}" alt="" width="${s}" height="${s}">`;
 const ac = (n, s) => `<span class="wv-ac">${fmtNumber(n)}${acImg(s)}</span>`;
 const DAY = 86400000;
-const img = (src, cls = '', alt = '') => `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer">`;
+const img = (src, cls = '', alt = '') => `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy">`;
 
 /** Prochain reset quotidien (00:00 UTC) et hebdomadaire (lundi 07:30 UTC). */
 function resets(now = Date.now()) {
@@ -223,7 +230,7 @@ export async function mount(root) {
         <div class="wvw-tabs" role="tablist">${TABS.map(([id, lb, l]) => `<button type="button" role="tab" class="${id === tab ? 'on' : ''}" aria-selected="${id === tab}" data-tab="${id}">${esc(lb)}${claimable(l) ? '<i class="wvw-bang" title="' + esc(tx('Récompense à réclamer', 'Reward to claim')) + '">!</i>' : ''}</button>`).join('')}
           <span class="wvw-upd">${esc(tx('Mis à jour à', 'Updated at'))} ${new Date(d.at).toLocaleTimeString(getLang(), { hour: '2-digit', minute: '2-digit' })}</span>
           <button type="button" class="wvw-refresh" id="wv-refresh" title="${esc(tx('Relire tout de suite vos objectifs depuis l’API (après avoir joué)', 'Reload your objectives from the API now (after playing)'))}">⟳ ${esc(tx('Actualiser les objectifs', 'Refresh objectives'))}</button></div>
-        <div class="wvw-banner" style="--bn:url('${BANNER[tab]}')">
+        <div class="wvw-banner" style="--bn:url('${new URL(BANNER[tab], location.href).href}')">
           <span class="wvw-left">${esc(leftLabel(reset - now))}</span>
           <div class="wvw-meta">
             <span>[${esc(label)}] <b>${metaCur}/${metaMax}</b></span>
@@ -247,7 +254,7 @@ export async function mount(root) {
         const cands = bannerCandidates(l.en);
         const fallback = l.item?.icon || '';
         return `<div class="wvw-big ${wish[l.id] ? 'wish' : ''} ${l.left === 0 ? 'soldout' : ''}" data-id="${l.id}">
-          <div class="wvw-art">${cands.length ? `<img src="${esc(cands[0])}" data-alt="${esc(cands.slice(1).join('|'))}" data-icon="${esc(fallback)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : fallback ? `<img class="ico" src="${esc(fallback)}" alt="">` : ''}</div>
+          <div class="wvw-art">${cands.length ? `<img src="${esc(cands[0])}" data-alt="${esc(cands.slice(1).join('|'))}" data-icon="${esc(fallback)}" alt="" loading="lazy">` : fallback ? `<img class="ico" src="${esc(fallback)}" alt="">` : ''}</div>
           <div class="wvw-cost">${ac(l.cost, 20)}</div>
           <div class="wvw-name">${l.item_count > 1 ? `${l.item_count} × ` : ''}${esc(l.item?.name || `#${l.item_id}`)}</div>
           ${avail(l, false)}${boughtCtl(l)}
