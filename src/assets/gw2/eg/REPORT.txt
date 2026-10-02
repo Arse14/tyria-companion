@@ -1,0 +1,66 @@
+OK wing-spirit_vale https://wiki.guildwars2.com/images/thumb/9/97/Spirit_Vale_loading_screen.jpg/800px-Spirit_Vale_loading_screen.jpg
+OK wing-salvation_pass https://wiki.guildwars2.com/images/thumb/2/23/Salvation_Pass_loading_screen.png/800px-Salvation_Pass_loading_screen.png
+OK wing-stronghold_of_the_faithful https://wiki.guildwars2.com/images/thumb/8/87/Stronghold_of_the_Faithful_loading_screen.jpg/800px-Stronghold_of_the_Faithful_loading_screen.jpg
+OK wing-bastion_of_the_penitent https://wiki.guildwars2.com/images/thumb/6/6c/Bastion_of_the_Penitent_map.jpg/800px-Bastion_of_the_Penitent_map.jpg
+OK wing-hall_of_chains https://wiki.guildwars2.com/images/thumb/6/63/Hall_of_Chains_map.jpg/800px-Hall_of_Chains_map.jpg
+OK wing-mythwright_gambit https://wiki.guildwars2.com/images/thumb/9/93/Mythwright_Gambit_map.jpg/800px-Mythwright_Gambit_map.jpg
+OK wing-the_key_of_ahdashim https://wiki.guildwars2.com/images/thumb/5/52/The_Key_of_Ahdashim_map.jpg/800px-The_Key_of_Ahdashim_map.jpg
+OK wing-mount_balrior https://wiki.guildwars2.com/images/thumb/e/eb/Mount_Balrior_map.jpg/800px-Mount_Balrior_map.jpg
+OK load-spirit_vale https://wiki.guildwars2.com/images/thumb/9/97/Spirit_Vale_loading_screen.jpg/800px-Spirit_Vale_loading_screen.jpg
+OK load-salvation_pass https://wiki.guildwars2.com/images/thumb/2/23/Salvation_Pass_loading_screen.png/800px-Salvation_Pass_loading_screen.png
+OK load-stronghold_of_the_faithful https://wiki.guildwars2.com/images/thumb/8/87/Stronghold_of_the_Faithful_loading_screen.jpg/800px-Stronghold_of_the_Faithful_loading_screen.jpg
+OK load-bastion_of_the_penitent https://wiki.guildwars2.com/images/thumb/2/2d/Bastion_of_the_Penitent_loading_screen.jpg/800px-Bastion_of_the_Penitent_loading_screen.jpg
+OK load-hall_of_chains https://wiki.guildwars2.com/images/thumb/8/89/Hall_of_Chains_loading_screen.jpg/800px-Hall_of_Chains_loading_screen.jpg
+OK load-mythwright_gambit https://wiki.guildwars2.com/images/thumb/5/52/Mythwright_Gambit_loading_screen.jpg/800px-Mythwright_Gambit_loading_screen.jpg
+OK load-mount_balrior https://wiki.guildwars2.com/images/thumb/8/83/Mount_Balrior_loading_screen.png/800px-Mount_Balrior_loading_screen.png
+  boss-vale_guardian: 400 text/html https://wiki.guildwars2.com/images/thumb/d/d0/Vale_Guardian_portrait.png/800px-Vale_Guardian_portrait.png
+OK boss-vale_guardian https://wiki.guildwars2.com/images/d/d0/Vale_Guardian_portrait.png
+OK boss-spirit_woods https://wiki.guildwars2.com/images/thumb/3/3b/Spirit_Woods.jpg/800px-Spirit_Woods.jpg
+OK boss-gorseval https://wiki.guildwars2.com/images/thumb/8/83/Gorseval_the_Multifarious.jpg/800px-Gorseval_the_Multifarious.jpg
+  boss-sabetha: 400 text/html https://wiki.guildwars2.com/images/thumb/4/48/Sabetha_the_Saboteur.jpg/800px-Sabetha_the_Saboteur.jpg
+OK boss-sabetha https://wiki.guildwars2.com/images/4/48/Sabetha_the_Saboteur.jpg
+OK boss-slothasor https://wiki.guildwars2.com/images/thumb/2/2a/Giant_Sloth.jpg/800px-Giant_Sloth.jpg
+OK boss-bandit_trio https://wiki.guildwars2.com/images/thumb/4/4a/Fort_Flamethrower_2.jpg/800px-Fort_Flamethrower_2.jpg
+  boss-matthias: 400 text/html https://wiki.guildwars2.com/images/thumb/2/28/Matthias_abomination.jpg/800px-Matthias_abomination.jpg
+OK boss-matthias https://wiki.guildwars2.com/images/2/28/Matthias_abomination.jpg
+OK boss-escort https://wiki.guildwars2.com/images/thumb/8/87/Stronghold_of_the_Faithful_loading_screen.jpg/800px-Stronghold_of_the_Faithful_loading_screen.jpg
+OK boss-keep_construct https://wiki.guildwars2.com/images/thumb/e/e6/Keep_Construct.jpg/800px-Keep_Construct.jpg
+OK boss-twisted_castle https://wiki.guildwars2.com/images/thumb/8/8d/Twisted_Castle.jpg/800px-Twisted_Castle.jpg
+OK boss-xera https://wiki.guildwars2.com/images/thumb/5/53/Xera_%28Illusion%29.jpg/800px-Xera_%28Illusion%29.jpg
+OK boss-cairn https://wiki.guildwars2.com/images/thumb/8/8d/Cairn_the_Indomitable.jpg/800px-Cairn_the_Indomitable.jpg
+OK boss-mursaat_overseer https://wiki.guildwars2.com/images/thumb/9/96/Mursaat_Overseer.jpg/800px-Mursaat_Overseer.jpg
+OK boss-samarog https://wiki.guildwars2.com/images/thumb/e/eb/Samarog.jpg/800px-Samarog.jpg
+OK boss-deimos https://wiki.guildwars2.com/images/thumb/7/7a/Deimos.jpg/800px-Deimos.jpg
+OK boss-soulless_horror https://wiki.guildwars2.com/images/thumb/2/2b/Soulless_Horror.jpg/800px-Soulless_Horror.jpg
+OK boss-river_of_souls https://wiki.guildwars2.com/images/thumb/e/e8/River_of_Souls_Mechanics.jpg/800px-River_of_Souls_Mechanics.jpg
+OK boss-statues_of_grenth https://wiki.guildwars2.com/images/thumb/f/ff/Statue_of_Ice.jpg/800px-Statue_of_Ice.jpg
+OK boss-voice_in_the_void https://wiki.guildwars2.com/images/thumb/d/d9/Dhuum.jpg/800px-Dhuum.jpg
+OK boss-conjured_amalgamate https://wiki.guildwars2.com/images/thumb/6/68/Conjured_Amalgamate.jpg/800px-Conjured_Amalgamate.jpg
+OK boss-twin_largos https://wiki.guildwars2.com/images/thumb/9/96/Kenut.jpg/800px-Kenut.jpg
+OK boss-qadim https://wiki.guildwars2.com/images/thumb/8/8e/Qadim.jpg/800px-Qadim.jpg
+OK boss-gate https://wiki.guildwars2.com/images/thumb/5/52/The_Key_of_Ahdashim_map.jpg/800px-The_Key_of_Ahdashim_map.jpg
+OK boss-adina https://wiki.guildwars2.com/images/thumb/5/53/Earth_Djinn.jpg/800px-Earth_Djinn.jpg
+OK boss-sabir https://wiki.guildwars2.com/images/thumb/8/8d/Cardinal_Sabir.jpg/800px-Cardinal_Sabir.jpg
+OK boss-qadim_the_peerless https://wiki.guildwars2.com/images/thumb/9/98/Qadim_the_Peerless.jpg/800px-Qadim_the_Peerless.jpg
+OK boss-camp https://wiki.guildwars2.com/images/thumb/e/eb/Mount_Balrior_map.jpg/800px-Mount_Balrior_map.jpg
+OK boss-greer https://wiki.guildwars2.com/images/thumb/8/8d/Greer%2C_the_Blightbringer.jpg/800px-Greer%2C_the_Blightbringer.jpg
+OK boss-decima https://wiki.guildwars2.com/images/thumb/b/bd/Decima%2C_the_Stormsinger.jpg/800px-Decima%2C_the_Stormsinger.jpg
+OK boss-ura https://wiki.guildwars2.com/images/thumb/0/05/Ura.jpg/800px-Ura.jpg
+OK enc-0 https://wiki.guildwars2.com/images/thumb/4/4c/A_Race_to_Arms_loading_screen.jpg/800px-A_Race_to_Arms_loading_screen.jpg
+OK enc-1 https://wiki.guildwars2.com/images/thumb/e/ec/The_Invitation_loading_screen.jpg/800px-The_Invitation_loading_screen.jpg
+OK enc-2 https://wiki.guildwars2.com/images/thumb/e/ec/The_Invitation_loading_screen.jpg/800px-The_Invitation_loading_screen.jpg
+OK enc-3 https://wiki.guildwars2.com/images/thumb/d/d4/Voice_in_the_Deep_loading_screen.jpg/800px-Voice_in_the_Deep_loading_screen.jpg
+OK enc-4 https://wiki.guildwars2.com/images/thumb/e/ec/The_Invitation_loading_screen.jpg/800px-The_Invitation_loading_screen.jpg
+OK enc-5 https://wiki.guildwars2.com/images/thumb/6/6d/Cold_War_loading_screen.jpg/800px-Cold_War_loading_screen.jpg
+OK enc-6 https://wiki.guildwars2.com/images/thumb/d/d3/Strike_Mission-_Aetherblade_Hideout_loading_screen.png/800px-Strike_Mission-_Aetherblade_Hideout_loading_screen.png
+OK enc-7 https://wiki.guildwars2.com/images/thumb/e/e9/Empty_loading_screen.png/800px-Empty_loading_screen.png
+OK enc-8 https://wiki.guildwars2.com/images/thumb/2/2d/Ministry_of_Security-_Main_Headquarters_loading_screen.png/800px-Ministry_of_Security-_Main_Headquarters_loading_screen.png
+OK enc-9 https://wiki.guildwars2.com/images/thumb/c/ce/The_Only_One_loading_screen.png/800px-The_Only_One_loading_screen.png
+  enc-10: 400 text/html https://wiki.guildwars2.com/images/thumb/f/f9/Cosmic_Observatory_map.jpg/800px-Cosmic_Observatory_map.jpg
+OK enc-10 https://wiki.guildwars2.com/images/f/f9/Cosmic_Observatory_map.jpg
+  enc-11: 404 text/html https://wiki.guildwars2.com/images/thumb/9/9c/Temple_of_Febe_map.jpg/800px-Temple_of_Febe_map.jpg
+  enc-11: 200 text/html https://wiki.guildwars2.com/images/9/9c/Temple_of_Febe_map.jpg
+FAIL enc-11 https://wiki.guildwars2.com/images/9/9c/Temple_of_Febe_map.jpg
+  enc-12: 400 text/html https://wiki.guildwars2.com/images/thumb/2/27/Old_Lion%27s_Court_map.jpg/800px-Old_Lion%27s_Court_map.jpg
+OK enc-12 https://wiki.guildwars2.com/images/2/27/Old_Lion%27s_Court_map.jpg
+OK enc-13 https://wiki.guildwars2.com/images/thumb/0/09/Shipwreck_Strand_loading_screen.png/800px-Shipwreck_Strand_loading_screen.png
