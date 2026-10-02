@@ -30,7 +30,7 @@ async function many(path, ids, lang) {
   return out;
 }
 const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
-const SKILL_KEYS = ['id', 'name_fr', 'name_en', 'name', 'description', 'icon', 'chat_link', 'type', 'weapon_type', 'professions', 'slot', 'facts', 'traited_facts', 'categories', 'attunement', 'dual_attunement', 'cost', 'dual_wield', 'flip_skill', 'initiative', 'next_chain', 'prev_chain', 'transform_skills', 'bundle_skills', 'toolbelt_skill', 'flags', 'specialization', 'subskills'];
+const SKILL_KEYS = ['id', 'name_fr', 'name_en', 'granted_by', 'name', 'description', 'icon', 'chat_link', 'type', 'weapon_type', 'professions', 'slot', 'facts', 'traited_facts', 'categories', 'attunement', 'dual_attunement', 'cost', 'dual_wield', 'flip_skill', 'initiative', 'next_chain', 'prev_chain', 'transform_skills', 'bundle_skills', 'toolbelt_skill', 'flags', 'specialization', 'subskills'];
 const TRAIT_KEYS = ['id', 'name', 'description', 'icon', 'specialization', 'tier', 'slot', 'order', 'facts', 'traited_facts', 'skills'];
 
 fs.mkdirSync(OUT, { recursive: true });
@@ -66,6 +66,13 @@ const statsFr = await get('/v2/itemstats', { ids: 'all', lang: 'fr' });
 const petsFr = await get('/v2/pets', { ids: 'all', lang: 'fr' });
 const petsEn = await get('/v2/pets', { ids: 'all', lang: 'en' });
 
+// Mécaniques accordées par une aptitude d'élite (Linceul de faucheur, vertus du Draconnier, surcharges…) : l'API ne
+// marque pas leur `specialization` ; on la déduit de l'aptitude qui les accorde (champ `skills` de /v2/traits), pour que
+// le Grimoire les range sous la bonne spécialisation et que les barres affichent la version de l'élite.
+const eliteOf = Object.fromEntries(Object.values(specsEn).filter((s) => s.elite).map((s) => [s.id, true]));
+let inferred = 0;
+Object.values(traitsEn).forEach((t) => { if (!eliteOf[t.specialization]) return; (t.skills || []).forEach((x) => { const s = skillsEn[x.id]; const f = skillsFr[x.id]; if (s && !s.specialization) { s.specialization = t.specialization; s.granted_by = t.id; inferred++; } if (f && !f.specialization) { f.specialization = t.specialization; f.granted_by = t.id; } }); });
+console.log('spécialisation déduite pour', inferred, 'compétences accordées par aptitude');
 // Élagage : on ne garde que les compétences atteignables depuis les professions (armes, emplacements, palette),
 // les légendes, les familiers, les aptitudes, et leurs compétences liées (chaînes, flips, kits, transformations…).
 const keep = new Set();

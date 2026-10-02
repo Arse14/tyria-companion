@@ -1353,6 +1353,7 @@ body[data-game="gw3"] { --nw-accent: rgba(196, 38, 94, .9); --nw-thumb: linear-g
 .rar-Exotic { color: #ffa405; } .rar-Ascended { color: #fb3e8d; } .rar-Rare { color: #fcd00b; } .rar-Masterwork { color: #1a9306; } .rar-Fine { color: #62a4da; }
 .gs-effects { display: flex; gap: 14px; align-items: flex-start; padding: 10px 14px; border-top: 1px solid #000; background: rgba(0,0,0,.35); }
 .gs-fxwrap { display: flex; flex-wrap: wrap; gap: 14px 22px; }
+.gs-fxbar { flex: 1 1 100%; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .gs-fxh { font-size: 11px; margin-bottom: 4px; }
 .gs-fxrow { display: flex; flex-wrap: wrap; gap: 3px; max-width: 250px; }
 .gs-fx { position: relative; width: 26px; height: 26px; display: grid; place-items: center; opacity: .22; filter: grayscale(1); transition: opacity .15s; }

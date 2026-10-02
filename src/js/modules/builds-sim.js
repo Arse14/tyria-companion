@@ -9,6 +9,7 @@ import { esc, uniq } from '../util.js';
 import { loading, errorBox, copyWithToast } from '../ui.js';
 import { encode } from '../buildcode.js';
 import * as SC from '../statcalc.js';
+import { grantedBySpec, grantedSkillIds, pickMechanics, pickWeaponSkills } from '../gw2/mechanics.js';
 
 const PROF_COLOR = { Guardian: '#72c1d9', Warrior: '#ffd166', Engineer: '#d09c59', Ranger: '#8cdc82', Thief: '#c08f95',
   Elementalist: '#f68a87', Mesmer: '#b679d5', Necromancer: '#52a76f', Revenant: '#d16e5a' };
@@ -54,7 +55,9 @@ export async function renderSimulator(el, c, ctx) {
     let legends = new Map();
     if (prof === 'Revenant') { const ids = await api.get('/v2/legends').catch(() => []); legends = await api.getMany('/v2/legends', ids).catch(() => new Map()); }
     const legendSkillIds = [...legends.values()].flatMap((l) => [l.swap, l.heal, ...(l.utilities || []), l.elite]);
-    const allSkillIds = uniq([...(profData.skills || []).map((x) => x.id), ...Object.values(W).flatMap((w) => (w.skills || []).map((x) => x.id)), ...legendSkillIds].filter(Boolean));
+    // v0.66 — compétences accordées par les aptitudes (mécaniques d'élite : linceuls, vertus, tomes, chants…)
+    const grantedBy = grantedBySpec(traits, specs);
+    const allSkillIds = uniq([...(profData.skills || []).map((x) => x.id), ...Object.values(W).flatMap((w) => (w.skills || []).map((x) => x.id)), ...legendSkillIds, ...grantedSkillIds(traits)].filter(Boolean));
     const [skillsById, skillsEn, traitsEn] = await Promise.all([api.getMany('/v2/skills', allSkillIds), api.getMany('/v2/skills', allSkillIds, { langCode: 'en' }), api.getMany('/v2/traits', traitIds, { langCode: 'en' })]);
 
     const eqTabs = c.equipment_tabs?.length ? c.equipment_tabs : [{ tab: 1, name: '', is_active: true, equipment: c.equipment || [] }];
@@ -63,7 +66,7 @@ export async function renderSimulator(el, c, ctx) {
       eq: (eqTabs.find((x) => x.is_active) || eqTabs[0]).tab,
       bt: (bTabs.find((x) => x.is_active) || bTabs[0])?.tab,
       set: 'A', mode: state.get('simMode') === 'wvw' ? 'wvw' : 'pve',
-      sim: null, skills: null, legends: null, att: 'Fire', over: {}, food: null, util: null,
+      sim: null, skills: null, legends: null, att: 'Fire', over: {}, food: null, util: null, fxBoth: false,
     };
     const realBuild = () => bTabs.find((x) => x.tab === S.bt)?.build || null;
     // Équipement réel : onglet choisi + objets hors onglet (relique notamment) de /v2/characters
@@ -236,26 +239,19 @@ export async function renderSimulator(el, c, ctx) {
     function closePops() { el.querySelectorAll('.hp-picker, .gs-pop').forEach((x) => x.remove()); }
 
     // ------------------------------------------------------------------ compétences
+    const mainKeyOf = (set) => { const by = new Map(equipment().map((e) => [e.slot, e])); return wKey(weaponType(by.get(`Weapon${set}1`))); };
     function weaponSkills(set) {
       const by = new Map(equipment().map((e) => [e.slot, e]));
-      const mainT = wKey(weaponType(by.get(`Weapon${set}1`))); const offT = wKey(weaponType(by.get(`Weapon${set}2`)));
-      const two = mainT && W[mainT]?.flags?.includes('TwoHand');
-      const elite = eliteId();
-      const pickFrom = (w, n) => {
-        const list = (W[w]?.skills || []).filter((x) => x.slot === `Weapon_${n}`
-          && (!x.attunement || x.attunement === S.att) && (!x.offhand || x.offhand === (offT || 'Nothing')));
-        const ok = list.filter((x) => { const d = skillsById.get(x.id); return d && !d.dual_attunement && specOk(d.specialization); });
-        return (ok.find((x) => skillsById.get(x.id).specialization === elite) || ok[0] || list[0])?.id || null;
-      };
-      return [1, 2, 3, 4, 5].map((n) => (n <= 3 || two ? pickFrom(mainT, n) : pickFrom(offT, n)));
+      return pickWeaponSkills({ W, skillsById, main: mainKeyOf(set), off: wKey(weaponType(by.get(`Weapon${set}2`))), eliteId: eliteId(), attunement: S.att });
+    }
+    // F1–F5 : version de la spécialisation d'élite active (accordée par ses aptitudes ou marquée), sinon la base ;
+    // explosion du Guerrier selon l'arme du set actif.
+    function mechanics() {
+      return pickMechanics({ profData, skillsById, grantedBy, eliteId: eliteId(), activeTraits: activeTraits(S.sim), mainWeapon: mainKeyOf(S.set), attunement: S.att });
     }
     function professionSkills() {
-      const elite = eliteId();
-      if (prof === 'Elementalist') return ATT.map((a) => (profData.skills || []).find((x) => x.slot === `Profession_${ATT.indexOf(a) + 1}` && x.attunement === a)?.id).concat([null]);
-      return [1, 2, 3, 4, 5].map((n) => {
-        const list = (profData.skills || []).filter((x) => x.slot === `Profession_${n}`).filter((x) => { const d = skillsById.get(x.id); return d && specOk(d.specialization); });
-        return (list.find((x) => skillsById.get(x.id).specialization === elite) || list.find((x) => !skillsById.get(x.id).specialization))?.id || null;
-      });
+      const m = mechanics();
+      return [1, 2, 3, 4, 5].map((n) => m.find((x) => x.slot === `Profession_${n}`)?.id || null);
     }
     function barSkills() {
       if (prof === 'Revenant') {
@@ -268,7 +264,7 @@ export async function renderSimulator(el, c, ctx) {
       const icon = (id, key, attrs = '', cls = '') => { const d = id && skillsById.get(id); return `<button class="hp-skill ${d ? '' : 'none'} ${cls}" ${d ? `data-tip="skill:${id}"` : ''} ${attrs}>${d ? `<img src="${esc(d.icon)}" alt="${esc(d.name)}">` : ''}<i>${key}</i></button>`; };
       const fk = professionSkills();
       const fRow = prof === 'Elementalist'
-        ? fk.slice(0, 4).map((id, i) => icon(id, `F${i + 1}`, `data-att="${ATT[i]}"`, S.att === ATT[i] ? 'att-on' : '')).join('')
+        ? fk.slice(0, 4).map((id, i) => icon(id, `F${i + 1}`, `data-att="${ATT[i]}"`, S.att === ATT[i] ? 'att-on' : '')).join('') + (fk[4] ? icon(fk[4], 'F5') : '')
         : prof === 'Revenant'
           ? (S.legends || []).slice(0, 2).map((lid, i) => { const l = legends.get(lid); return icon(l?.swap, i ? '⇄' : '★', `data-legend="${i}"`); }).join('')
           : fk.map((id, i) => (id ? icon(id, `F${i + 1}`) : '')).join('');
@@ -558,7 +554,8 @@ export async function renderSimulator(el, c, ctx) {
         const m = (f.text || '').match(/^(Stun|Daze|Knockback|Knockdown|Launch|Pull|Float|Sink)\b/); if (m) add(m[1], src);
         if (/^Barrier$/i.test(f.text || '')) add('Barrier', src);
       });
-      const skillIds = uniq([...weaponSkills('A'), ...weaponSkills('B'), ...professionSkills(), ...barSkills()].filter(Boolean));
+      // v0.66 — le récapitulatif suit le set d'armes actif (⇄), ou les deux sets sur demande
+      const skillIds = uniq([...(S.fxBoth ? [...weaponSkills('A'), ...weaponSkills('B')] : weaponSkills(S.set)), ...professionSkills(), ...barSkills()].filter(Boolean));
       skillIds.forEach((id) => { const s = skillsEn.get(id) || skillsById.get(id); if (s) scan([...(s.facts || []), ...(s.traited_facts || []).filter((f) => activeTraits(S.sim).includes(f.requires_trait))], skillsById.get(id)?.name || s.name); });
       activeTraits(S.sim).forEach((id) => { const tr = traitsEn.get(id) || traits.get(id); if (tr) scan(tr.facts, traits.get(id)?.name || tr.name); });
       // Runes, cachets, relique, consommables : recherche des noms d'effets dans les descriptions (anglais)
@@ -570,7 +567,9 @@ export async function renderSimulator(el, c, ctx) {
       const I = BD.icons || {};
       const cell = (name, icon, label) => { const src = found.get(name); return `<span class="gs-fx ${src ? 'on' : ''}" data-tip="fx:${esc(name.replace(/^(field|fin):/, '$1.'))}|${esc(src ? [...src].join(', ') : '')}">${icon ? `<img src="${esc(icon)}" alt="${esc(label)}">` : ''}${!icon || /^(field|fin):/.test(name) ? `<i>${esc(label)}</i>` : ''}</span>`; };
       const group = (title, list, icons, pre = '') => `<div class="gs-fxg"><div class="gs-fxh gw-title-sm">${esc(title)}</div><div class="gs-fxrow">${list.map((n) => cell(pre + n, icons?.[n] || (pre === 'field:' ? I.combo?.field : pre === 'fin:' ? I.combo?.finisher : ''), t(pre === 'field:' ? `fx.field.${n}` : pre === 'fin:' ? `fx.fin.${n}` : `fx.${n}`, {}, n))).join('')}</div></div>`;
+      const setLbl = t(S.set === 'A' ? 'sim.weapon1' : 'sim.weapon2');
       $('#sim-effects').innerHTML = `<span class="gs-sigma">Σ</span><div class="gs-fxwrap">
+        <div class="gs-fxbar"><span class="small muted">${esc(t('sim.fx.scope'))}</span><button class="chip ${S.fxBoth ? '' : 'on'}" data-fxboth="0">${esc(setLbl)}</button><button class="chip ${S.fxBoth ? 'on' : ''}" data-fxboth="1">${esc(t('sim.fx.bothSets'))}</button></div>
         ${group(t('sim.fx.conditions'), CONDS, I.conditions)}${group(t('sim.fx.boons'), BOONS, I.boons)}
         ${group(t('sim.fx.control'), CONTROL, I.control)}${group(t('sim.fx.auras'), AURAS, I.auras)}${group(t('sim.fx.misc'), MISC, I.misc)}
         ${group(t('sim.fx.fields'), FIELDS, null, 'field:')}${group(t('sim.fx.finishers'), FINISHERS, null, 'fin:')}</div>`;
@@ -622,6 +621,7 @@ export async function renderSimulator(el, c, ctx) {
     $('#sim-attrs').addEventListener('click', (e) => { const b = e.target.closest('[data-goto]'); if (b) { tab = 'specs'; state.set('simTab', tab); chips(); openPicker(+b.dataset.goto); } });
     const docClick = (e) => { if (!e.target.closest('.hp-picker, .gs-pop, [data-pick], [data-goto], [data-bar], [data-legend], [data-wpick], [data-cpick]')) closePops(); };
     document.addEventListener('click', docClick);
+    $('#sim-effects').addEventListener('click', (e) => { const b = e.target.closest('[data-fxboth]'); if (b) { S.fxBoth = b.dataset.fxboth === '1'; renderEffects(); } });
     $('#sim-mode').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b) { S.mode = b.dataset.mode; state.set('simMode', S.mode); update(); } });
     $('#sim-eq').addEventListener('change', async (e) => { S.eq = +e.target.value; S.over = {}; $('#sim-gear').innerHTML = loading(); await update({ gear: true }); });
     $('#sim-bt').addEventListener('change', (e) => { S.bt = +e.target.value; S.sim = fromReal(); S.skills = skillsFromReal(); S.legends = [...(realBuild()?.legends || [])].filter(Boolean); update(); });

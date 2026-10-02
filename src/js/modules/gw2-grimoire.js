@@ -82,7 +82,10 @@ export async function mount(root) {
     const legend = st.prof === 'Revenant' ? currentLegend() : null;
     const mech = slots.map((slot) => {
       let c = mechAll.filter((e) => e.slot === slot);
-      if (spec && c.some((e) => e.node === spec)) c = c.filter((e) => e.node === spec);
+      // les affinités F1–F4 de l'Élémentaliste restent affichées (les surcharges du Cataclyste sont des variantes)
+      const keepCore = st.prof === 'Elementalist' && /^Profession_[1-4]$/.test(slot);
+      if (spec && !keepCore && c.some((e) => e.node === spec)) c = c.filter((e) => e.node === spec);
+      else if (keepCore && c.some((e) => e.node === 0)) c = [...c.filter((e) => e.node === 0), ...c.filter((e) => e.node !== 0)];
       const uniq = [...new Map(c.map((e) => [sk(e.id).name, sk(e.id)])).values()];
       let pick = uniq[0];
       const wt = main?.key; const m = uniq.find((s) => s.weapon_type && s.weapon_type !== 'None' && (s.weapon_type === wt || (wt === 'Spear' && s.weapon_type === 'Spear')));

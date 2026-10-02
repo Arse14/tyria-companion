@@ -6,6 +6,7 @@
 import * as api from '../api.js';
 import { t, getLang } from '../i18n.js';
 import { esc, fmtNumber } from '../util.js';
+import { grantedBySpec, grantedSkillIds, pickMechanics, pickWeaponSkills } from './mechanics.js';
 import { decode, professions, legends, traitsFromChoices } from '../buildcode.js';
 
 const tx = (fr, en) => (getLang() === 'en' ? en : fr);
@@ -18,20 +19,11 @@ export const weaponName = (w) => (getLang() === 'en' ? w : WT_FR[w] || w);
 const WEAPON_ALIAS = { Spear: ['Spear', 'Harpoon'], Harpoon: ['Harpoon', 'Spear'], LongBow: ['Longbow', 'LongBow'], Longbow: ['Longbow', 'LongBow'], ShortBow: ['Shortbow', 'ShortBow'], Shortbow: ['Shortbow', 'ShortBow'] };
 
 /** Compétences d'arme (1 à 5) d'un set : arme principale (+ main gauche pour 4-5). */
-function weaponSkills(prof, main, off) {
+function weaponSkills(prof, main, off, skillsById, eliteId) {
   const W = prof?.weapons || {};
-  const find = (type) => { for (const k of WEAPON_ALIAS[type] || [type]) if (W[k]) return W[k]; return null; };
-  const wm = find(main); const wo = off ? find(off) : null;
-  if (!wm) return [];
-  const attune = (list) => (list.some((s) => s.attunement) ? list.filter((s) => !s.attunement || s.attunement === 'Fire') : list);
-  const pick = (w, n, offType) => {
-    const cands = attune((w?.skills || []).filter((s) => s.slot === `Weapon_${n}`));
-    return (offType && cands.find((s) => s.offhand === offType)) || cands.find((s) => !s.offhand || s.offhand === 'Nothing') || cands[0] || null;
-  };
-  return [1, 2, 3, 4, 5].map((n) => {
-    const s = n <= 3 ? pick(wm, n, off) : (wo ? pick(wo, n) : pick(wm, n));
-    return s ? s.id : null;
-  });
+  const find = (type) => { for (const k of WEAPON_ALIAS[type] || [type]) if (W[k]) return k; return null; };
+  const km = find(main); if (!km) return [];
+  return pickWeaponSkills({ W, skillsById, main: km, off: off ? find(off) : null, eliteId, attunement: 'Fire' });
 }
 
 /** Rassemble tout ce qu'il faut pour la fiche. */
@@ -54,29 +46,28 @@ export async function loadSheet(b, gear, items) {
     const l = legs.find((x) => x.id === d.legends[0]);
     if (l) { heal = l.heal; utils = l.utilities; elite = l.elite; }
   }
+  // Aptitudes des trois lignes (pour les mécaniques accordées par aptitude) et compétences de la profession
+  const traitIds = out.specs.flatMap((s) => [...(s.spec.minor_traits || []), ...(s.spec.major_traits || [])]);
+  const tr = await api.getMany('/v2/traits', [...new Set(traitIds)]).catch(() => new Map());
+  const grantedBy = grantedBySpec(tr, specMap);
+  const W = prof?.weapons || {};
+  const profSkillIds = [...(prof?.skills || []).map((x) => x.id), ...Object.values(W).flatMap((w) => (w.skills || []).map((x) => x.id)), ...grantedSkillIds(tr), heal, ...(utils || []), elite].filter(Boolean);
+  const skillsById = await api.getMany('/v2/skills', [...new Set(profSkillIds)]).catch(() => new Map());
   // Armes de l'équipement : type de chaque arme du set A / B
   const typeOf = (g) => items.get(g?.id)?.details?.type || null;
   ['A', 'B'].forEach((set) => {
     const main = gear.find((g) => g.api === `Weapon${set}1`); const off = gear.find((g) => g.api === `Weapon${set}2`);
     if (!main) return;
     const mt = typeOf(main); const ot = off ? typeOf(off) : null;
-    if (mt) out.sets.push({ set, main: mt, off: ot, mainItem: items.get(main.id), offItem: off ? items.get(off.id) : null, skills: weaponSkills(prof, mt, ot) });
+    if (mt) out.sets.push({ set, main: mt, off: ot, mainItem: items.get(main.id), offItem: off ? items.get(off.id) : null, skills: weaponSkills(prof, mt, ot, skillsById, eliteSpec?.id || null) });
   });
-  // Mécanique de profession (F1…) : version de la spécialisation d'élite si elle existe
-  const profSk = (prof?.skills || []).filter((s) => /^Profession_/.test(s.slot));
-  const bySlot = new Map();
-  profSk.forEach((s) => {
-    const cur = bySlot.get(s.slot);
-    const fits = !s.specialization || s.specialization === eliteSpec?.id;
-    if (!fits) return;
-    if (!cur || (s.specialization && !cur.specialization)) bySlot.set(s.slot, s);
-  });
-  const fkeys = [...bySlot.keys()].sort();
-  out.bar = { heal, utils: utils || [], elite, prof: fkeys.map((k) => bySlot.get(k).id) };
-  const skillIds = [heal, ...(utils || []), elite, ...out.bar.prof, ...out.sets.flatMap((s) => s.skills)].filter(Boolean);
-  const traitIds = out.specs.flatMap((s) => [...(s.spec.minor_traits || []), ...(s.spec.major_traits || [])]);
-  const [sk, tr] = await Promise.all([api.getMany('/v2/skills', [...new Set(skillIds)]).catch(() => new Map()), api.getMany('/v2/traits', [...new Set(traitIds)]).catch(() => new Map())]);
-  out.skills = sk; out.traits = tr;
+  // Mécanique de profession (F1…) : version de la spécialisation d'élite (accordée par ses aptitudes ou marquée),
+  // explosion du Guerrier selon l'arme du premier set
+  const activeTraits = out.specs.flatMap((s) => [...(s.spec.minor_traits || []), ...(s.chosen || []).filter(Boolean)]);
+  const mainKey = out.sets[0] ? (WEAPON_ALIAS[out.sets[0].main] || [out.sets[0].main]).find((k) => W[k]) || out.sets[0].main : null;
+  const mech = pickMechanics({ profData: prof, skillsById, grantedBy, eliteId: eliteSpec?.id || null, activeTraits, mainWeapon: mainKey });
+  out.bar = { heal, utils: utils || [], elite, prof: mech.map((m) => m.id).filter(Boolean) };
+  out.skills = skillsById; out.traits = tr;
   return out;
 }
 
