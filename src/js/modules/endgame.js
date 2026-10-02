@@ -16,6 +16,13 @@ import { AGONY_TABLE, AGONY_START, MIST_ATTUNEMENT, reach } from '../data/agony.
 import { WINGS, BOSSES, ENCOUNTERS, EXPANSIONS, ROLES, LEXICON, LEXICON_CATS, LFG_SAMPLES, ENCOUNTER_ACH, QUICKPLAY_ACH, BOUNTY_CAT, RAID_GOD_KILLS, EXTRA_WING_IMAGES, BOSS_IMAGES, ENCOUNTER_IMAGES } from '../data/endgame.js';
 import { openSub, closeSub } from '../nav-back.js';
 const WING_IMAGES = { ...GUIDE_WING_IMAGES, ...EXTRA_WING_IMAGES };
+const WK = 'https://wiki.guildwars2.com/images/';
+// Écrans de chargement des ailes (noms vus sur le GW2 Wiki, 2026-10-02) : secours quand la carte ou le portrait ne se charge pas
+const WING_ALT = {
+  spirit_vale: `${WK}9/97/Spirit_Vale_loading_screen.jpg`, salvation_pass: `${WK}2/23/Salvation_Pass_loading_screen.png`,
+  stronghold_of_the_faithful: `${WK}8/87/Stronghold_of_the_Faithful_loading_screen.jpg`, bastion_of_the_penitent: `${WK}2/2d/Bastion_of_the_Penitent_loading_screen.jpg`,
+  hall_of_chains: `${WK}8/89/Hall_of_Chains_loading_screen.jpg`, mythwright_gambit: `${WK}5/52/Mythwright_Gambit_loading_screen.jpg`, mount_balrior: `${WK}8/83/Mount_Balrior_loading_screen.png`,
+};
 const bossImage = (id) => GUIDES[id]?.image || BOSS_IMAGES[id] || '';
 
 const R = 'https://render.guildwars2.com/file/';
@@ -312,10 +319,19 @@ export function search(query) {
 
 // ---------------------------------------------------------------- utilitaires de rendu
 const sectionHead = (title, extra = '') => `<div class="eg2-sh"><h2>${esc(title)}</h2>${extra}</div>`;
-function wikiImg(src, cls, fallback) {
-  const fb = fallback ? `this.onerror=null;this.src='${esc(fallback)}'` : "this.style.visibility='hidden'";
-  return `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="${fb}">`;
+// v0.59 — images du wiki : miniature légère (téléphone) puis original, puis images de secours (écran de chargement de
+// l'aile…) — certaines illustrations n'existent pas sous le nom attendu ; la première qui se charge est gardée.
+const thumbOf = (u, w = 640) => { const m = /^(https:\/\/wiki\.guildwars2\.com\/images\/)([0-9a-f]\/[0-9a-f]{2}\/)([^/]+)$/.exec(u || ''); return m ? `${m[1]}thumb/${m[2]}${m[3]}/${w}px-${m[3]}` : ''; };
+if (!window.tcImgNext) window.tcImgNext = (el) => { const a = (el.dataset.alt || '').split('|').filter(Boolean); if (a.length) { el.dataset.alt = a.slice(1).join('|'); el.src = a[0]; } else { el.onerror = null; el.style.visibility = 'hidden'; } };
+function wikiImg(srcs, cls, w = 640) {
+  const list = [];
+  (Array.isArray(srcs) ? srcs : [srcs]).filter(Boolean).forEach((u) => { const t = thumbOf(u, w); if (t) list.push(t); list.push(u); });
+  const uniqL = [...new Set(list)];
+  if (!uniqL.length) return '';
+  return `<img class="${cls}" src="${esc(uniqL[0])}" data-alt="${esc(uniqL.slice(1).join('|'))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="tcImgNext(this)">`;
 }
+const wingPics = (w) => [WING_IMAGES[w], WING_ALT[w]].filter(Boolean);
+const bossPics = (id) => [GUIDES[id]?.image, BOSS_IMAGES[id], ...wingPics(wingOf(id))].filter(Boolean);
 function bossChip(id, done, { guide = true } = {}) {
   const hasGuide = !!GUIDES[id];
   return `<button type="button" class="eg2-chip ${done ? 'ok' : ''}" ${guide ? `data-go="guide:${id}"` : ''} title="${esc(nm(BOSSES[id]))}${hasGuide ? '' : ` — ${esc(tx('guide à venir', 'guide coming'))}`}">${done ? '✓ ' : ''}${esc(bossName(id))}</button>`;
@@ -359,10 +375,10 @@ async function home(el, { go, ctx }) {
     box1.innerHTML = `<div class="eg2-ch"><b>${esc(tx('Primes de raid du jour', 'Daily raid bounties'))}</b><span>${list.length ? `${n} / ${list.length}` : ''}</span></div>
       ${list.length ? `<div class="eg2-bounties">${list.map((b) => {
         const api0 = !!prog?.get(b.id)?.done; const d = bDone(b);
-        const pic = b.boss ? (bossImage(b.boss) || WING_IMAGES[wingOf(b.boss)] || '') : (b.enc ? ENCOUNTER_IMAGES[b.enc.bit] || '' : '');
+        const pic = b.boss ? bossPics(b.boss) : (b.enc && ENCOUNTER_IMAGES[b.enc.bit] ? [ENCOUNTER_IMAGES[b.enc.bit]] : []);
         const target = b.boss ? `guide:${b.boss}` : (b.enc ? `encounters#${b.enc.bit}` : '');
         return `<div role="button" tabindex="0" class="eg2-bounty ${d ? 'done' : ''}" ${target ? `data-go="${target}"` : ''}>
-          <span class="eg2-bimg">${pic ? wikiImg(pic, '', '') : img(b.icon || ICON.strike, 40)}</span>
+          <span class="eg2-bimg">${pic.length ? wikiImg(pic, '', 320) : img(b.icon || ICON.strike, 40)}</span>
           <span class="eg2-bt">${tick(`y:${b.id}`, d, api0)}<b>${esc(b.name)}</b></span>
           <small>${esc(b.boss ? `${tx('Raid', 'Raid')} · W${WINGS[wingOf(b.boss)]?.n || '?'}` : (b.enc ? nm(EXPANSIONS.find((x) => x.id === b.enc.x)) : ''))}</small></div>`;
       }).join('')}</div>` : `<div class="muted small">${esc(tx('Primes indisponibles pour le moment.', 'Bounties unavailable right now.'))}</div>`}
@@ -469,7 +485,7 @@ async function raidsTab(el, { go, ctx }) {
         const W = WINGS[w.id] || { n: '?', fr: w.id, en: w.id };
         const k = cleared ? w.events.filter((e) => cleared.has(e.id)).length : 0;
         return `<section class="eg2-wcard" id="eg2-w-${esc(w.id)}">
-          <div class="eg2-wban">${WING_IMAGES[w.id] ? wikiImg(WING_IMAGES[w.id], '', '') : ''}<span><i>W${W.n}</i><b>${esc(nm(W))}</b><small>${esc(tx(W.en, W.fr))}</small></span>
+          <div class="eg2-wban">${wikiImg(wingPics(w.id), '', 800)}<span><i>W${W.n}</i><b>${esc(nm(W))}</b><small>${esc(tx(W.en, W.fr))}</small></span>
             ${cleared ? `<em class="${k === w.events.length ? 'ok' : ''}">${k}/${w.events.length}</em>` : ''}</div>
           <div class="eg2-wrows">${w.events.map((e) => {
             const d = !!cleared?.has(e.id); const g = GUIDES[e.id]; const b = BOSSES[e.id] || {};
@@ -504,8 +520,8 @@ async function guide(el, { go, ctx }, id) {
   </aside>`;
   const stars = g ? '★'.repeat(g.difficulty) + '☆'.repeat(3 - g.difficulty) : '';
   const hero = `<div class="eg2-hero">
-    ${wikiImg(WING_IMAGES[wingId] || g?.image || '', 'eg2-hbg', '')}
-    ${bossImage(id) ? wikiImg(bossImage(id), 'eg2-hport', WING_IMAGES[wingId] || '') : ''}
+    ${wikiImg([...wingPics(wingId), g?.image], 'eg2-hbg', 800)}
+    ${bossImage(id) ? wikiImg(bossPics(id), 'eg2-hport', 400) : ''}
     <div class="eg2-htx">
       <small>W${W.n} · ${esc(nm(W))}</small>
       <h2>${esc(nm(b))}</h2>
