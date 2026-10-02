@@ -1,0 +1,47 @@
+# Télécharge les illustrations de l'onglet End game (GW2 Wiki) pour les embarquer dans l'application
+# (sur téléphone, les images chargées depuis le wiki ne s'affichaient pas). Lancé quand tools/eg-assets.txt change.
+# Chaque ligne : <clé> <url>. Résultat : src/assets/gw2/eg/<clé>.webp (800 px max) + rapport.
+name: Fetch End game assets
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/eg-assets.txt']
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq webp imagemagick >/dev/null
+      - name: Téléchargement
+        run: |
+          mkdir -p src/assets/gw2/eg
+          OUT=src/assets/gw2/eg; REP=$OUT/REPORT.txt; : > $REP
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
+          while read -r key url; do
+            [ -z "$key" ] && continue
+            f=$(basename "$url"); dir=$(dirname "$url" | sed 's#/images/#/images/thumb/#')
+            ok=""
+            for u in "$dir/$f/800px-$f" "$url"; do
+              code=$(curl -sS -L -A "$UA" -e "https://wiki.guildwars2.com/" -o /tmp/img -w "%{http_code}" "$u" || echo 000)
+              ctype=$(file -b --mime-type /tmp/img)
+              if [ "$code" = "200" ] && echo "$ctype" | grep -q '^image/'; then
+                convert /tmp/img -resize '800x800>' /tmp/img.png && cwebp -quiet -q 78 /tmp/img.png -o "$OUT/$key.webp" && ok="$u" && break
+              fi
+              echo "  $key: $code $ctype $u" >> $REP
+            done
+            if [ -n "$ok" ]; then echo "OK $key $ok" >> $REP; else echo "FAIL $key $url" >> $REP; fi
+          done < tools/eg-assets.txt
+          ls $OUT/*.webp | sed 's#.*/##; s#\.webp$##' | jq -R . | jq -s . > $OUT/index.json
+          cat $REP
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add src/assets/gw2/eg
+          git commit -m "Illustrations End game embarquées (GW2 Wiki) [skip ci]" || echo "rien à committer"
+          git push

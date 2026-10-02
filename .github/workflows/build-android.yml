@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths-ignore: ['tools/**', '.github/workflows/**', 'src/assets/gw2/eg/**']
 
 permissions:
   contents: write
