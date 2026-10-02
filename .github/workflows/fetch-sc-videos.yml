@@ -1,0 +1,39 @@
+# Relève l'identifiant YouTube de la vidéo de démonstration de chaque build Snow Crows (si la page en contient une)
+# → src/assets/gw2/sc-videos.json { "<href>": "<id YouTube>" }. Lancé quand tools/sc-videos.trigger change.
+name: Fetch Snow Crows videos
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/sc-videos.trigger']
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Relevé
+        run: |
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
+          node -e "console.log(require('./src/assets/gw2/snowcrows.json').builds.map(b=>b.href).join('\n'))" > /tmp/hrefs.txt
+          echo '{' > /tmp/v.json; n=0; ok=0; first=1
+          while read -r h; do
+            n=$((n+1)); sleep 1.2
+            html=$(curl -sS -L -A "$UA" "https://snowcrows.com$h" || true)
+            if [ $n -le 2 ]; then echo "--- $h"; echo "$html" | head -c 600; echo; echo "$html" | grep -o -i 'youtu[^"<> ]*' | head -5; fi
+            id=$(echo "$html" | grep -o -E '(youtube(-nocookie)?\.com/(embed/|watch\?v=)|youtu\.be/)[A-Za-z0-9_-]{11}' | head -1 | grep -o -E '[A-Za-z0-9_-]{11}$' || true)
+            if [ -n "$id" ]; then ok=$((ok+1)); [ $first = 1 ] || echo ',' >> /tmp/v.json; first=0; printf '"%s":"%s"' "$h" "$id" >> /tmp/v.json; fi
+          done < /tmp/hrefs.txt
+          echo '}' >> /tmp/v.json
+          node -e "const v=require('/tmp/v.json');require('fs').writeFileSync('src/assets/gw2/sc-videos.json',JSON.stringify(v,null,0))"
+          echo "Builds : $n · vidéos trouvées : $ok"
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add src/assets/gw2/sc-videos.json
+          git commit -m "Vidéos des builds Snow Crows [skip ci]" || echo "rien à committer"
+          git pull --rebase -q && git push
