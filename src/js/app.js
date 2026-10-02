@@ -19,6 +19,7 @@ import { checkGameUpdate } from './patchcheck.js';
 // Icônes (trait fin)
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICONS = {
+  'gw2-grimoire': svg('<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v16H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v4H6.5A2.5 2.5 0 0 1 4 20.5z"/><path d="M9 7h7M9 11h7"/>'),
   timers: svg('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/>'),
   map: svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'),
   armory: svg('<path d="M14.5 3.5l6 0 0 6-10 10-3-3z"/><path d="M5 15l4 4M3 21l3-3M15 5l4 4"/>'),
@@ -70,6 +71,7 @@ const OFFICIAL = {
   trading: `${R}1608A16AF9B0EEE466699380AA30F54A36A0EEDA/102496.png`,
   account: `${R}B497533A51E879284D029DD10A2CDE23D04F6A4D/102494.png`,
   builds: `${R}0BA90BAA02D468ABF8CB9FD90AEB4DFCC1F1D43A/102363.png`,
+  'gw2-grimoire': `${R}2710AF269B38A4A365089BC7B3C9389B354DE59D/1770472.png`, // Tome de justice (Incendiaire)
   settings: SETTINGS_ICON,
 };
 // Guild Wars 1 : icônes du Guild Wars Wiki officiel (© ArenaNet), embarquées dans assets/gw1/nav
@@ -131,6 +133,8 @@ const MODULES = [
   { id: 'timers', grp: 'news', games: ['gw2'], load: () => import('./modules/timers.js') },
   { id: 'account', grp: 'char', games: ['gw2'], load: () => import('./modules/account.js') },
   { id: 'builds', grp: 'char', games: ['gw2'], load: () => import('./modules/builds.js') },
+  // v0.63 — CDCF Bien débuter & Grimoire v2.0 (lot 1) : encyclopédie des compétences GW2
+  { id: 'gw2-grimoire', grp: 'char', games: ['gw2'], load: () => import('./modules/gw2-grimoire.js') },
   { id: 'map', grp: 'explore', games: ['gw2'], load: () => import('./modules/map.js') },
   { id: 'endgame', grp: 'explore', games: ['gw2'], load: () => import('./modules/endgame.js') },
   { id: 'achievements', grp: 'prog', games: ['gw2'], load: () => import('./modules/achievements.js') },
@@ -178,7 +182,7 @@ const HERO = {
   armory: '4/43/Dragonfall_loading_screen.jpg', achievements: '4/49/Crystal_Oasis_loading_screen.jpg', mounts: '5/53/Desert_Highlands_loading_screen.jpg',
   masteries: '4/42/Verdant_Brink_loading_screen.jpg', endgame: '9/97/Spirit_Vale_loading_screen.jpg', crafting: '3/35/Rata_Sum_loading_screen.jpg',
   trading: 'd/d8/Domain_of_Istan_loading_screen.jpg', account: 'a/ae/Hoelbrak_loading_screen.jpg', builds: '3/30/The_Grove_loading_screen.jpg',
-  settings: '7/78/Starlit_Weald_loading_screen.png', default: '0/09/Shipwreck_Strand_loading_screen.png',
+  settings: '7/78/Starlit_Weald_loading_screen.png', 'gw2-grimoire': '3/30/The_Grove_loading_screen.jpg', default: '0/09/Shipwreck_Strand_loading_screen.png',
 };
 let currentGame = ['gw1', 'gw2', 'gw3'].includes(state.get('game')) ? state.get('game') : 'gw2';
 
