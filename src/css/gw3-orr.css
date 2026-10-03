@@ -1,0 +1,123 @@
+/* =====================================================================
+   v0.70.0 — Direction artistique « Âge d'or d'Orr », section GUILD WARS 3 SEULEMENT.
+   L'esprit des visuels officiels : nature luxuriante, pierre blanche d'Arah, lumière des esprits vaels,
+   or des signets. Le sceau cramoisi du menu (v0.23, validé) reste l'accent de marque.
+   - Fond : nuit vert-forêt lavée d'or et de sarcelle, pas de violet.
+   - Panneaux : pierre sombre avec un filet d'or incrusté en haut, coins taillés.
+   - Titres : Cinzel (capitales gravées) ; textes d'accompagnement inchangés.
+   - En-tête : illustration officielle de la section (variable --hero posée par app.js).
+   ===================================================================== */
+
+body[data-game="gw3"] {
+  --bg: 14 24 22;
+  --panel: rgba(20, 34, 31, .86);
+  --card: rgba(22, 37, 34, .96);
+  --card-2: rgba(230, 214, 170, .06);
+  --border: rgba(230, 214, 170, .13);
+  --border-strong: rgba(230, 214, 170, .28);
+  --text: #f1ead8;
+  --text-2: #d6ccb4;
+  --muted: #a39b86;
+  --gold: #e0b760;
+  --gold-soft: #f0cf86;
+  --gold-ink: #1b1608;
+  --accent: #c4265e;
+  --violet: #c4265e;
+  --orr-spirit: #6fd3c1;
+  --orr-leaf: #3f8a5a;
+  --orr-stone: #e9e1cf;
+  --radius: 6px;
+  --radius-sm: 5px;
+  --font-display: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  background:
+    radial-gradient(1000px 620px at 88% -8%, rgba(224, 183, 96, calc(.16 * var(--bg-alpha))), transparent 62%),
+    radial-gradient(900px 700px at 0% 100%, rgba(111, 211, 193, calc(.13 * var(--bg-alpha))), transparent 60%),
+    radial-gradient(700px 520px at 50% 50%, rgba(63, 138, 90, calc(.12 * var(--bg-alpha))), transparent 70%),
+    linear-gradient(180deg, rgb(18 30 27 / var(--bg-alpha)), rgb(var(--bg) / var(--bg-alpha)));
+  background-attachment: fixed;
+}
+[data-theme="light"] body[data-game="gw3"] {
+  --bg: 243 238 226; --panel: rgba(251, 248, 240, .88); --card: rgba(252, 249, 242, .97); --card-2: rgba(60, 50, 25, .05);
+  --border: rgba(70, 60, 30, .14); --border-strong: rgba(70, 60, 30, .3);
+  --text: #26231a; --text-2: #4a4536; --muted: #78715f; --gold: #a8781c; --gold-soft: #8a5f10; --gold-ink: #fff9ec;
+  --orr-spirit: #2f8f80; --orr-leaf: #3d7a4e; --orr-stone: #f7f2e6;
+  background: radial-gradient(1000px 620px at 88% -8%, rgba(168, 120, 28, .14), transparent 62%), radial-gradient(900px 700px at 0% 100%, rgba(47, 143, 128, .12), transparent 60%), rgb(var(--bg));
+}
+
+/* ---------- Panneaux : pierre et filet d'or ---------- */
+body[data-game="gw3"] .card {
+  position: relative; border-radius: var(--radius); border: 1px solid var(--border);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+}
+body[data-game="gw3"] .card::before {
+  content: ''; position: absolute; left: 14px; right: 14px; top: 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--gold) 18%, var(--gold-soft) 50%, var(--gold) 82%, transparent); opacity: .75;
+}
+body[data-game="gw3"] .card.gw3-item::before, body[data-game="gw3"] .gw3-item::before { display: none; }
+body[data-game="gw3"] .gw3-item { clip-path: none; }
+body[data-game="gw3"] .notice { border-radius: var(--radius); }
+
+/* ---------- Titres gravés ---------- */
+body[data-game="gw3"] #page-title { font-family: var(--font-display); font-weight: 600; letter-spacing: .02em; font-size: 42px; text-shadow: 0 2px 14px rgba(0, 0, 0, .45); }
+body[data-game="gw3"] h2, body[data-game="gw3"] h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: .01em; }
+body[data-game="gw3"] .gw3-item h3 { font-family: var(--font); font-weight: 600; letter-spacing: 0; }
+body[data-game="gw3"] #page-eyebrow { color: var(--orr-spirit); }
+body[data-game="gw3"] .eyebrow { color: var(--gold); }
+[data-theme="light"] body[data-game="gw3"] #page-title { text-shadow: none; }
+
+/* ---------- En-tête : illustration officielle de la section ---------- */
+body[data-game="gw3"] #topbar { position: relative; isolation: isolate; min-height: 150px; margin: 16px 32px 0; padding: 22px 28px 18px; align-items: flex-end; border-radius: var(--radius); overflow: hidden; }
+body[data-game="gw3"] #topbar::before { content: ''; position: absolute; inset: 0; z-index: -2; background: var(--hero, none) center 40% / cover no-repeat, linear-gradient(135deg, #243a33, #0e1816); }
+body[data-game="gw3"] #topbar::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(14, 24, 22, .92) 0%, rgba(14, 24, 22, .6) 45%, rgba(14, 24, 22, .1) 100%), linear-gradient(0deg, rgba(14, 24, 22, .7), transparent 50%); }
+body[data-game="gw3"] #topbar { box-shadow: inset 0 0 0 1px var(--border), 0 12px 30px rgba(0, 0, 0, .25); }
+body[data-game="gw3"] .topbar-right { align-self: flex-start; padding: 4px 8px; border-radius: 4px; background: rgba(14, 24, 22, .55); }
+body[data-game="gw3"] .topbar-right .clock { color: var(--text); }
+[data-theme="light"] body[data-game="gw3"] #topbar::after { background: linear-gradient(90deg, rgba(243, 238, 226, .94) 0%, rgba(243, 238, 226, .62) 45%, rgba(243, 238, 226, .06) 100%); }
+[data-theme="light"] body[data-game="gw3"] .topbar-right { background: rgba(243, 238, 226, .75); }
+@media (max-width: 900px) { body[data-game="gw3"] #topbar { margin: 10px 16px 0; min-height: 112px; } body[data-game="gw3"] #page-title { font-size: 30px; } }
+
+/* ---------- Commandes : or des signets, lumière des vaels ---------- */
+body[data-game="gw3"] .chip { border-radius: 999px; }
+body[data-game="gw3"] .chip.on { background: rgba(111, 211, 193, .16); border-color: rgba(111, 211, 193, .6) !important; color: var(--text); }
+body[data-game="gw3"] :is(.seg.on, .eg2-seg button.on) { background: var(--orr-spirit); color: #0e1816; }
+body[data-game="gw3"] .btn.primary { background: var(--accent); border-color: transparent; color: #fff6f0; }
+body[data-game="gw3"] .btn { border-radius: 4px; }
+body[data-game="gw3"] :is(.tabs button.on, .eg2-tabs button.on)::after { background: var(--gold); }
+body[data-game="gw3"] .eg2-tabs button { font-family: var(--font-display); font-size: 15px; letter-spacing: .02em; }
+body[data-game="gw3"] .input { border-radius: 4px; }
+body[data-game="gw3"] .gw3-new { background: var(--accent); }
+body[data-game="gw3"] .gw3-dot.ok { background: var(--orr-spirit); }
+
+/* ---------- Menu : le sceau cramoisi reste, sur la pierre verte ---------- */
+body[data-game="gw3"] #sidebar { background: rgba(14, 24, 22, .55); }
+body[data-game="gw3"] .nav-grp { color: var(--gold); }
+body[data-game="gw3"] #nav a.active { background: linear-gradient(90deg, rgba(196, 38, 94, .3), rgba(196, 38, 94, .04)); box-shadow: inset 3px 0 0 var(--gold); }
+body[data-game="gw3"] .account-card { background: var(--card); }
+
+/* ---------- Accueil : héros du jeu posé sur la pierre ---------- */
+body[data-game="gw3"] .gw3-hero { border-radius: var(--radius); border-color: var(--border-strong); background: linear-gradient(100deg, rgba(14, 24, 22, .92) 0%, rgba(14, 24, 22, .72) 45%, rgba(14, 24, 22, .2) 100%), var(--hero) center/cover, #16251f; }
+body[data-game="gw3"] .gw3-facts span { color: var(--gold); }
+body[data-game="gw3"] .gw3-tagline { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; font-size: 22px; }
+
+/* ---------- Registre / chronologie / héritage / âges : couleurs de la DA ---------- */
+body[data-game="gw3"] .gw3k-list li.confirmed, body[data-game="gw3"] .gw3k-st.confirmed { border-color: var(--orr-spirit); }
+body[data-game="gw3"] .gw3k-st.confirmed { color: var(--orr-spirit); }
+body[data-game="gw3"] .gw3k-ev.official::before, body[data-game="gw3"] .gw3k-dot.official { background: var(--orr-spirit); }
+body[data-game="gw3"] .gw3k-month { color: var(--gold); }
+body[data-game="gw3"] .gw3l-mon.hot { border-color: rgba(224, 183, 96, .5); background: linear-gradient(145deg, rgba(224, 183, 96, .14), var(--card) 65%); }
+body[data-game="gw3"] .gw3l-mon b { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; }
+body[data-game="gw3"] .gw3a-tab { clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+body[data-game="gw3"] .gw3a-age { clip-path: none; }
+
+/* vignettes et pictos : plus de violet */
+body[data-game="gw3"] { --nw-thumb: linear-gradient(135deg, #22403a, #0f1a17); }
+body[data-game="gw3"] .gw3-site.social .gw3-site-ico { background: linear-gradient(135deg, var(--orr-leaf), var(--accent)); }
+body[data-game="gw3"] .gw3-site.wiki .gw3-site-ico { background: linear-gradient(135deg, #2f6f8a, var(--orr-spirit)); }
+
+/* menu et en-tête en thème clair : pierre blanche, plus de rose */
+[data-theme="light"] body[data-game="gw3"] #sidebar { background: linear-gradient(180deg, #f7f3e8, #ece5d4); box-shadow: inset -1px 0 0 rgba(120, 100, 50, .35), inset -3px 0 0 rgba(168, 29, 82, .35); }
+[data-theme="light"] body[data-game="gw3"] #topbar::before { background: var(--hero, none) center 40% / cover no-repeat, linear-gradient(135deg, #e6dcc4, #cfd9cf); }
+body[data-game="gw3"] #sidebar { background: linear-gradient(180deg, rgba(20, 34, 31, .96), rgba(12, 21, 19, .97)); box-shadow: inset -1px 0 0 rgba(224, 183, 96, .35), inset -3px 0 0 rgba(196, 38, 94, .5), inset -4px 0 0 rgba(0, 0, 0, .8); }
+body[data-game="gw3"] .gw3-sp-img { background: var(--nw-thumb); }
+body[data-game="gw3"] .gw3-lore-img { background-color: #16251f; }
+body[data-game="gw3"] .gw3-wall { background: var(--nw-thumb); }

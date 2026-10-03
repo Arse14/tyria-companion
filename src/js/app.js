@@ -46,6 +46,8 @@ const ICONS = {
   'gw3-home': svg('<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
   'gw3-news': svg('<path d="M5 4h11v16H5z"/><path d="M16 8h3v10a2 2 0 01-2 2M8 8h5M8 12h5M8 16h3"/>'),
   'gw3-videos': svg('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>'),
+  'gw3-ages': svg('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.5 6.5c4 3 9 3 13 0M5.5 17.5c4-3 9-3 13 0"/>'),
+  'gw3-legacy': svg('<path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5"/>'),
   'gw3-known': svg('<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/><path d="M20.5 18.5L23 21"/>'),
   'gw3-sites': svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>'),
   'gw3-species': svg('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0112 0M14 20a4 4 0 017 0"/>'),
@@ -167,7 +169,9 @@ const MODULES = [
   { id: 'gw3-known', grp: 'une', games: ['gw3'], load: () => import('./modules/gw3-known.js') },
   { id: 'gw3-species', grp: 'univers', games: ['gw3'], load: () => import('./modules/gw3-species.js') },
   { id: 'gw3-lore', grp: 'univers', games: ['gw3'], load: () => import('./modules/gw3-lore.js') },
+  { id: 'gw3-ages', grp: 'univers', games: ['gw3'], load: () => import('./modules/gw3-ages.js') },
   { id: 'gw3-gallery', grp: 'univers', games: ['gw3'], load: () => import('./modules/gw3-gallery.js') },
+  { id: 'gw3-legacy', grp: 'moi', games: ['gw3'], load: () => import('./modules/gw3-legacy.js') },
   { id: 'gw3-sites', grp: 'liens', games: ['gw3'], load: () => import('./modules/gw3-sites.js') },
   { id: 'settings', games: ['gw2', 'gw1', 'gw3'], load: () => import('./modules/settings.js') },
 ];
@@ -183,6 +187,13 @@ const GAMES = [
 ];
 // Illustrations d'en-tête de la section Guild Wars 2 : écrans de chargement officiels (© ArenaNet, via le GW2 Wiki)
 const WIKI_IMG = 'https://wiki.guildwars2.com/images/';
+const GW3_IMG = 'https://d169gnos68toqd.cloudfront.net/moon-announce/attachments/';
+const HERO_GW3 = {
+  'gw3-home': 'b4nxr3xgnqawjjsx1vbb3fj3-farmartboard.full.jpg', 'gw3-news': 'a70s8q43cjxrww91bwi6bcmw-gw3vista.full.png', 'gw3-videos': 'cgofcxdyznm4o9b412e6e7au-gw3-behind-the-music-textless-with-logo-1920x1080.full.jpg',
+  'gw3-known': 'ydoikz9sicvcdglbb85lomqb-project-moon-core-philosophy-blog-1920x1080.full.jpg', 'gw3-species': 'ancwk9h1md7wc9foe8b9z9ed-gw3-species-blog-1920x1080.full.jpg',
+  'gw3-lore': 'xrg6ryo86mg7p9jllb34c0ol-gw3-vaelwardens-blog-1920x1080.full.jpg', 'gw3-ages': 'me3hzx3vl93winew9d3x193z-balth.full.jpg', 'gw3-gallery': 'nlxuygbsbut8icmm8qxfafec-rings-concept.full.jpg',
+  'gw3-legacy': 'cqvh9gy8phnhoeo9qst01qou-party.full.jpg', 'gw3-sites': 'zi3g6iifb82p9ijbnzlj0okx-combatcrop.full.jpg', settings: 'a70s8q43cjxrww91bwi6bcmw-gw3vista.full.png', default: 'a70s8q43cjxrww91bwi6bcmw-gw3vista.full.png',
+};
 const HERO = {
   'gw2-news': "e/ef/Lion%27s_Arch_loading_screen.jpg", timers: 'd/de/Queensdale_loading_screen.jpg', map: "7/7e/Divinity%27s_Reach_loading_screen.jpg",
   armory: '4/43/Dragonfall_loading_screen.jpg', achievements: '4/49/Crystal_Oasis_loading_screen.jpg', mounts: '5/53/Desert_Highlands_loading_screen.jpg',
@@ -241,7 +252,9 @@ async function route() {
   $('#btn-compact').hidden = currentGame !== 'gw2';
   gw2Themes.renderButton(); snow.update(); gw1Themes.renderButton();
   // v0.30 — direction « Aquarelle » (GW2) : illustration de l'écran de chargement propre à chaque section
-  document.body.style.setProperty('--hero', currentGame === 'gw2' ? `url("${WIKI_IMG}${HERO[mod.id] || HERO.default}")` : 'none');
+  // v0.70 — direction « Âge d'or d'Orr » (GW3) : illustration officielle propre à chaque section
+  document.body.style.setProperty('--hero', currentGame === 'gw2' ? `url("${WIKI_IMG}${HERO[mod.id] || HERO.default}")`
+    : currentGame === 'gw3' ? `url("${GW3_IMG}${(HERO_GW3[mod.id] || HERO_GW3.default).replace('.full.', '.two-thirds.')}")` : 'none');
   document.body.dataset.module = mod.id;
   if (current.cleanup) { try { current.cleanup(); } catch (e) { console.error(e); } }
   // En quittant Actualités ou Vidéos (GW3), leurs nouveautés sont considérées comme vues

@@ -3186,3 +3186,43 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .gw3k-kind { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-top: 2px; }
 .gw3k-ev-body p { margin: 4px 0 0; font-size: 13.5px; color: var(--text-2); }
 @media (max-width: 640px) { .gw3k-ev { grid-template-columns: 1fr; gap: 2px; } .gw3k-row { flex-direction: column; gap: 6px; } }
+
+/* ===================================================== v0.70.0 — Guild Wars 3 : « Mon héritage » */
+.gw3l-hero { padding: 22px 26px; }
+.gw3l-hero h2 { margin: 2px 0 8px; font-size: 30px; }
+.gw3l-hero p { margin: 0 0 14px; max-width: 900px; line-height: 1.5; color: var(--text-2); }
+.gw3l-top { display: flex; align-items: baseline; gap: 12px; margin: 16px 0 10px; flex-wrap: wrap; }
+.gw3l-top h3 { margin: 0; font-size: 22px; }
+.gw3l-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.gw3l-mon { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; }
+.gw3l-mon.hot { border-color: rgba(242, 162, 74, .45); background: linear-gradient(145deg, rgba(242, 162, 74, .12), var(--card) 65%); }
+.gw3l-ico { font-size: 26px; line-height: 1; flex: none; width: 34px; text-align: center; }
+.gw3l-mon > div { display: flex; flex-direction: column; min-width: 0; }
+.gw3l-mon b { font-family: var(--font-display); font-size: 26px; font-weight: 600; line-height: 1.1; margin-top: 2px; }
+.gw3l-mon small { color: var(--muted); font-size: 12px; margin-top: 3px; line-height: 1.35; }
+.gw3l-recall { margin-top: 16px; }
+.gw3l-recall h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+.gw3l-recall p { margin: 0 0 12px; color: var(--text-2); line-height: 1.5; }
+
+/* ===================================================== v0.70.0 — Guild Wars 3 : « Orr à travers les âges » */
+.gw3a-intro h2 { margin: 0 0 8px; }
+.gw3a-intro p { margin: 0 0 12px; color: var(--text-2); line-height: 1.5; max-width: 900px; }
+.gw3a-marks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 0; align-items: center; font-size: 12.5px; color: var(--muted); }
+.gw3a-marks li { position: relative; padding: 3px 10px; }
+.gw3a-marks li + li::before { content: '→'; position: absolute; left: -7px; color: var(--border-strong); }
+.gw3a-marks li:first-child, .gw3a-marks li:last-child { color: var(--gold-soft); font-weight: 600; }
+.gw3a-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+.gw3a-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; text-align: left; font: inherit; border-left: 4px solid var(--tone); }
+.gw3a-tab.on { background: linear-gradient(135deg, color-mix(in srgb, var(--tone) 28%, transparent), var(--card) 70%); border-color: color-mix(in srgb, var(--tone) 60%, transparent); }
+.gw3a-game { font-size: 10.5px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.gw3a-tab b { font-family: var(--font-display); font-size: 20px; }
+.gw3a-tab small { color: var(--muted); font-size: 12px; }
+.gw3a-age { display: grid; grid-template-columns: minmax(260px, 2fr) 3fr; overflow: hidden; padding: 0; }
+.gw3a-img { position: relative; min-height: 260px; background: var(--img, none) center/cover no-repeat, linear-gradient(160deg, color-mix(in srgb, var(--tone) 55%, #000), color-mix(in srgb, var(--tone) 15%, #000)); }
+.gw3a-img.contain { background: var(--img, none) center bottom / auto 92% no-repeat, linear-gradient(160deg, color-mix(in srgb, var(--tone) 70%, #fff), color-mix(in srgb, var(--tone) 60%, #000)); background-blend-mode: multiply, normal; }
+.gw3a-when { position: absolute; left: 14px; bottom: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, .55); color: #fff; font-size: 12px; backdrop-filter: blur(4px); }
+.gw3a-txt { padding: 22px 26px; }
+.gw3a-txt h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 2px; font-size: 28px; }
+.gw3a-sub { margin: 0 0 12px !important; color: var(--gold-soft) !important; font-style: italic; }
+.gw3a-txt p { margin: 0 0 10px; line-height: 1.55; color: var(--text-2); }
+@media (max-width: 900px) { .gw3a-tabs { grid-template-columns: 1fr; } .gw3a-age { grid-template-columns: 1fr; } .gw3a-img { min-height: 180px; } }
