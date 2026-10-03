@@ -3148,3 +3148,41 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .g2s-gterm > img { width: 32px; height: 32px; border-radius: 4px; border: 1px solid #000; flex: none; } .g2s-gterm > div { min-width: 0; flex: 1; }
 .g2s-gthead { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .g2s-gthead b { font-size: 14px; } .g2s-gthead .badge { margin-left: auto; } .g2s-gterm p { margin: 3px 0; }
 .g2s-article .g2s-chips { margin: 8px 0; }
+
+/* ===================================================== v0.69.0 — Guild Wars 3 : « Ce qu'on sait » (registre + chronologie) */
+.gw3k-tabs { margin-bottom: 14px; }
+.gw3k-intro p { margin: 0 0 8px; }
+.gw3k-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 12.5px; color: var(--muted); align-items: center; }
+.gw3k-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.gw3k-themes { display: grid; gap: 12px; }
+.gw3k-theme h2 { display: flex; align-items: center; gap: 10px; font-size: 20px; margin: 0 0 10px; }
+.gw3k-ico { font-size: 20px; }
+.gw3k-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gw3k-list li { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--card-2); border-left: 3px solid var(--border-strong); }
+.gw3k-list li.confirmed { border-left-color: #7ee06a; } .gw3k-list li.shown { border-left-color: #8fc3e8; } .gw3k-list li.said { border-left-color: var(--gold); }
+.gw3k-list li.tba { border-left-color: var(--muted); } .gw3k-list li.ruledout { border-left-color: var(--err); }
+.gw3k-row { display: flex; gap: 10px; align-items: flex-start; }
+.gw3k-row p { margin: 0; font-size: 14.5px; line-height: 1.45; }
+.gw3k-st { flex: none; margin-top: 2px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--muted); white-space: nowrap; font-weight: 700; }
+.gw3k-st.confirmed { color: #7ee06a; border-color: rgba(126, 224, 106, .5); } .gw3k-st.shown { color: #8fc3e8; border-color: rgba(143, 195, 232, .5); }
+.gw3k-st.said { color: var(--gold); border-color: rgba(242, 162, 74, .5); } .gw3k-st.ruledout { color: var(--err); border-color: rgba(230, 90, 90, .5); }
+.gw3k-srcs { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0 0; font-size: 12px; }
+.gw3k-src { color: var(--muted); text-decoration: none; } .gw3k-src:hover { color: var(--text); text-decoration: underline; }
+.gw3k-src.off { color: var(--gold-soft); }
+/* chronologie */
+.gw3k-tl { list-style: none; margin: 14px 0 0; padding: 0 0 0 26px; position: relative; }
+.gw3k-tl::before { content: ''; position: absolute; left: 9px; top: 6px; bottom: 6px; width: 2px; background: var(--border-strong); }
+.gw3k-month { font-family: var(--font-display); font-size: 18px; margin: 18px 0 8px; color: var(--gold-soft); position: relative; }
+.gw3k-month::before { content: ''; position: absolute; left: -22px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px rgb(var(--bg)); }
+.gw3k-ev { position: relative; display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 8px 12px; margin-bottom: 6px; border-radius: var(--radius-sm); background: var(--card); border: 1px solid var(--border); }
+.gw3k-ev::before { content: ''; position: absolute; left: -22px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 3px rgb(var(--bg)); }
+.gw3k-ev.official::before, .gw3k-dot.official { background: #7ee06a; } .gw3k-ev.event::before, .gw3k-dot.event { background: var(--accent); }
+.gw3k-ev.press::before, .gw3k-dot.press { background: #8fc3e8; } .gw3k-ev.future::before, .gw3k-dot.future { background: transparent; box-shadow: inset 0 0 0 2px var(--muted), 0 0 0 3px rgb(var(--bg)); }
+.gw3k-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.gw3k-ev.future { border-style: dashed; opacity: .85; }
+.gw3k-ev.unsorted { border-color: rgba(242, 162, 74, .6); }
+.gw3k-ev time { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
+.gw3k-ev-body b a { color: var(--text); text-decoration: none; } .gw3k-ev-body b a:hover { text-decoration: underline; }
+.gw3k-kind { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-top: 2px; }
+.gw3k-ev-body p { margin: 4px 0 0; font-size: 13.5px; color: var(--text-2); }
+@media (max-width: 640px) { .gw3k-ev { grid-template-columns: 1fr; gap: 2px; } .gw3k-row { flex-direction: column; gap: 6px; } }

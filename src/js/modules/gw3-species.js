@@ -17,10 +17,10 @@ export async function mount(root) {
         <div class="gw3-sp-img">${s.image ? `<img src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '<span>?</span>'}</div>
         <div class="gw3-sp-body">
           <div class="row" style="gap:8px;align-items:center"><h3 style="margin:0">${esc(L(s.name))}</h3>
-            <span class="gw1-status ${s.status === 'confirmed' ? 'great' : ''}">${esc(t(`gw3.sp.${s.status}`))}</span></div>
+            <span class="gw1-status ${s.status === 'confirmed' ? 'great' : s.status === 'wished' ? 'good' : ''}">${esc(t(`gw3.sp.${s.status}`))}</span></div>
           <p class="gw3-sp-tag">${esc(L(s.tagline))}</p>
           <ul>${s.points.map((p) => `<li>${esc(L(p))}</li>`).join('')}</ul>
-          <a class="small" href="${esc(L(s.source))}" target="_blank" rel="noopener">${esc(t('gw3.source'))} : guildwars3.com · ${esc(fmtDate(s.date, getLang()))}</a>
+          <a class="small" href="${esc(L(s.source))}" target="_blank" rel="noopener">${esc(t('gw3.source'))} : ${esc(s.press || 'guildwars3.com')} · ${esc(fmtDate(s.date, getLang()))}</a>
         </div>
       </article>`).join('')}</div>
     <p class="small muted" style="margin-top:12px">${esc(t('gw3.officialOnly'))}</p>`;

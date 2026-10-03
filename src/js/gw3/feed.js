@@ -118,15 +118,38 @@ export function parseYouTube(txt) {
   }).filter(Boolean);
 }
 
+/** Flux RSS ou Atom générique (presse, communauté) : seuls les éléments qui parlent de GW3 sont gardés. */
+export function parseGeneric(txt, key) {
+  const doc = xml(txt);
+  const nodes = [...doc.getElementsByTagName('item'), ...doc.getElementsByTagName('entry')];
+  return nodes.map((it) => {
+    const linkEl = tag(it, 'link');
+    const link = (linkEl?.getAttribute('href') || linkEl?.textContent || '').trim().replace(/\?.*$/, '');
+    const html = txtOf(it, 'content:encoded') || txtOf(it, 'content') || txtOf(it, 'description') || txtOf(it, 'summary');
+    const title = strip(txtOf(it, 'title'));
+    const summary = strip(html).slice(0, 280);
+    const cats = [...it.getElementsByTagName('category')].map((c) => c.getAttribute('term') || c.textContent).join(' ');
+    const r = relevance(`${title} ${summary} ${cats}`);
+    if (!link || !title || !r.keep) return null;
+    let img = (html.match(/<img[^>]+src="([^"]+)"/) || [])[1] || tag(it, 'media:thumbnail')?.getAttribute('url') || tag(it, 'media:content')?.getAttribute('url') || tag(it, 'enclosure')?.getAttribute('url') || null;
+    if (img && img.startsWith('//')) img = `https:${img}`;
+    if (img && !/\.(jpe?g|png|webp|gif)(\?|$)/i.test(img) && !/ytimg|redd\.it|wp\.com|futurecdn/i.test(img)) img = null;
+    const when = txtOf(it, 'pubDate') || txtOf(it, 'published') || txtOf(it, 'updated') || txtOf(it, 'dc:date');
+    const d = new Date(when);
+    return { id: `${key}:${link.replace(/^https?:\/\//, '')}`, kind: 'article', source: key, community: true, title, summary, date: isNaN(d) ? new Date().toISOString() : d.toISOString(), url: link, img, score: r.score };
+  }).filter(Boolean);
+}
+
 // ---------------------------------------------------------------- fusion et vérification
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '');
 const ORDER = { gw3: 0, youtube: 1, gw2news: 2 };
+const order = (k) => ORDER[k] ?? 3;
 function merge(list) {
   const byId = new Map();
   list.forEach((i) => { if (!byId.has(i.id)) byId.set(i.id, i); });
   // Un même article repris par deux sources n'apparaît qu'une fois (la source officielle GW3 d'abord)
   const byTitle = new Map();
-  [...byId.values()].sort((a, b) => ORDER[a.source] - ORDER[b.source]).forEach((i) => {
+  [...byId.values()].sort((a, b) => order(a.source) - order(b.source)).forEach((i) => {
     const k = `${i.kind}:${norm(i.title)}`;
     if (!byTitle.has(k)) byTitle.set(k, i);
   });
@@ -150,6 +173,9 @@ export function refresh({ silent = false } = {}) {
       gw2news: fetchText(SOURCES.gw2news.url(lang)).then((x) => ({ items: parseGw2News(x) })),
       youtube: fetchText(SOURCES.youtube.url()).then((x) => ({ items: parseYouTube(x) })),
     };
+    if (state.get('gw3Community') !== false) {
+      Object.keys(SOURCES).filter((k) => SOURCES[k].community).forEach((k) => { jobs[k] = fetchText(SOURCES[k].url()).then((x) => ({ items: parseGeneric(x, k) })); });
+    }
     const keys = Object.keys(jobs);
     const res = await Promise.allSettled(keys.map((k) => jobs[k]));
     const errors = {}; let fresh = []; let images = prev.images;
@@ -167,7 +193,7 @@ export function refresh({ silent = false } = {}) {
 
     const known = state.get('gw3Seen');
     const seen = new Set(known || []);
-    const news = items.filter((i) => !seen.has(i.id) && !i.seed);
+    const news = items.filter((i) => !seen.has(i.id) && !i.seed && !i.community); // la communauté ne notifie jamais
     state.set('gw3Seen', [...new Set([...items.map((i) => i.id), ...seen])].slice(0, 800));
     state.set('gw3Feed', { items, images, at: Date.now(), errors, lang });
     if (known && news.length) {

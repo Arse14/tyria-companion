@@ -13,6 +13,11 @@ export const SOURCES = {
   gw3: { name: 'GuildWars3.com', official: true, url: (lang) => `https://www.guildwars3.com/${lang}/__data.json` },
   gw2news: { name: L('Actualités ArenaNet', 'ArenaNet news'), official: true, url: (lang) => `https://www.guildwars2.com/${lang}/feed/` },
   youtube: { name: L('YouTube · Guild Wars', 'YouTube · Guild Wars'), official: true, url: () => 'https://www.youtube.com/feeds/videos.xml?channel_id=UCP_FgMqOxp_VsM0UfrL-DxA' },
+  // v0.69 — veille élargie : presse et communauté (flux RSS / Atom génériques, filtrés sur GW3, jamais notifiés)
+  mop: { name: 'MassivelyOP', community: true, url: () => 'https://massivelyop.com/tag/guild-wars-3/feed/' },
+  pcgamer: { name: 'PC Gamer', community: true, url: () => 'https://www.pcgamer.com/rss/' },
+  gw3blog: { name: 'Guild Wars 3 Blog', community: true, url: () => 'https://guildwars3.blog/feed/' },
+  reddit: { name: 'Reddit · r/GuildWars3', community: true, url: () => 'https://www.reddit.com/r/GuildWars3/.rss' },
 };
 export const KEYWORDS = ['guild wars 3', 'arenanet', 'MMO'];
 
@@ -22,6 +27,8 @@ export const FACTS = [
   { k: L('Plateformes', 'Platforms'), v: L('PC (Steam, ArenaNet) et PlayStation 5', 'PC (Steam, ArenaNet) and PlayStation 5') },
   { k: L('Époque', 'Era'), v: L('Orr, plus de 1 000 ans avant Guild Wars', 'Orr, over 1,000 years before Guild Wars') },
   { k: L('Espèces', 'Species'), v: L('4 au lancement : Humains, Asuras, Kodans + 1 à révéler', '4 at launch: Humans, Asura, Kodan + 1 to be revealed') },
+  { k: L('Professions montrées', 'Professions shown'), v: L('Guerrier et Nécromant (démo gamescom) ; rôles tank / soin / dégâts', 'Warrior and Necromancer (gamescom demo); tank / healer / damage roles') },
+  { k: L('Modèle', 'Model'), v: L('Achat unique, sans abonnement ni battle pass ; pas de McM prévu', 'Buy-to-play, no subscription or battle pass; no WvW planned') },
   { k: L('Bêta', 'Beta'), v: L('Première bêta à l’automne 2027 (inscription via la newsletter)', 'First beta in fall 2027 (newsletter sign-up)') },
   { k: L('Sortie', 'Release'), v: L('Date et prix non annoncés', 'Date and price not announced') },
 ];
@@ -101,6 +108,12 @@ export const SPECIES = [
     points: [
       L('Confirmée jouable au lancement, mais pas encore dévoilée.', 'Confirmed playable at launch, not yet revealed.'),
       L('ArenaNet annonce sa présentation plus tard dans l’année.', 'ArenaNet says it will be presented later in the year.'),
+    ] },
+  { id: 'tengu', name: L('Tengu', 'Tengu'), status: 'wished', image: null, source: L('https://massivelyop.com/2026/09/12/guild-wars-3-discusses-its-more-approachable-setting-and-being-meaningfully-multiplayer/', 'https://massivelyop.com/2026/09/12/guild-wars-3-discusses-its-more-approachable-setting-and-being-meaningfully-multiplayer/'), date: '2026-09-12', press: 'MassivelyOP',
+    tagline: L('Le peuple-oiseau que les joueurs réclament depuis Guild Wars 2.', 'The bird-folk players have asked for since Guild Wars 2.'),
+    points: [
+      L('En interview, les développeurs disent « souhaiter » les ajouter un jour : rien de confirmé, pas de date.', 'In interviews the developers say they would “like” to add them one day: nothing confirmed, no date.'),
+      L('Le jeu est conçu pour accueillir d’autres espèces après le lancement.', 'The game is built to add more species after launch.'),
     ] },
 ];
 

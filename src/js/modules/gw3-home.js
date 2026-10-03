@@ -30,7 +30,7 @@ export async function mount(root) {
       <span class="muted small">${esc(t('gw3.keywords'))}</span>
       ${errs.length ? `<span class="small gw3-err" title="${esc(errs.map((k) => `${srcName(k)} : ${feed.errors[k]}`).join('\n'))}">${esc(t('gw3.sourceErr', { n: errs.length }))}</span>` : ''}
       <button class="btn" id="g-refresh" ${isRunning() ? 'disabled' : ''}>${esc(t('common.refresh'))}</button>`;
-    const items = feed.items.slice(0, HOME_LIMIT);
+    const items = feed.items.filter((i) => !i.community).slice(0, HOME_LIMIT);
     const un = unread();
     items.forEach((i) => { if (un.has(i.id)) shownUnread.add(i.id); });
     $('#g-list').innerHTML = items.length
