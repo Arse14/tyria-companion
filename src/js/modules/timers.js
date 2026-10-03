@@ -112,14 +112,17 @@ export async function mount(root) {
         <input class="input" id="tm-search" type="search" placeholder="${esc(t('timers.search'))}" style="flex:1;min-width:180px" autocomplete="off">
         <div class="segmented" id="tm-views"></div>
       </div>
-      <div class="row">
-        <div class="chips" id="tm-cats"></div>
-        <span class="spacer"></span>
-        <label class="small muted">${esc(t('timers.alertLead'))}
-          <select class="input" id="tm-lead">${[5, 10, 15].map((m) => `<option value="${m}">${m} min</option>`).join('')}</select>
-        </label>
+      <button class="btn tm-ftoggle" id="tm-ftoggle" type="button">${esc(t('timers.filters'))} <span data-n></span> ▾</button>
+      <div class="tm-filters stack" id="tm-filters">
+        <div class="row">
+          <div class="chips" id="tm-cats"></div>
+          <span class="spacer"></span>
+          <label class="small muted">${esc(t('timers.alertLead'))}
+            <select class="input" id="tm-lead">${[5, 10, 15].map((m) => `<option value="${m}">${m} min</option>`).join('')}</select>
+          </label>
+        </div>
+        <div class="chips" id="tm-ext"></div>
       </div>
-      <div class="chips" id="tm-ext"></div>
       <div id="tm-body"></div>
       <p class="small muted">${esc(t('timers.dataNote'))}</p>
     </div>`;
@@ -127,6 +130,10 @@ export async function mount(root) {
   const body = root.querySelector('#tm-body');
   root.querySelector('#tm-lead').value = String(state.get('alertMinutes'));
   root.querySelector('#tm-lead').addEventListener('change', (ev) => state.set('alertMinutes', Number(ev.target.value)));
+  root.querySelector('#tm-ftoggle').addEventListener('click', () => {
+    const f = root.querySelector('#tm-filters'); f.classList.toggle('open');
+    root.querySelector('#tm-ftoggle').classList.toggle('on', f.classList.contains('open'));
+  });
   root.querySelector('#tm-search').addEventListener('input', debounce((ev) => { search = ev.target.value; renderBody(); }, 80));
 
   function renderChips() {
@@ -136,6 +143,8 @@ export async function mount(root) {
     root.querySelector('#tm-cats').innerHTML = CATEGORIES.map((c) =>
       `<button class="chip ${cats.has(c) ? 'on' : ''}" data-cat="${c}">${esc(t(`timers.cat.${c}`))}</button>`).join('');
     const hidden = new Set(state.get('hiddenExt'));
+    const nOff = (CATEGORIES.length - cats.size) + hidden.size;
+    root.querySelector('#tm-ftoggle [data-n]').textContent = nOff ? `· ${nOff} ${t('timers.filtersOff')}` : '';
     root.querySelector('#tm-ext').innerHTML = EXTENSIONS.map((x) =>
       `<button class="chip ${hidden.has(x.key) ? '' : 'on'}" data-ext="${x.key}" style="${hidden.has(x.key) ? '' : `border-color:${x.color}`}">${esc(tr(x))}</button>`).join('');
   }
