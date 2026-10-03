@@ -59,22 +59,32 @@ OK enc-10 (déjà là)
 FAIL enc-11 https://wiki.guildwars2.com/images/9/9c/Temple_of_Febe_map.jpg
 OK enc-12 (déjà là)
 OK enc-13 (déjà là)
-  wv-acclaim: 400 text/html https://wiki.guildwars2.com/images/thumb/a/a7/Astral_Acclaim.png/800px-Astral_Acclaim.png
-OK wv-acclaim https://wiki.guildwars2.com/images/a/a7/Astral_Acclaim.png
-  wv-vault: 400 text/html https://wiki.guildwars2.com/images/thumb/6/60/Wizard%27s_Vault_interface_icon.png/800px-Wizard%27s_Vault_interface_icon.png
-OK wv-vault https://wiki.guildwars2.com/images/6/60/Wizard%27s_Vault_interface_icon.png
-  wv-obj: 400 text/html https://wiki.guildwars2.com/images/thumb/b/b2/Wizard%27s_Vault_Objectives.png/800px-Wizard%27s_Vault_Objectives.png
-OK wv-obj https://wiki.guildwars2.com/images/b/b2/Wizard%27s_Vault_Objectives.png
-  wv-astral: 400 text/html https://wiki.guildwars2.com/images/thumb/1/15/Wizard%27s_Vault_Astral_Rewards.png/800px-Wizard%27s_Vault_Astral_Rewards.png
-OK wv-astral https://wiki.guildwars2.com/images/1/15/Wizard%27s_Vault_Astral_Rewards.png
-  wv-legacy: 400 text/html https://wiki.guildwars2.com/images/thumb/2/2e/Wizard%27s_Vault_Legacy_Rewards.png/800px-Wizard%27s_Vault_Legacy_Rewards.png
-OK wv-legacy https://wiki.guildwars2.com/images/2/2e/Wizard%27s_Vault_Legacy_Rewards.png
-  wv-PvE: 400 text/html https://wiki.guildwars2.com/images/thumb/c/c1/Wizard%27s_Vault_PvE.png/800px-Wizard%27s_Vault_PvE.png
-OK wv-PvE https://wiki.guildwars2.com/images/c/c1/Wizard%27s_Vault_PvE.png
-  wv-PvP: 400 text/html https://wiki.guildwars2.com/images/thumb/e/eb/Wizard%27s_Vault_PvP.png/800px-Wizard%27s_Vault_PvP.png
-OK wv-PvP https://wiki.guildwars2.com/images/e/eb/Wizard%27s_Vault_PvP.png
-  wv-WvW: 400 text/html https://wiki.guildwars2.com/images/thumb/7/70/Wizard%27s_Vault_WvW.png/800px-Wizard%27s_Vault_WvW.png
-OK wv-WvW https://wiki.guildwars2.com/images/7/70/Wizard%27s_Vault_WvW.png
-OK wv-banner-daily https://wiki.guildwars2.com/images/thumb/6/63/Wizard%27s_Vault_banner_04.png/800px-Wizard%27s_Vault_banner_04.png
-OK wv-banner-weekly https://wiki.guildwars2.com/images/thumb/6/68/Wizard%27s_Vault_banner_01.png/800px-Wizard%27s_Vault_banner_01.png
-OK wv-banner-special https://wiki.guildwars2.com/images/thumb/1/16/Wizard%27s_Vault_banner_03.png/800px-Wizard%27s_Vault_banner_03.png
+OK wv-acclaim (déjà là)
+OK wv-vault (déjà là)
+OK wv-obj (déjà là)
+OK wv-astral (déjà là)
+OK wv-legacy (déjà là)
+OK wv-PvE (déjà là)
+OK wv-PvP (déjà là)
+OK wv-WvW (déjà là)
+OK wv-banner-daily (déjà là)
+OK wv-banner-weekly (déjà là)
+OK wv-banner-special (déjà là)
+  orr-gw2-cursed_shore: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Cursed_Shore_loading_screen.jpg/800px-Cursed_Shore_loading_screen.jpg
+OK orr-gw2-cursed_shore https://wiki.guildwars2.com/wiki/Special:FilePath/Cursed_Shore_loading_screen.jpg
+  orr-gw2-malchors_leap: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Malchor's_Leap_loading_screen.jpg/800px-Malchor's_Leap_loading_screen.jpg
+OK orr-gw2-malchors_leap https://wiki.guildwars2.com/wiki/Special:FilePath/Malchor's_Leap_loading_screen.jpg
+  orr-gw2-straits: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Straits_of_Devastation_loading_screen.jpg/800px-Straits_of_Devastation_loading_screen.jpg
+OK orr-gw2-straits https://wiki.guildwars2.com/wiki/Special:FilePath/Straits_of_Devastation_loading_screen.jpg
+  orr-gw2-arah: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/The_Ruined_City_of_Arah_loading_screen.jpg/800px-The_Ruined_City_of_Arah_loading_screen.jpg
+  orr-gw2-arah: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/The_Ruined_City_of_Arah_loading_screen.jpg
+FAIL orr-gw2-arah https://wiki.guildwars2.com/wiki/Special:FilePath/The_Ruined_City_of_Arah_loading_screen.jpg
+  orr-gw2-zhaitan: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Zhaitan.jpg/800px-Zhaitan.jpg
+OK orr-gw2-zhaitan https://wiki.guildwars2.com/wiki/Special:FilePath/Zhaitan.jpg
+  orr-gw2-siren: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Siren's_Landing_loading_screen.jpg/800px-Siren's_Landing_loading_screen.jpg
+OK orr-gw2-siren https://wiki.guildwars2.com/wiki/Special:FilePath/Siren's_Landing_loading_screen.jpg
+  orr-gw1-khilbron: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Vizier_Khilbron.jpg/800px-Vizier_Khilbron.jpg
+OK orr-gw1-khilbron https://wiki.guildwars.com/wiki/Special:FilePath/Vizier_Khilbron.jpg
+  orr-gw1-cataclysm: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon's_Mouth_(mission)_map.jpg/800px-Abaddon's_Mouth_(mission)_map.jpg
+  orr-gw1-cataclysm: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon's_Mouth_(mission)_map.jpg
+FAIL orr-gw1-cataclysm https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon's_Mouth_(mission)_map.jpg
