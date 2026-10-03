@@ -68,3 +68,11 @@ wv-WvW https://wiki.guildwars2.com/images/7/70/Wizard%27s_Vault_WvW.png
 wv-banner-daily https://wiki.guildwars2.com/images/6/63/Wizard%27s_Vault_banner_04.png
 wv-banner-weekly https://wiki.guildwars2.com/images/6/68/Wizard%27s_Vault_banner_01.png
 wv-banner-special https://wiki.guildwars2.com/images/1/16/Wizard%27s_Vault_banner_03.png
+orr-gw2-cursed_shore https://wiki.guildwars2.com/wiki/Special:FilePath/Cursed_Shore_loading_screen.jpg
+orr-gw2-malchors_leap https://wiki.guildwars2.com/wiki/Special:FilePath/Malchor's_Leap_loading_screen.jpg
+orr-gw2-straits https://wiki.guildwars2.com/wiki/Special:FilePath/Straits_of_Devastation_loading_screen.jpg
+orr-gw2-arah https://wiki.guildwars2.com/wiki/Special:FilePath/The_Ruined_City_of_Arah_loading_screen.jpg
+orr-gw2-zhaitan https://wiki.guildwars2.com/wiki/Special:FilePath/Zhaitan.jpg
+orr-gw2-siren https://wiki.guildwars2.com/wiki/Special:FilePath/Siren's_Landing_loading_screen.jpg
+orr-gw1-khilbron https://wiki.guildwars.com/wiki/Special:FilePath/Vizier_Khilbron.jpg
+orr-gw1-cataclysm https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon's_Mouth_(mission)_map.jpg
