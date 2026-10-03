@@ -198,3 +198,9 @@ body[data-game="gw2"] .eg2-wban img { filter: var(--aq-rough); }
 [data-theme="light"] body[data-game="gw2"] .eg2-bar { background: rgba(60, 45, 30, .12); }
 [data-theme="light"] body[data-game="gw2"] .egd-box { box-shadow: inset 0 0 0 1.5px rgba(60, 45, 30, .45); }
 [data-theme="light"] body[data-game="gw2"] .egd-box.on, [data-theme="light"] body[data-game="gw2"] .egd-box.eg2-tick.on { box-shadow: none; }
+
+/* v0.68.1 — mode compact : la vue passe au-dessus des calques de fond (lavis, illustration, neige),
+   sinon l'heure et le bouton « Agrandir » restent cachés derrière l'image et on ne peut plus revenir. */
+body[data-game="gw2"] #compact-view { position: relative; z-index: 2; }
+body[data-game="gw2"].compact .cv-head { padding: 6px 10px; margin-bottom: 10px; background: var(--card); border-radius: 3px 7px 4px 8px; }
+body[data-game="gw2"].compact .cv-head .clock { font-family: var(--aq-serif); font-variant-numeric: tabular-nums; color: var(--text); }
