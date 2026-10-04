@@ -13,7 +13,7 @@ const AD = ['condition-alacrity-mechanist', 'power-alacrity-willbender', 'condit
 const PD = ['power-virtuoso', 'power-reaper', 'power-willbender'];
 const CD = ['condition-virtuoso', 'condition-mechanist', 'condition-scourge'];
 const KITE = ['power-deadeye', 'condition-virtuoso', 'condition-scourge'];
-const REV = { rev: '2026-10-04', reviewer: L('rédigé sans relecture vétéran : signalez toute erreur', 'written without veteran review: report any error') };
+const REV = { rev: '2026-10-04', reviewer: null };
 
 /** Composition standard 10 joueurs : 2 soigneurs + 2 Boon DPS + N DPS, avec notes. `condi` bascule les DPS en altérations. */
 const STD = ({ tank = false, tankNote = L('Robustesse la plus élevée', 'Highest toughness'), dps = 6, dpsNote = L('', ''), extra = [], offheal = null, condi = false } = {}) => ({

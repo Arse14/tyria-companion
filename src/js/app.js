@@ -15,6 +15,7 @@ import * as gw1Themes from './gw1-themes.js';
 import * as gw2Themes from './gw2-themes.js';
 import * as navBack from './nav-back.js';
 import { checkGameUpdate } from './patchcheck.js';
+import { installFeedback } from './feedback.js';
 
 // Icônes (trait fin)
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -332,6 +333,7 @@ export async function setCompact(on) {
 
 function boot() {
   setLang(state.get('lang'));
+  const relabelFeedback = installFeedback();
   applyDisplay();
   renderRail();
   renderNav();
@@ -380,7 +382,7 @@ function boot() {
     if (['account', 'builds', 'endgame', 'armory', 'mounts', 'achievements', 'wizards-vault'].includes(current.id)) route();
   });
   state.onChange((k) => {
-    if (k === 'lang' || k === '*') { setLang(state.get('lang')); renderRail(); renderNav(); renderApiStatus(); route(); }
+    if (k === 'lang' || k === '*') { setLang(state.get('lang')); relabelFeedback(); renderRail(); renderNav(); renderApiStatus(); route(); }
     if (['theme', 'opacity', 'compact', 'fx', 'gw1Theme', 'gw1Snow', 'gw2Theme', 'gw2Fx', '*'].includes(k)) applyDisplay();
     if (k === 'gw3Unread' || k === 'gw3Feed') renderBadges();
   });

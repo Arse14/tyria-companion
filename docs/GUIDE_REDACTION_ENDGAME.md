@@ -25,7 +25,7 @@ Les anciens guides de raid (`src/js/data/raid-guides.js`, 30 boss) sont encore a
 6. **Composition conforme au guide Hardstuck du jour** (variante « accessible ») ; la variante « optimisée » suit Snow Crows. Chaque rôle de base a 1 à 3 builds liés : le fragment du nom Snow Crows (`'heal-alacrity-druid'`, `'condition-virtuoso'`…) ; le module Builds filtre dessus.
 7. **Off-heal :** la mention « Soins bonus recommandés » n'apparaît que si la pression du combat le justifie, et dit pourquoi.
 8. **CM :** la section ne décrit que les différences avec le mode normal (ou, pour un guide qui décrit directement le CM, les différences avec le normal dans l'autre sens).
-9. **Date de révision et relecteur** : `rev: 'AAAA-MM-JJ'`, `reviewer: L('…')`. Un guide pilote reste « à valider par le joueur vétéran » tant qu'il ne l'a pas relu.
+9. **Date de révision et relecteur** : `rev: 'AAAA-MM-JJ'`, `reviewer: null` tant qu'aucune relecture n'a eu lieu (rien n'est affiché), puis `L('relu par …')` quand le relecteur a validé. La relecture est organisée hors application par le propriétaire du projet ; les corrections reviennent par le bouton « Signaler une erreur » (e-mail à contactbsgaming@gmail.com).
 
 ## 3. Le gabarit, champ par champ
 
@@ -52,7 +52,7 @@ id: {
   cm: { text: L(), diffs: [L()] } | null,
   achievements: [{ name: L(), text: L() }],
   pitfalls: [L()],
-  rev: '2026-10-04', reviewer: L(),
+  rev: '2026-10-04', reviewer: null,
 }
 ```
 

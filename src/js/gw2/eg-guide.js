@@ -154,7 +154,7 @@ export function renderGuide(g, { lang = 'fr', tx = (fr, en) => (lang === 'en' ? 
       ${links.hardstuck ? `<a class="btn" href="${esc(links.hardstuck)}" target="_blank" rel="noopener">${S('Guide complet sur Hardstuck', 'Full guide on Hardstuck')} ↗</a>` : ''}
       ${links.wiki ? `<a class="btn" href="${esc(links.wiki)}" target="_blank" rel="noopener">Wiki ↗</a>` : ''}
       ${links.snowcrows ? `<a class="btn" href="${esc(links.snowcrows)}" target="_blank" rel="noopener">Snow Crows ↗</a>` : ''}
-      <a class="btn" href="https://github.com/quentinleduc1-netizen/tyria-companion/issues/new?title=${encodeURIComponent(`[Guide] ${T(g.name, lang)}`)}" target="_blank" rel="noopener">${S('Signaler une erreur', 'Report an error')}</a>
+      <button type="button" class="btn primary" data-report="${esc(S('Guide', 'Guide'))} : ${esc(T(g.name, lang))}" data-report-kind="info">⚠ ${S('Signaler une erreur', 'Report an error')}</button>
     </div>
     <small class="muted">${S('Révisé le', 'Revised')} ${esc(g.rev || '—')}${g.reviewer ? ` · ${esc(T(g.reviewer, lang))}` : ''} · ${S('Textes et schémas rédigés pour Tyria Companion ; structure inspirée de hardstuck.gg ; valeurs du Guild Wars 2 Wiki.', 'Texts and diagrams written for Tyria Companion; structure inspired by hardstuck.gg; values from the Guild Wars 2 Wiki.')}</small>
   </footer>`;

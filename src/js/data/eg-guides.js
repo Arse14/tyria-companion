@@ -122,7 +122,7 @@ export const GUIDES2 = {
       L('Deux joueurs avec une robustesse proche : le Gardien change de cible et le groupe se retrouve dans la zone.', 'Two players with close toughness: the Guardian switches target and the group ends up in the cleave.'),
       L('Tuer un Gardien de couleur très avant les deux autres : les survivants gagnent des stacks et tapent beaucoup plus fort.', 'Killing one coloured Guardian far ahead of the others: the survivors gain stacks and hit much harder.'),
     ],
-    rev: '2026-10-04', reviewer: L('à valider par le joueur vétéran (pilote)', 'to be validated by the veteran player (pilot)'),
+    rev: '2026-10-04', reviewer: null,
   },
 
   // =====================================================================================================
@@ -246,7 +246,7 @@ export const GUIDES2 = {
       L('Poser les lignes d’éclairs au point de regroupement : 30 secondes de zone interdite au milieu du groupe.', 'Dropping the lightning lines on the stacking spot: 30 seconds of forbidden zone in the middle of the group.'),
       L('Oublier Mai Trin entre 60 et 40 % : sa fusillade dans le dos empile Exposé sur tout le sous-groupe.', 'Forgetting Mai Trin between 60 and 40%: her fusillade from behind stacks Exposed on the whole subgroup.'),
     ],
-    rev: '2026-10-04', reviewer: L('à valider par le joueur vétéran (pilote)', 'to be validated by the veteran player (pilot)'),
+    rev: '2026-10-04', reviewer: null,
   },
 
   // =====================================================================================================
@@ -357,7 +357,7 @@ export const GUIDES2 = {
       L('Lancer tout son contrôle sur le premier Chagrin : plus rien pour le second, dix secondes plus tard.', 'Using all your control on the first Sorrow: nothing left for the second one ten seconds later.'),
       L('Se regrouper sur un météore avec aura : brûlure et agonie sur tout le groupe au lieu de l’abri.', 'Grouping on a meteor with an aura: burning and agony on the whole party instead of shelter.'),
     ],
-    rev: '2026-10-04', reviewer: L('à valider par le joueur vétéran (pilote)', 'to be validated by the veteran player (pilot)'),
+    rev: '2026-10-04', reviewer: null,
   },
 };
 

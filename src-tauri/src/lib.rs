@@ -157,7 +157,8 @@ fn set_shortcut(accelerator: String) -> Result<(), String> {
 /// Ouvre un lien web (http/https uniquement) dans le navigateur par défaut.
 #[tauri::command]
 fn open_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
-    if !(url.starts_with("https://") || url.starts_with("http://")) {
+    // v0.74 : mailto: autorisé pour le formulaire « Signaler une erreur » (contactbsgaming@gmail.com)
+    if !(url.starts_with("https://") || url.starts_with("http://") || url.starts_with("mailto:")) {
         return Err("lien refusé".into());
     }
     app.opener()

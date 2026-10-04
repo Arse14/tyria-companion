@@ -47,8 +47,9 @@ export async function setShortcut(accelerator) { if (isDesktop) return invoke('s
 
 // Ouvre un lien externe dans le navigateur par défaut (et non dans la fenêtre de l'application).
 export async function openUrl(url) {
-  if (!/^https?:\/\//.test(url)) return;
+  if (!/^(https?:\/\/|mailto:)/.test(url)) return;
   if (isDesktop) { try { await invoke('open_url', { url }); return; } catch (e) { console.warn(e); } }
+  if (url.startsWith('mailto:')) { location.href = url; return; }
   window.open(url, '_blank', 'noopener');
 }
 
