@@ -8,6 +8,8 @@
 // Le validateur (tools/check-guides.mjs et gw2/eg-guide.js → validate) refuse une mécanique sans schéma / extrait
 // ni consigne « Que faire », une phase sans plage de PV, un rôle requis sans build, un pied sans date ni lien Hardstuck.
 
+import { GUIDES_W14 } from './eg-guides-w1-4.js';
+
 const L = (fr, en) => ({ fr, en });
 
 export const GUIDES2_VERSION = '2026-10-04';
@@ -357,3 +359,6 @@ export const GUIDES2 = {
     rev: '2026-10-04', reviewer: L('à valider par le joueur vétéran (pilote)', 'to be validated by the veteran player (pilot)'),
   },
 };
+
+// Lot 2a : ailes 1 à 4 (fichier séparé pour garder des sources lisibles).
+Object.assign(GUIDES2, GUIDES_W14);
