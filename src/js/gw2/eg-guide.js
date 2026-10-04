@@ -5,6 +5,7 @@
 import { esc } from '../util.js';
 import { diagramHtml, clipHtml, setDiagramsPlaying } from './eg-diagram.js';
 import { textureFor } from '../data/eg-textures.js';
+import { arenaFor } from './eg-arenas.js';
 import { EFFECTS } from './skill-render.js';
 import { ROLES2 } from '../data/eg-roles.js';
 
@@ -51,8 +52,8 @@ function effectsHtml(list = []) {
   return list.map((n) => { const e = effectByName(n); return e ? `<img class="egg-fx" src="${esc(e.icon)}" alt="${esc(e.en)}" title="${esc(e.fr)} · ${esc(e.en)}" loading="lazy">` : `<span class="egg-fxn">${esc(n)}</span>`; }).join('');
 }
 
-function mechCard(id, m, lang, tx, texture) {
-  const illu = m.clip ? clipHtml(m.clip, T(m.name, lang)) : m.diagram ? diagramHtml(m.diagram, { lang, title: T(m.name, lang), texture, anim: true }) : `<div class="egg-noillu">${esc(tx('Schéma à venir', 'Diagram coming'))}</div>`;
+function mechCard(id, m, lang, tx, texture, arenaLib) {
+  const illu = m.clip ? clipHtml(m.clip, T(m.name, lang)) : m.diagram ? diagramHtml(m.diagram, { lang, title: T(m.name, lang), texture, anim: true, arena: arenaLib }) : `<div class="egg-noillu">${esc(tx('Schéma à venir', 'Diagram coming'))}</div>`;
   return `<article class="egg-mech ${m.sev || ''}" id="mech-${esc(id)}">
     <div class="egg-mhead"><h4>${esc(T(m.name, lang))}</h4>${m.aka?.length ? `<small>${esc(tx('Connu sous le nom de', 'Known as'))} : <b>${esc(m.aka.join(', '))}</b></small>` : ''}${effectsHtml(m.effects)}</div>
     <div class="egg-mbody">
@@ -74,6 +75,7 @@ function mechCard(id, m, lang, tx, texture) {
 export function renderGuide(g, { lang = 'fr', tx = (fr, en) => (lang === 'en' ? en : fr), buildLink = () => '', hero = '', aside = '', id = '' } = {}) {
   const a = g.attrs || {};
   const texture = textureFor(id, g);
+  const arenaLib = arenaFor(id, g);
   const S = (fr, en) => esc(tx(fr, en));
   const sections = [];
   const toc = [];
@@ -118,7 +120,7 @@ export function renderGuide(g, { lang = 'fr', tx = (fr, en) => (lang === 'en' ? 
 
   // mécaniques de base (END-20, END-21)
   const mechs = g.mechanics || {};
-  if (g.base?.length) sec('base', tx('Mécaniques de base', 'Core mechanics'), `<p class="egg-hint">${S('Présentes pendant tout le combat ; les phases y renvoient.', 'Present throughout the fight; the phases refer to them.')}</p>${g.base.map((k) => mechCard(k, mechs[k], lang, tx, texture)).join('')}`);
+  if (g.base?.length) sec('base', tx('Mécaniques de base', 'Core mechanics'), `<p class="egg-hint">${S('Présentes pendant tout le combat ; les phases y renvoient.', 'Present throughout the fight; the phases refer to them.')}</p>${g.base.map((k) => mechCard(k, mechs[k], lang, tx, texture, arenaLib)).join('')}`);
 
   // phases
   if (g.phases?.length) {
@@ -132,14 +134,14 @@ export function renderGuide(g, { lang = 'fr', tx = (fr, en) => (lang === 'en' ? 
         ${T(ph.intro, lang) ? `<p>${esc(T(ph.intro, lang))}</p>` : ''}
         ${ph.sequence?.length ? `<ol class="egg-seq">${ph.sequence.map((s) => `<li>${esc(T(s, lang))}</li>`).join('')}</ol>` : ''}
         ${refs.length ? `<div class="egg-refs">${S('Mécaniques', 'Mechanics')} : ${refs.map((k) => `<a href="#mech-${esc(k)}" data-mech="${esc(k)}">${esc(T(mechs[k]?.name, lang))}</a>`).join(' · ')}</div>` : ''}
-        ${own.map((k) => mechCard(k, mechs[k], lang, tx, texture)).join('')}
+        ${own.map((k) => mechCard(k, mechs[k], lang, tx, texture, arenaLib)).join('')}
       </article>`;
     }).join('');
     sec('phases', tx('Déroulement par phase', 'Phase by phase'), html);
   }
   // mécaniques jamais référencées (legacy)
   const orphan = Object.keys(mechs).filter((k) => !(g.base || []).includes(k) && !(g.phases || []).some((ph) => (ph.mechanics || []).includes(k)));
-  if (orphan.length && !g.base?.length) sec('mechs', tx('Mécaniques à connaître', 'Key mechanics'), orphan.map((k) => mechCard(k, mechs[k], lang, tx, texture)).join(''));
+  if (orphan.length && !g.base?.length) sec('mechs', tx('Mécaniques à connaître', 'Key mechanics'), orphan.map((k) => mechCard(k, mechs[k], lang, tx, texture, arenaLib)).join(''));
 
   // stratégies, CM, succès, pièges (END-23)
   if (g.strategies?.length) sec('strat', tx('Stratégies et variantes', 'Strategies and variants'), `<div class="egg-strats">${g.strategies.map((s) => `<div class="egg-strat"><b>${esc(T(s.name, lang))}</b><span class="pro">＋ ${esc(T(s.pros, lang))}</span><span class="con">－ ${esc(T(s.cons, lang))}</span></div>`).join('')}</div>`);

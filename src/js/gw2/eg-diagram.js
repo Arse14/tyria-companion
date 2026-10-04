@@ -43,6 +43,11 @@ export const TEXTURES = {
   jade: { base: '#2f7a6a', dark: '#163f37', light: '#7fd0b8', freq: '0.04 0.1', oct: 3, tiles: 12, fr: 'jade', en: 'jade' },
   wood: { base: '#5e4229', dark: '#2e1d10', light: '#96703f', freq: '0.02 0.6', oct: 2, planks: 7, fr: 'bois', en: 'wood' },
   void: { base: '#2a1f3d', dark: '#120b1f', light: '#5a4a7a', freq: '0.9', oct: 2, stars: true, fr: 'vide / Brumes', en: 'void / Mists' },
+  // Environnements (hors de la plateforme)
+  rock: { base: '#4a4440', dark: '#1e1b19', light: '#7a716a', freq: '0.06', oct: 4, fr: 'roche', en: 'rock' },
+  snow: { base: '#b9c6d2', dark: '#6f8395', light: '#f2f7fb', freq: '0.5', oct: 2, fr: 'neige', en: 'snow' },
+  forest: { base: '#24401f', dark: '#0e1c0c', light: '#4f7a3a', freq: '0.12', oct: 4, fr: 'forêt', en: 'forest' },
+  sky: { base: '#5b7fa6', dark: '#2a3f5c', light: '#c7d9ea', freq: '0.02 0.05', oct: 3, fr: 'ciel', en: 'sky' },
 };
 
 const num = (v, d = 0) => (typeof v === 'number' ? v : d);
@@ -51,27 +56,28 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 let seq = 0;
 
 // ------------------------------------------------------------------ sols
-function textureDefs(uid, tx, anim) {
+function textureDefs(uid, tx, anim, sfx = '') {
   const t = TEXTURES[tx] || TEXTURES.stone;
+  uid = `${uid}${sfx}`;
   const rip = tx === 'water' && anim ? `<animate attributeName="baseFrequency" values="0.03 0.2;0.035 0.24;0.03 0.2" dur="9s" repeatCount="indefinite"/>` : '';
   const lav = tx === 'lava' && anim ? `<animate attributeName="flood-opacity" values=".55;.95;.55" dur="4s" repeatCount="indefinite"/>` : '';
   return `<defs>
     <filter id="tx-${uid}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
       <feFlood flood-color="${t.base}" result="base"/>
-      <feTurbulence type="fractalNoise" baseFrequency="${t.freq}" numOctaves="${t.oct}" seed="${(uid % 7) + 2}" result="noise">${rip}</feTurbulence>
+      <feTurbulence type="fractalNoise" baseFrequency="${t.freq}" numOctaves="${t.oct}" seed="${(parseInt(uid, 10) % 7) + 2}" result="noise">${rip}</feTurbulence>
       <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="alpha"/>
       <feFlood flood-color="${t.light}" result="lightc"/><feComposite in="lightc" in2="alpha" operator="in" result="lightn"/>
       <feBlend in="base" in2="lightn" mode="overlay" result="mix"/>
       <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 -1.2 0 0 1" result="alpha2"/>
       <feFlood flood-color="${t.dark}" result="darkc"/><feComposite in="darkc" in2="alpha2" operator="in" result="darkn"/>
       <feBlend in="mix" in2="darkn" mode="multiply" result="floor"/>
-      ${t.cracks ? `<feTurbulence type="turbulence" baseFrequency="0.04" numOctaves="2" seed="${uid % 5}" result="cr"/>
+      ${t.cracks ? `<feTurbulence type="turbulence" baseFrequency="0.04" numOctaves="2" seed="${parseInt(uid, 10) % 5}" result="cr"/>
       <feColorMatrix in="cr" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 9 0 0 -4.6" result="crA"/>
       <feFlood flood-color="${t.cracks}" flood-opacity="${t.glow ? '.8' : '.5'}" result="crc">${lav}</feFlood><feComposite in="crc" in2="crA" operator="in" result="crn"/>
       <feBlend in="floor" in2="crn" mode="screen" result="floor2"/>` : '<feOffset in="floor" dx="0" dy="0" result="floor2"/>'}
       <feComposite in="floor2" in2="SourceGraphic" operator="in"/>
     </filter>
-    ${t.tiles ? `<pattern id="tl-${uid}" width="${t.tiles}" height="${t.tiles}" patternUnits="userSpaceOnUse" patternTransform="rotate(${uid % 2 ? 0 : 45})"><path d="M${t.tiles},0 L0,0 L0,${t.tiles}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width=".6"/></pattern>` : ''}
+    ${t.tiles ? `<pattern id="tl-${uid}" width="${t.tiles}" height="${t.tiles}" patternUnits="userSpaceOnUse" patternTransform="rotate(${parseInt(uid, 10) % 2 ? 0 : 45})"><path d="M${t.tiles},0 L0,0 L0,${t.tiles}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width=".6"/></pattern>` : ''}
     ${t.planks ? `<pattern id="tl-${uid}" width="100" height="${t.planks}" patternUnits="userSpaceOnUse"><path d="M0,0 L100,0" stroke="rgba(0,0,0,.4)" stroke-width=".6"/></pattern>` : ''}
     ${t.stars ? `<pattern id="tl-${uid}" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="4" cy="6" r=".5" fill="rgba(255,255,255,.55)"/><circle cx="15" cy="13" r=".35" fill="rgba(255,255,255,.4)"/><circle cx="19" cy="3" r=".3" fill="rgba(255,255,255,.3)"/></pattern>` : ''}
     <radialGradient id="vg-${uid}" cx="50%" cy="50%" r="60%"><stop offset="55%" stop-color="rgba(0,0,0,0)"/><stop offset="100%" stop-color="rgba(0,0,0,.55)"/></radialGradient>
@@ -85,15 +91,64 @@ function arenaShape(a, extra) {
   return `<rect x="0" y="0" width="100" height="100" ${extra}/>`;
 }
 
-function arena(a, uid, tx) {
-  const t = TEXTURES[tx] || TEXTURES.stone;
+/** Dallage radial (plateformes rondes) ou quadrillage (plateformes carrées), sous les repères. */
+function slabs(a, lib) {
+  const out = [];
+  const st = `fill="none" stroke="rgba(0,0,0,.33)" stroke-width=".5"`;
+  if (lib?.slabs && (a === 'circle' || a === 'ring')) {
+    const { radial = 0, rings = 0 } = lib.slabs;
+    for (let i = 1; i <= rings; i++) out.push(`<circle cx="50" cy="50" r="${(46 * i) / (rings + 1)}" ${st}/>`);
+    for (let i = 0; i < radial; i++) { const [x, y] = [50 + 46 * Math.cos(deg((360 / radial) * i)), 50 + 46 * Math.sin(deg((360 / radial) * i))]; out.push(`<path d="M50,50 L${x},${y}" ${st}/>`); }
+  }
+  if (lib?.grid && a !== 'circle' && a !== 'ring') {
+    const n = lib.grid, x0 = a === 'rect' ? 4 : 6, y0 = a === 'rect' ? 18 : 6, w = a === 'rect' ? 92 : 88, h = a === 'rect' ? 64 : 88;
+    for (let i = 1; i < n; i++) out.push(`<path d="M${x0 + (w * i) / n},${y0} v${h}" ${st}/><path d="M${x0},${y0 + (h * i) / n} h${w}" ${st}/>`);
+  }
+  return out.join('');
+}
+
+const POOL = { lava: ['#ff7a2a', '#7a2a0a'], water: ['#7fd0ff', '#1b4a66'], poison: ['#8ee04a', '#2a4a12'], oil: ['#444', '#000'] };
+/** Repères fixes de l'arène (pylônes, piliers, tremplins, bassins, torches, plateformes annexes…). */
+function feature(f, uid, anim) {
+  const c = COLORS[f.color] || COLORS.white;
+  switch (f.t) {
+    case 'sector': { // portion de disque colorée (Gardien de la Vallée…)
+      const a0 = deg(f.a0 - 90), a1 = deg(((f.a1 - f.a0 + 360) % 360) + f.a0 - 90), r = 46;
+      const large = ((f.a1 - f.a0 + 360) % 360) > 180 ? 1 : 0;
+      return `<path d="M50,50 L${50 + r * Math.cos(a0)},${50 + r * Math.sin(a0)} A${r},${r} 0 ${large},1 ${50 + r * Math.cos(a1)},${50 + r * Math.sin(a1)} Z" fill="${c.stroke}" opacity=".13"/><path d="M50,50 L${50 + r * Math.cos(a0)},${50 + r * Math.sin(a0)}" stroke="rgba(243,236,221,.5)" stroke-width=".8"/>`;
+    }
+    case 'pylon': return `<g><circle cx="${f.x}" cy="${f.y}" r="4.2" fill="${c.stroke}" opacity=".25">${anim ? `<animate attributeName="r" values="3.6;5;3.6" dur="3s" repeatCount="indefinite"/>` : ''}</circle><path d="M${f.x},${f.y - 2.8} l2.4,1.4 v2.8 l-2.4,1.4 l-2.4,-1.4 v-2.8 z" fill="${c.stroke}" stroke="#15161d" stroke-width=".6"/></g>`;
+    case 'pillar': return `<circle cx="${f.x}" cy="${f.y}" r="${f.r || 3}" fill="#6a645c" stroke="#1d1a17" stroke-width=".8"/><circle cx="${f.x - (f.r || 3) * 0.3}" cy="${f.y - (f.r || 3) * 0.3}" r="${(f.r || 3) * 0.45}" fill="rgba(255,255,255,.18)"/>`;
+    case 'pad': return `<g><circle cx="${f.x}" cy="${f.y}" r="${f.r || 4}" fill="rgba(120,200,255,.25)" stroke="#9fd6ff" stroke-width=".8"/><path d="M${f.x - 1.6},${f.y + 1} l1.6,-2.2 l1.6,2.2" fill="none" stroke="#dff2ff" stroke-width=".8"/>${anim ? `<circle cx="${f.x}" cy="${f.y}" r="${f.r || 4}" fill="none" stroke="#9fd6ff" stroke-width=".6"><animate attributeName="r" values="${(f.r || 4) * 0.5};${(f.r || 4) + 1.5}" dur="2.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="2.2s" repeatCount="indefinite"/></circle>` : ''}</g>`;
+    case 'pool': { const [hi, lo] = POOL[f.kind] || POOL.water; return `<radialGradient id="pl-${uid}-${f.x}-${f.y}"><stop offset="0" stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/></radialGradient><circle cx="${f.x}" cy="${f.y}" r="${f.r || 6}" fill="url(#pl-${uid}-${f.x}-${f.y})" opacity=".9">${anim && f.kind === 'lava' ? `<animate attributeName="opacity" values=".75;1;.75" dur="3.5s" repeatCount="indefinite"/>` : ''}</circle>`; }
+    case 'platform': return f.r != null ? `<circle cx="${f.x}" cy="${f.y}" r="${f.r}" fill="rgba(243,236,221,.14)" stroke="rgba(243,236,221,.5)" stroke-width=".9"/>` : `<rect x="${f.x - f.w / 2}" y="${f.y - f.h / 2}" width="${f.w}" height="${f.h}" rx="1.5" fill="rgba(243,236,221,.14)" stroke="rgba(243,236,221,.5)" stroke-width=".9"/>`;
+    case 'torch': return `<g><circle cx="${f.x}" cy="${f.y}" r="3.5" fill="#ff9a3c" opacity=".3">${anim ? `<animate attributeName="r" values="3;4.4;3" dur="1.6s" repeatCount="indefinite"/>` : ''}</circle><circle cx="${f.x}" cy="${f.y}" r="1.3" fill="#ffd36b"/></g>`;
+    case 'hole': return `<circle cx="${f.x}" cy="${f.y}" r="${f.r || 6}" fill="#0b0a10" stroke="rgba(0,0,0,.6)" stroke-width="1"/>`;
+    case 'bush': return `<circle cx="${f.x}" cy="${f.y}" r="${f.r || 4}" fill="#3f7a35" stroke="#1d3a17" stroke-width=".7"/><circle cx="${f.x - 1}" cy="${f.y - 1}" r="${(f.r || 4) * 0.5}" fill="rgba(160,220,120,.35)"/>`;
+    case 'marker': return `<circle cx="${f.x}" cy="${f.y}" r="1.8" fill="none" stroke="rgba(243,236,221,.7)" stroke-width=".7"/>${f.label ? `<text x="${f.x}" y="${f.y + 4.6}" class="dg-zl" text-anchor="middle">${esc(f.label)}</text>` : ''}`;
+    case 'wall': return `<rect x="${f.x - f.len / 2}" y="${f.y - 1.2}" width="${f.len}" height="2.4" rx=".6" transform="rotate(${f.angle || 0} ${f.x} ${f.y})" fill="#5a544c" stroke="#1d1a17" stroke-width=".6"/>`;
+    case 'conduit': return `<g><circle cx="${f.x}" cy="${f.y}" r="3" fill="#2b3a4a" stroke="#9fd6ff" stroke-width=".8"/><path d="M${f.x},${f.y - 2} v4 M${f.x - 2},${f.y} h4" stroke="#9fd6ff" stroke-width=".7"/></g>`;
+    case 'stairs': return `<g transform="rotate(${f.angle || 0} ${f.x} ${f.y})"><rect x="${f.x - f.w / 2}" y="${f.y - f.h / 2}" width="${f.w}" height="${f.h}" fill="rgba(0,0,0,.18)"/>${[0.25, 0.5, 0.75].map((k) => `<path d="M${f.x - f.w / 2},${f.y - f.h / 2 + f.h * k} h${f.w}" stroke="rgba(0,0,0,.35)" stroke-width=".5"/>`).join('')}</g>`;
+    default: return '';
+  }
+}
+const deg = (a) => (a * Math.PI) / 180;
+
+/** Arène complète : environnement texturé autour, sol texturé de la forme de la plateforme, dallage, repères fixes. */
+function arena(a, uid, lib, anim) {
+  const floorTx = lib.floor || 'stone', outTx = lib.outside || 'rock';
+  const t = TEXTURES[floorTx] || TEXTURES.stone;
   const hasPattern = t.tiles || t.planks || t.stars;
-  return `<rect x="0" y="0" width="100" height="100" fill="#0b0a10"/>
-    <g class="dg-floor">${arenaShape(a, `fill="${t.base}" filter="url(#tx-${uid})"`)}
+  return `<rect x="0" y="0" width="100" height="100" fill="${(TEXTURES[outTx] || TEXTURES.rock).base}" filter="url(#tx-${uid}o)"/>
+    <rect x="0" y="0" width="100" height="100" fill="rgba(5,4,10,.45)"/>
+    <g class="dg-floor">${arenaShape(a, `fill="rgba(0,0,0,.5)" transform="translate(1.2 1.6)"`)}
+    ${arenaShape(a, `fill="${t.base}" filter="url(#tx-${uid})"`)}
     ${hasPattern ? arenaShape(a, `fill="url(#tl-${uid})"`) : ''}
+    ${slabs(a, lib)}
     ${arenaShape(a, `fill="url(#vg-${uid})"`)}
-    ${arenaShape(a, `fill="none" stroke="rgba(243,236,221,.55)" stroke-width="1.2"`)}
-    ${a === 'ring' ? `<circle cx="50" cy="50" r="18" fill="#0b0a10" stroke="rgba(243,236,221,.4)" stroke-width="1"/>` : ''}</g>`;
+    ${arenaShape(a, `fill="none" stroke="rgba(243,236,221,.6)" stroke-width="1.2"`)}
+    ${a === 'ring' ? `<circle cx="50" cy="50" r="18" fill="#0b0a10" stroke="rgba(243,236,221,.4)" stroke-width="1"/>` : ''}
+    ${(lib.features || []).map((f) => feature(f, uid, anim)).join('')}</g>`;
 }
 
 // ------------------------------------------------------------------ zones (avec télégraphes animés)
@@ -203,10 +258,10 @@ function legend(spec, lang, tx) {
  * @param {{ lang?: string, title?: string, texture?: string, anim?: boolean }} opts — `texture` : sol par défaut de la rencontre
  *   (le schéma peut le surcharger) ; `anim` : animations SMIL (défaut : vrai sauf « réduire les animations »).
  */
-export function diagramHtml(spec, { lang = 'fr', title = '', texture = 'stone', anim = null } = {}) {
+export function diagramHtml(spec, { lang = 'fr', title = '', texture = 'stone', anim = null, arena: lib = null } = {}) {
   if (!spec) return '';
   const animate = anim != null ? anim : !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const tx = spec.texture && TEXTURES[spec.texture] ? spec.texture : texture;
+  const tx = spec.texture && TEXTURES[spec.texture] ? spec.texture : (lib?.floor || texture);
   const one = (s, idx = null) => {
     const uid = ++seq;
     const bosses = Array.isArray(s.boss) ? s.boss : s.boss ? [s.boss] : [];
@@ -221,9 +276,13 @@ export function diagramHtml(spec, { lang = 'fr', title = '', texture = 'stone', 
       const z = (s.zones || []).find((q) => q.type === 'circle' && dist([q.x, q.y], a.from) < 9);
       if (z) hazards.push({ z, path: `dg-ap-${uid}-${i}` });
     });
-    const svg = `<svg class="dg ${animate ? 'anim' : ''}" viewBox="0 0 100 100" role="img" aria-label="${esc(title)}" data-texture="${esc(tx)}">
-      ${textureDefs(uid, tx, animate)}
-      ${arena(s.arena || 'circle', uid, tx)}
+    // L'arène de la bibliothèque s'applique quand le schéma garde sa forme (ou n'en précise pas) ; sinon seuls ses sols sont repris.
+    const shape = s.arena || lib?.shape || 'circle';
+    const useLib = lib && (shape === lib.shape || (shape === 'ring' && lib.shape === 'circle'));
+    const L2 = useLib ? { ...lib, floor: tx } : { shape, floor: tx, outside: lib?.outside || (shape === 'rect' ? 'rock' : 'void'), features: [] };
+    const svg = `<svg class="dg ${animate ? 'anim' : ''}" viewBox="0 0 100 100" role="img" aria-label="${esc(title)}" data-texture="${esc(tx)}" data-outside="${esc(L2.outside)}">
+      ${textureDefs(uid, tx, animate)}${textureDefs(uid, L2.outside, false, 'o')}
+      ${arena(shape, uid, L2, animate)}
       ${(s.zones || []).map((z, i) => zone(z, i, animate, (i % 4) * 0.45)).join('')}
       ${arrows.map((a, i) => arrow(a, i, uid, animate)).join('')}
       ${hazards.map(({ z, path }) => { const c = COLORS[z.color] || COLORS.white; return `<circle cx="0" cy="0" r="${num(z.r, 8)}" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1" opacity=".9"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear"><mpath href="#${path}"/></animateMotion><animate attributeName="opacity" values=".9;.9;0" keyTimes="0;.8;1" dur="4s" repeatCount="indefinite"/></circle>`; }).join('')}
