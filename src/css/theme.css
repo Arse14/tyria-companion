@@ -3397,3 +3397,17 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .g2s-qbar i { height: 8px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; } .g2s-qbar i b { display: block; height: 100%; background: var(--pc); border-radius: 999px; }
 .g2s-qbar em { font-style: normal; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) { .g2s-qbar { grid-template-columns: 26px 90px minmax(0, 1fr) 38px; } .g2s-qcta h2 { font-size: 20px; } }
+
+/* v0.84 — signalement envoyé depuis l'appli */
+.fb-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.fb-status.err { color: var(--err, #e64646); }
+.fb-field select { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 14px; }
+.fb-sev { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 6px; align-items: stretch; font-size: 12.5px; color: var(--text-2); }
+.fb-sev[hidden] { display: none; }
+.fb-sev > span { align-self: center; padding-right: 4px; }
+.fb-sevopt { display: flex; flex-direction: column; gap: 1px; padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--card); cursor: pointer; }
+.fb-sevopt input { position: absolute; opacity: 0; pointer-events: none; }
+.fb-sevopt b { font-size: 13px; color: var(--text); } .fb-sevopt small { font-size: 11px; color: var(--muted); }
+.fb-sevopt.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--card)); }
+.fb-sevopt:nth-of-type(1).on { border-color: var(--err, #e64646); background: color-mix(in srgb, var(--err, #e64646) 14%, var(--card)); }
+@media (max-width: 600px) { .fb-sev { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fb-sev > span { grid-column: 1 / -1; } }
