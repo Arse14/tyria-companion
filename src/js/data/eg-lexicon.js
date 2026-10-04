@@ -134,16 +134,18 @@ const STRIKE_TERMS = [
 
 // ---------------------------------------------------------------- fractales
 const FRACTALS = [
-  ['Ruines aquatiques', 'Aquatic Ruins', ['Aquatic', 'Aqua'], ''], ['Capitaine Mai Trin', 'Captain Mai Trin Boss', ['Mai Trin', 'Mai'], ''], ['Chaos', 'Chaos', ['Chaos', 'Isles'], ''],
-  ['Falaise', 'Cliffside', ['Cliffside', 'Cliff'], ''], ['Pierreprofonde', 'Deepstone', ['Deepstone', 'Deep'], ''], ['Boss en fusion', 'Molten Boss', ['Molten Boss', 'MB'], ''],
-  ['Fournaise en fusion', 'Molten Furnace', ['Molten Furnace', 'Furnace'], ''], ['Cauchemar', 'Nightmare', ['Nightmare', '98'], '98 CM'], ['Observatoire brisé', 'Shattered Observatory', ['Shattered', 'SO', '99'], '99 CM'],
-  ['Récif des sirènes', 'Siren’s Reef', ['Siren’s Reef', 'Sirens', 'Reef'], ''], ['Aveuglement des neiges', 'Snowblind', ['Snowblind', 'Snow'], ''], ['Océan solide', 'Solid Ocean', ['Solid Ocean', 'Ocean'], ''],
-  ['Marécage', 'Swampland', ['Swamp', 'Swampland'], ''], ['Réacteur Thaumanova', 'Thaumanova Reactor', ['Thaumanova', 'Thauma'], ''], ['Oasis du crépuscule', 'Twilight Oasis', ['Twilight Oasis', 'Oasis', 'TO'], ''],
-  ['Non classé', 'Uncategorized', ['Uncat', 'Uncategorized'], ''], ['Installation souterraine', 'Underground Facility', ['Underground', 'Dredge', 'UF'], ''], ['Champ de bataille urbain', 'Urban Battleground', ['Urban', 'UB'], ''],
-  ['Volcanique', 'Volcanic', ['Volcanic', 'Volc'], ''], ['Pic de Sunqua', 'Sunqua Peak', ['Sunqua', '100', 'Ai'], '100 CM'], ['Surf silencieux', 'Silent Surf', ['Silent Surf', 'SS'], 'CM'],
-  ['Tour solitaire', 'Lonely Tower', ['Lonely Tower', 'LT'], 'CM'], ['Kinfall', 'Kinfall', ['Kinfall', 'Kin'], 'CM'],
+  // [fr, en, surnoms, CM (échelle, table de septembre 2026), id du guide]
+  ['Ruines aquatiques', 'Aquatic Ruins', ['Aquatic', 'Aqua'], '', 'aquatic_ruins'], ['Capitaine Mai Trin', 'Captain Mai Trin Boss', ['Mai Trin', 'Mai'], '', 'mai_trin'], ['Chaos', 'Chaos', ['Chaos', 'Isles'], '', 'chaos'],
+  ['Falaise', 'Cliffside', ['Cliffside', 'Cliff'], '', 'cliffside'], ['Pierreprofonde', 'Deepstone', ['Deepstone', 'Deep'], '', 'deepstone'], ['Boss en fusion', 'Molten Boss', ['Molten Boss', 'MB'], '', 'molten_boss'],
+  ['Fournaise en fusion', 'Molten Furnace', ['Molten Furnace', 'Furnace'], '', 'molten_furnace'], ['Cauchemar', 'Nightmare', ['Nightmare', '96'], '96 CM', 'nightmare_cm'], ['Observatoire brisé', 'Shattered Observatory', ['Shattered', 'SO', '97'], '97 CM', 'shattered_observatory_cm'],
+  ['Récif des sirènes', 'Siren’s Reef', ['Siren’s Reef', 'Sirens', 'Reef'], '', 'sirens_reef'], ['Aveuglement des neiges', 'Snowblind', ['Snowblind', 'Snow'], '', 'snowblind'], ['Océan solide', 'Solid Ocean', ['Solid Ocean', 'Ocean'], '', 'solid_ocean'],
+  ['Marécage', 'Swampland', ['Swamp', 'Swampland'], '', 'swampland'], ['Réacteur Thaumanova', 'Thaumanova Reactor', ['Thaumanova', 'Thauma'], '', 'thaumanova'], ['Oasis du crépuscule', 'Twilight Oasis', ['Twilight Oasis', 'Oasis', 'TO'], '', 'twilight_oasis'],
+  ['Non classé', 'Uncategorized', ['Uncat', 'Uncategorized'], '', 'uncategorized'], ['Installation souterraine', 'Underground Facility', ['Underground', 'Dredge', 'UF'], '', 'underground_facility'], ['Champ de bataille urbain', 'Urban Battleground', ['Urban', 'UB'], '', 'urban_battleground'],
+  ['Volcanique', 'Volcanic', ['Volcanic', 'Volc'], '', 'volcanic'], ['Pic de Sunqua', 'Sunqua Peak', ['Sunqua', '98', 'Ai'], '98 CM', 'sunqua_cm'], ['Surf silencieux', 'Silent Surf', ['Silent Surf', 'SS'], '99 CM', 'silent_surf_cm'],
+  ['Tour solitaire', 'Lonely Tower', ['Lonely Tower', 'LT'], '100 CM', 'lonely_tower_cm'], ['Kinfall', 'Kinfall', ['Kinfall', 'Kin'], '95 CM', 'kinfall_cm'], ['Étherlame', 'Aetherblade', ['Aether', 'Aetherblade fractal'], '', 'aetherblade_fractal'],
+  ['Trône solitaire', 'Solitary Throne', ['Solitary Throne', 'Throne', 'Isgarren'], '', 'solitary_throne'],
 ];
-const FRACTAL_ENTRIES = FRACTALS.map(([fr, en, nicks, cm]) => E('fractals', nicks[0], [en, fr, ...nicks.slice(1)], `Fractale « ${fr} »${cm ? ` — mode défi (${cm})` : ''}.`, `“${en}” fractal${cm ? ` — challenge mode (${cm})` : ''}.`, cm ? `${nicks[0]} CM` : `T4 ${nicks[0]}`, nicks[0] === 'Sunqua' ? 'guide:sunqua_cm' : 'fractals'));
+const FRACTAL_ENTRIES = FRACTALS.map(([fr, en, nicks, cm, gid]) => E('fractals', nicks[0], [en, fr, ...nicks.slice(1)], `Fractale « ${fr} »${cm ? ` — mode défi (${cm})` : ''}.`, `“${en}” fractal${cm ? ` — challenge mode (${cm})` : ''}.`, cm ? `${nicks[0]} CM` : `T4 ${nicks[0]}`, gid ? `guide:${gid}` : 'fractals'));
 const INSTABILITIES = [
   ['Adrenaline Rush', 'Les ennemis font plus de dégâts et sont immunisés au contrôle à faible PV… ou l’inverse selon la version : lisez l’infobulle du jour.', 'Enemies deal more damage near death; read today’s tooltip.'],
   ['Afflicted', 'Les ennemis appliquent des altérations supplémentaires.', 'Enemies apply extra conditions.'],

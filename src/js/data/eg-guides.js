@@ -12,6 +12,7 @@ import { GUIDES_W14 } from './eg-guides-w1-4.js';
 import { GUIDES_W58 } from './eg-guides-w5-8.js';
 import { GUIDES_STRIKES } from './eg-guides-strikes.js';
 import { GUIDES_STRIKES_CM } from './eg-guides-strikes-cm.js';
+import { GUIDES_FRACTALS } from './eg-guides-fractals.js';
 
 const L = (fr, en) => ({ fr, en });
 
@@ -253,7 +254,7 @@ export const GUIDES2 = {
 
   // =====================================================================================================
   sunqua_cm: {
-    kind: 'fractal', group: 'cm', scale: 100, name: L('Pic de Sunqua (mode défi)', 'Sunqua Peak (Challenge Mode)'), nick: ['Sunqua CM', '100 CM', 'Ai CM', 'SP CM'],
+    kind: 'fractal', group: 'cm', scale: 98, name: L('Pic de Sunqua (mode défi)', 'Sunqua Peak (Challenge Mode)'), nick: ['Sunqua CM', '98 CM', 'Ai CM', 'SP CM'],
     image: 'https://wiki.guildwars2.com/images/9/9e/Sunqua_Peak_Fractal_loading_screen.jpg',
     links: { hardstuck: 'https://hardstuck.gg/gw2/guides/fractal-cms/sunqua-peak-cm/', wiki: 'https://wiki.guildwars2.com/wiki/Sunqua_Peak_Fractal', snowcrows: 'https://snowcrows.com/guides/fractals' },
     video: null,
@@ -263,7 +264,7 @@ export const GUIDES2 = {
       requires: [L('Contrôle lourd et rapide (Chagrins à 1 500 en 10 s)', 'Heavy, fast control (Sorrows at 1,500 in 10 s)'), L('Retrait d’altérations : tourment et confusion en phase d’ombre', 'Condition cleanse: torment and confusion in the dark phase'), L('Mobilité : les Peurs se fuient, les orbes d’air se ramassent', 'Mobility: Fears must be fled, air orbs collected')],
       recommended: [L('Stabilité pour les sauts chargés et les lignes d’ombre', 'Stability for the charged leaps and the dark lines'), L('Un soigneur solide pour les premières tentatives', 'A solid healer for first attempts')],
       conditions: [L('Fractale de niveau 100 ; Mote de défi accessible après le méta-succès du Pic de Sunqua', 'Scale 100 fractal; Challenge Mote available after the Sunqua Peak meta-achievement')],
-      fractal: { scales: [100], ar: L('150 (agonie au niveau 100)', '150 (agony at scale 100)'), instabilities: L('Celles du jour (3) — vérifiez-les dans l’onglet Fractales', 'Today’s (3) — check them in the Fractals tab') },
+      fractal: { scales: [98], ar: L('147 (agonie au niveau 98 ; table des échelles de septembre 2026)', '147 (agony at scale 98; September 2026 scale table)'), instabilities: L('Celles du jour (3) — vérifiez-les dans l’onglet Fractales', 'Today’s (3) — check them in the Fractals tab') },
     },
     prereq: {
       gear: L('Élevé complet avec 150 de résistance à l’agonie (infusions +9 partout, ou mélange +7 / +9 avec les emplacements d’agonie).', 'Full ascended with 150 agony resistance (+9 infusions everywhere, or a +7 / +9 mix using the agony slots).'),
@@ -364,4 +365,4 @@ export const GUIDES2 = {
 };
 
 // Lot 2a : ailes 1 à 4 (fichier séparé pour garder des sources lisibles).
-Object.assign(GUIDES2, GUIDES_W14, GUIDES_W58, GUIDES_STRIKES, GUIDES_STRIKES_CM);
+Object.assign(GUIDES2, GUIDES_W14, GUIDES_W58, GUIDES_STRIKES, GUIDES_STRIKES_CM, GUIDES_FRACTALS);

@@ -3330,3 +3330,9 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .fb-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
 .fb-actions { display: flex; gap: 8px; margin-left: auto; }
 @media (max-width: 520px) { .fb-kinds { grid-template-columns: 1fr; } .fb-kind { flex-direction: row; justify-content: flex-start; } .fb-actions { width: 100%; } .fb-actions .btn { flex: 1; } }
+
+/* v0.77.0 — introduction aux fractales (onglet Fractales) */
+.eg2-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; margin: 10px 0 0; font-size: 13px; }
+.eg2-dl dt { color: var(--gold); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding-top: 1px; }
+.eg2-dl dd { margin: 0; color: var(--text-2); line-height: 1.45; }
+@media (max-width: 520px) { .eg2-dl { grid-template-columns: 1fr; gap: 2px; } .eg2-dl dd { margin-bottom: 6px; } }

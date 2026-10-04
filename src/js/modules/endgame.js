@@ -682,6 +682,31 @@ async function dailyFractals() {
   return { items, done: items.filter((x) => x.done).length, tomorrow: group(tomorrow).list.map((f) => f.name), keyed: !!doneSet };
 }
 
+/** Guides de fractales triés : modes défi par niveau, normaux par nom (lot 3c). */
+function fractalGuides(which) {
+  return Object.entries(GUIDES2).filter(([, g]) => g.kind === 'fractal' && ((g.group === 'cm' || g.mode === 'cm') === (which === 'cm')))
+    .sort((a, b) => (which === 'cm' ? (a[1].scale - b[1].scale) : nm(a[1].name).localeCompare(nm(b[1].name), 'fr')));
+}
+/** Guide de fractale correspondant au nom (FR ou EN) renvoyé par l'API des journalières. */
+function fractalGuideByName(name) {
+  const k = String(name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g, '').replace(/\s*\((mode defi|challenge mode)\)/, '').trim();
+  const hit = fractalGuides('normal').find(([, g]) => [g.name.fr, g.name.en, ...(g.nick || [])].some((n) => String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g, '') === k));
+  return hit ? hit[0] : null;
+}
+/** Introduction aux fractales (END-16, base Hardstuck « Introduction to Fractals of the Mists » + wiki). */
+function fractalIntro() {
+  const rows = [
+    [tx('Niveaux', 'Scales'), tx('100 niveaux en quatre paliers : T1 1–25, T2 26–50, T3 51–75, T4 76–100. Finir la journalière en T4 donne les coffres des quatre paliers.', '100 scales in four tiers: T1 1–25, T2 26–50, T3 51–75, T4 76–100. Finishing the T4 daily grants all four tiers’ chests.')],
+    [tx('Agonie', 'Agony'), tx('Dès le niveau 20 : perte de vie par seconde et soins réduits. Visez 150 de résistance (infusions +9 dans l’équipement élevé : 18 emplacements, 162 au maximum) ; la table ci-contre donne la valeur par niveau.', 'From scale 20: health loss per second and reduced healing. Aim for 150 resistance (+9 infusions in ascended gear: 18 slots, 162 max); the table opposite gives the value per scale.')],
+    [tx('Instabilités', 'Instabilities'), tx('Aucune en T1, une en T2, deux en T3, trois en T4, tirées chaque jour par fractale. Les définitions sont dans le Lexique (filtre Fractales).', 'None in T1, one in T2, two in T3, three in T4, drawn daily per fractal. Definitions are in the Glossary (Fractals filter).')],
+    [tx('Singularité', 'Singularity'), tx('Avec la maîtrise, elle remplace une mise à terre par un soin de 25 % (une fois par combat) et remet les recharges à zéro quand on interagit : rechargez avant chaque boss. Elle ne sauve d’aucun coup mortel en mode défi.', 'With the mastery, it replaces a downstate with a 25% heal (once per fight) and resets cooldowns on interaction: recharge before each boss. It saves from no one-shot in challenge mode.')],
+    [tx('Monnaies', 'Currencies'), tx('Reliques fractales (élevé, trèfles, augmentations), reliques immaculées (une par coffre journalier, dix de plus pour les cinq CM), cryptages et matrices pour les potions infinies.', 'Fractal Relics (ascended, clovers, augmentations), Pristine Relics (one per daily chest, ten more for the five CMs), Encryptions and Matrices for the infinite potions.')],
+    [tx('Annonces LFG', 'LFG listings'), tx('« T4 + recs » = journalières T4 et recommandées ; « CMs » = les modes défi ; l’UFE (essence fractale instable) et les titres servent de preuve d’expérience pour les CM seulement — jamais les LI, qui sont un terme de raid.', '“T4 + recs” = T4 dailies and recommended; “CMs” = the challenge modes; UFE (Unstable Fractal Essence) and titles are the experience proof for CMs only — never LI, which is a raid term.')],
+  ];
+  return `<div class="eg2-ch"><b>${esc(tx('Introduction aux fractales', 'Introduction to fractals'))}</b><a href="https://hardstuck.gg/gw2/guides/fractals/introduction-to-fractals-of-the-mists/" target="_blank" rel="noopener">Hardstuck ↗</a></div>
+    <dl class="eg2-dl">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+}
+
 async function fractalsTab(el, { ctx }) {
   el.innerHTML = `
     ${sectionHead(tx('Fractales', 'Fractals'))}
@@ -690,9 +715,12 @@ async function fractalsTab(el, { ctx }) {
       <div class="eg2-frside">
         <section class="egd-band" id="eg-agony">${loading()}</section>
         <section class="eg2-card" id="eg2-frcur">${loading()}</section>
-        <section class="eg2-card egg-list"><h3>${esc(tx('Guides de fractales', 'Fractal guides'))}</h3>
-          ${Object.entries(GUIDES2).filter(([, g]) => g.kind === 'fractal').map(([gid, g]) => `<div role="button" tabindex="0" class="eg2-rb" data-go="guide:${gid}"><span>${esc(nm(g.name))}<small>${esc(tx('niveau', 'scale'))} ${esc(String(g.scale))} · ${esc(g.nick.join(', '))}</small></span><b class="eg2-tag cm">CM</b></div>`).join('')}
-          <p class="small muted" style="margin:8px 0 0">${esc(tx('Les autres fractales (normal et CM) arrivent au lot 3 de la refonte.', 'The other fractals (normal and CM) come in batch 3 of the overhaul.'))}</p></section>
+        <section class="eg2-card egg-list"><h3>${esc(tx('Modes défi', 'Challenge modes'))}</h3>
+          ${fractalGuides('cm').map(([gid, g]) => `<div role="button" tabindex="0" class="eg2-rb" data-go="guide:${gid}"><span>${esc(nm(g.name).replace(/\s*\((mode défi|Challenge Mode)\)\s*$/i, ''))}<small>${esc(tx('niveau', 'scale'))} ${esc(String(g.scale))} · ${esc(g.nick.join(', '))}</small></span><b class="eg2-tag cm">CM</b></div>`).join('')}</section>
+        <section class="eg2-card egg-list"><h3>${esc(tx('Les 25 fractales', 'The 25 fractals'))}</h3>
+          <p class="small muted" style="margin:0 0 6px">${esc(tx('Parcours au gabarit Hardstuck ; niveaux de la table de septembre 2026.', 'Hardstuck-template walkthroughs; scales from the September 2026 table.'))}</p>
+          ${fractalGuides('normal').map(([gid, g]) => `<div role="button" tabindex="0" class="eg2-rb" data-go="guide:${gid}"><span>${esc(nm(g.name))}<small>${esc(tx('niveaux', 'scales'))} ${esc((g.attrs?.fractal?.scales || [g.scale]).join(', '))}</small></span></div>`).join('')}</section>
+        <section class="eg2-card" id="eg2-frintro">${fractalIntro()}</section>
       </div>
     </div>`;
   const fel = el.querySelector('#eg-fractals');
@@ -706,6 +734,7 @@ async function fractalsTab(el, { ctx }) {
       ${f.keyed ? '' : `<div class="egd-note">${keyGate(['progression'])}</div>`}
       <div class="egd-rows">${f.items.map((x, i) => `<div class="egd-row ${x.done ? 'done' : ''} ${i === first ? 'hi' : ''}">${tick(x.key, x.done, x.apiDone)}${img(x.icon, 24)}
         <span class="egd-rt"><b>${esc(x.name)}</b><small>${x.tiers ? x.tiers.map((tt) => `<span class="egd-chip ${tt.done ? 'on' : ''}">T${tt.n}</span>`).join('') : esc(t('endgame.rec'))}</small></span>
+        ${fractalGuideByName(x.name) ? `<button type="button" class="btn tiny" data-go="guide:${fractalGuideByName(x.name)}">${esc(tx('Guide', 'Guide'))}</button>` : ''}
         ${i === first ? `<span class="egd-tag">${esc(t('endgame.todo'))}</span>` : ''}</div>`).join('')}</div>
       <div class="egd-foot"><span class="egd-sp"></span><small>${f.tomorrow.length ? `${esc(t('endgame.tomorrow'))} : ${f.tomorrow.map(esc).join(' · ')}` : ''}</small></div>`;
   } catch (e) { fel.innerHTML = errorBox(e); }
