@@ -9,6 +9,7 @@
 // ni consigne « Que faire », une phase sans plage de PV, un rôle requis sans build, un pied sans date ni lien Hardstuck.
 
 import { GUIDES_W14 } from './eg-guides-w1-4.js';
+import { GUIDES_W58 } from './eg-guides-w5-8.js';
 
 const L = (fr, en) => ({ fr, en });
 
@@ -361,4 +362,4 @@ export const GUIDES2 = {
 };
 
 // Lot 2a : ailes 1 à 4 (fichier séparé pour garder des sources lisibles).
-Object.assign(GUIDES2, GUIDES_W14);
+Object.assign(GUIDES2, GUIDES_W14, GUIDES_W58);
