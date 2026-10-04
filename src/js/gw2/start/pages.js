@@ -72,13 +72,13 @@ export const PAGES = [
     blocks: [
       { t: 'profs' },
       { t: 'p', fr: 'Le <b>poids d’armure</b> ne change que l’armure de base (et les apparences disponibles) : un nécromant en armure légère est plus résistant qu’un gardien en armure lourde grâce à son linceul et à sa santé. La <b>santé de base</b>, elle, compte vraiment au début : guerrier et nécromant pardonnent plus les erreurs.', en: '<b>Armor weight</b> only changes base armor (and available looks): a light-armor necromancer is tankier than a heavy-armor guardian thanks to its shroud and health. <b>Base health</b>, however, really matters early on: warrior and necromancer forgive mistakes more.' },
-      { t: 'tip', fr: 'Pas sûr ? Le questionnaire « Quelle profession pour moi ? » (prochain lot) et les 27 builds « premier 80 » vous aident à trancher. En attendant : guerrier, nécromant ou rôdeur sont les plus faciles.', en: 'Not sure? The “Which profession for me?” quiz (next lot) and the 27 “first 80” builds help you decide. Meanwhile: warrior, necromancer or ranger are the easiest.' },
+      { t: 'quizcta' },
     ],
     remember: [['3 poids d’armure : lourde (Gardien, Guerrier, Revenant), intermédiaire (Ingénieur, Rôdeur, Voleur), légère (Élémentaliste, Envoûteur, Nécromant).', '3 armor weights: heavy (Guardian, Warrior, Revenant), medium (Engineer, Ranger, Thief), light (Elementalist, Mesmer, Necromancer).'], ['La mécanique F1–F5 définit la profession plus que ses armes.', 'The F1–F5 mechanic defines the profession more than its weapons.']],
     further: [{ label: ['Profession (wiki)', 'Profession (wiki)'], url: W('Profession', 'Profession') }] },
   { id: 'questionnaire', chap: 'profs', req: 'DEB-14', title: ['Quelle profession pour moi ?', 'Which profession for me?'], minutes: 2,
-    summary: ['Six questions rapides : distance, complexité, rôle, univers, solo ou groupe, tolérance à la mort.', 'Deux ou trois professions proposées, avec une justification et le lien vers leur fiche.', 'Ce n’est qu’un point de départ : les quinze premiers niveaux se font en une soirée, essayez-en plusieurs.'],
-    summaryEn: ['Six quick questions: range, complexity, role, flavor, solo or group, tolerance for dying.', 'Two or three suggested professions, with a reason and a link to their page.', 'Only a starting point: the first fifteen levels take an evening, try several.'],
+    summary: ['Huit questions rapides : distance, complexité, rôle, où jouer, univers, solo ou groupe, tolérance à la mort, extensions (détectées avec votre clé API).', 'Deux ou trois professions proposées, avec le pourquoi, la spécialisation d’élite conseillée et le build pour démarrer.', 'Ce n’est qu’un point de départ : les quinze premiers niveaux se font en une soirée, essayez-en plusieurs.'],
+    summaryEn: ['Eight quick questions: range, complexity, role, where to play, flavor, solo or group, tolerance for dying, expansions (detected with your API key).', 'Two or three suggested professions, with the reasons, the suggested elite specialization and a build to start with.', 'Only a starting point: the first fifteen levels take an evening, try several.'],
     blocks: [{ t: 'quiz' }],
     remember: [['Aucune mauvaise réponse : toutes les professions font tout le contenu.', 'No wrong answer: every profession does all the content.'], ['Essayez deux ou trois professions jusqu’au niveau 15 avant de choisir.', 'Try two or three professions up to level 15 before choosing.']],
     further: [{ label: ['Les neuf professions', 'The nine professions'], page: 'professions' }, { label: ['Les builds « premier 80 »', 'The “first 80” builds'], page: 'premier-build' }] },
@@ -333,7 +333,7 @@ export const PAGES = [
 
 /** Fil rouge (DEB-13) : jalons à cocher, chacun renvoie à une page. */
 export const PATH = [
-  { id: 'create', title: ['Créer mon personnage', 'Create my character'], sub: ['Profession, race, apparence', 'Profession, race, looks'], when: ['niv. 1', 'lvl 1'], page: 'professions' },
+  { id: 'create', title: ['Créer mon personnage', 'Create my character'], sub: ['Quelle profession pour moi ? Puis race et apparence', 'Which profession for me? Then race and looks'], when: ['niv. 1', 'lvl 1'], page: 'questionnaire' },
   { id: 'dodge', title: ['Apprendre à esquiver', 'Learn to dodge'], sub: ['La première compétence du jeu', 'The game’s first skill'], when: ['niv. 1–10', 'lvl 1–10'], page: 'esquive' },
   { id: 'lvl10', title: ['Niveau 10 : deuxième arme', 'Level 10: second weapon'], sub: ['Changer d’arme en combat', 'Swapping weapons in combat'], when: ['niv. 10', 'lvl 10'], page: 'competences' },
   { id: 'lvl21', title: ['Niveau 21 : première spécialisation', 'Level 21: first specialization'], sub: ['Lire une ligne d’aptitudes', 'Reading a trait line'], when: ['niv. 21', 'lvl 21'], page: 'specialisations' },

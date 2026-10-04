@@ -16,7 +16,8 @@ import { LEXICON, LEX_BY_ID, KIND_LABEL, STACK_LABEL, COMBO_FIELDS, COMBO_FINISH
 import { ARMOR, ARMOR_LABEL, HEALTH, HEALTH_LABEL, PROFS, CORE, ELITE, ROLE_LABEL, expansionOf } from '../gw2/start/professions.js';
 import { FIRST_BUILDS } from '../gw2/start/first-builds.js';
 import { CHAPTERS, PAGES, PATH, REV } from '../gw2/start/pages.js';
-import { QUIZ, WHY, quizResult } from '../gw2/start/quiz.js';
+import { QUIZ, WHY, quizResult, eliteFor, ownedExpRank, expAnswerFor } from '../gw2/start/quiz.js';
+import { session } from '../session.js';
 import { FAQ, FAQ_THEMES } from '../gw2/start/faq.js';
 import { glossary, GLOSSARY_CATS } from '../data/glossary.js';
 
@@ -25,6 +26,8 @@ const L = (a) => (Array.isArray(a) ? a[getLang() === 'en' ? 1 : 0] : (a?.[getLan
 const RAR = [['Junk', 'Camelote', 'Junk', '#aaaaaa'], ['Basic', 'Basique', 'Basic', '#ffffff'], ['Fine', 'Fin', 'Fine', '#62a4da'], ['Masterwork', 'Chef-d’œuvre', 'Masterwork', '#1a9306'], ['Rare', 'Rare', 'Rare', '#fcd00b'], ['Exotic', 'Exotique', 'Exotic', '#ffa405'], ['Ascended', 'Élevé', 'Ascended', '#fb3e8d'], ['Legendary', 'Légendaire', 'Legendary', '#4c139d']];
 const STAT = { Power: ['Puissance', 'Power'], Precision: ['Précision', 'Precision'], Toughness: ['Robustesse', 'Toughness'], Vitality: ['Vitalité', 'Vitality'], CritDamage: ['Férocité', 'Ferocity'], Healing: ['Guérison', 'Healing Power'], ConditionDamage: ['Dégâts par altération', 'Condition Damage'], BoonDuration: ['Concentration', 'Concentration'], ConditionDuration: ['Expertise', 'Expertise'] };
 const BEGINNER = new Set(["Berserker's", "Viper's", 'Celestial', "Soldier's", "Knight's", "Ritualist's", "Minstrel's", "Harrier's", 'Marauder', "Diviner's", "Dragon's", "Carrion", "Dire", "Cleric's", "Valkyrie", "Trailblazer's", "Plaguedoctor's", "Giver's"]);
+
+const ui0quiz = (saved) => (Array.isArray(saved.quiz) && saved.quiz.length === QUIZ.length ? saved.quiz : null);
 
 export async function mount(root) {
   root.innerHTML = loading();
@@ -36,8 +39,8 @@ export async function mount(root) {
 
   // ---------- état ----------
   const saved = state.get('g2start') || {};
-  const ui = { quiz: [], faqTheme: 'all', faqQ: '', glossCat: 'all', glossGame: 'all', glossQ: '' };
-  const st = { page: PAGES.some((p) => p.id === saved.page) ? saved.page : null, hidePath: !!saved.hidePath, done: saved.done || [], prof: saved.prof || 'Guardian', buildProf: saved.buildProf || 'all' };
+  const ui = { quiz: ui0quiz(saved) ? [...saved.quiz] : [], faqTheme: 'all', faqQ: '', glossCat: 'all', glossGame: 'all', glossQ: '' };
+  const st = { quiz: ui0quiz(saved), page: PAGES.some((p) => p.id === saved.page) ? saved.page : null, hidePath: !!saved.hidePath, done: saved.done || [], prof: saved.prof || 'Guardian', buildProf: saved.buildProf || 'all' };
   // Liens profonds depuis le Grimoire et les autres modules : #/gw2-start?page=lexique&prof=Guardian
   const qs = new URLSearchParams((location.hash.split('?')[1] || ''));
   if (qs.get('page') && PAGES.some((p) => p.id === qs.get('page'))) { st.page = qs.get('page'); if (qs.get('prof') && G.prof(qs.get('prof'))) { st.prof = qs.get('prof'); st.buildProf = qs.get('prof'); } history.replaceState(null, '', '#/gw2-start'); }
@@ -78,24 +81,60 @@ export async function mount(root) {
     steps: (b) => `<ol class="g2s-steps">${b.items.map((s, i) => `<li><span class="g2s-num">${i + 1}</span><div><b>${esc(L(s.title))}</b><p>${inline(L(s.text))}</p>${s.page ? `<a href="#" data-page="${s.page}">${esc(tx('Lire la page', 'Read the page'))} →</a>` : s.route ? `<a href="#/${s.route}">${esc(tx('Ouvrir le module', 'Open the module'))} →</a>` : ''}</div></li>`).join('')}</ol>`,
     builds: () => buildsBlock(),
     quiz: () => quizBlock(),
+    quizcta: () => quizCta(true),
     faq: () => faqBlock(),
     glossary: () => glossaryBlock(),
     salvage: () => salvageBlock(),
   };
 
-  // ---------- questionnaire (DEB-14) ----------
+  // ---------- questionnaire (DEB-14, v0.83) ----------
+  const expRank = () => ownedExpRank(session.account?.access);
+  const profIcon = (prof, cls = '') => { const p = G.prof(prof); return `<img class="${cls}" src="${esc(p.icon_big || p.icon)}" alt="" title="${esc(G.name(p))}" style="--pc:${PROF_COLORS[prof]}">`; };
   function quizBlock() {
     const cur = Math.min(ui.quiz.length, QUIZ.length);
     const dots = QUIZ.map((_, k) => `<span class="g2s-qdot ${k < cur ? 'done' : k === cur ? 'cur' : ''}"></span>`).join('');
-    if (cur >= QUIZ.length) {
-      const res = quizResult(ui.quiz);
-      return `<div class="g2s-quiz"><div class="g2s-qdots">${dots}</div><h4>${esc(tx('Nos propositions', 'Our suggestions'))}</h4><div class="g2s-qres">${res.map(({ prof }, k) => { const p = G.prof(prof); return `<a href="#" class="g2s-pcard ${k === 0 ? 'first' : ''}" data-page="prof-${prof}" style="--pc:${PROF_COLORS[prof]}"><img src="${esc(p.icon_big || p.icon)}" alt=""><div><b>${esc(G.name(p))}${k === 0 ? ` <small class="g2s-badge">${esc(tx('meilleur accord', 'best match'))}</small>` : ''}</b><small>${esc(L(ARMOR_LABEL[ARMOR[prof]]))} · ${esc(L(HEALTH_LABEL[HEALTH[prof]]).replace(/ \(.*\)/, ''))}</small><p>${esc(L(WHY[prof]))}</p></div></a>`; }).join('')}</div>
-        <div class="g2s-qact"><button type="button" class="btn" data-quiz="reset">${esc(tx('Recommencer', 'Start over'))}</button><a href="#" class="btn primary" data-page="premier-build">${esc(tx('Voir leurs builds « premier 80 »', 'See their “first 80” builds'))} →</a></div></div>`;
-    }
+    if (cur >= QUIZ.length) return quizResultHtml(dots);
     const q = QUIZ[cur];
+    const det = q.id === 'exp' ? expAnswerFor(expRank()) : -1;
     return `<div class="g2s-quiz"><div class="g2s-qdots">${dots}</div><div class="small muted">${esc(tx('Question', 'Question'))} ${cur + 1} / ${QUIZ.length}</div><h4>${esc(L(q.q))}</h4>
-      <div class="g2s-qans">${q.a.map((a, k) => `<button type="button" class="g2s-qbtn" data-quiz="${k}">${esc(L(a.t))}</button>`).join('')}</div>
+      ${q.hint ? `<p class="small muted g2s-qhint">${esc(L(q.hint))}</p>` : ''}
+      <div class="g2s-qans">${q.a.map((a, k) => `<button type="button" class="g2s-qbtn ${k === det ? 'det' : ''}" data-quiz="${k}">${esc(L(a.t))}${k === det ? `<small class="g2s-qdet">✓ ${esc(tx('détecté sur votre compte', 'detected on your account'))}</small>` : ''}</button>`).join('')}</div>
       ${cur > 0 ? `<button type="button" class="btn small" data-quiz="back">← ${esc(tx('Question précédente', 'Previous question'))}</button>` : ''}</div>`;
+  }
+  function quizResultHtml(dots) {
+    const res = quizResult(ui.quiz);
+    const exp = QUIZ.find((x) => x.id === 'exp').a[ui.quiz[QUIZ.findIndex((x) => x.id === 'exp')]]?.tag.exp ?? 4;
+    const card = ({ prof, pct, because }, k) => {
+      const p = G.prof(prof);
+      const el = eliteFor(prof, ui.quiz, ELITE);
+      const elHtml = el.length ? `<div class="g2s-qel"><div class="g2-steplbl">${esc(tx('Spécialisation d’élite conseillée', 'Suggested elite specialization'))}</div>${el.map(({ id }) => { const sp = G.specById.get(id); const ex = expansionOf(id); return `<div class="g2s-qelite"><img src="${esc(sp?.icon || '')}" alt=""><div><b>${esc(sp ? G.name(sp) : id)}</b><small class="muted">${esc(ex ? L([ex.fr, ex.en]) : '')}</small><p>${esc(L(ELITE[id]?.who || ['', '']))}</p></div></div>`; }).join('')}</div>`
+        : exp === 0 ? `<div class="g2s-qel"><div class="g2-steplbl">${esc(tx('Sans extension', 'No expansion'))}</div><p class="small">${esc(tx('La profession de base suffit pour toute l’histoire et le monde ouvert ; les élites viendront avec une extension.', 'The core profession is enough for the whole story and open world; elites come with an expansion.'))}</p></div>` : '';
+      const why = because.length ? `<p class="g2s-qwhy"><b>${esc(tx('Parce que vous avez choisi', 'Because you chose'))} :</b> ${because.map((b) => `<span>${esc(L(b))}</span>`).join('')}</p>` : '';
+      return `<article class="g2s-qcard ${k === 0 ? 'first' : ''}" style="--pc:${PROF_COLORS[prof]}">
+        <header><img src="${esc(p.icon_big || p.icon)}" alt=""><div><b>${esc(G.name(p))}${k === 0 ? ` <small class="g2s-badge">${esc(tx('meilleur accord', 'best match'))}</small>` : ''}</b><small>${esc(L(ARMOR_LABEL[ARMOR[prof]]))} · ${esc(L(HEALTH_LABEL[HEALTH[prof]]).replace(/ \(.*\)/, ''))}</small></div><span class="g2s-qpct">${pct} %</span></header>
+        <p>${esc(L(WHY[prof]))}</p>${why}${elHtml}
+        <div class="g2s-qcact"><a href="#" class="btn small" data-page="prof-${prof}">${esc(tx('Fiche de la profession', 'Profession page'))} →</a><a href="#" class="btn small" data-page="premier-build" data-buildprof="${prof}">${esc(tx('Ses builds « premier 80 »', 'Its “first 80” builds'))} →</a></div>
+      </article>`;
+    };
+    const bars = `<details class="g2s-qall"><summary>${esc(tx('Accord avec les 9 professions', 'Match with all 9 professions'))}</summary>${res.all.map(({ prof, pct }) => `<a href="#" class="g2s-qbar" data-page="prof-${prof}" style="--pc:${PROF_COLORS[prof]}">${profIcon(prof)}<span>${esc(G.name(G.prof(prof)))}</span><i><b style="width:${pct}%"></b></i><em>${pct} %</em></a>`).join('')}</details>`;
+    return `<div class="g2s-quiz"><div class="g2s-qdots">${dots}</div><h4>${esc(tx('Nos propositions', 'Our suggestions'))}</h4><div class="g2s-qres">${res.map(card).join('')}</div>${bars}
+      <div class="g2s-tip"><b>${esc(tx('Tester sans risque', 'Try it risk-free'))}</b> ${esc(tx('Créez le personnage puis rejoignez le Cœur des Brumes (JcJ, bouton en haut à gauche) : il y est niveau 80 avec toutes ses compétences et aptitudes. Dix minutes dans l’arène d’entraînement suffisent pour sentir une profession.', 'Create the character, then join the Heart of the Mists (PvP, top-left button): there it is level 80 with all skills and traits. Ten minutes in the training area are enough to get a feel for a profession.'))}</div>
+      <div class="g2s-qact"><button type="button" class="btn" data-quiz="reset">${esc(tx('Recommencer', 'Start over'))}</button><a href="#" class="btn primary" data-page="premier-build">${esc(tx('Voir les builds « premier 80 »', 'See the “first 80” builds'))} →</a></div></div>`;
+  }
+  /** Carte « Quelle profession pour moi ? » mise en avant (accueil, page Professions). */
+  function quizCta(compact = false) {
+    const res = st.quiz ? quizResult(st.quiz) : null;
+    const strip = G.profs.map((p) => profIcon(p.id, 'g2s-qico')).join('');
+    if (res) {
+      return `<section class="card g2s-qcta done ${compact ? 'compact' : ''}"><div class="g2s-qcta-txt"><div class="g2-steplbl" style="color:var(--gold)">${esc(tx('Votre résultat · Quelle profession pour moi ?', 'Your result · Which profession for me?'))}</div>
+        <div class="g2s-qcta-res">${res.map(({ prof, pct }) => `<a href="#" data-page="prof-${prof}" style="--pc:${PROF_COLORS[prof]}">${profIcon(prof)}<b>${esc(G.name(G.prof(prof)))}</b><small>${pct} %</small></a>`).join('')}</div></div>
+        <div class="g2s-qcta-act"><a href="#" class="btn primary" data-page="questionnaire">${esc(tx('Revoir le détail', 'See the details'))} →</a><button type="button" class="btn" data-quiz="restart">${esc(tx('Refaire', 'Retake'))}</button></div></section>`;
+    }
+    return `<section class="card g2s-qcta ${compact ? 'compact' : ''}"><div class="g2s-qcta-txt"><div class="g2-steplbl" style="color:var(--gold)">${esc(tx('Avant de créer votre personnage', 'Before creating your character'))}</div>
+      <h2>${esc(tx('Quelle profession pour moi ?', 'Which profession for me?'))}</h2>
+      <p>${esc(tx(`${QUIZ.length} questions, 2 minutes : 2 ou 3 professions proposées, la spécialisation d’élite qui vous correspond et le build pour démarrer.`, `${QUIZ.length} questions, 2 minutes: we suggest 2 or 3 professions, the elite specialization that suits you and a build to start with.`))}</p>
+      <div class="g2s-qstrip">${strip}</div></div>
+      <div class="g2s-qcta-act"><a href="#" class="btn primary" data-page="questionnaire">${esc(tx('Commencer le questionnaire', 'Start the quiz'))} →</a></div></section>`;
   }
 
   // ---------- FAQ (DEB-20) ----------
@@ -276,12 +315,13 @@ export async function mount(root) {
     const nextCard = next ? `<section class="card g2s-next"><div class="g2-steplbl" style="color:var(--gold)">${esc(tx('Étape suivante', 'Next step'))}</div><h3>${esc(L(next.title))}</h3><p class="muted">${esc(L(next.sub))} · ${esc(L(next.when))}</p>${next.page ? `<a href="#" class="btn primary" data-page="${next.page}">${esc(tx('Lire', 'Read'))} · ${pageById(next.page).minutes} min →</a>` : `<a href="#/${next.route}" class="btn primary">${esc(tx('Ouvrir le module', 'Open the module'))} →</a>`}</section>` : `<section class="card g2s-next"><div class="g2-steplbl" style="color:var(--gold)">${esc(tx('Parcours terminé', 'Path complete'))}</div><p>${esc(tx('Bravo ! Les chapitres restent là pour relire, et le module End game vous attend.', 'Well done! The chapters remain for rereading, and the End game module awaits.'))}</p></section>`;
     const chapters = `<section class="card"><div class="g2-steplbl">${esc(tx('Les chapitres', 'Chapters'))}</div><div class="g2s-chaplist">${CHAPTERS.map((c) => `<div><b style="color:${c.color}">${esc(L(c.title))}</b>${PAGES.filter((p) => p.chap === c.id && !p.prof).map((p) => `<a href="#" data-page="${p.id}">${esc(pageTitle(p))}</a>`).join('')}</div>`).join('')}</div></section>`;
     if (st.hidePath) {
-      return `<div class="g2s-home">${encart}
+      return `<div class="g2s-home">${quizCta()}${encart}
         <div class="g2s-homebar"><span class="small muted">${n} / ${PATH.length} ${esc(tx('jalons', 'milestones'))}</span><button type="button" class="btn" id="g2s-showpath">${esc(tx('Afficher mon parcours', 'Show my path'))}</button></div>
         <div class="g2s-tiles">${CHAPTERS.map((c) => { const pg = PAGES.filter((p) => p.chap === c.id && !p.prof); return `<a href="#" class="g2s-tile" data-page="${pg[0].id}" style="border-top-color:${c.color}"><b>${esc(L(c.title))}</b><span>${pg.map((p) => esc(pageTitle(p))).join(' · ')}</span><small>${pg.length} ${esc(tx('pages', 'pages'))} · ${pg.reduce((a, p) => a + p.minutes, 0)} min</small></a>`; }).join('')}</div></div>`;
     }
     return `<div class="g2s-home">
       <header class="g2s-head"><div><div class="g2-steplbl">${esc(tx('Bien débuter · votre fil rouge', 'Getting started · your path'))}</div><h1>${esc(tx('Bienvenue en Tyrie', 'Welcome to Tyria'))}</h1></div><div class="g2s-prog"><span class="muted">${esc(tx('Progression', 'Progress'))}</span><span class="g2s-bar"><span style="width:${pct}%"></span></span><b>${n} / ${PATH.length}</b></div></header>
+      ${quizCta()}
       ${encart}
       <div class="g2s-cols">
         <section class="card g2s-path"><div class="g2s-pathhead"><h2>${esc(tx('Votre parcours', 'Your path'))}</h2><span class="small muted">${esc(tx('cochez au fil du jeu · mémorisé sur cet appareil', 'tick as you play · saved on this device'))}</span><button type="button" class="btn small" id="g2s-hidepath">${esc(tx('Masquer mon parcours', 'Hide my path'))}</button></div>${PATH.map(stepHtml).join('')}</section>
@@ -354,7 +394,7 @@ export async function mount(root) {
     if (t.closest('#g2s-tocbtn')) { tocOpen = !tocOpen; root.querySelector('.g2s-toc')?.classList.toggle('open', tocOpen); const bt = root.querySelector('#g2s-tocbtn'); bt.setAttribute('aria-expanded', tocOpen); bt.textContent = `${tx('Sommaire', 'Contents')} ${tocOpen ? '▴' : '▾'}`; return; }
     if (t.closest('#g2s-hidepath')) { st.hidePath = true; persist(); render(); return; }
     if (t.closest('#g2s-showpath')) { st.hidePath = false; persist(); render(); return; }
-    const qz = t.closest('[data-quiz]'); if (qz) { const v = qz.dataset.quiz; if (v === 'reset') ui.quiz = []; else if (v === 'back') ui.quiz.pop(); else ui.quiz.push(Number(v)); render(); return; }
+    const qz = t.closest('[data-quiz]'); if (qz) { const v = qz.dataset.quiz; if (v === 'reset' || v === 'restart') { ui.quiz = []; st.quiz = null; } else if (v === 'back') ui.quiz.pop(); else ui.quiz.push(Number(v)); if (ui.quiz.length === QUIZ.length) st.quiz = [...ui.quiz]; persist(); if (v === 'restart') { goPage('questionnaire'); return; } render(); return; }
     const ft = t.closest('[data-faqtheme]'); if (ft) { ui.faqTheme = ft.dataset.faqtheme; render(); return; }
     const gc = t.closest('[data-glosscat]'); if (gc) { ui.glossCat = gc.dataset.glosscat; render(); return; }
     const gg = t.closest('[data-glossgame]'); if (gg) { ui.glossGame = gg.dataset.glossgame; render(); return; }
