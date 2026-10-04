@@ -371,7 +371,7 @@ export const GUIDES_STRIKES = {
       { kind: 'intermission', name: L('Split 2 : Mécanaute et Tireur', 'Split 2: Mech Rider and Sniper'), hp: [33, 33], intro: L('Égaliser les PV, casser la barre du Tireur.', 'Equalise HP, break the Sniper’s bar.'), sequence: [], mechanics: ['equalizer', 'sniper', 'mech'] },
       { kind: 'phase', name: L('Li 3', 'Li 3'), hp: [33, 0], intro: L('Les verts s’ajoutent au cycle.', 'Greens join the cycle.'), sequence: [], mechanics: ['green'] },
     ],
-    strategies: [], cm: { text: L('Guide dédié à venir (lot 3b) : 42 469 920 PV, 16 minutes, rambardes supprimées, cône inesquivable (stabilité), cinq numéros à zones persistantes, verts dès la phase 1, Ricochet non blocable, laser rouge du Tireur (1 000).', 'Dedicated guide coming (batch 3b): 42,469,920 HP, 16 minutes, railings removed, undodgeable cleave (stability), five numbers with persistent zones, greens from phase 1, unblockable Ricochet, red Sniper laser (1,000).'), diffs: [] },
+    strategies: [], cm: { text: L('Guide dédié « mode défi » dans le rail : 42 469 920 PV, 16 minutes, rambardes supprimées, cône inesquivable (stabilité), cinq numéros à zones persistantes, verts dès la phase 1, Ricochet non blocable, laser rouge du Tireur (1 000).', 'Dedicated “challenge mode” guide in the rail: 42,469,920 HP, 16 minutes, railings removed, undodgeable cleave (stability), five numbers with persistent zones, greens from phase 1, unblockable Ricochet, red Sniper laser (1,000).'), diffs: [] },
     achievements: [], pitfalls: [L('Deux dispersions superposées.', 'Two overlapping spreads.'), L('Lieutenants laissés côte à côte : ils se soignent.', 'Lieutenants left side by side: they heal each other.'), L('Écart de PV > 20 % au split 2.', 'HP gap > 20% in split 2.')], ...REV,
   },
 
@@ -424,7 +424,7 @@ export const GUIDES_STRIKES = {
       { kind: 'intermission', name: L('Purification III', 'Purification III'), hp: [100, 100], intro: L('Cœur de Soo-Won avec le Dragon des embruns (−30 % de dégâts tant qu’il vole).', 'Heart of Soo-Won with the Saltspray Dragon (−30% damage while flying).'), sequence: [], mechanics: [] },
       { kind: 'phase', name: L('Soo-Won', 'Soo-Won'), hp: [100, 0], intro: L('Partie 1 jusqu’à 50 %, Amalgame du Vide, partie 2 dès 33 % avec l’Oblitérateur champion.', 'Part 1 to 50%, Void Amalgamate, part 2 from 33% with the champion Obliterator.'), sequence: [], mechanics: ['soowon'] },
     ],
-    strategies: [], cm: { text: L('Guide dédié à venir (lot 3b) : 16 807 500 PV par dragon, Soo-Won 31 075 200, Influence du Vide en ~2 min, Partage du Vide (trois verts à 2+), Mâchoires et Frappes de lave mortelles, Cri inévitable, chute mortelle.', 'Dedicated guide coming (batch 3b): 16,807,500 HP per dragon, Soo-Won 31,075,200, Influence of the Void in ~2 min, Share the Void (three greens of 2+), lethal Jaws and Lava Slams, unavoidable Scream, lethal fall.'), diffs: [] },
+    strategies: [], cm: { text: L('Guide dédié « mode défi » dans le rail : 16 807 500 PV par dragon, Soo-Won 31 075 200, Influence du Vide en ~2 min, Partage du Vide (trois verts à 2+), Mâchoires et Frappes de lave mortelles, Cri inévitable, chute mortelle.', 'Dedicated “challenge mode” guide in the rail: 16,807,500 HP per dragon, Soo-Won 31,075,200, Influence of the Void in ~2 min, Share the Void (three greens of 2+), lethal Jaws and Lava Slams, unavoidable Scream, lethal fall.'), diffs: [] },
     achievements: [], pitfalls: [L('Projeté hors de la plateforme par une onde ou un Géant.', 'Knocked off the platform by a wave or a Giant.'), L('Amalgame du Vide qui atteint le bord : tout le groupe à terre.', 'Void Amalgamate reaching the edge: whole squad downed.')], ...REV,
   },
 
@@ -469,7 +469,7 @@ export const GUIDES_STRIKES = {
       { kind: 'intermission', name: L('Puzzle 3', 'Puzzle 3'), hp: [10, 10], intro: L('Contrôle Indigo.', 'Control Indigo.'), sequence: [], mechanics: [] },
       { kind: 'phase', name: L('Les trois', 'All three'), hp: [10, 0], intro: L('Plus de zones de danger : burn.', 'No more danger zones: burn.'), sequence: [], mechanics: [] },
     ],
-    strategies: [], cm: { text: L('Guide dédié à venir (lot 3b) : 23 594 400 PV, 13 minutes, puzzles aléatoires à lire, Renforcé à chaque erreur, flaques persistantes.', 'Dedicated guide coming (batch 3b): 23,594,400 HP, 13 minutes, random puzzles to read, Empowered on every mistake, persistent puddles.'), diffs: [] },
+    strategies: [], cm: { text: L('Guide dédié « mode défi » dans le rail : 23 594 400 PV, 13 minutes, puzzles aléatoires à lire, Renforcé à chaque erreur, flaques persistantes.', 'Dedicated “challenge mode” guide in the rail: 23,594,400 HP, 13 minutes, random puzzles to read, Empowered on every mistake, persistent puddles.'), diffs: [] },
     achievements: [{ name: L('Aversion pour l’éther', 'Aether Aversion'), text: L('Terminer sans qu’aucun joueur ne soit touché par une flaque pleine.', 'Finish without any player hit by a full puddle.') }], pitfalls: [L('Mauvais boss contrôlé au puzzle.', 'Wrong boss controlled at the puzzle.'), L('Fixé qui tombe : la fixation saute sur quelqu’un d’autre.', 'Fixated player downed: fixation jumps to someone else.')], ...REV,
   },
 
@@ -518,7 +518,7 @@ export const GUIDES_STRIKES = {
       { kind: 'intermission', name: L('Split 3', 'Split 3'), hp: [25, 25], intro: L('Six Tourmentés.', 'Six Tormented.'), sequence: [], mechanics: [] },
       { kind: 'phase', name: L('Finale', 'Final'), hp: [25, 0], intro: L('Tout s’enchaîne jusqu’à la fin.', 'Everything chains to the end.'), sequence: [], mechanics: [] },
     ],
-    strategies: [], cm: { text: L('Guide dédié à venir (lot 3b) : 56 626 560 PV, 10 minutes, Aura démoniaque à retirer avec la Lumière purificatrice, Écrasement d’ouverture, projectiles indestructibles, Flaques, Constellation (numéros), Météores (verts), Anxiété permanente.', 'Dedicated guide coming (batch 3b): 56,626,560 HP, 10 minutes, Demonic Aura to strip with Purifying Light, opening Crash, indestructible projectiles, Pools, Constellation (numbers), Meteors (greens), permanent Anxiety.'), diffs: [] },
+    strategies: [], cm: { text: L('Guide dédié « mode défi » dans le rail : 56 626 560 PV, 10 minutes, Aura démoniaque à retirer avec la Lumière purificatrice, Écrasement d’ouverture, projectiles indestructibles, Flaques, Constellation (numéros), Météores (verts), Anxiété permanente.', 'Dedicated “challenge mode” guide in the rail: 56,626,560 HP, 10 minutes, Demonic Aura to strip with Purifying Light, opening Crash, indestructible projectiles, Pools, Constellation (numbers), Meteors (greens), permanent Anxiety.'), diffs: [] },
     achievements: [], pitfalls: [L('Moins de cinq bloqueurs sur la flèche verte.', 'Fewer than five blockers on the green arrow.'), L('Ligne de vue bloquée pour la Lumière purificatrice.', 'Line of sight blocked for Purifying Light.')], ...REV,
   },
 
@@ -568,7 +568,7 @@ export const GUIDES_STRIKES = {
       { kind: 'phase', name: L('Ordre modifié', 'Changed order'), hp: [50, 10], intro: L('Regret → Envie → Gloutonnerie → Rage → Malveillance → Désespoir ; Pétrification à 10 %.', 'Regret → Envy → Gluttony → Rage → Malice → Despair; Petrify at 10%.'), sequence: [], mechanics: [] },
       { kind: 'phase', name: L('Frappe enragée', 'Enraged Smash'), hp: [10, 0], intro: L('Burn final.', 'Final burn.'), sequence: [], mechanics: ['smash'] },
     ],
-    strategies: [], cm: { text: L('Guide dédié à venir (lot 3b) : 106 174 800 PV (130 064 136 en Légendaire), 10 minutes, Incarnations invulnérables en phase qui lancent leurs mécaniques, une seule Incarnation tuable par split, vert raté = tout le groupe à terre, Pétrification ratée = mort.', 'Dedicated guide coming (batch 3b): 106,174,800 HP (130,064,136 in Legendary), 10 minutes, invulnerable Embodiments casting their mechanics during phases, only one Embodiment killable per split, failed green = whole squad downed, failed Petrify = death.'), diffs: [] },
+    strategies: [], cm: { text: L('Guide dédié « mode défi » dans le rail : 106 174 800 PV (130 064 136 en Légendaire), 10 minutes, Incarnations invulnérables en phase qui lancent leurs mécaniques, une seule Incarnation tuable par split, vert raté = tout le groupe à terre, Pétrification ratée = mort.', 'Dedicated “challenge mode” guide in the rail: 106,174,800 HP (130,064,136 in Legendary), 10 minutes, invulnerable Embodiments casting their mechanics during phases, only one Embodiment killable per split, failed green = whole squad downed, failed Petrify = death.'), diffs: [] },
     achievements: [], pitfalls: [L('Pousser 80 / 50 / 10 % pendant un mur ou une frappe.', 'Pushing 80 / 50 / 10% during a wall or a slam.'), L('Ramasser trop d’orbes : Insatiable.', 'Collecting too many orbs: Insatiable.'), L('Flaques du Désespoir au centre.', 'Despair pools at the centre.')], ...REV,
   },
 

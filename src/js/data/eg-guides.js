@@ -11,6 +11,7 @@
 import { GUIDES_W14 } from './eg-guides-w1-4.js';
 import { GUIDES_W58 } from './eg-guides-w5-8.js';
 import { GUIDES_STRIKES } from './eg-guides-strikes.js';
+import { GUIDES_STRIKES_CM } from './eg-guides-strikes-cm.js';
 
 const L = (fr, en) => ({ fr, en });
 
@@ -363,4 +364,4 @@ export const GUIDES2 = {
 };
 
 // Lot 2a : ailes 1 à 4 (fichier séparé pour garder des sources lisibles).
-Object.assign(GUIDES2, GUIDES_W14, GUIDES_W58, GUIDES_STRIKES);
+Object.assign(GUIDES2, GUIDES_W14, GUIDES_W58, GUIDES_STRIKES, GUIDES_STRIKES_CM);
