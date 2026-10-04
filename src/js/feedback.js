@@ -18,7 +18,7 @@ import { APP_VERSION } from './version.js';
 
 export const FEEDBACK_EMAIL = 'contactbsgaming@gmail.com';
 /** Clé d'accès Web3Forms liée à FEEDBACK_EMAIL (à créer sur web3forms.com). Vide = envoi par la messagerie. */
-export const FEEDBACK_KEY = '';
+export const FEEDBACK_KEY = 'd0e72484-cdc1-466f-9843-f9cd4d1975a0';
 const ENDPOINT = 'https://api.web3forms.com/submit';
 const QUEUE_KEY = 'tc.fbQueue', RATE_KEY = 'tc.fbSent';
 const MIN_LEN = 20, MAX_LEN = 4000, PER_MIN = 1, PER_DAY = 10;
