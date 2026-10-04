@@ -564,15 +564,16 @@ async function guide(el, { go, ctx }, id, { focus } = {}) {
       return;
     }
   } else {
-    const siblings = Object.entries(GUIDES2).filter(([, x]) => x.kind === kind);
+    const siblings = Object.entries(GUIDES2).filter(([, x]) => x.kind === kind)
+      .sort((a, b) => ((a[1].bit ?? a[1].scale ?? 99) - (b[1].bit ?? b[1].scale ?? 99)) || ((a[1].mode === 'cm') - (b[1].mode === 'cm')));
     const where = kind === 'strike' ? `${nm(EXPANSIONS.find((x) => x.id === g2.group) || {})} · ${esc(tx('rencontre de raid', 'raid encounter'))}` : kind === 'fractal' ? `${esc(tx('Fractale', 'Fractal'))} · ${esc(tx('niveau', 'scale'))} ${esc(String(g2.scale || ''))}` : esc(tx('Donjon', 'Dungeon'));
     aside = `<aside class="eg2-rail">
       <b class="eg2-rt">${esc(tx(kind === 'strike' ? 'Rencontres de raid' : kind === 'fractal' ? 'Fractales' : 'Donjons', kind === 'strike' ? 'Raid encounters' : kind === 'fractal' ? 'Fractals' : 'Dungeons'))}</b>
-      ${siblings.map(([sid, x]) => `<div role="button" tabindex="0" class="eg2-rb ${sid === id ? 'on' : ''}" data-go="guide:${sid}"><span>${esc(nm(x.name))}</span></div>`).join('')}
+      ${siblings.map(([sid, x]) => `<div role="button" tabindex="0" class="eg2-rb ${sid === id ? 'on' : ''}" data-go="guide:${sid}"><span>${esc(nm(x.name).replace(/\s*\((mode défi|Challenge Mode)\)\s*$/i, ''))}</span>${x.mode === 'cm' ? '<b class="eg2-tag cm">CM</b>' : ''}</div>`).join('')}
       <button type="button" class="eg2-more" data-go="${guideTab(id)}">← ${esc(tx('Retour', 'Back'))}</button>
     </aside>`;
     hero = `<div class="eg2-hero">
-      ${g2.image ? wikiImg([g2.image], 'eg2-hbg', 800) : ''}
+      ${wikiImg([...(kind === 'strike' && g2.bit != null ? encPics(g2.bit) : []), g2.image], 'eg2-hbg', 800)}
       <div class="eg2-htx">
         <small>${where}</small>
         <h2>${esc(nm(g2.name))}</h2>

@@ -8,7 +8,8 @@ export function validateGuide(g, id = '') {
   const p = (m) => errs.push(`${id}: ${m}`);
   if (!g.name) p('nom manquant');
   if (!g.attrs) p('encadré d’attributs manquant');
-  if (!g.links?.hardstuck) p('lien Hardstuck manquant');
+  // Hardstuck est la source de référence ; faute de guide Hardstuck (Guerre froide, Clairière du Gardien…), le wiki suffit.
+  if (!g.links?.hardstuck && !g.links?.wiki) p('lien Hardstuck (ou wiki) manquant');
   if (!g.rev) p('date de révision manquante');
   if (!g.prereq?.gear) p('prérequis : équipement minimal manquant');
   if (!g.comp?.variants?.length) p('composition manquante');
