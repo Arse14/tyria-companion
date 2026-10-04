@@ -16,6 +16,8 @@
 // les vertes et bleues pulsent, les cônes balaient, les flèches coulent et un joueur placé au départ d'une flèche se
 // déplace le long de celle-ci (fantôme) pour montrer le placement de l'équipe. Les animations sont du SMIL (SVG natif,
 // WebView2 et Android), coupées si « réduire les animations » est activé ou via le bouton Animations du guide.
+// v0.81 — une capture du Guild Wars 2 Wiki (data/eg-photos.js) peut se poser sous le calque vectoriel : sol de la
+// plateforme si elle est vue de dessus, fond d'ambiance assombri sinon. Crédit cliquable sous le schéma (visionneuse).
 
 import { esc } from '../util.js';
 import { ROLES2 } from '../data/eg-roles.js';
@@ -134,16 +136,39 @@ function feature(f, uid, anim) {
 }
 const deg = (a) => (a * Math.PI) / 180;
 
+/**
+ * Capture du wiki (v0.81) posée sous le calque vectoriel. `fit: 'floor'` : la capture (vue de dessus) devient le sol de la
+ * plateforme, découpée à sa forme ; `fit: 'ambient'` : elle remplit tout le fond, assombrie, et l'arène reste dessinée dessus.
+ * Le sol texturé est toujours rendu dessous : masquer `.dg-photo` (classe `no-photo` sur le guide) le fait réapparaître.
+ */
+function photoLayer(a, uid, photo) {
+  if (!photo?.src) return '';
+  const z = Math.max(1, Number(photo.zoom) || 1), S = 100 * z;
+  const [px = 0.5, py = 0.5] = photo.pos || [];
+  const x = -(S - 100) * px, y = -(S - 100) * py;
+  const img = `<image href="${esc(photo.src)}" x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${S}" height="${S}" preserveAspectRatio="xMidYMid slice"/>`;
+  if (photo.fit === 'floor') {
+    return `<g class="dg-photo floor"><clipPath id="cp-${uid}">${arenaShape(a, '')}</clipPath>
+      <g clip-path="url(#cp-${uid})">${img}${arenaShape(a, `fill="rgba(5,4,10,.28)"`)}</g></g>`;
+  }
+  return `<g class="dg-photo ambient">${img}<rect x="0" y="0" width="100" height="100" fill="rgba(5,4,10,.52)"/>
+    <rect x="0" y="0" width="100" height="100" fill="url(#vg-${uid}o)"/>
+    ${arenaShape(a, `fill="rgba(5,4,10,.22)" stroke="rgba(0,0,0,.5)" stroke-width="2.4"`)}</g>`;
+}
+
 /** Arène complète : environnement texturé autour, sol texturé de la forme de la plateforme, dallage, repères fixes. */
-function arena(a, uid, lib, anim) {
+function arena(a, uid, lib, anim, photo = null) {
   const floorTx = lib.floor || 'stone', outTx = lib.outside || 'rock';
   const t = TEXTURES[floorTx] || TEXTURES.stone;
   const hasPattern = t.tiles || t.planks || t.stars;
+  const floor = photo?.fit === 'floor';
   return `<rect x="0" y="0" width="100" height="100" fill="${(TEXTURES[outTx] || TEXTURES.rock).base}" filter="url(#tx-${uid}o)"/>
     <rect x="0" y="0" width="100" height="100" fill="rgba(5,4,10,.45)"/>
-    <g class="dg-floor">${arenaShape(a, `fill="rgba(0,0,0,.5)" transform="translate(1.2 1.6)"`)}
+    ${photo?.fit === 'ambient' ? photoLayer(a, uid, photo) : ''}
+    <g class="dg-floor"><g class="dg-fl"${photo?.fit === 'ambient' ? ' style="opacity:.45"' : ''}>${arenaShape(a, `fill="rgba(0,0,0,.5)" transform="translate(1.2 1.6)"`)}
     ${arenaShape(a, `fill="${t.base}" filter="url(#tx-${uid})"`)}
-    ${hasPattern ? arenaShape(a, `fill="url(#tl-${uid})"`) : ''}
+    ${hasPattern ? arenaShape(a, `fill="url(#tl-${uid})"`) : ''}</g>
+    ${floor ? photoLayer(a, uid, photo) : ''}
     ${slabs(a, lib)}
     ${arenaShape(a, `fill="url(#vg-${uid})"`)}
     ${arenaShape(a, `fill="none" stroke="rgba(243,236,221,.6)" stroke-width="1.2"`)}
@@ -237,7 +262,7 @@ function arrow(a, i, uid, anim) {
 const number = (n) => `<g class="dg-num"><circle cx="${n.x}" cy="${n.y}" r="3.4" fill="#15161d" stroke="#f3ecdd" stroke-width=".9"/><text x="${n.x}" y="${n.y + 1.4}" class="dg-nl" text-anchor="middle">${esc(String(n.n))}</text></g>`;
 
 /** Légende automatique : couleurs utilisées + rôles des joueurs + boss + sol. */
-function legend(spec, lang, tx) {
+function legend(spec, lang, tx, photo = null) {
   if (spec.legend === false) return '';
   const items = [];
   const used = new Set((spec.zones || []).map((z) => z.color || 'white'));
@@ -248,7 +273,8 @@ function legend(spec, lang, tx) {
   if ((spec.players || []).some((p) => !ROLES2[p.role])) items.push(`<span><i class="dot" style="background:#f3ecdd"></i>${esc(lang === 'en' ? 'player' : 'joueur')}</span>`);
   (spec.legend || []).forEach((l) => items.push(`<span>${esc(typeof l === 'string' ? l : l[lang] || l.fr)}</span>`));
   const t = TEXTURES[tx];
-  if (t && spec.arena !== 'none') items.push(`<span class="dg-lt"><i style="background:${t.base};border-color:${t.light}"></i>${esc(lang === 'en' ? `floor: ${t.en}` : `sol : ${t.fr}`)}</span>`);
+  if (photo?.fit === 'floor') items.push(`<span class="dg-lt"><i style="background:#3a3a44;border-color:#9a94a8"></i>${esc(lang === 'en' ? 'floor: wiki screenshot (top view)' : 'sol : capture du wiki (vue de dessus)')}</span>`);
+  else if (t && spec.arena !== 'none') items.push(`<span class="dg-lt"><i style="background:${t.base};border-color:${t.light}"></i>${esc(lang === 'en' ? `floor: ${t.en}` : `sol : ${t.fr}`)}</span>`);
   return items.length ? `<div class="dg-legend">${items.join('')}</div>` : '';
 }
 
@@ -258,7 +284,7 @@ function legend(spec, lang, tx) {
  * @param {{ lang?: string, title?: string, texture?: string, anim?: boolean }} opts — `texture` : sol par défaut de la rencontre
  *   (le schéma peut le surcharger) ; `anim` : animations SMIL (défaut : vrai sauf « réduire les animations »).
  */
-export function diagramHtml(spec, { lang = 'fr', title = '', texture = 'stone', anim = null, arena: lib = null } = {}) {
+export function diagramHtml(spec, { lang = 'fr', title = '', texture = 'stone', anim = null, arena: lib = null, photo = null } = {}) {
   if (!spec) return '';
   const animate = anim != null ? anim : !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const tx = spec.texture && TEXTURES[spec.texture] ? spec.texture : (lib?.floor || texture);
@@ -282,7 +308,7 @@ export function diagramHtml(spec, { lang = 'fr', title = '', texture = 'stone', 
     const L2 = useLib ? { ...lib, floor: tx } : { shape, floor: tx, outside: lib?.outside || (shape === 'rect' ? 'rock' : 'void'), features: [] };
     const svg = `<svg class="dg ${animate ? 'anim' : ''}" viewBox="0 0 100 100" role="img" aria-label="${esc(title)}" data-texture="${esc(tx)}" data-outside="${esc(L2.outside)}">
       ${textureDefs(uid, tx, animate)}${textureDefs(uid, L2.outside, false, 'o')}
-      ${arena(shape, uid, L2, animate)}
+      ${arena(shape, uid, L2, animate, photo)}
       ${(s.zones || []).map((z, i) => zone(z, i, animate, (i % 4) * 0.45)).join('')}
       ${arrows.map((a, i) => arrow(a, i, uid, animate)).join('')}
       ${hazards.map(({ z, path }) => { const c = COLORS[z.color] || COLORS.white; return `<circle cx="0" cy="0" r="${num(z.r, 8)}" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1" opacity=".9"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear"><mpath href="#${path}"/></animateMotion><animate attributeName="opacity" values=".9;.9;0" keyTimes="0;.8;1" dur="4s" repeatCount="indefinite"/></circle>`; }).join('')}
@@ -292,13 +318,20 @@ export function diagramHtml(spec, { lang = 'fr', title = '', texture = 'stone', 
       ${(s.labels || []).map((l) => `<text x="${l.x}" y="${l.y}" class="dg-tl" style="font-size:${num(l.size, 4)}px" text-anchor="middle">${esc(typeof l.text === 'string' ? l.text : l.text[lang] || l.text.fr)}</text>`).join('')}
     </svg>`;
     const cap = idx != null && s.title ? `<figcaption><b>${idx + 1}</b> ${esc(typeof s.title === 'string' ? s.title : s.title[lang] || s.title.fr)}</figcaption>` : '';
-    return `<figure class="dg-fig">${svg}${cap}</figure>`;
+    return `<figure class="dg-fig ${photo ? 'has-photo' : ''}">${svg}${cap}</figure>`;
   };
   if (spec.steps?.length) {
     const { steps, ...base } = spec;
-    return `<div class="dg-steps">${steps.map((st, i) => one({ ...base, ...st, zones: [...(base.zones || []), ...(st.zones || [])], players: st.players || base.players, arrows: [...(base.arrows || []), ...(st.arrows || [])], numbers: st.numbers || base.numbers }, i)).join('')}</div>${legend(spec, lang, tx)}`;
+    return `<div class="dg-steps">${steps.map((st, i) => one({ ...base, ...st, zones: [...(base.zones || []), ...(st.zones || [])], players: st.players || base.players, arrows: [...(base.arrows || []), ...(st.arrows || [])], numbers: st.numbers || base.numbers }, i)).join('')}</div>${legend(spec, lang, tx, photo)}${credit(photo, lang)}`;
   }
-  return `<div class="dg-wrap">${one(spec)}${legend(spec, lang, tx)}</div>`;
+  return `<div class="dg-wrap">${one(spec)}${legend(spec, lang, tx, photo)}${credit(photo, lang)}</div>`;
+}
+
+/** Crédit de la capture du wiki, cliquable (visionneuse plein écran : data-photo). */
+function credit(photo, lang) {
+  if (!photo?.src) return '';
+  const txt = photo.credit ? (typeof photo.credit === 'string' ? photo.credit : photo.credit[lang] || photo.credit.fr) : (lang === 'en' ? 'Screenshot: Guild Wars 2 Wiki · © ArenaNet' : 'Capture : Guild Wars 2 Wiki · © ArenaNet');
+  return `<button type="button" class="dg-credit" data-photo="${esc(photo.src)}" title="${esc(lang === 'en' ? 'View the screenshot' : 'Voir la capture')}">🖼 ${esc(txt)}</button>`;
 }
 
 /** Met en pause / relance toutes les animations des schémas d'un conteneur (bouton « Animations » du guide). */

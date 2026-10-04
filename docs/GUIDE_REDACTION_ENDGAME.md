@@ -84,6 +84,13 @@ Couleurs : **vert** = aller dedans · **orange** = sortir · **rouge** = mortel 
 
 Extrait vidéo (optionnel) : WebM muet, en boucle, 10 s et 1 Mo maximum, filmé par l'équipe, déposé dans `src/assets/gw2/clips/` et référencé par `clip: 'assets/gw2/clips/nom.webm'`.
 
+### Captures du wiki sous les schémas (v0.81)
+
+- `js/data/eg-photos.js` associe à chaque rencontre une capture du **Guild Wars 2 Wiki** (`assets/gw2/eg/arena-<id>-<n>.webp`, téléchargée par la CI via `tools/eg-assets.txt`, politique de contenu de fans ArenaNet). Les modes défi (`*_cm`) reprennent celle du mode normal.
+- `fit: 'floor'` : la capture est **vue de dessus** → elle devient le sol de la plateforme, découpée à la forme de l'arène. `fit: 'ambient'` : vue en perspective ou carte → elle remplit le fond, assombrie, et l'arène texturée reste dessinée dessus (à 45 %). `pos` (0..1) centre la capture, `zoom` l'agrandit.
+- Le crédit « Capture : Guild Wars 2 Wiki · © ArenaNet » s'affiche sous chaque schéma et ouvre la capture en plein écran. Le bouton **Capture** du sommaire la masque (préférence `tc.egPhoto`) ; le sol texturé réapparaît alors.
+- `PHOTOS_WANTED` liste les rencontres sans capture exploitable : ne pas y mettre d'image Hardstuck ni de schéma tiers — une capture perso vue de dessus, versée dans `tools/eg-assets.txt`, suffit.
+
 ## 5. Avant de proposer
 
 - [ ] `node tools/check-guides.mjs` → « OK ».
