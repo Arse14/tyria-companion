@@ -3352,3 +3352,10 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .dg-lightbox figure { margin: 0; max-width: min(1100px, 100%); display: flex; flex-direction: column; gap: 8px; }
 .dg-lightbox img { max-width: 100%; max-height: 80vh; border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,.7); object-fit: contain; }
 .dg-lightbox figcaption { text-align: center; font-size: 12px; color: var(--muted); } .dg-lightbox figcaption a { color: var(--gold); }
+
+/* v0.82 — carte : points sur canevas, fiche et repère de recherche dans une couche au-dessus */
+.map-zoom .map-canvas { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
+.map-zoom .map-over { z-index: 3; pointer-events: none; }
+.map-zoom .map-over .map-pop { pointer-events: auto; }
+.mk-pulse { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; animation: mkpulse 1.2s ease-out infinite; pointer-events: none; }
+.map-zoom .map-ctrl, .map-zoom .map-zoomlvl, .map-zoom .compass, .map-zoom .mk-tip { z-index: 6; }

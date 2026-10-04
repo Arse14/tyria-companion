@@ -63,7 +63,7 @@
 [data-theme="light"] .rt.aq .rt-past { background: rgba(255, 255, 255, .4); }
 
 /* trait d'encre rouge, légèrement penché, pointe en plume */
-.rt.aq .rt-nowline { width: 3px; margin-left: -1px; background: var(--aq-red); box-shadow: 0 0 0 1px rgba(217, 87, 59, .25); transform: rotate(1.2deg); transform-origin: top; border-radius: 2px; top: -48px; }
+.rt.aq .rt-nowline { width: 3px; margin-left: -1px; background: var(--aq-red); box-shadow: 0 0 0 1px rgba(217, 87, 59, .25); border-radius: 2px; top: -48px; }
 .rt.aq .rt-nowline::before { left: -5px; border-width: 6px; border-top-color: var(--aq-red); }
 
 /* ---------- Tickets de papier (mode large) ---------- */

@@ -128,8 +128,9 @@ export async function mount(root) {
           <div class="map-layer" id="mp-tiles"></div>
           <div class="map-layer" id="mp-hl"></div>
           <div class="map-layer" id="mp-labels"></div>
-          <div class="map-layer" id="mp-marks"></div>
         </div>
+        <canvas class="map-canvas" id="mp-canvas" aria-hidden="true"></canvas>
+        <div class="map-stage map-over" id="mp-over"><div class="map-layer" id="mp-marks"></div></div>
         <div class="map-ctrl">
           <button id="mp-in" title="${esc(t('map.zoomIn'))}" aria-label="${esc(t('map.zoomIn'))}">+</button>
           <button id="mp-out" title="${esc(t('map.zoomOut'))}" aria-label="${esc(t('map.zoomOut'))}">−</button>
@@ -150,6 +151,9 @@ export async function mount(root) {
   const hlEl = root.querySelector('#mp-hl');
   const labelsEl = root.querySelector('#mp-labels');
   const marksEl = root.querySelector('#mp-marks');
+  const cvs = root.querySelector('#mp-canvas');
+  const over = root.querySelector('#mp-over');
+  const ctx = cvs.getContext('2d');
 
   // ---------------- géométrie
   // Les positions des points ne changent pas : toStage(x, y) = (coord − origine de la vue) × échelle.
@@ -171,15 +175,17 @@ export async function mount(root) {
     tx = Math.min(0, Math.max(W - VW * s, tx));
     ty = Math.min(0, Math.max(H - VH * s, ty));
   }
+  let stageS = -1;
   function applyTransform() {
-    stage.style.width = `${VW * s}px`; stage.style.height = `${VH * s}px`;
-    stage.style.transform = `translate(${tx}px, ${ty}px)`;
+    // v0.82 — la taille de la scène ne change qu'au zoom (la modifier à chaque image du glisser forçait un recalcul de mise en page)
+    if (s !== stageS) { stage.style.width = `${VW * s}px`; stage.style.height = `${VH * s}px`; }
+    stage.style.transform = over.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
   }
   function home() { s = sMin(); tx = (W - VW * s) / 2; ty = (H - VH * s) / 2; clampView(); }
   // v0.34 (EVO-06) — bulle de survol fiable : suit l'élément réellement sous la souris,
   // disparaît en quittant la carte, au zoom, au déplacement et quand les points sont redessinés (pas de bulle « fantôme »).
   let tip = null, tipEl = null;
-  function hideTip() { tipEl = null; if (tip) tip.hidden = true; }
+  function hideTip() { tipEl = null; if (tip) tip.hidden = true; if (hover !== -1) { hover = -1; box.style.cursor = ''; queuePaint(); } }
   function zoomAt(factor, px = W / 2, py = H / 2) {
     const old = s;
     s = Math.min(S_MAX, Math.max(sMin(), s * factor));
@@ -203,8 +209,11 @@ export async function mount(root) {
 
   // ---------------- rendu
   let rafFull = 0, rafPan = 0;
-  function scheduleFull() { cancelAnimationFrame(rafFull); rafFull = requestAnimationFrame(() => { applyTransform(); drawTiles(); draw(); }); }
-  function schedulePan() { cancelAnimationFrame(rafPan); rafPan = requestAnimationFrame(() => { hideTip(); applyTransform(); drawTiles(); redrawLabels(); }); }
+  function scheduleFull() { cancelAnimationFrame(rafFull); rafFull = requestAnimationFrame(() => { applyTransform(); drawTiles(); draw(); stageS = s; }); }
+  // Glisser : la scène se déplace, le canevas des points est redessiné ; les noms (placement anti-chevauchement) sont
+  // recalculés seulement quand le mouvement marque une pause.
+  const labelsLater = debounce(() => redrawLabels(), 90);
+  function schedulePan() { cancelAnimationFrame(rafPan); rafPan = requestAnimationFrame(() => { hideTip(); applyTransform(); drawTiles(); paint(); labelsLater(); }); }
 
   // Tuiles visibles seulement, au palier juste au-dessus de l'échelle (net), conservées d'un rendu à l'autre.
   const tileEls = new Map();
@@ -224,14 +233,18 @@ export async function mount(root) {
         const key = `${z}/${x}/${y}`;
         needed.add(key);
         let img = tileEls.get(key);
+        const fresh = !img;
         if (!img) {
           img = new Image(); img.className = 'tile'; img.alt = ''; img.draggable = false;
           img.onerror = () => { img.dataset.failed = '1'; img.style.visibility = 'hidden'; };
           img.src = `https://tiles.guildwars2.com/${CONTINENT}/${FLOOR}/${z}/${x}/${y}.jpg`;
           tilesEl.appendChild(img); tileEls.set(key, img);
         }
-        const [sx, sy] = toStage(x * unitsPerTile, y * unitsPerTile);
-        img.style.cssText = `left:${sx}px;top:${sy}px;width:${px + 1}px;height:${px + 1}px${img.dataset.failed ? ';visibility:hidden' : ''}`;
+        if (fresh || img._s !== s) { // la position d'une tuile ne dépend que de l'échelle : rien à refaire pendant un glisser
+          const [sx, sy] = toStage(x * unitsPerTile, y * unitsPerTile);
+          img.style.cssText = `left:${sx}px;top:${sy}px;width:${px + 1}px;height:${px + 1}px${img.dataset.failed ? ';visibility:hidden' : ''}`;
+          img._s = s;
+        }
       }
     }
     tileEls.forEach((img, key) => { if (!needed.has(key)) { img.remove(); tileEls.delete(key); } });
@@ -244,25 +257,102 @@ export async function mount(root) {
     const on = layersOn();
     // Taille des icônes selon le zoom : discrètes en vue globale, lisibles de près
     const rel = s / sMin();
-    const size = rel < 1.6 ? 14 : rel < 4 ? 18 : rel < 10 ? 22 : 26;
-    marksEl.style.setProperty('--mk', `${size}px`);
+    mkSize = rel < 1.6 ? 14 : rel < 4 ? 18 : rel < 10 ? 22 : 26;
     labelsEl.innerHTML = labelsHtml(rel);
     if (highlight) {
       const [x0, y0] = toStage(highlight.rect[0][0], highlight.rect[0][1]);
       const [x1, y1] = toStage(highlight.rect[1][0], highlight.rect[1][1]);
       hlEl.innerHTML = `<div class="map-hl" style="left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px"><span>${esc(highlight.name)}</span></div>`;
     } else hlEl.innerHTML = '';
-    let marks = '';
-    points.forEach((p, i) => {
-      if (!on[p.type]) return;
-      if (p.x < VIEW[0][0] || p.x > VIEW[1][0] || p.y < VIEW[0][1] || p.y > VIEW[1][1]) return;
-      const [x, y] = toStage(p.x, p.y);
-      const got = p.type === 'mastery' && gotMastery.has(p.mid);
-      marks += `<img class="mk ${p.type}${got ? ' got' : ''}${pulse === i ? ' pulse' : ''}" data-i="${i}" src="${iconFor(p)}" alt="" draggable="false" style="left:${x}px;top:${y}px">`;
-    });
+    void on;
     hideTip();
-    marksEl.innerHTML = marks + (popup !== null ? popupHtml() : '');
+    let extra = '';
+    if (pulse !== null && points[pulse]) { const [x, y] = toStage(points[pulse].x, points[pulse].y); extra += `<div class="mk-pulse" style="left:${x}px;top:${y}px"></div>`; }
+    marksEl.innerHTML = extra + (popup !== null ? popupHtml() : '');
+    paint();
   }
+
+  // ---------------- v0.82 — points dessinés sur un canevas (au lieu de milliers d'<img> avec ombre portée)
+  // Chaque icône est pré-rendue une fois par taille avec son ombre (« sprite »), puis copiée pour chaque point visible.
+  // Le survol et le clic sont calculés (point le plus proche sous le curseur) : plus aucun élément par point dans la page.
+  const ORDER = ['landmark', 'vista', 'skill', 'task', 'waypoint', 'mastery']; // les maîtrises par-dessus, comme avant
+  const SCALE = { landmark: 0.8, mastery: 1.15 };
+  let mkSize = 14, hover = -1, hits = new Float32Array(0), hitIdx = new Int32Array(0), hitN = 0;
+  const imgs = new Map(), sprites = new Map();
+  let paintQueued = false;
+  const queuePaint = () => { if (!paintQueued) { paintQueued = true; requestAnimationFrame(() => { paintQueued = false; paint(); }); } };
+  function iconImg(src) {
+    let im = imgs.get(src);
+    if (!im) { im = new Image(); im.decoding = 'async'; im.onload = queuePaint; im.src = src; imgs.set(src, im); }
+    return im;
+  }
+  function sprite(src, px, got, dpr) {
+    const key = `${src}|${px}|${got ? 1 : 0}|${dpr}`;
+    let sp = sprites.get(key);
+    if (sp) return sp;
+    const im = iconImg(src);
+    if (!im.complete || !im.naturalWidth) return null;
+    const pad = 3, d = Math.ceil((px + pad * 2) * dpr);
+    const c = document.createElement('canvas'); c.width = d; c.height = d;
+    const g = c.getContext('2d');
+    g.scale(dpr, dpr);
+    g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 1.5; g.shadowOffsetY = 1;
+    if (got) { g.globalAlpha = 0.45; g.filter = 'grayscale(.6)'; }
+    g.drawImage(im, pad, pad, px, px);
+    sp = { c, half: (px + pad * 2) / 2 };
+    sprites.set(key, sp);
+    return sp;
+  }
+  function sizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.round(W * dpr), h = Math.round(H * dpr);
+    if (cvs.width !== w || cvs.height !== h) { cvs.width = w; cvs.height = h; cvs.style.width = `${W}px`; cvs.style.height = `${H}px`; }
+  }
+  function paint() {
+    if (!W || !H) return;
+    paintInner();
+  }
+  function paintInner() {
+    sizeCanvas();
+    const dpr = window.devicePixelRatio || 1;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const on = layersOn();
+    const m = 20 / s; // marge (unités) pour ne pas couper les icônes au bord
+    const ux0 = VIEW[0][0] - tx / s - m, uy0 = VIEW[0][1] - ty / s - m, ux1 = ux0 + W / s + 2 * m, uy1 = uy0 + H / s + 2 * m;
+    if (hits.length < points.length * 3) { hits = new Float32Array(points.length * 3); hitIdx = new Int32Array(points.length); }
+    hitN = 0;
+    let hov = null;
+    for (const type of ORDER) {
+      if (!on[type]) continue;
+      const list = byType[type];
+      const px = Math.round(mkSize * (SCALE[type] || 1));
+      for (let k = 0; k < list.length; k++) {
+        const i = list[k], p = points[i];
+        if (p.x < ux0 || p.x > ux1 || p.y < uy0 || p.y > uy1) continue;
+        const x = (p.x - VIEW[0][0]) * s + tx, y = (p.y - VIEW[0][1]) * s + ty;
+        hits[hitN * 3] = x; hits[hitN * 3 + 1] = y; hits[hitN * 3 + 2] = px / 2 + 1; hitIdx[hitN] = i; hitN++;
+        if (i === hover) { hov = { p, x, y, px }; continue; }
+        const sp = sprite(iconFor(p), px, type === 'mastery' && gotMastery.has(p.mid), dpr);
+        if (sp) ctx.drawImage(sp.c, x - sp.half, y - sp.half, sp.half * 2, sp.half * 2);
+      }
+    }
+    if (hov) { // point survolé : agrandi et dessiné en dernier (comme le :hover scale(1.6) d'avant)
+      const big = Math.round(hov.px * 1.6);
+      const sp = sprite(iconFor(hov.p), big, hov.p.type === 'mastery' && gotMastery.has(hov.p.mid), dpr);
+      if (sp) ctx.drawImage(sp.c, hov.x - sp.half, hov.y - sp.half, sp.half * 2, sp.half * 2);
+    }
+  }
+  /** Point sous la position (coordonnées du cadre), le plus haut dessiné d'abord. */
+  function hitAt(x, y) {
+    for (let k = hitN - 1; k >= 0; k--) {
+      const dx = hits[k * 3] - x, dy = hits[k * 3 + 1] - y, r = hits[k * 3 + 2];
+      if (dx * dx + dy * dy <= r * r) return hitIdx[k];
+    }
+    return -1;
+  }
+  const byType = Object.fromEntries(ORDER.map((t0) => [t0, []]));
+  points.forEach((p, i) => { if (p.x >= VIEW[0][0] && p.x <= VIEW[1][0] && p.y >= VIEW[0][1] && p.y <= VIEW[1][1]) byType[p.type]?.push(i); });
 
   // ---------------- noms sur la carte, comme dans le jeu
   // vue d'ensemble : régions · zoom moyen : cartes + tranche de niveaux · zoom fort : secteurs.
@@ -317,27 +407,40 @@ export async function mount(root) {
   tip = document.createElement('div');
   tip.className = 'mk-tip'; tip.hidden = true;
   box.appendChild(tip);
-  function showTip(el) {
-    const p = points[Number(el.dataset.i)];
+  function showTip(i, sx, sy, r) {
+    const p = points[i];
     if (!p) return;
     const kind = p.type === 'mastery' ? (p.sub || '') : t(`map.kind.${p.type}`);
     tip.innerHTML = `<img src="${iconFor(p)}" alt=""><span><b>${esc(p.name)}</b>${kind && kind !== p.name ? ` <i>— ${esc(kind)}</i>` : ''}<small>${esc(p.map)}${p.sub && p.type === 'task' ? ` · ${esc(p.sub)}` : ''}</small></span>`;
-    const rb = box.getBoundingClientRect(), re = el.getBoundingClientRect();
     tip.hidden = false;
     const w = tip.offsetWidth, h = tip.offsetHeight;
-    let x = re.left - rb.left + re.width / 2 - w / 2;
-    let y = re.top - rb.top - h - 8;
-    if (y < 6) y = re.bottom - rb.top + 8;
-    x = Math.max(6, Math.min(rb.width - w - 6, x));
+    let x = sx - w / 2;
+    let y = sy - r - h - 8;
+    if (y < 6) y = sy + r + 8;
+    x = Math.max(6, Math.min(W - w - 6, x));
     tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
-  function syncTip(target) {
-    const el = target && target.closest ? target.closest('.mk') : null;
-    if (el && !drag && marksEl.contains(el) && !el.closest('.map-pop')) { if (el !== tipEl) { tipEl = el; showTip(el); } }
-    else if (tipEl) hideTip();
+  // Survol calculé sur le canevas (au plus une recherche par image affichée)
+  let lastMove = null, moveQueued = false;
+  const pointAt = (ev) => {
+    if (ev.target.closest && ev.target.closest('.map-pop, .map-ctrl, .compass')) return -1;
+    const rb = box.getBoundingClientRect();
+    return hitAt(ev.clientX - rb.left, ev.clientY - rb.top);
+  };
+  function syncTip() {
+    moveQueued = false;
+    const ev = lastMove;
+    if (!ev || drag?.moved) return;
+    const i = pointAt(ev);
+    if (i >= 0) {
+      if (i !== hover) {
+        hover = i; box.style.cursor = 'pointer';
+        let k = hitN - 1; while (k > 0 && hitIdx[k] !== i) k--;
+        tipEl = i; showTip(i, hits[k * 3], hits[k * 3 + 1], hits[k * 3 + 2] * 1.6); paint();
+      }
+    } else if (hover !== -1 || tipEl !== null) hideTip();
   }
-  marksEl.addEventListener('pointerover', (ev) => syncTip(ev.target));
-  box.addEventListener('pointermove', (ev) => syncTip(ev.target));
+  box.addEventListener('pointermove', (ev) => { lastMove = ev; if (!moveQueued) { moveQueued = true; requestAnimationFrame(syncTip); } });
   box.addEventListener('pointerleave', hideTip);
   window.addEventListener('blur', hideTip);
 
@@ -348,17 +451,15 @@ export async function mount(root) {
   const popLater = () => { if (!popTimer) popTimer = setTimeout(() => { popTimer = 0; if (popup !== null && popArmed) { popup = null; popArmed = false; draw(); } }, 350); };
   box.addEventListener('pointermove', (ev) => {
     if (ev.pointerType !== 'mouse' || popup === null || drag) return;
-    const m = ev.target.closest && ev.target.closest('.mk');
-    const inside = ev.target.closest && (ev.target.closest('.map-pop') || (m && Number(m.dataset.i) === popup));
+    const inside = (ev.target.closest && ev.target.closest('.map-pop')) || pointAt(ev) === popup;
     if (inside) { popArmed = true; popCancel(); } else if (popArmed) popLater();
   });
   box.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse' && popup !== null && popArmed) popLater(); });
 
   // v0.45 — garde-fou : la bulle de survol ne doit jamais rester affichée quand la souris n'est plus sur son point
   // (sortie rapide de la fenêtre, passage sur le menu, événement de sortie non reçu par WebView2…).
-  const offTip = (target) => !(tipEl && target && (target === tipEl || (tipEl.contains && tipEl.contains(target))));
   const onDocMove = (ev) => {
-    if (tipEl && offTip(ev.target)) hideTip();
+    if (tipEl !== null && !box.contains(ev.target)) hideTip();
     if (ev.pointerType === 'mouse' && popup !== null && popArmed && !box.contains(ev.target)) popLater();
   };
   const onDocOut = (ev) => { if (!ev.relatedTarget) { hideTip(); if (popup !== null && popArmed) popLater(); } };
@@ -367,7 +468,7 @@ export async function mount(root) {
   document.addEventListener('mouseout', onDocOut);
   document.addEventListener('visibilitychange', onHide);
   // Dernier recours : si le point n'est plus survolé (ou n'existe plus), la bulle disparaît.
-  const tipWatch = setInterval(() => { if (tipEl && (!tipEl.isConnected || !tipEl.matches(':hover'))) hideTip(); }, 200);
+  const tipWatch = setInterval(() => { if (tipEl !== null && !box.matches(':hover')) hideTip(); }, 200);
   const unguard = () => { document.removeEventListener('pointermove', onDocMove, true); document.removeEventListener('mouseout', onDocOut); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('blur', hideTip); clearInterval(tipWatch); clearTimeout(popTimer); tip?.remove(); };
 
   // ---------------- info-bulle (CAR-05)
@@ -397,6 +498,7 @@ export async function mount(root) {
   let drag = null;
   box.addEventListener('pointerdown', (ev) => {
     if (ev.button !== 0 || ev.target.closest('.map-ctrl, .map-pop')) return;
+    hideTip();
     drag = { x: ev.clientX, y: ev.clientY, tx, ty, moved: false, id: ev.pointerId };
   });
   box.addEventListener('pointermove', (ev) => {
@@ -449,13 +551,12 @@ export async function mount(root) {
     if (box.dataset.justDragged) return;
     const c = ev.target.closest('[data-copycode]');
     if (c) { copyWithToast(c.dataset.copycode, points[popup]?.name || ''); return; }
-    const d = ev.target.closest('.mk');
-    if (d) { popup = Number(d.dataset.i); pulse = null; popArmed = ev.pointerType !== 'touch'; popCancel(); draw(); return; }
-    if (!ev.target.closest('.map-pop')) { popup = null; draw(); }
   });
   box.addEventListener('click', (ev) => {
-    if (box.dataset.justDragged) return;
-    if (ev.target === box || ev.target === stage || ev.target.closest('#mp-tiles')) { popup = null; draw(); }
+    if (box.dataset.justDragged || ev.target.closest('.map-pop, .map-ctrl')) return;
+    const i = pointAt(ev);
+    if (i >= 0) { popup = i; pulse = null; popArmed = ev.pointerType !== 'touch'; popCancel(); draw(); return; }
+    if (popup !== null || pulse !== null) { popup = null; draw(); }
   });
 
   // ---------------- panneau latéral
@@ -495,7 +596,7 @@ export async function mount(root) {
     W = box.clientWidth; H = box.clientHeight;
     if (!W || !H) return;
     if (first) { first = false; home(); } else clampView();
-    scheduleFull();
+    stageS = -1; scheduleFull();
   });
   ro.observe(box);
 
