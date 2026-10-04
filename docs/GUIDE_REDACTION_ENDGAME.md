@@ -74,6 +74,13 @@ diagram: {
 
 Couleurs : **vert** = aller dedans · **orange** = sortir · **rouge** = mortel · **bleu** = électrique / téléportation · **violet** = magie / lien · **blanc** = repère · **gris** = obstacle. La légende est générée automatiquement. Un schéma doit rester lisible à 300 px de large : pas plus de 8 à 10 éléments, des libellés courts.
 
+### Sol et animations (v0.79)
+
+- **Sol texturé** : chaque rencontre a un sol par défaut dans `js/data/eg-textures.js` (`stone`, `marble`, `grass`, `sand`, `ice`, `lava`, `water`, `metal`, `jade`, `wood`, `void`) ; un schéma peut le surcharger avec `texture: 'ice'`. Les textures sont procédurales (bruit SVG) : aucune image à fournir.
+- **Animations automatiques** : zones orange / rouges = télégraphe qui se remplit puis éclate ; vertes / bleues / violettes = pulsation ; flèches = flux ; un **joueur placé au départ d'une flèche** (à moins de 6 unités) se déplace le long de celle-ci — c'est ainsi qu'on montre le placement de l'équipe ; une **zone circulaire au départ d'une flèche** voyage le long de celle-ci (trombe, orbe, add). Champ optionnel par zone : `anim: 'telegraph' | 'pulse' | 'sweep' | 'none'` (`sweep` fait tourner un cône).
+- Donc : pour animer un déplacement, placez le joueur **exactement** sur `arrows[i].from` ; pour un danger mobile, placez le cercle sur `from`.
+- Le bouton « Animations » du sommaire met tout en pause (préférence mémorisée) ; « réduire les animations » du système coupe par défaut.
+
 Extrait vidéo (optionnel) : WebM muet, en boucle, 10 s et 1 Mo maximum, filmé par l'équipe, déposé dans `src/assets/gw2/clips/` et référencé par `clip: 'assets/gw2/clips/nom.webm'`.
 
 ## 5. Avant de proposer

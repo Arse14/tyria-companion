@@ -3336,3 +3336,9 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .eg2-dl dt { color: var(--gold); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding-top: 1px; }
 .eg2-dl dd { margin: 0; color: var(--text-2); line-height: 1.45; }
 @media (max-width: 520px) { .eg2-dl { grid-template-columns: 1fr; gap: 2px; } .eg2-dl dd { margin-bottom: 6px; } }
+
+/* v0.79.0 — schémas texturés et animés */
+.dg { background: #0b0a10; }
+.egg-anim { margin-left: auto; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,.05); color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer; }
+.egg-anim.on { border-color: rgba(229,180,90,.5); color: var(--gold); }
+.dg-legend .dg-lt i { border-radius: 2px; }

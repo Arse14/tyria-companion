@@ -1,15 +1,21 @@
 // Bibliothèque de symboles et rendu des schémas de mécaniques (CDCF End-Game v2.0, § 7.3).
 // Un schéma est un objet déclaratif, vu de dessus, dans un repère 0..100 × 0..100 :
-//   { arena: 'circle' | 'square' | 'rect' | 'ring' | 'none', w?, h?, bg?,
-//     zones: [{ type: 'circle'|'cone'|'line'|'rect'|'ring'|'path', x, y, r|w|h|len|angle|spread|points, color: 'green'|'orange'|'red'|'blue'|'purple'|'white'|'grey', label?, dashed? }],
+//   { arena: 'circle' | 'square' | 'rect' | 'ring' | 'none', texture?: clé de TEXTURES,
+//     zones: [{ type: 'circle'|'cone'|'line'|'rect'|'ring'|'path', x, y, r|w|h|len|angle|spread|points, color: 'green'|'orange'|'red'|'blue'|'purple'|'white'|'grey', label?, dashed?, anim?: 'telegraph'|'pulse'|'sweep'|'none' }],
 //     boss: { x, y, r?, label?, facing? } | [ ... ],
-//     players: [{ x, y, role?: clé de ROLES2 | 'any', label? }],
-//     arrows: [{ from: [x, y], to: [x, y], color?, label?, curve? }],
+//     players: [{ x, y, role?: clé de ROLES2 | 'any', label?, to?: [x, y] }],
+//     arrows: [{ from: [x, y], to: [x, y], color?, label?, curve?, dashed? }],
 //     numbers: [{ x, y, n }],
 //     labels: [{ x, y, text, size? }],
 //     steps: [ { ...sous-schéma partiel fusionné avec la base, title } ]   // variante « étape par étape »
 //     legend: false | [...] (sinon légende automatique) }
 // Couleurs du jeu : vert = aller dedans, orange / rouge = sortir, bleu = électrique / téléportation.
+//
+// v0.79 — « comme sur Hardstuck » : le sol de l'arène est texturé (pierre, herbe, sable, glace, lave, eau, métal, jade,
+// bois, marbre, vide) et le schéma est animé : les zones orange / rouges se remplissent comme les télégraphes du jeu,
+// les vertes et bleues pulsent, les cônes balaient, les flèches coulent et un joueur placé au départ d'une flèche se
+// déplace le long de celle-ci (fantôme) pour montrer le placement de l'équipe. Les animations sont du SMIL (SVG natif,
+// WebView2 et Android), coupées si « réduire les animations » est activé ou via le bouton Animations du guide.
 
 import { esc } from '../util.js';
 import { ROLES2 } from '../data/eg-roles.js';
@@ -24,63 +30,159 @@ export const COLORS = {
   grey: { fill: 'rgba(160, 160, 160, .18)', stroke: '#9a9a9a', fr: 'obstacle / neutre', en: 'obstacle / neutral' },
 };
 
+/** Sols procéduraux : bruit (feTurbulence) teinté, plus un motif de dalles ou de veines selon la matière. */
+export const TEXTURES = {
+  stone: { base: '#5a5650', dark: '#2d2b28', light: '#8a847a', freq: '0.9', oct: 3, tiles: 10, fr: 'pierre', en: 'stone' },
+  marble: { base: '#6e6a66', dark: '#3a3735', light: '#b9b3ab', freq: '0.02 0.08', oct: 4, tiles: 14, fr: 'marbre', en: 'marble' },
+  grass: { base: '#3f6b35', dark: '#1f3a1a', light: '#78a65b', freq: '1.4', oct: 3, fr: 'herbe', en: 'grass' },
+  sand: { base: '#a98b5c', dark: '#6b5636', light: '#e0c48e', freq: '0.6', oct: 2, fr: 'sable', en: 'sand' },
+  ice: { base: '#7fa6c4', dark: '#3a5a78', light: '#d6ecf7', freq: '0.05 0.12', oct: 2, cracks: '#e8f6ff', fr: 'glace', en: 'ice' },
+  lava: { base: '#4a3028', dark: '#1a0e0c', light: '#7d4a3a', freq: '0.08', oct: 3, cracks: '#ff7a2a', glow: true, fr: 'roche et lave', en: 'rock and lava' },
+  water: { base: '#2f6f8a', dark: '#163a4c', light: '#5fb2cc', freq: '0.03 0.2', oct: 2, fr: 'eau', en: 'water' },
+  metal: { base: '#4b5461', dark: '#242a33', light: '#8c97a6', freq: '0.3', oct: 2, tiles: 8, fr: 'métal', en: 'metal' },
+  jade: { base: '#2f7a6a', dark: '#163f37', light: '#7fd0b8', freq: '0.04 0.1', oct: 3, tiles: 12, fr: 'jade', en: 'jade' },
+  wood: { base: '#5e4229', dark: '#2e1d10', light: '#96703f', freq: '0.02 0.6', oct: 2, planks: 7, fr: 'bois', en: 'wood' },
+  void: { base: '#2a1f3d', dark: '#120b1f', light: '#5a4a7a', freq: '0.9', oct: 2, stars: true, fr: 'vide / Brumes', en: 'void / Mists' },
+};
+
 const num = (v, d = 0) => (typeof v === 'number' ? v : d);
 const pt = (p) => `${p[0]},${p[1]}`;
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+let seq = 0;
 
-function zone(z, i) {
-  const c = COLORS[z.color] || COLORS.white;
-  const common = `fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.2" ${z.dashed ? 'stroke-dasharray="3 2"' : ''}`;
-  let shape = '';
-  if (z.type === 'circle') shape = `<circle cx="${z.x}" cy="${z.y}" r="${num(z.r, 8)}" ${common}/>`;
-  else if (z.type === 'ring') shape = `<circle cx="${z.x}" cy="${z.y}" r="${num(z.r, 8)}" fill="none" stroke="${c.stroke}" stroke-width="${num(z.width, 3)}" opacity=".8" ${z.dashed ? 'stroke-dasharray="3 2"' : ''}/>`;
-  else if (z.type === 'rect') shape = `<rect x="${z.x - num(z.w, 10) / 2}" y="${z.y - num(z.h, 10) / 2}" width="${num(z.w, 10)}" height="${num(z.h, 10)}" rx="1" transform="rotate(${num(z.angle)} ${z.x} ${z.y})" ${common}/>`;
-  else if (z.type === 'line') shape = `<rect x="${z.x}" y="${z.y - num(z.w, 4) / 2}" width="${num(z.len, 30)}" height="${num(z.w, 4)}" transform="rotate(${num(z.angle)} ${z.x} ${z.y})" ${common}/>`;
-  else if (z.type === 'cone') {
+// ------------------------------------------------------------------ sols
+function textureDefs(uid, tx, anim) {
+  const t = TEXTURES[tx] || TEXTURES.stone;
+  const rip = tx === 'water' && anim ? `<animate attributeName="baseFrequency" values="0.03 0.2;0.035 0.24;0.03 0.2" dur="9s" repeatCount="indefinite"/>` : '';
+  const lav = tx === 'lava' && anim ? `<animate attributeName="flood-opacity" values=".55;.95;.55" dur="4s" repeatCount="indefinite"/>` : '';
+  return `<defs>
+    <filter id="tx-${uid}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feFlood flood-color="${t.base}" result="base"/>
+      <feTurbulence type="fractalNoise" baseFrequency="${t.freq}" numOctaves="${t.oct}" seed="${(uid % 7) + 2}" result="noise">${rip}</feTurbulence>
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="alpha"/>
+      <feFlood flood-color="${t.light}" result="lightc"/><feComposite in="lightc" in2="alpha" operator="in" result="lightn"/>
+      <feBlend in="base" in2="lightn" mode="overlay" result="mix"/>
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 -1.2 0 0 1" result="alpha2"/>
+      <feFlood flood-color="${t.dark}" result="darkc"/><feComposite in="darkc" in2="alpha2" operator="in" result="darkn"/>
+      <feBlend in="mix" in2="darkn" mode="multiply" result="floor"/>
+      ${t.cracks ? `<feTurbulence type="turbulence" baseFrequency="0.04" numOctaves="2" seed="${uid % 5}" result="cr"/>
+      <feColorMatrix in="cr" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 9 0 0 -4.6" result="crA"/>
+      <feFlood flood-color="${t.cracks}" flood-opacity="${t.glow ? '.8' : '.5'}" result="crc">${lav}</feFlood><feComposite in="crc" in2="crA" operator="in" result="crn"/>
+      <feBlend in="floor" in2="crn" mode="screen" result="floor2"/>` : '<feOffset in="floor" dx="0" dy="0" result="floor2"/>'}
+      <feComposite in="floor2" in2="SourceGraphic" operator="in"/>
+    </filter>
+    ${t.tiles ? `<pattern id="tl-${uid}" width="${t.tiles}" height="${t.tiles}" patternUnits="userSpaceOnUse" patternTransform="rotate(${uid % 2 ? 0 : 45})"><path d="M${t.tiles},0 L0,0 L0,${t.tiles}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width=".6"/></pattern>` : ''}
+    ${t.planks ? `<pattern id="tl-${uid}" width="100" height="${t.planks}" patternUnits="userSpaceOnUse"><path d="M0,0 L100,0" stroke="rgba(0,0,0,.4)" stroke-width=".6"/></pattern>` : ''}
+    ${t.stars ? `<pattern id="tl-${uid}" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="4" cy="6" r=".5" fill="rgba(255,255,255,.55)"/><circle cx="15" cy="13" r=".35" fill="rgba(255,255,255,.4)"/><circle cx="19" cy="3" r=".3" fill="rgba(255,255,255,.3)"/></pattern>` : ''}
+    <radialGradient id="vg-${uid}" cx="50%" cy="50%" r="60%"><stop offset="55%" stop-color="rgba(0,0,0,0)"/><stop offset="100%" stop-color="rgba(0,0,0,.55)"/></radialGradient>
+  </defs>`;
+}
+
+function arenaShape(a, extra) {
+  if (a === 'circle' || a === 'ring') return `<circle cx="50" cy="50" r="46" ${extra}/>`;
+  if (a === 'square') return `<rect x="6" y="6" width="88" height="88" rx="3" ${extra}/>`;
+  if (a === 'rect') return `<rect x="4" y="18" width="92" height="64" rx="3" ${extra}/>`;
+  return `<rect x="0" y="0" width="100" height="100" ${extra}/>`;
+}
+
+function arena(a, uid, tx) {
+  const t = TEXTURES[tx] || TEXTURES.stone;
+  const hasPattern = t.tiles || t.planks || t.stars;
+  return `<rect x="0" y="0" width="100" height="100" fill="#0b0a10"/>
+    <g class="dg-floor">${arenaShape(a, `fill="${t.base}" filter="url(#tx-${uid})"`)}
+    ${hasPattern ? arenaShape(a, `fill="url(#tl-${uid})"`) : ''}
+    ${arenaShape(a, `fill="url(#vg-${uid})"`)}
+    ${arenaShape(a, `fill="none" stroke="rgba(243,236,221,.55)" stroke-width="1.2"`)}
+    ${a === 'ring' ? `<circle cx="50" cy="50" r="18" fill="#0b0a10" stroke="rgba(243,236,221,.4)" stroke-width="1"/>` : ''}</g>`;
+}
+
+// ------------------------------------------------------------------ zones (avec télégraphes animés)
+function zoneShape(z, common) {
+  if (z.type === 'circle') return `<circle cx="${z.x}" cy="${z.y}" r="${num(z.r, 8)}" ${common}/>`;
+  if (z.type === 'ring') return `<circle cx="${z.x}" cy="${z.y}" r="${num(z.r, 8)}" ${common}/>`;
+  if (z.type === 'rect') return `<rect x="${z.x - num(z.w, 10) / 2}" y="${z.y - num(z.h, 10) / 2}" width="${num(z.w, 10)}" height="${num(z.h, 10)}" rx="1" transform="rotate(${num(z.angle)} ${z.x} ${z.y})" ${common}/>`;
+  if (z.type === 'line') return `<rect x="${z.x}" y="${z.y - num(z.w, 4) / 2}" width="${num(z.len, 30)}" height="${num(z.w, 4)}" transform="rotate(${num(z.angle)} ${z.x} ${z.y})" ${common}/>`;
+  if (z.type === 'cone') {
     const a = (num(z.angle) * Math.PI) / 180, s = ((num(z.spread, 60) / 2) * Math.PI) / 180, r = num(z.r, 30);
     const p1 = [z.x + r * Math.cos(a - s), z.y + r * Math.sin(a - s)], p2 = [z.x + r * Math.cos(a + s), z.y + r * Math.sin(a + s)];
-    shape = `<path d="M${z.x},${z.y} L${pt(p1)} A${r},${r} 0 ${num(z.spread, 60) > 180 ? 1 : 0},1 ${pt(p2)} Z" ${common}/>`;
-  } else if (z.type === 'path') shape = `<polygon points="${(z.points || []).map(pt).join(' ')}" ${common}/>`;
-  const label = z.label ? `<text x="${z.x}" y="${z.y + (z.type === 'circle' || z.type === 'ring' ? num(z.r, 8) + 4 : 0)}" class="dg-zl" text-anchor="middle">${esc(z.label)}</text>` : '';
+    return `<path d="M${z.x},${z.y} L${pt(p1)} A${r},${r} 0 ${num(z.spread, 60) > 180 ? 1 : 0},1 ${pt(p2)} Z" ${common}/>`;
+  }
+  if (z.type === 'path') return `<polygon points="${(z.points || []).map(pt).join(' ')}" ${common}/>`;
+  return '';
+}
+
+function zone(z, i, anim, delay) {
+  const c = COLORS[z.color] || COLORS.white;
+  const dash = z.dashed ? 'stroke-dasharray="3 2"' : '';
+  const isRing = z.type === 'ring';
+  const common = isRing ? `fill="none" stroke="${c.stroke}" stroke-width="${num(z.width, 3)}" opacity=".8" ${dash}` : `fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.2" ${dash}`;
+  let shape = zoneShape(z, common);
+  const mode = z.anim || (z.color === 'orange' || z.color === 'red' ? 'telegraph' : z.color === 'green' || z.color === 'blue' || z.color === 'purple' ? 'pulse' : 'none');
+  if (anim && mode !== 'none') {
+    const dur = z.color === 'red' ? '2.6s' : '3.2s', begin = `${delay}s`;
+    if (mode === 'telegraph' && !isRing) {
+      // Remplissage façon télégraphe du jeu : la zone pleine grandit du centre jusqu'au bord puis « explose » (flash).
+      const grow = z.type === 'circle'
+        ? `<circle cx="${z.x}" cy="${z.y}" r="0" fill="${c.stroke}" opacity=".45"><animate attributeName="r" values="0;${num(z.r, 8)};${num(z.r, 8)}" keyTimes="0;.85;1" dur="${dur}" begin="${begin}" repeatCount="indefinite"/><animate attributeName="opacity" values=".35;.55;0" keyTimes="0;.85;1" dur="${dur}" begin="${begin}" repeatCount="indefinite"/></circle>`
+        : (() => { // mise à l'échelle autour du point d'origine de la zone (centre du rectangle, départ de la ligne, sommet du cône)
+          const ox = num(z.x, (z.points || [[50, 50]])[0][0]), oy = num(z.y, (z.points || [[50, 50]])[0][1]);
+          const from = z.type === 'line' ? '0 1' : '0 0';
+          return `<g transform="translate(${ox} ${oy})"><g><g transform="translate(${-ox} ${-oy})">${zoneShape(z, `fill="${c.stroke}" opacity=".45"`)}</g><animateTransform attributeName="transform" type="scale" values="${from};1 1;1 1" keyTimes="0;.85;1" dur="${dur}" begin="${begin}" repeatCount="indefinite"/><animate attributeName="opacity" values=".35;.55;0" keyTimes="0;.85;1" dur="${dur}" begin="${begin}" repeatCount="indefinite"/></g></g>`;
+        })();
+      shape += grow;
+    } else if (mode === 'telegraph' && isRing) {
+      shape += `<circle cx="${z.x}" cy="${z.y}" r="${num(z.r, 8)}" fill="none" stroke="${c.stroke}" stroke-width="1"><animate attributeName="r" values="${Math.max(2, num(z.r, 8) - 6)};${num(z.r, 8) + 2}" dur="${dur}" begin="${begin}" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="${dur}" begin="${begin}" repeatCount="indefinite"/></circle>`;
+    } else if (mode === 'pulse') {
+      shape = shape.replace(/\/>$/, `><animate attributeName="opacity" values="${isRing ? '.5;1;.5' : '.75;1;.75'}" dur="2.4s" begin="${begin}" repeatCount="indefinite"/></${z.type === 'path' ? 'polygon' : z.type === 'cone' ? 'path' : z.type === 'circle' || isRing ? 'circle' : 'rect'}>`);
+    } else if (mode === 'sweep' && z.type === 'cone') {
+      shape = `<g>${shape}<animateTransform attributeName="transform" type="rotate" from="0 ${z.x} ${z.y}" to="360 ${z.x} ${z.y}" dur="12s" begin="${begin}" repeatCount="indefinite"/></g>`;
+    }
+  }
+  const label = z.label ? `<text x="${z.x}" y="${z.y + (z.type === 'circle' || isRing ? num(z.r, 8) + 4 : 0)}" class="dg-zl" text-anchor="middle">${esc(z.label)}</text>` : '';
   return `<g class="dg-zone" data-i="${i}">${shape}${label}</g>`;
 }
 
-function boss(b) {
+// ------------------------------------------------------------------ boss, joueurs, flèches, numéros
+function boss(b, anim) {
   const r = num(b.r, 5);
   const face = b.facing != null ? `<path d="M${b.x},${b.y} l${(r + 3) * Math.cos((b.facing * Math.PI) / 180)},${(r + 3) * Math.sin((b.facing * Math.PI) / 180)}" stroke="#ffd36b" stroke-width="1.4" stroke-linecap="round"/>` : '';
-  return `<g class="dg-boss"><circle cx="${b.x}" cy="${b.y}" r="${r}" fill="#2b1d12" stroke="#ffd36b" stroke-width="1.6"/>
+  const aura = anim ? `<circle cx="${b.x}" cy="${b.y}" r="${r}" fill="none" stroke="#ffd36b" stroke-width=".8" opacity=".6"><animate attributeName="r" values="${r};${r + 4}" dur="2.8s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="2.8s" repeatCount="indefinite"/></circle>` : '';
+  return `<g class="dg-boss">${aura}<circle cx="${b.x}" cy="${b.y}" r="${r}" fill="#2b1d12" stroke="#ffd36b" stroke-width="1.6"/>
     <path d="M${b.x - r * 0.55},${b.y - r * 0.2} l${r * 0.55},${-r * 0.7} l${r * 0.55},${r * 0.7} z" fill="#ffd36b"/>${face}
     ${b.label ? `<text x="${b.x}" y="${b.y + r + 4.2}" class="dg-bl" text-anchor="middle">${esc(b.label)}</text>` : ''}</g>`;
 }
 
-function player(p) {
+const token = (p, extra = '') => {
   const role = ROLES2[p.role];
   const col = role ? role.col : '#f3ecdd';
-  return `<g class="dg-player"><circle cx="${p.x}" cy="${p.y}" r="2.6" fill="${col}" stroke="#15161d" stroke-width=".9"/>
+  return `<circle cx="${p.x}" cy="${p.y}" r="2.6" fill="${col}" stroke="#15161d" stroke-width=".9" ${extra}/>`;
+};
+
+function player(p, moves, uid) {
+  const mv = moves.get(p);
+  const ghost = mv ? `<g class="dg-move" opacity=".95">${token({ ...p, x: 0, y: 0 })}<animateMotion dur="3.6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.25;.75;1" calcMode="linear" rotate="0"><mpath href="#${mv}"/></animateMotion></g>` : '';
+  return `<g class="dg-player">${token(p, mv ? 'opacity=".45" stroke-dasharray="1.5 1"' : '')}${ghost}
     ${p.label ? `<text x="${p.x}" y="${p.y - 3.6}" class="dg-pl" text-anchor="middle">${esc(p.label)}</text>` : ''}</g>`;
 }
 
-function arrow(a, i) {
+const arrowPath = (a) => {
+  const [x1, y1] = a.from, [x2, y2] = a.to;
+  return a.curve ? `M${x1},${y1} Q${(x1 + x2) / 2 + (y1 - y2) * 0.35},${(y1 + y2) / 2 + (x2 - x1) * 0.35} ${x2},${y2}` : `M${x1},${y1} L${x2},${y2}`;
+};
+
+function arrow(a, i, uid, anim) {
   const col = COLORS[a.color]?.stroke || '#f3ecdd';
   const [x1, y1] = a.from, [x2, y2] = a.to;
-  const d = a.curve ? `M${x1},${y1} Q${(x1 + x2) / 2 + (y1 - y2) * 0.35},${(y1 + y2) / 2 + (x2 - x1) * 0.35} ${x2},${y2}` : `M${x1},${y1} L${x2},${y2}`;
-  return `<g class="dg-arrow"><path d="${d}" fill="none" stroke="${col}" stroke-width="1.3" marker-end="url(#dg-head-${i})" stroke-dasharray="${a.dashed ? '3 2' : 'none'}"/>
-    <defs><marker id="dg-head-${i}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="${col}"/></marker></defs>
+  const flow = anim ? `<animate attributeName="stroke-dashoffset" from="10" to="0" dur="1.2s" repeatCount="indefinite"/>` : '';
+  return `<g class="dg-arrow"><defs><marker id="dg-head-${uid}-${i}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="${col}"/></marker></defs>
+    <path id="dg-ap-${uid}-${i}" d="${arrowPath(a)}" fill="none" stroke="${col}" stroke-width="1.3" marker-end="url(#dg-head-${uid}-${i})" stroke-dasharray="${a.dashed || anim ? (a.dashed ? '3 2' : '6 4') : 'none'}" opacity="${a.dashed ? '.9' : '.85'}">${flow}</path>
     ${a.label ? `<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 2}" class="dg-al" text-anchor="middle">${esc(a.label)}</text>` : ''}</g>`;
 }
 
 const number = (n) => `<g class="dg-num"><circle cx="${n.x}" cy="${n.y}" r="3.4" fill="#15161d" stroke="#f3ecdd" stroke-width=".9"/><text x="${n.x}" y="${n.y + 1.4}" class="dg-nl" text-anchor="middle">${esc(String(n.n))}</text></g>`;
 
-function arena(a) {
-  const base = `fill="rgba(243,236,221,.05)" stroke="rgba(243,236,221,.45)" stroke-width="1.2"`;
-  if (a === 'circle') return `<circle cx="50" cy="50" r="46" ${base}/>`;
-  if (a === 'ring') return `<circle cx="50" cy="50" r="46" ${base}/><circle cx="50" cy="50" r="18" fill="rgba(0,0,0,.35)" stroke="rgba(243,236,221,.35)" stroke-width="1"/>`;
-  if (a === 'square') return `<rect x="6" y="6" width="88" height="88" rx="3" ${base}/>`;
-  if (a === 'rect') return `<rect x="4" y="18" width="92" height="64" rx="3" ${base}/>`;
-  return '';
-}
-
-/** Légende automatique : couleurs utilisées + rôles des joueurs + boss. */
-function legend(spec, lang) {
+/** Légende automatique : couleurs utilisées + rôles des joueurs + boss + sol. */
+function legend(spec, lang, tx) {
   if (spec.legend === false) return '';
   const items = [];
   const used = new Set((spec.zones || []).map((z) => z.color || 'white'));
@@ -90,20 +192,43 @@ function legend(spec, lang) {
   roles.forEach((r) => items.push(`<span><i class="dot" style="background:${ROLES2[r].col}"></i>${esc(lang === 'en' ? ROLES2[r].en : ROLES2[r].fr)}</span>`));
   if ((spec.players || []).some((p) => !ROLES2[p.role])) items.push(`<span><i class="dot" style="background:#f3ecdd"></i>${esc(lang === 'en' ? 'player' : 'joueur')}</span>`);
   (spec.legend || []).forEach((l) => items.push(`<span>${esc(typeof l === 'string' ? l : l[lang] || l.fr)}</span>`));
+  const t = TEXTURES[tx];
+  if (t && spec.arena !== 'none') items.push(`<span class="dg-lt"><i style="background:${t.base};border-color:${t.light}"></i>${esc(lang === 'en' ? `floor: ${t.en}` : `sol : ${t.fr}`)}</span>`);
   return items.length ? `<div class="dg-legend">${items.join('')}</div>` : '';
 }
 
-/** Rendu d'un schéma (ou de sa série d'étapes) en HTML. */
-export function diagramHtml(spec, { lang = 'fr', title = '' } = {}) {
+/**
+ * Rendu d'un schéma (ou de sa série d'étapes) en HTML.
+ * @param {object} spec
+ * @param {{ lang?: string, title?: string, texture?: string, anim?: boolean }} opts — `texture` : sol par défaut de la rencontre
+ *   (le schéma peut le surcharger) ; `anim` : animations SMIL (défaut : vrai sauf « réduire les animations »).
+ */
+export function diagramHtml(spec, { lang = 'fr', title = '', texture = 'stone', anim = null } = {}) {
   if (!spec) return '';
+  const animate = anim != null ? anim : !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const tx = spec.texture && TEXTURES[spec.texture] ? spec.texture : texture;
   const one = (s, idx = null) => {
+    const uid = ++seq;
     const bosses = Array.isArray(s.boss) ? s.boss : s.boss ? [s.boss] : [];
-    const svg = `<svg class="dg" viewBox="0 0 100 100" role="img" aria-label="${esc(title)}">
-      ${arena(s.arena || 'circle')}
-      ${(s.zones || []).map(zone).join('')}
-      ${(s.arrows || []).map(arrow).join('')}
-      ${bosses.map(boss).join('')}
-      ${(s.players || []).map(player).join('')}
+    const arrows = s.arrows || [], players = s.players || [];
+    // Un joueur placé au départ d'une flèche se déplace le long de celle-ci (fantôme animé).
+    const moves = new Map();
+    const hazards = [];
+    if (animate) arrows.forEach((a, i) => {
+      const p = players.find((q) => !moves.has(q) && dist([q.x, q.y], a.from) < 5);
+      if (p) { moves.set(p, `dg-ap-${uid}-${i}`); return; }
+      // Une zone circulaire au départ d'une flèche voyage le long de celle-ci (trombe, orbe, add qui avance…).
+      const z = (s.zones || []).find((q) => q.type === 'circle' && dist([q.x, q.y], a.from) < 9);
+      if (z) hazards.push({ z, path: `dg-ap-${uid}-${i}` });
+    });
+    const svg = `<svg class="dg ${animate ? 'anim' : ''}" viewBox="0 0 100 100" role="img" aria-label="${esc(title)}" data-texture="${esc(tx)}">
+      ${textureDefs(uid, tx, animate)}
+      ${arena(s.arena || 'circle', uid, tx)}
+      ${(s.zones || []).map((z, i) => zone(z, i, animate, (i % 4) * 0.45)).join('')}
+      ${arrows.map((a, i) => arrow(a, i, uid, animate)).join('')}
+      ${hazards.map(({ z, path }) => { const c = COLORS[z.color] || COLORS.white; return `<circle cx="0" cy="0" r="${num(z.r, 8)}" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1" opacity=".9"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear"><mpath href="#${path}"/></animateMotion><animate attributeName="opacity" values=".9;.9;0" keyTimes="0;.8;1" dur="4s" repeatCount="indefinite"/></circle>`; }).join('')}
+      ${bosses.map((b) => boss(b, animate)).join('')}
+      ${players.map((p) => player(p, moves, uid)).join('')}
       ${(s.numbers || []).map(number).join('')}
       ${(s.labels || []).map((l) => `<text x="${l.x}" y="${l.y}" class="dg-tl" style="font-size:${num(l.size, 4)}px" text-anchor="middle">${esc(typeof l.text === 'string' ? l.text : l.text[lang] || l.text.fr)}</text>`).join('')}
     </svg>`;
@@ -112,9 +237,14 @@ export function diagramHtml(spec, { lang = 'fr', title = '' } = {}) {
   };
   if (spec.steps?.length) {
     const { steps, ...base } = spec;
-    return `<div class="dg-steps">${steps.map((st, i) => one({ ...base, ...st, zones: [...(base.zones || []), ...(st.zones || [])], players: st.players || base.players, arrows: [...(base.arrows || []), ...(st.arrows || [])], numbers: st.numbers || base.numbers }, i)).join('')}</div>${legend(spec, lang)}`;
+    return `<div class="dg-steps">${steps.map((st, i) => one({ ...base, ...st, zones: [...(base.zones || []), ...(st.zones || [])], players: st.players || base.players, arrows: [...(base.arrows || []), ...(st.arrows || [])], numbers: st.numbers || base.numbers }, i)).join('')}</div>${legend(spec, lang, tx)}`;
   }
-  return `<div class="dg-wrap">${one(spec)}${legend(spec, lang)}</div>`;
+  return `<div class="dg-wrap">${one(spec)}${legend(spec, lang, tx)}</div>`;
+}
+
+/** Met en pause / relance toutes les animations des schémas d'un conteneur (bouton « Animations » du guide). */
+export function setDiagramsPlaying(root, on) {
+  root.querySelectorAll('svg.dg.anim').forEach((svg) => { try { if (on) svg.unpauseAnimations(); else svg.pauseAnimations(); } catch { /* navigateur sans SMIL */ } });
 }
 
 /** Petit extrait vidéo (WebM local, muet, en boucle, 10 s max). */

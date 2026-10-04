@@ -593,7 +593,7 @@ async function guide(el, { go, ctx }, id, { focus } = {}) {
     return `<button type="button" class="eg2-blink" data-sc="${esc(tag)}" data-scq="${esc(slug)}" title="Snow Crows · ${esc(slug)}">${esc(label)} →</button>`;
   };
 
-  el.innerHTML = renderGuide(g2, { lang: lang(), tx, buildLink, hero, aside });
+  el.innerHTML = renderGuide(g2, { lang: lang(), tx, buildLink, hero, aside, id });
   if (kind === 'raid') bindRail(el, go, wings);
   bindGuide(el);
   el.querySelectorAll('[data-sc]').forEach((a) => a.addEventListener('click', () => openBuilds(a.dataset.sc, a.dataset.scq || '')));
