@@ -13,9 +13,14 @@ import { has } from '../session.js';
 import { characters } from '../inventory.js';
 import { GUIDES, WING_IMAGES as GUIDE_WING_IMAGES, GUIDES_VERSION } from '../data/raid-guides.js';
 import { AGONY_TABLE, AGONY_START, MIST_ATTUNEMENT, reach } from '../data/agony.js';
-import { WINGS, BOSSES, ENCOUNTERS, EXPANSIONS, ROLES, LEXICON, LEXICON_CATS, LFG_SAMPLES, ENCOUNTER_ACH, QUICKPLAY_ACH, BOUNTY_CAT, RAID_GOD_KILLS, EXTRA_WING_IMAGES, BOSS_IMAGES, ENCOUNTER_IMAGES } from '../data/endgame.js';
+import { WINGS, BOSSES, ENCOUNTERS, EXPANSIONS, ENCOUNTER_ACH, QUICKPLAY_ACH, BOUNTY_CAT, RAID_GOD_KILLS, EXTRA_WING_IMAGES, BOSS_IMAGES, ENCOUNTER_IMAGES } from '../data/endgame.js';
 import { openSub, closeSub } from '../nav-back.js';
 import { EG_ASSETS } from '../data/eg-assets.js';
+// v0.71 — refonte End-Game (CDCF v2.0) : gabarit de guide Hardstuck, rôles, lexique par contenu
+import { GUIDES2 } from '../data/eg-guides.js';
+import { renderGuide, bindGuide, fromLegacy } from '../gw2/eg-guide.js';
+import { ROLES2, COMPOSITIONS, ROLE_AD_EXAMPLES } from '../data/eg-roles.js';
+import { LEXICON2, LEX_CATS, LFG_SAMPLES2 } from '../data/eg-lexicon.js';
 const WING_IMAGES = { ...GUIDE_WING_IMAGES, ...EXTRA_WING_IMAGES };
 const WK = 'https://wiki.guildwars2.com/images/';
 // Écrans de chargement des ailes (noms vus sur le GW2 Wiki, 2026-10-02) : secours quand la carte ou le portrait ne se charge pas
@@ -53,8 +58,10 @@ export const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, 
 
 const TABS = [
   ['home', 'Accueil', 'Home'], ['raids', 'Raids', 'Raids'], ['encounters', 'Rencontres de raid', 'Raid encounters'],
-  ['fractals', 'Fractales', 'Fractals'], ['lexicon', 'Lexique', 'Glossary'],
+  ['fractals', 'Fractales', 'Fractals'], ['prep', 'Préparation', 'Preparation'], ['lexicon', 'Lexique', 'Glossary'],
 ];
+/** Onglet auquel appartient un guide (raid → Raids, rencontre → Rencontres, fractale → Fractales). */
+const guideTab = (id) => ({ strike: 'encounters', fractal: 'fractals', dungeon: 'prep' }[GUIDES2[id]?.kind] || 'raids');
 const isNovice = () => (state.get('egMode') || 'novice') === 'novice';
 const bossName = (id, short = !isNovice()) => (short ? (BOSSES[id]?.nick?.[0] || nm(BOSSES[id])) : nm(BOSSES[id]) || id);
 const wingOf = (bossId) => GUIDES[bossId]?.wing || Object.keys(WINGS).find((w) => (WING_BOSSES[w] || []).includes(bossId));
@@ -217,10 +224,10 @@ export async function mount(root) {
   const go = (v, opts = {}) => {
     // v0.57 — un guide de boss est une sous-vue : « retour » revient à la liste d'où il a été ouvert
     const before = view;
-    if (v.startsWith('guide:')) { const from = before.startsWith('guide:') ? 'raids' : before; openSub('eg-guide', () => go(from)); }
+    if (v.startsWith('guide:')) { const from = before.startsWith('guide:') ? guideTab(v.slice(6)) : before; openSub('eg-guide', () => go(from)); }
     else if (before.startsWith('guide:')) closeSub('eg-guide');
     view = v; state.set('egTab', v);
-    const tab = v.startsWith('guide:') ? 'raids' : v;
+    const tab = v.startsWith('guide:') ? guideTab(v.slice(6)) : v;
     root.querySelectorAll('#eg2-tabs [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
     root.querySelectorAll('#eg2-mode [data-mode]').forEach((b) => b.classList.toggle('on', b.dataset.mode === (isNovice() ? 'novice' : 'expert')));
     const nav = { go, ctx };
@@ -229,8 +236,9 @@ export async function mount(root) {
     else if (v === 'raids') raidsTab(viewEl, nav);
     else if (v === 'encounters') encountersTab(viewEl, nav, opts);
     else if (v === 'fractals') fractalsTab(viewEl, nav);
+    else if (v === 'prep') prepTab(viewEl, nav, opts);
     else if (v === 'lexicon') lexiconTab(viewEl, nav, opts);
-    else if (v.startsWith('guide:')) guide(viewEl, nav, v.slice(6));
+    else if (v.startsWith('guide:')) guide(viewEl, nav, v.slice(6), opts);
     if (!opts.keepScroll) viewEl.scrollIntoView?.({ block: 'nearest' });
     else requestAnimationFrame(() => window.scrollTo(0, y));
   };
@@ -295,8 +303,13 @@ function buildIndex() {
   Object.entries(WINGS).forEach(([id, w]) => items.push({ kind: tx('Aile', 'Wing'), title: `W${w.n} · ${nm(w)}`, sub: tx(w.en, w.fr), keys: [w.fr, w.en, `W${w.n}`, `wing ${w.n}`, `aile ${w.n}`], nicks: [`W${w.n}`], go: 'raids', focus: id }));
   ENCOUNTERS.forEach((e) => items.push({ kind: tx('Rencontre', 'Encounter'), title: nm(e), sub: `${tx(e.en, e.fr)} · ${e.nick.join(', ')}`,
     keys: [e.fr, e.en, `Strike Mission: ${e.en}`, `mission d'attaque ${e.fr}`, ...e.nick], nicks: e.nick, go: 'encounters', focus: String(e.bit) }));
-  Object.entries(LEXICON).forEach(([th, g]) => g.list.forEach(([w, full, dfr, , den]) => items.push({ kind: tx('Lexique', 'Glossary'), title: w, sub: lang() === 'en' ? den : dfr,
-    keys: [w, full], nicks: [w], go: 'lexicon', focus: `${th}:${w}` })));
+  LEXICON2.forEach((e) => items.push({ kind: tx('Lexique', 'Glossary'), title: e.term, sub: lang() === 'en' ? e.meaning.en : e.meaning.fr,
+    keys: [e.term, ...e.variants], nicks: [e.term, ...e.variants], go: 'lexicon', focus: `${e.cat}:${e.term}` }));
+  Object.entries(GUIDES2).forEach(([id, g]) => {
+    if (g.kind !== 'raid') items.push({ kind: tx('Guide', 'Guide'), title: nm(g.name), sub: g.nick.join(', '), keys: [g.name.fr, g.name.en, ...g.nick], nicks: g.nick, go: `guide:${id}` });
+    Object.entries(g.mechanics || {}).forEach(([mk, m]) => items.push({ kind: tx('Mécanique', 'Mechanic'), title: nm(m.name), sub: `${nm(g.name)}${m.aka?.length ? ` · ${m.aka.join(', ')}` : ''}`,
+      keys: [m.name.fr, m.name.en, ...(m.aka || [])], nicks: m.aka || [], go: `guide:${id}`, focus: `mech-${mk}` }));
+  });
   items.forEach((it) => { it.n = it.keys.map(norm); it.nn = it.nicks.map(norm); });
   return items;
 }
@@ -467,9 +480,10 @@ async function nextGuide(ctx) {
   return 'vale_guardian';
 }
 
-function openBuilds(scTag) {
+function openBuilds(scTag, query = '') {
   state.set('buildsView', 'meta');
   state.set('scRolePreset', scTag || 'all');
+  state.set('scQueryPreset', query || '');
   location.hash = '#/builds';
 }
 
@@ -502,104 +516,89 @@ async function raidsTab(el, { go, ctx }) {
   } catch (e) { el.innerHTML = errorBox(e); }
 }
 
-// ---------------------------------------------------------------- GUIDE DE BOSS (END-08, END-09, END-10)
-async function guide(el, { go, ctx }, id) {
-  const g = GUIDES[id];
-  const b = BOSSES[id] || { fr: id, en: id, nick: [] };
-  let wings = [], cleared = new Set(), capi = new Set();
-  try { [wings, cleared, capi] = await Promise.all([ctx.raids, ctx.cleared, ctx.clearedApi]); } catch (e) { /* hors ligne : guide local quand même */ }
-  const wingId = g?.wing || wings.find((w) => w.events.some((e) => e.id === id))?.id;
-  const W = WINGS[wingId] || { n: '?', fr: '', en: '' };
-  const wing = wings.find((w) => w.id === wingId);
-  const L = g ? g[lang()] || g.fr : null;
+// ---------------------------------------------------------------- GUIDE (END-08 à END-10, END-18 à END-25) — moteur gw2/eg-guide.js
+async function guide(el, { go, ctx }, id, { focus } = {}) {
+  const g2 = GUIDES2[id] || (GUIDES[id] ? fromLegacy(id, GUIDES[id], BOSSES[id]) : null);
+  const kind = g2?.kind || 'raid';
   const nov = isNovice();
-  const killed = !!cleared?.has(id);
-  const rail = `<aside class="eg2-rail">
-    <div class="eg2-rw">${Object.entries(WINGS).map(([wid, x]) => `<button type="button" class="${wid === wingId ? 'on' : ''}" data-wing="${wid}" title="${esc(nm(x))}">W${x.n}</button>`).join('')}</div>
-    <b class="eg2-rt">W${W.n} · ${esc(nm(W))}</b>
-    ${(wing?.events || []).map((e) => `<div role="button" tabindex="0" class="eg2-rb ${e.id === id ? 'on' : ''} ${cleared.has(e.id) ? 'done' : ''}" data-go="guide:${e.id}">
-      ${tick(`b:${e.id}`, cleared.has(e.id), capi.has(e.id))}<span>${esc(nm(BOSSES[e.id]) || e.id)}${GUIDES[e.id] ? '' : `<small>${esc(tx('à venir', 'coming'))}</small>`}</span></div>`).join('')}
-    <button type="button" class="eg2-more" data-go="raids">← ${esc(tx('Toutes les ailes', 'All wings'))}</button>
-  </aside>`;
-  const stars = g ? '★'.repeat(g.difficulty) + '☆'.repeat(3 - g.difficulty) : '';
-  const hero = `<div class="eg2-hero">
-    ${wikiImg([...wingPics(wingId), g?.image], 'eg2-hbg', 800)}
-    ${bossImage(id) ? wikiImg(bossPics(id), 'eg2-hport', 400) : ''}
-    <div class="eg2-htx">
-      <small>W${W.n} · ${esc(nm(W))}</small>
-      <h2>${esc(nm(b))}</h2>
-      <span class="eg2-hsub">${esc(tx(b.en, b.fr))}${b.nick.length ? ` · ${esc(tx('surnoms', 'nicknames'))} : <b>${esc(b.nick.join(', '))}</b>` : ''}</span>
-      ${g ? `<div class="eg2-badges">
-        ${g.hp ? `<span>${esc(tx('PV', 'HP'))} ${esc(g.hp)}</span>` : ''}
-        ${g.enrage ? `<span>${esc(tx('Enrage', 'Enrage'))} ${esc(g.enrage)}</span>` : ''}
-        <span title="${esc(tx('Difficulté pour un débutant', 'Difficulty for a beginner'))}">${stars}</span>
-        ${g.cm || b.cm ? '<span class="cm">CM</span>' : ''}
-        ${capi.has(id) ? `<span class="ok">✓ ${esc(tx('tué cette semaine', 'killed this week'))}</span>`
-          : `<button type="button" class="eg2-killbtn ${killed ? 'ok' : ''}" data-tick="b:${id}">${killed ? `✓ ${esc(tx('tué cette semaine (coché)', 'killed this week (checked)'))}` : `☐ ${esc(tx('marquer comme tué', 'mark as killed'))}`}</button>`}
-      </div>` : ''}
-    </div>
-    <small class="eg2-credit">${esc(tx('Illustration', 'Image'))} : Guild Wars 2 Wiki</small>
-  </div>`;
+  let wings = [], cleared = new Set(), capi = new Set();
+  if (kind === 'raid') { try { [wings, cleared, capi] = await Promise.all([ctx.raids, ctx.cleared, ctx.clearedApi]); } catch (e) { /* hors ligne : guide local quand même */ } }
 
-  if (!g) {
-    el.innerHTML = `<div class="eg2-guide">${rail}<div class="eg2-gmain">${hero}
-      <div class="notice">${esc(tx('Le guide de ce boss arrive dans le prochain lot (ailes 5 à 8). En attendant :', 'This guide comes in the next batch (wings 5–8). Meanwhile:'))}
-        <a href="https://wiki.guildwars2.com/wiki/${encodeURIComponent((b.en || id).replace(/ /g, '_'))}" target="_blank" rel="noopener">Guild Wars 2 Wiki ↗</a></div></div></div>`;
-    bindRail(el, go, wings);
-    return;
-  }
-
-  const comp = g.comp.filter((c) => c[1] > 0);
-  const compHtml = `<div class="eg2-comp">${comp.map(([r, n, nfr, nen]) => {
-    const R0 = ROLES[r] || { fr: r, en: r, col: '#999' };
-    const note = lang() === 'en' ? nen : nfr;
-    return `<div class="eg2-role" style="--rc:${R0.col}"><b>${n}×</b><span><b>${esc(nm(R0))}</b>${note ? `<small>${esc(note)}</small>` : ''}</span>
-      ${R0.sc ? `<button type="button" class="eg2-blink" data-sc="${esc(R0.sc)}" title="${esc(tx('Builds méta pour ce rôle', 'Meta builds for this role'))}">${esc(tx('builds', 'builds'))} →</button>` : ''}</div>`;
-  }).join('')}</div>`;
-  const cmHtml = L.cm ? `<p>${esc(L.cm)}</p>` : `<p class="muted">${esc(tx('Pas de mode défi pour ce boss.', 'No challenge mode for this boss.'))}</p>`;
-  const videoHtml = g.video?.id ? `<div class="eg2-video" data-vid="${esc(g.video.id)}">
-      <button type="button" class="eg2-vthumb" title="${esc(tx('Lire la vidéo', 'Play video'))}"><img src="https://i.ytimg.com/vi/${esc(g.video.id)}/hqdefault.jpg" alt="" loading="lazy"><span>▶</span></button>
-      <div class="eg2-vmeta"><small>${esc(tx('Vidéo (en anglais)', 'Video'))} · <b>${esc(g.video.channel)}</b></small>
-      <a href="https://www.youtube.com/watch?v=${esc(g.video.id)}" target="_blank" rel="noopener">${esc(tx('Ouvrir dans le navigateur', 'Open in browser'))} ↗</a></div></div>` : '';
-  const source = `<footer class="eg2-src">${esc(tx('Source', 'Source'))} : <a href="${esc(g.wiki)}" target="_blank" rel="noopener">Guild Wars 2 Wiki</a> · ${esc(tx('révisé le', 'revised'))} ${esc(g.rev || GUIDES_VERSION)}${g.video?.channel ? ` · ${esc(tx('vidéo', 'video'))} : ${esc(g.video.channel)}` : ''}</footer>`;
-
-  let body;
-  if (nov) {
-    body = `
-      <section class="eg2-g30"><h3>${esc(tx('En 30 secondes', 'In 30 seconds'))}</h3><p>${esc(L.summary)}</p></section>
-      <div class="eg2-gcols">
-        <div class="eg2-gcol">
-          <section><h3>${esc(tx('Déroulement', 'Phases'))}</h3><ol class="eg2-phases">${L.phases.map((p) => `<li><b>${esc(p.name)}</b><span>${esc(p.text)}</span></li>`).join('')}</ol></section>
-          <section><h3>${esc(tx('Mécaniques à connaître', 'Key mechanics'))}</h3><div class="eg2-mechs">${L.mechanics.map((m) => `<div class="eg2-mech ${esc(m.sev || '')}"><b>${esc(m.name)}</b><span>${esc(m.text)}</span></div>`).join('')}</div>
-            <small class="muted">${esc(tx('Rouge : mortel · orange : important · gris : secondaire', 'Red: deadly · orange: major · grey: minor'))}</small></section>
+  // ---- bandeau et colonne latérale selon le type de rencontre
+  let hero = '', aside = '';
+  if (kind === 'raid') {
+    const b = BOSSES[id] || { fr: id, en: id, nick: [] };
+    const wingId = g2?.group || GUIDES[id]?.wing || wings.find((w) => w.events.some((e) => e.id === id))?.id;
+    const W = WINGS[wingId] || { n: '?', fr: '', en: '' };
+    const wing = wings.find((w) => w.id === wingId);
+    const killed = !!cleared?.has(id);
+    aside = `<aside class="eg2-rail">
+      <div class="eg2-rw">${Object.entries(WINGS).map(([wid, x]) => `<button type="button" class="${wid === wingId ? 'on' : ''}" data-wing="${wid}" title="${esc(nm(x))}">W${x.n}</button>`).join('')}</div>
+      <b class="eg2-rt">W${W.n} · ${esc(nm(W))}</b>
+      ${(wing?.events || []).map((e) => `<div role="button" tabindex="0" class="eg2-rb ${e.id === id ? 'on' : ''} ${cleared.has(e.id) ? 'done' : ''}" data-go="guide:${e.id}">
+        ${tick(`b:${e.id}`, cleared.has(e.id), capi.has(e.id))}<span>${esc(nm(BOSSES[e.id]) || e.id)}${GUIDES[e.id] || GUIDES2[e.id] ? '' : `<small>${esc(tx('à venir', 'coming'))}</small>`}</span></div>`).join('')}
+      <button type="button" class="eg2-more" data-go="raids">← ${esc(tx('Toutes les ailes', 'All wings'))}</button>
+    </aside>`;
+    hero = `<div class="eg2-hero">
+      ${wikiImg([...wingPics(wingId), g2?.image], 'eg2-hbg', 800)}
+      ${bossImage(id) ? wikiImg(bossPics(id), 'eg2-hport', 400) : ''}
+      <div class="eg2-htx">
+        <small>W${W.n} · ${esc(nm(W))}</small>
+        <h2>${esc(nm(b))}</h2>
+        <span class="eg2-hsub">${esc(tx(b.en, b.fr))}${b.nick.length ? ` · ${esc(tx('surnoms', 'nicknames'))} : <b>${esc(b.nick.join(', '))}</b>` : ''}</span>
+        <div class="eg2-badges">
+          ${g2?.attrs?.hp ? `<span>${esc(tx('PV', 'HP'))} ${esc(nm(typeof g2.attrs.hp === 'string' ? { fr: g2.attrs.hp, en: g2.attrs.hp } : g2.attrs.hp))}</span>` : ''}
+          ${b.cm || g2?.cm ? '<span class="cm">CM</span>' : ''}
+          ${!GUIDES2[id] ? `<span title="${esc(tx('Guide v1 : pas encore au gabarit illustré', 'v1 guide: not yet on the illustrated template'))}">v1</span>` : `<span class="ok" title="${esc(tx('Guide au gabarit Hardstuck', 'Hardstuck-template guide'))}">★ ${esc(tx('gabarit', 'template'))}</span>`}
+          ${capi.has(id) ? `<span class="ok">✓ ${esc(tx('tué cette semaine', 'killed this week'))}</span>`
+            : `<button type="button" class="eg2-killbtn ${killed ? 'ok' : ''}" data-tick="b:${id}">${killed ? `✓ ${esc(tx('tué cette semaine (coché)', 'killed this week (checked)'))}` : `☐ ${esc(tx('marquer comme tué', 'mark as killed'))}`}</button>`}
         </div>
-        <div class="eg2-gcol">
-          <section><h3>${esc(tx('Composition type (10 joueurs)', 'Typical composition (10 players)'))}</h3>${compHtml}</section>
-          ${L.roles?.length ? `<section><h3>${esc(tx('Rôles propres à ce boss', 'Boss-specific roles'))}</h3>${L.roles.map((r) => `<div class="eg2-sr"><b>${esc(r.role)}</b><span>${esc(r.text)}</span></div>`).join('')}</section>` : ''}
-          <section><h3>${esc(tx('Mode défi (CM)', 'Challenge mode (CM)'))}</h3>${cmHtml}</section>
-          ${videoHtml ? `<section><h3>${esc(tx('Vidéo', 'Video'))}</h3>${videoHtml}</section>` : ''}
-        </div>
-      </div>`;
+      </div>
+      <small class="eg2-credit">${esc(tx('Illustration', 'Image'))} : Guild Wars 2 Wiki</small>
+    </div>`;
+    if (!g2) {
+      el.innerHTML = `<div class="eg2-guide">${aside}<div class="eg2-gmain">${hero}
+        <div class="notice">${esc(tx('Le guide de ce boss arrive dans un prochain lot. En attendant :', 'This guide comes in a later batch. Meanwhile:'))}
+          <a href="https://wiki.guildwars2.com/wiki/${encodeURIComponent((b.en || id).replace(/ /g, '_'))}" target="_blank" rel="noopener">Guild Wars 2 Wiki ↗</a></div></div></div>`;
+      bindRail(el, go, wings);
+      return;
+    }
   } else {
-    body = `
-      <div class="eg2-gcols x">
-        <section><h3>${esc(tx('Réflexes', 'Calls'))}</h3><div class="eg2-calls">${L.calls.map((c) => `<div><b>${esc(c.k)}</b><span>${esc(c.v)}</span></div>`).join('')}</div>
-          <h3>${esc(tx('Phases', 'Phases'))}</h3><div class="eg2-xph">${L.phases.map((p) => `<span><b>${esc(p.name)}</b></span>`).join('<i>→</i>')}</div></section>
-        <section><h3>${esc(tx('Compo', 'Comp'))}</h3>${compHtml}<h3>CM / LCM</h3>${cmHtml}</section>
-        <section><h3>${esc(tx('Briefing à coller', 'Squad briefing'))}</h3><pre class="eg2-brief">${esc(L.brief)}</pre>
-          <div class="row" style="gap:8px;align-items:center"><button type="button" class="btn primary" id="eg2-copy">📋 ${esc(tx('Copier le briefing', 'Copy briefing'))}</button><small class="muted">${L.brief.length} ${esc(tx('caractères', 'characters'))}</small></div>
-          ${videoHtml ? `<h3>${esc(tx('Vidéo', 'Video'))}</h3>${videoHtml}` : ''}</section>
-      </div>`;
+    const siblings = Object.entries(GUIDES2).filter(([, x]) => x.kind === kind);
+    const where = kind === 'strike' ? `${nm(EXPANSIONS.find((x) => x.id === g2.group) || {})} · ${esc(tx('rencontre de raid', 'raid encounter'))}` : kind === 'fractal' ? `${esc(tx('Fractale', 'Fractal'))} · ${esc(tx('niveau', 'scale'))} ${esc(String(g2.scale || ''))}` : esc(tx('Donjon', 'Dungeon'));
+    aside = `<aside class="eg2-rail">
+      <b class="eg2-rt">${esc(tx(kind === 'strike' ? 'Rencontres de raid' : kind === 'fractal' ? 'Fractales' : 'Donjons', kind === 'strike' ? 'Raid encounters' : kind === 'fractal' ? 'Fractals' : 'Dungeons'))}</b>
+      ${siblings.map(([sid, x]) => `<div role="button" tabindex="0" class="eg2-rb ${sid === id ? 'on' : ''}" data-go="guide:${sid}"><span>${esc(nm(x.name))}</span></div>`).join('')}
+      <button type="button" class="eg2-more" data-go="${guideTab(id)}">← ${esc(tx('Retour', 'Back'))}</button>
+    </aside>`;
+    hero = `<div class="eg2-hero">
+      ${g2.image ? wikiImg([g2.image], 'eg2-hbg', 800) : ''}
+      <div class="eg2-htx">
+        <small>${where}</small>
+        <h2>${esc(nm(g2.name))}</h2>
+        <span class="eg2-hsub">${esc(tx(g2.name.en, g2.name.fr))}${g2.nick?.length ? ` · ${esc(tx('surnoms', 'nicknames'))} : <b>${esc(g2.nick.join(', '))}</b>` : ''}</span>
+        <div class="eg2-badges">${g2.mode === 'cm' || g2.group === 'cm' ? '<span class="cm">CM</span>' : ''}<span class="ok" title="${esc(tx('Guide au gabarit Hardstuck', 'Hardstuck-template guide'))}">★ ${esc(tx('gabarit', 'template'))}</span></div>
+      </div>
+      <small class="eg2-credit">${esc(tx('Illustration', 'Image'))} : Guild Wars 2 Wiki</small>
+    </div>`;
   }
-  el.innerHTML = `<div class="eg2-guide">${rail}<div class="eg2-gmain">${hero}${body}${source}</div></div>`;
-  bindRail(el, go, wings);
-  el.querySelector('#eg2-copy')?.addEventListener('click', () => copyWithToast(L.brief, nm(b)));
-  el.querySelectorAll('[data-sc]').forEach((a) => a.addEventListener('click', () => openBuilds(a.dataset.sc)));
-  const v = el.querySelector('.eg2-video');
-  v?.querySelector('.eg2-vthumb').addEventListener('click', () => {
-    const id2 = v.dataset.vid;
-    v.querySelector('.eg2-vthumb').outerHTML = `<div class="eg2-vframe"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id2)}?autoplay=1&rel=0&modestbranding=1" title="${esc(nm(b))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
-  });
+
+  // ---- liens vers le catalogue Snow Crows (END-22)
+  const scTag = (roleKey) => ROLES2[roleKey]?.sc || '';
+  const buildLink = (slug, roleKey) => {
+    const tag = scTag(roleKey);
+    if (!slug) return tag ? `<button type="button" class="eg2-blink" data-sc="${esc(tag)}" title="${esc(tx('Builds méta pour ce rôle', 'Meta builds for this role'))}">${esc(tx('builds', 'builds'))} →</button>` : '';
+    const label = slug.replace(/-/g, ' ').replace(/\b(heal|alacrity|quickness|condition|power)\b/g, (m) => ({ heal: tx('Soin', 'Heal'), alacrity: tx('alac', 'alac'), quickness: tx('quick', 'quick'), condition: tx('condi', 'condi'), power: tx('puissance', 'power') }[m]));
+    return `<button type="button" class="eg2-blink" data-sc="${esc(tag)}" data-scq="${esc(slug)}" title="Snow Crows · ${esc(slug)}">${esc(label)} →</button>`;
+  };
+
+  el.innerHTML = renderGuide(g2, { lang: lang(), tx, buildLink, hero, aside });
+  if (kind === 'raid') bindRail(el, go, wings);
+  bindGuide(el);
+  el.querySelectorAll('[data-sc]').forEach((a) => a.addEventListener('click', () => openBuilds(a.dataset.sc, a.dataset.scq || '')));
+  el.querySelector('[data-copy-brief]')?.addEventListener('click', () => copyWithToast(nm(g2.brief), nm(g2.name)));
+  if (nov && g2.legacy) el.querySelector('.egg-main')?.insertAdjacentHTML('afterbegin', `<p class="eg2-hint">${esc(tx('Guide de première génération : les schémas et les plages de PV arrivent avec la refonte (lot 2).', 'First-generation guide: diagrams and HP ranges come with the overhaul (batch 2).'))}</p>`);
+  if (focus) { const target = el.querySelector(`#${CSS.escape(focus)}`); target?.scrollIntoView({ block: 'start' }); target?.classList.add('egg-flash'); }
 }
 function bindRail(el, go, wings) {
   el.querySelectorAll('[data-wing]').forEach((b) => b.addEventListener('click', () => {
@@ -629,7 +628,8 @@ async function encountersTab(el, { ctx }, { focus } = {}) {
           <div class="eg2-et">${tick(`e:${e.bit}`, d, eapi.has(e.bit))}<b>${esc(nm(e))}</b></div>
           <small>${esc(tx(e.en, e.fr))} · ${esc(tx('surnoms', 'nicknames'))} : <b>${esc(e.nick.join(', '))}</b></small>
           <div class="eg2-etags">${bset.has(e.bit) ? `<span class="eg2-tag bounty">★ ${esc(tx('Prime', 'Bounty'))}</span>` : ''}${e.cm ? '<span class="eg2-tag cm">CM</span>' : ''}
-            <a class="eg2-soon" href="https://wiki.guildwars2.com/wiki/${e.wiki}" target="_blank" rel="noopener">${esc(tx('guide au prochain lot · wiki ↗', 'guide next batch · wiki ↗'))}</a></div></div>`; }).join('')}
+            ${Object.entries(GUIDES2).filter(([, g]) => g.kind === 'strike' && g.bit === e.bit).map(([gid, g]) => `<button type="button" class="btn small" data-go="guide:${gid}">${esc(tx('Guide', 'Guide'))}${g.mode === 'cm' ? ' CM' : ''}</button>`).join('')
+              || `<a class="eg2-soon" href="https://wiki.guildwars2.com/wiki/${e.wiki}" target="_blank" rel="noopener">${esc(tx('guide au prochain lot · wiki ↗', 'guide next batch · wiki ↗'))}</a>`}</div></div>`; }).join('')}
       </section>`;
     }).join('')}</div>
     <div class="eg2-qpband"><b>${esc(tx('Partie rapide', 'Quickplay'))}${qp != null ? ` · ${qp} / 10 ${esc(tx('cette semaine', 'this week'))}` : ''}</b>
@@ -689,7 +689,9 @@ async function fractalsTab(el, { ctx }) {
       <div class="eg2-frside">
         <section class="egd-band" id="eg-agony">${loading()}</section>
         <section class="eg2-card" id="eg2-frcur">${loading()}</section>
-        <div class="notice">${esc(tx('Guides des fractales en mode défi (échelles 98 à 100+) : prévus au lot 4.', 'Fractal challenge mote guides (scales 98–100+): planned for batch 4.'))}</div>
+        <section class="eg2-card egg-list"><h3>${esc(tx('Guides de fractales', 'Fractal guides'))}</h3>
+          ${Object.entries(GUIDES2).filter(([, g]) => g.kind === 'fractal').map(([gid, g]) => `<div role="button" tabindex="0" class="eg2-rb" data-go="guide:${gid}"><span>${esc(nm(g.name))}<small>${esc(tx('niveau', 'scale'))} ${esc(String(g.scale))} · ${esc(g.nick.join(', '))}</small></span><b class="eg2-tag cm">CM</b></div>`).join('')}
+          <p class="small muted" style="margin:8px 0 0">${esc(tx('Les autres fractales (normal et CM) arrivent au lot 3 de la refonte.', 'The other fractals (normal and CM) come in batch 3 of the overhaul.'))}</p></section>
       </div>
     </div>`;
   const fel = el.querySelector('#eg-fractals');
@@ -767,23 +769,29 @@ let DICT = null;
 function decoderDict() {
   if (DICT && DICT.lang === lang()) return DICT;
   const d = new Map();
+  const colOf = (cat) => LEX_CATS.find((c) => c.id === cat)?.col || '#999';
   const put = (k, v) => { const key = norm(k); if (key && !d.has(key)) d.set(key, v); };
-  Object.entries(LEXICON).forEach(([th, g]) => g.list.forEach(([w, full, dfr, , den]) => put(w, { th, col: g.col, d: `${full ? `${full} — ` : ''}${lang() === 'en' ? den : dfr}` })));
-  const R = (fr, en) => ({ th: 'roles', col: LEXICON.roles.col, d: tx(fr, en) });
-  [['qdps', 'DPS qui donne la célérité', 'DPS giving quickness'], ['adps', 'DPS qui donne l’alacrité', 'DPS giving alacrity'], ['qheal', 'Soigneur célérité', 'Quickness healer'],
-    ['aheal', 'Soigneur alacrité', 'Alacrity healer'], ['hquick', 'Soigneur célérité', 'Quickness healer'], ['halac', 'Soigneur alacrité', 'Alacrity healer'],
-    ['dps', 'Joueur de dégâts', 'Damage dealer'], ['alacheal', 'Soigneur alacrité', 'Alacrity healer'], ['quickheal', 'Soigneur célérité', 'Quickness healer'],
-    ['healer', 'Soigneur', 'Healer'], ['power', 'Dégâts puissance', 'Power damage'], ['condi', 'Dégâts par altérations', 'Condition damage']].forEach(([k, fr, en]) => put(k, R(fr, en)));
-  const nick = { th: 'nick', col: '#6bb4ff' };
-  Object.values(WINGS).forEach((w) => { put(`w${w.n}`, { ...nick, d: `${tx('Aile', 'Wing')} ${w.n} : ${nm(w)}` }); put(`wing${w.n}`, { ...nick, d: `${tx('Aile', 'Wing')} ${w.n} : ${nm(w)}` }); });
-  Object.values(BOSSES).forEach((b) => b.nick.forEach((n) => put(n, { ...nick, d: nm(b) })));
-  ENCOUNTERS.forEach((e) => e.nick.forEach((n) => put(n, { ...nick, d: `${nm(e)} (${tx('rencontre de raid', 'raid encounter')})` })));
-  put('all welcome', { th: 'ads', col: LEXICON.ads.col, d: tx('Tout le monde est accepté.', 'Everyone is welcome.') });
-  put('welcome', { th: 'ads', col: LEXICON.ads.col, d: tx('Bienvenue : groupe ouvert.', 'Open group.') });
-  put('alac heal', R('Soigneur alacrité', 'Alacrity healer')); put('quick heal', R('Soigneur célérité', 'Quickness healer'));
-  put('only', { th: 'ads', col: LEXICON.ads.col, d: tx('Uniquement (exigence).', 'Only (requirement).') });
+  // v0.71 — lexique par contenu : terme + variantes ; les entrées « raids » passent avant « donjons » (CM = mode défi par défaut)
+  const order = { general: 0, roles: 1, raids: 2, strikes: 3, fractals: 4, dungeons: 5 };
+  [...LEXICON2].sort((a, b) => order[a.cat] - order[b.cat]).forEach((e) => {
+    const v = { th: e.cat, col: colOf(e.cat), d: nm(e.meaning), go: e.go, term: e.term };
+    put(e.term, v); e.variants.forEach((x) => put(x, v));
+  });
+  Object.values(WINGS).forEach((w) => { put(`wing${w.n}`, { th: 'raids', col: colOf('raids'), d: `${tx('Aile', 'Wing')} ${w.n} : ${nm(w)}` }); });
   DICT = d; DICT.lang = lang();
   return d;
+}
+/** END-28 : une annonce qui mélange KP / LI (raids) et UFE (fractales) est signalée. */
+export function mixWarning(toks) {
+  const has = (re) => toks.some((x) => re.test(norm(x.w)));
+  const raidProof = has(/^(kp|li|ld|killproof|kill proof)$/) || toks.some((x) => /^\d+\s*l[id]$/i.test(x.w));
+  const fracProof = has(/^ufe$/) || toks.some((x) => /^\d+\s*ufe$/i.test(x.w));
+  const fractal = has(/^(t[1-4]|t4s|ar|recs|dailies|cms?|9[89]|100|instas)$/) && !has(/^w[1-8]$/);
+  const raid = has(/^(w[1-8]|li|ld|lcm)$/) || toks.some((x) => x.th === 'raids' || x.th === 'strikes');
+  if (raidProof && fracProof) return tx('Cette annonce mélange KP / LI (preuve de raid) et UFE (preuve de fractale) : l’un des deux est hors sujet.', 'This ad mixes KP / LI (raid proof) and UFE (fractal proof): one of them is off-topic.');
+  if (fracProof && raid && !fractal) return tx('UFE est une preuve de fractale : en raid on demande des KP (LI, LD, titres).', 'UFE is a fractal proof: raids ask for KP (LI, LD, titles).');
+  if (raidProof && fractal && !raid) return tx('KP / LI est une preuve de raid : en fractale on demande des UFE ou un titre de CM.', 'KP / LI is a raid proof: fractals ask for UFE or a CM title.');
+  return '';
 }
 /** Découpe une annonce et associe chaque morceau à une définition. */
 export function decode(text) {
@@ -797,13 +805,17 @@ export function decode(text) {
     if (liM) {
       const n = +liM[1];
       const joined = /^\d+$/.test(w) ? `${w} ${raw[++i]}` : w;
-      out.push({ w: joined, th: 'ads', col: LEXICON.ads.col, d: tx(`Au moins ${n} Connaissances légendaires (indicateur d’expérience).`, `At least ${n} Legendary Insights (experience indicator).`) });
+      out.push({ w: joined, th: 'general', col: LEX_CATS[0].col, d: tx(`Au moins ${n} Connaissances légendaires (preuve d’expérience de raid).`, `At least ${n} Legendary Insights (raid experience proof).`) });
       continue;
     }
     const xm = /^x(\d)$/i.exec(w);
-    if (xm) { out.push({ w, th: 'ads', col: LEXICON.ads.col, d: tx(`${xm[1]} places de ce rôle`, `${xm[1]} spots for this role`) }); continue; }
+    if (xm) { out.push({ w, th: 'general', col: LEX_CATS[0].col, d: tx(`${xm[1]} places de ce rôle`, `${xm[1]} spots for this role`) }); continue; }
     const range = /^w(\d)-w?(\d)$/i.exec(w);
-    if (range) { out.push({ w, th: 'nick', col: '#6bb4ff', d: tx(`Ailes ${range[1]} à ${range[2]}`, `Wings ${range[1]} to ${range[2]}`) }); continue; }
+    if (range) { out.push({ w, th: 'raids', col: LEX_CATS[2].col, d: tx(`Ailes ${range[1]} à ${range[2]}`, `Wings ${range[1]} to ${range[2]}`) }); continue; }
+    const ufe = /^(\d+)\s*ufe$/i.exec(w) || (/^\d+$/.test(w) && /^ufe$/i.test(raw[i + 1] || '') ? [0, w] : null);
+    if (ufe) { const joined = /^\d+$/.test(w) ? `${w} ${raw[++i]}` : w; out.push({ w: joined, th: 'fractals', col: LEX_CATS[4].col, d: tx(`Au moins ${ufe[1]} essences de fractale instables (preuve d’expérience de fractale).`, `At least ${ufe[1]} Unstable Fractal Essences (fractal experience proof).`) }); continue; }
+    const ar = /^(\d+)\s*ar$/i.exec(w) || (/^\d+$/.test(w) && /^ar$/i.test(raw[i + 1] || '') ? [0, w] : null);
+    if (ar) { const joined = /^\d+$/.test(w) ? `${w} ${raw[++i]}` : w; out.push({ w: joined, th: 'fractals', col: LEX_CATS[4].col, d: tx(`${ar[1]} de résistance à l’agonie demandés.`, `${ar[1]} agony resistance required.`) }); continue; }
     const two = raw[i + 1] ? d.get(norm(`${w} ${raw[i + 1]}`)) : null;
     if (two) { out.push({ w: `${w} ${raw[i + 1]}`, ...two }); i++; continue; }
     const hit = d.get(nw);
@@ -817,62 +829,108 @@ function plainText(toks) {
   return known.map((x) => `${x.w} = ${x.d.split(' — ').pop().split(/[.;(]/)[0].trim()}`).join(' · ');
 }
 
-/** Lexique affiché : thèmes du fichier de données + « Surnoms » généré depuis les tables boss/rencontres. */
-function lexicon() {
-  const list = [];
-  Object.entries(BOSSES).forEach(([id, b]) => {
-    const w = WINGS[wingOf(id)];
-    const where = w ? `${tx('Aile', 'Wing')} ${w.n} · ${nm(w)}` : tx('Raid', 'Raid');
-    b.nick.filter((n) => norm(n) !== norm(b.en)).forEach((n) => list.push([n, nm(b), where, `LFM ${n}`, where, `LFM ${n}`]));
-  });
-  ENCOUNTERS.forEach((e) => e.nick.forEach((n) => list.push([n, nm(e), `${tx('Rencontre de raid', 'Raid encounter')} · ${nm(EXPANSIONS.find((x) => x.id === e.x))}`, `${n} CM`, `Raid encounter · ${EXPANSIONS.find((x) => x.id === e.x).en}`, `${n} CM`])));
-  return { ...LEXICON, nick: { cat: 'raids', fr: 'Surnoms des boss', en: 'Boss nicknames', col: '#6bb4ff', list } };
-}
-
-function lexiconTab(el, _nav, { focus } = {}) {
-  const LEXICON = lexicon();
-  const [fTh, fW] = String(focus || '').split(':');
-  let theme = LEXICON[fTh] ? fTh : (state.get('egLexTheme') || 'ads');
-  if (!LEXICON[theme]) theme = 'ads';
-  // v0.34 (EVO-03) — filtre par catégorie : Tout / Général / Raids / Fractales
-  let cat = LEXICON[fTh] ? 'all' : (state.get('egLexCat') || 'all');
-  const inCat = (k) => cat === 'all' || LEXICON[k].cat === cat;
-  const catCount = (c) => Object.values(LEXICON).filter((g) => c === 'all' || g.cat === c).reduce((n, g) => n + g.list.length, 0);
-  let ad = state.get('egLfgDraft') || LFG_SAMPLES[0];
+// ---------------------------------------------------------------- LEXIQUE v2 (END-27 à END-30) + DÉCODEUR (END-17, END-28)
+function lexiconTab(el, { go }, { focus } = {}) {
+  const [fCat, fTerm] = String(focus || '').split(':');
+  let cat = LEX_CATS.some((c) => c.id === fCat) ? fCat : (state.get('egLexCat2') || 'all');
+  let q = fTerm || '';
+  let ad = state.get('egLfgDraft') || LFG_SAMPLES2[0];
+  const count = (c) => LEXICON2.filter((e) => c === 'all' || e.cat === c).length;
   el.innerHTML = `
     ${sectionHead(tx('Lexique et décodeur', 'Glossary and decoder'))}
     <section class="eg2-dec">
       <div class="eg2-dh"><b>${esc(tx('Décodeur d’annonce LFG', 'LFG ad decoder'))}</b><small>${esc(tx('Collez une annonce de la Recherche de groupe · exemples :', 'Paste an ad from the Group Finder · examples:'))}</small>
-        ${LFG_SAMPLES.map((s, i) => `<button type="button" class="eg2-ex" data-ex="${i}">${esc(tx('Exemple', 'Example'))} ${i + 1}</button>`).join('')}</div>
+        ${LFG_SAMPLES2.map((x, i) => `<button type="button" class="eg2-ex" data-ex="${i}" title="${esc(x)}">${i + 1}</button>`).join('')}</div>
       <input class="input eg2-din" id="eg2-ad" spellcheck="false" value="${esc(ad)}">
       <div class="eg2-toks" id="eg2-toks"></div>
+      <div class="eg2-mix" id="eg2-mix" hidden></div>
       <div class="eg2-known" id="eg2-known"></div>
       <div class="eg2-plain" id="eg2-plain"></div>
     </section>
-    <div class="eg2-cats" id="eg2-cats" role="tablist">${[['all', 'Tout', 'All'], ...LEXICON_CATS].map(([k, fr, en]) => `<button type="button" role="tab" data-cat="${k}" class="${k === cat ? 'on' : ''}">${esc(tx(fr, en))} <small>${catCount(k)}</small></button>`).join('')}</div>
-    <div class="eg2-themes" id="eg2-themes"></div>
+    <div class="eg2-cats" id="eg2-cats" role="tablist">${[{ id: 'all', fr: 'Tout', en: 'All' }, ...LEX_CATS].map((c) => `<button type="button" role="tab" data-cat="${c.id}" class="${c.id === cat ? 'on' : ''}" style="${c.col ? `--tc:${c.col}` : ''}">${esc(nm(c))} <small>${count(c.id)}</small></button>`).join('')}</div>
+    <div class="row" style="gap:8px;margin:10px 0"><input class="input" id="eg2-lq" placeholder="${esc(tx('Rechercher un terme, une variante, une définition…', 'Search a term, a variant, a meaning…'))}" value="${esc(q)}" style="flex:1"><span class="small muted" id="eg2-ln"></span></div>
+    <p class="eg2-hint">${esc(tx('Règle : KP, LI et LD sont des preuves de raid et de rencontre CM ; UFE est une preuve de fractale. Les abréviations à plusieurs sens (CM, SS, HT) ont une entrée par sens.', 'Rule: KP, LI and LD are raid and CM-encounter proofs; UFE is a fractal proof. Abbreviations with several meanings (CM, SS, HT) have one entry per meaning.'))}</p>
     <div class="eg2-terms" id="eg2-terms"></div>`;
   const $ = (s) => el.querySelector(s);
   const drawDec = () => {
     const toks = decode(ad);
     $('#eg2-toks').innerHTML = toks.map((x) => `<span class="${x.d ? 'k' : ''}" style="${x.col ? `--kc:${x.col}` : ''}" title="${esc(x.d || '')}">${esc(x.w)}</span>`).join('');
     const seen = new Set();
-    $('#eg2-known').innerHTML = toks.filter((x) => x.d && !seen.has(norm(x.w)) && seen.add(norm(x.w))).map((x) => `<div style="--kc:${x.col}"><b>${esc(x.w)}</b><span>${esc(x.d)}</span></div>`).join('');
+    $('#eg2-known').innerHTML = toks.filter((x) => x.d && !seen.has(norm(x.w)) && seen.add(norm(x.w))).map((x) => `<div style="--kc:${x.col}"><b>${esc(x.w)}</b><span>${esc(x.d)}${x.go ? ` <a href="#" data-go="${esc(x.go)}">→</a>` : ''}</span></div>`).join('');
     $('#eg2-plain').innerHTML = `<b>${esc(tx('En clair', 'In plain words'))} :</b> ${esc(plainText(toks))}`;
+    const warn = mixWarning(toks);
+    $('#eg2-mix').hidden = !warn; $('#eg2-mix').textContent = warn ? `⚠ ${warn}` : '';
   };
   const drawTerms = () => {
-    if (!inCat(theme)) theme = Object.keys(LEXICON).find(inCat) || 'ads';
     el.querySelectorAll('#eg2-cats [data-cat]').forEach((b) => b.classList.toggle('on', b.dataset.cat === cat));
-    $('#eg2-themes').innerHTML = Object.entries(LEXICON).filter(([k]) => inCat(k)).map(([k, g]) => `<button type="button" data-th="${k}" style="--tc:${g.col}" class="${k === theme ? 'on' : ''}">${esc(nm(g))} · ${g.list.length}</button>`).join('');
-    $('#eg2-terms').innerHTML = LEXICON[theme].list.map(([w, full, dfr, efr, den, een]) => `<div class="eg2-term ${norm(w) === norm(fW) ? 'focus' : ''}">
-      <div><b>${esc(w)}</b>${full ? `<small>${esc(full)}</small>` : ''}</div><span>${esc(lang() === 'en' ? den : dfr)}</span><em>${esc(tx('Ex.', 'E.g.'))} : ${esc(lang() === 'en' ? een : efr)}</em></div>`).join('');
+    const nq = norm(q);
+    // END-28 / END-30 : une requête courte (sigle) ne cherche que dans le terme et ses variantes ; une requête longue aussi dans la définition
+    const hit = (e) => (nq.length <= 3 ? [e.term, ...e.variants].some((x) => norm(x).split(/[\s.]+/).some((w) => w === nq || w.startsWith(nq))) : norm(`${e.term} ${e.variants.join(' ')} ${nm(e.meaning)}`).includes(nq));
+    const list = LEXICON2.filter((e) => (cat === 'all' || e.cat === cat) && (!nq || hit(e)))
+      .sort((a, b) => (norm(a.term) === nq ? -1 : norm(b.term) === nq ? 1 : 0) || a.term.localeCompare(b.term, undefined, { sensitivity: 'base' }));
+    $('#eg2-ln').textContent = `${list.length}`;
+    $('#eg2-terms').innerHTML = list.map((e) => { const c = LEX_CATS.find((x) => x.id === e.cat); return `<div class="eg2-term ${norm(e.term) === norm(fTerm) ? 'focus' : ''}" style="--tc:${c?.col}">
+      <div><b>${esc(e.term)}</b>${e.variants.length ? `<small>${esc(e.variants.join(' · '))}</small>` : ''}<i class="eg2-tcat">${esc(nm(c))}</i></div>
+      <span>${esc(nm(e.meaning))}</span>${e.example ? `<em>${esc(tx('Ex.', 'E.g.'))} : ${esc(e.example)}</em>` : ''}${e.go ? `<a href="#" class="eg2-tgo" data-go="${esc(e.go)}">${esc(tx('Ouvrir', 'Open'))} →</a>` : ''}</div>`; }).join('')
+      || `<div class="notice">${esc(tx('Aucun terme.', 'No term.'))}</div>`;
   };
   $('#eg2-ad').addEventListener('input', (e) => { ad = e.target.value; state.set('egLfgDraft', ad); drawDec(); });
-  el.querySelectorAll('[data-ex]').forEach((b) => b.addEventListener('click', () => { ad = LFG_SAMPLES[+b.dataset.ex]; $('#eg2-ad').value = ad; state.set('egLfgDraft', ad); drawDec(); }));
-  $('#eg2-themes').addEventListener('click', (e) => { const b = e.target.closest('[data-th]'); if (!b) return; theme = b.dataset.th; state.set('egLexTheme', theme); drawTerms(); });
-  $('#eg2-cats').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; state.set('egLexCat', cat); drawTerms(); });
+  el.querySelectorAll('[data-ex]').forEach((b) => b.addEventListener('click', () => { ad = LFG_SAMPLES2[+b.dataset.ex]; $('#eg2-ad').value = ad; state.set('egLfgDraft', ad); drawDec(); }));
+  $('#eg2-cats').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; state.set('egLexCat2', cat); drawTerms(); });
+  $('#eg2-lq').addEventListener('input', (e) => { q = e.target.value; drawTerms(); });
   drawDec(); drawTerms();
-  if (fW) el.querySelector('.eg2-term.focus')?.scrollIntoView({ block: 'center' });
+  if (fTerm) el.querySelector('.eg2-term.focus')?.scrollIntoView({ block: 'center' });
+}
+
+// ---------------------------------------------------------------- PRÉPARATION (END-26 rôles et composition, END-28 KP / UFE, END-15)
+function prepTab(el, { go }, { focus } = {}) {
+  const roleRow = (k) => { const r = ROLES2[k]; return `<tr><td style="--rc:${r.col}"><b>${esc(nm(r))}</b></td><td><small>${esc(r.abbr.slice(0, 5).join(', '))}</small></td><td>${esc(nm(r.def))}</td><td class="num">${esc(nm(r.per5))}</td>
+    <td>${r.sc ? `<button type="button" class="eg2-blink" data-sc="${esc(r.sc)}">${esc(tx('builds', 'builds'))} →</button>` : ''}</td></tr>`; };
+  const compBox = (c) => `<div class="egp-comp"><b>${esc(nm(c.name))}</b><div class="egp-slots">${c.slots.map(([k, n]) => `<span style="--rc:${ROLES2[k].col}">${n}× ${esc(nm(ROLES2[k]))}</span>`).join('')}</div><p>${esc(nm(c.per))}</p></div>`;
+  el.innerHTML = `
+    ${sectionHead(tx('Préparation', 'Preparation'))}
+    <section class="eg2-card" id="egp-roles">
+      <h3>${esc(tx('Rôles et composition', 'Roles and composition'))}</h3>
+      <p class="eg2-hint">${esc(tx('Le vocabulaire des annonces de groupe, utilisé tel quel dans les guides, le lexique et le décodeur. La plupart des avantages touchent 5 cibles : une escouade de 10 est donc deux sous-groupes de 5, chacun avec son soigneur et son Boon DPS (la « soft-trinité » DPS / avantages / soins).', 'The vocabulary of group ads, used as is in the guides, glossary and decoder. Most boons reach 5 targets: a squad of 10 is therefore two subgroups of 5, each with its healer and its Boon DPS (the DPS / boons / heals “soft trinity”).'))}</p>
+      <div class="egp-tablewrap"><table class="data egp-roles"><thead><tr><th>${esc(tx('Rôle', 'Role'))}</th><th>${esc(tx('Abréviations LFG', 'LFG abbreviations'))}</th><th>${esc(tx('Définition', 'Definition'))}</th><th>${esc(tx('Par sous-groupe de 5', 'Per subgroup of 5'))}</th><th></th></tr></thead>
+        <tbody>${['heal', 'healAlac', 'healQuick', 'qdps', 'adps', 'dps', 'pdps', 'cdps', 'offheal'].map(roleRow).join('')}
+        <tr class="egp-grp"><td colspan="5">${esc(tx('Rôles propres au boss — attribués à un joueur en plus de son rôle de base, décrits dans chaque guide', 'Boss-specific roles — given to a player on top of their core role, described in each guide'))}</td></tr>
+        ${['tank', 'kite', 'pusher', 'special'].map(roleRow).join('')}</tbody></table></div>
+      <h4>${esc(tx('Compositions standard', 'Standard compositions'))}</h4>
+      <div class="egp-comps">${COMPOSITIONS.map(compBox).join('')}</div>
+      <h4>${esc(tx('Lire une annonce', 'Reading an ad'))}</h4>
+      <div class="egp-ads">${ROLE_AD_EXAMPLES.map((x) => `<div><code>${esc(x.ad)}</code><span>${esc(lang() === 'en' ? x.en : x.fr)}</span></div>`).join('')}</div>
+      <p class="small muted">${esc(tx('Pour toute autre annonce : collez-la dans le décodeur du Lexique.', 'For any other ad: paste it into the Glossary decoder.'))} <a href="#" data-go="lexicon">${esc(tx('Ouvrir le lexique', 'Open the glossary'))} →</a></p>
+    </section>
+    <div class="eg2-frgrid">
+      <section class="eg2-card" id="egp-kp">
+        <h3>${esc(tx('Preuves d’expérience : KP ou UFE ?', 'Experience proofs: KP or UFE?'))}</h3>
+        <div class="egp-kp"><div><b>KP · LI · LD</b><span>${esc(tx('Raids et rencontres en mode défi : Connaissances légendaires (LI), Divinations légendaires (LD), titres, succès CM, ou un lien kp.me. Un groupe « 50 LI » veut une expérience de base ; « 250 LI » un joueur rodé.', 'Raids and challenge-mode encounters: Legendary Insights (LI), Legendary Divinations (LD), titles, CM achievements, or a kp.me link. A “50 LI” group wants basic experience; “250 LI” a seasoned player.'))}</span></div>
+          <div><b>UFE</b><span>${esc(tx('Fractales uniquement : essences de fractale instables, titres de CM (Défieur du doute, Fractal God). Demander des LI en fractale ou des UFE en raid n’a pas de sens : le décodeur le signale.', 'Fractals only: Unstable Fractal Essences, CM titles (Defier of Doubt, Fractal God). Asking for LI in fractals or UFE in raids makes no sense: the decoder flags it.'))}</span></div></div>
+        ${has('wallet') ? `<div id="egp-mykp" class="small muted">${loading()}</div>` : `<p class="small muted">${esc(tx('Avec une clé API (permission « wallet »), vos LI, LD et UFE s’affichent ici.', 'With an API key (“wallet” permission), your LI, LD and UFE show here.'))}</p>`}
+      </section>
+      <section class="eg2-card" id="egp-check">
+        <h3>${esc(tx('Checklist d’avant-sortie', 'Pre-run checklist'))}</h3>
+        <ul class="egp-check">${[
+    tx('Build à jour (Snow Crows) et équipement complet, infusions pour les fractales', 'Up-to-date build (Snow Crows) and full gear, infusions for fractals'),
+    tx('Nourriture, affûtage et potions dans l’inventaire', 'Food, utility and potions in the inventory'),
+    tx('Guide de la rencontre relu : mécaniques de base et rôles propres au boss', 'Encounter guide reread: core mechanics and boss-specific roles'),
+    tx('Vocal installé et testé si le groupe l’utilise', 'Voice chat installed and tested if the group uses it'),
+    tx('Preuve d’expérience prête à pinger (titre, LI / LD, UFE)', 'Experience proof ready to ping (title, LI / LD, UFE)'),
+    tx('Pour les fractales : résistance à l’agonie suffisante pour le niveau visé (voir l’onglet Fractales)', 'For fractals: enough agony resistance for the target scale (see the Fractals tab)'),
+  ].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+        <a href="#" data-go="fractals">${esc(tx('Calcul d’agonie et fractales du jour', 'Agony calculator and daily fractals'))} →</a>
+      </section>
+    </div>`;
+  el.querySelectorAll('[data-sc]').forEach((a) => a.addEventListener('click', () => openBuilds(a.dataset.sc)));
+  if (has('wallet')) {
+    api.account('/v2/account/wallet', { lang: false }).then((w) => {
+      const v = (id) => w.find((x) => x.id === id)?.value || 0;
+      const box = el.querySelector('#egp-mykp'); if (!box) return;
+      box.innerHTML = `${esc(tx('Votre compte', 'Your account'))} : <b>${fmtNumber(v(70), lang())}</b> LI · <b>${fmtNumber(v(73), lang())}</b> LD · <b>${fmtNumber(v(59), lang())}</b> UFE`;
+    }).catch(() => { const box = el.querySelector('#egp-mykp'); if (box) box.textContent = ''; });
+  }
+  if (focus) el.querySelector(`#egp-${CSS.escape(focus)}`)?.scrollIntoView({ block: 'start' });
 }
 
 // ---------------------------------------------------------------- END-05 portefeuille complet (repliable)

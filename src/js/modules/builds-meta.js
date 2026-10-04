@@ -20,8 +20,11 @@ export async function renderMeta(el) {
   el.innerHTML = loading();
   let cat;
   try { cat = await SC.loadCatalog(); } catch (e) { el.innerHTML = errorBox(e); return; }
-  const f = { prof: state.get('scProf') || 'all', role: state.get('scRolePreset') || 'all', q: '', diff: new Set(state.get('scDiff') || []), sort: state.get('scSort') || 'prof' };
+  // v0.71 — un guide End-Game peut pré-remplir le rôle et une recherche (nom du build Snow Crows, ex. « heal-alacrity-druid »)
+  const preQ = (state.get('scQueryPreset') || '').replace(/-/g, ' ');
+  const f = { prof: state.get('scProf') || 'all', role: state.get('scRolePreset') || 'all', q: preQ, diff: new Set(state.get('scDiff') || []), sort: state.get('scSort') || 'prof' };
   if (state.get('scRolePreset')) state.set('scRolePreset', null); // pré-filtre venu d'un guide de boss (Endgame)
+  if (state.get('scQueryPreset')) state.set('scQueryPreset', '');
   let open = null;
 
   el.innerHTML = `
@@ -34,7 +37,7 @@ export async function renderMeta(el) {
     </div>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px">
       <div class="chips" id="sc-role"></div>
-      <input class="input" id="sc-q" placeholder="${esc(t('sc.search'))}" style="flex:1;min-width:200px">
+      <input class="input" id="sc-q" placeholder="${esc(t('sc.search'))}" value="${esc(f.q)}" style="flex:1;min-width:200px">
     </div>
     <div class="row sc-diffbar" style="gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
       <span class="small muted">${esc(t('sc.difficulty'))}</span><div class="chips" id="sc-diff"></div>

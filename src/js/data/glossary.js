@@ -2,13 +2,14 @@
 // (End game GW2 : LFG, rôles, mécaniques, raids, fractales ; Kamadan GW1) et par Bien débuter (combat, général).
 // Chaque terme : { id, term, long, def: [fr, en], ex: [fr, en], cat, game, icon?, source }. Aucun terme défini en double :
 // les modules End game et Kamadan continuent d'utiliser leurs propres tables, importées ici.
-import { LEXICON as EG, LEXICON_CATS as EG_CATS } from './endgame.js';
+// v0.71 — lexique End-Game refondu (par contenu) : eg-lexicon.js
+import { LEXICON2, LEX_CATS } from './eg-lexicon.js';
 import { LEXICON as KAMADAN } from './gw1-trade-lexicon.js';
 import { LEXICON as COMBAT } from '../gw2/start/lexicon.js';
 
 export const GLOSSARY_CATS = [
   ['combat', 'Combat', 'Combat'], ['general', 'Général', 'General'], ['lfg', 'Recherche de groupe', 'Group finder'], ['roles', 'Rôles', 'Roles'],
-  ['raids', 'Raids', 'Raids'], ['fractals', 'Fractales', 'Fractals'], ['economy', 'Économie', 'Economy'], ['kamadan', 'Commerce Kamadan (GW1)', 'Kamadan trade (GW1)'],
+  ['raids', 'Raids', 'Raids'], ['fractals', 'Fractales', 'Fractals'], ['dungeons', 'Donjons', 'Dungeons'], ['economy', 'Économie', 'Economy'], ['kamadan', 'Commerce Kamadan (GW1)', 'Kamadan trade (GW1)'],
 ];
 
 /** Termes généraux rédigés pour Bien débuter (DEB-15 à DEB-20). */
@@ -46,12 +47,9 @@ const GENERAL = [
 ];
 
 function fromEndgame() {
-  const out = [];
-  for (const [key, g] of Object.entries(EG)) {
-    const cat = key === 'ads' ? 'lfg' : key === 'roles' ? 'roles' : g.cat === 'general' ? 'general' : g.cat;
-    for (const [term, long, fr, exFr, en, exEn] of g.list) out.push({ id: `eg:${key}:${term}`, term, long: long || '', def: [fr, en], ex: [exFr, exEn], cat, game: 'gw2', group: [g.fr, g.en], source: 'endgame' });
-  }
-  return out;
+  const CAT = { general: 'lfg', roles: 'roles', raids: 'raids', strikes: 'raids', fractals: 'fractals', dungeons: 'dungeons' };
+  return LEXICON2.map((e) => { const c = LEX_CATS.find((x) => x.id === e.cat);
+    return { id: `eg:${e.cat}:${e.term}`, term: e.term, long: e.variants.join(' · '), def: [e.meaning.fr, e.meaning.en], ex: e.example ? [e.example, e.example] : null, cat: CAT[e.cat] || 'general', game: 'gw2', group: [c.fr, c.en], source: 'endgame', go: e.go }; });
 }
 function fromKamadan() { return KAMADAN.map(([term, v]) => ({ id: `kam:${term}`, term, long: '', def: [v.fr, v.en], ex: null, cat: 'kamadan', game: 'gw1', source: 'kamadan' })); }
 function fromCombat() { return COMBAT.map((t) => ({ id: `combat:${t.id}`, term: t.fr, termEn: t.en, long: '', def: [t.effect[0], t.effect[1]], ex: [t.more[0], t.more[1]], cat: 'combat', game: 'gw2', icon: t.icon, source: 'start' })); }
@@ -66,4 +64,4 @@ export function glossary() {
   for (const t of all) { const k = `${t.game}:${String(t.term).toLowerCase()}`; if (seen.has(k)) continue; seen.add(k); cache.push(t); }
   return cache;
 }
-export { EG_CATS };
+export const EG_CATS = LEX_CATS.map((c) => [c.id, c.fr, c.en]);
