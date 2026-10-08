@@ -9,7 +9,7 @@ import { esc } from './util.js';
 import { toast } from './ui.js';
 import { storeRemoteModifiers, loadModifiers } from './statcalc.js';
 
-const REPO_RAW = 'https://raw.githubusercontent.com/quentinleduc1-netizen/tyria-companion/main/src/assets/gw2/';
+const REPO_RAW = 'https://raw.githubusercontent.com/quentinleduc1-netizen/gw2-tyria-companion/main/src/assets/gw2/';
 
 export async function checkGameUpdate() {
   try {
