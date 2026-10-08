@@ -7,6 +7,7 @@ import * as api from '../api.js';
 import * as native from '../native.js';
 import { t } from '../i18n.js';
 import { esc } from '../util.js';
+import { APP_VERSION } from '../version.js';
 import { toast } from '../ui.js';
 import { session, activate, remove, onSession } from '../session.js';
 
@@ -91,7 +92,7 @@ export async function mount(root) {
 
         <div class="card stack">
           <h2>${esc(t('settings.about'))}</h2>
-          <p class="small">Tyria Companion 0.4.6 — ${esc(t('settings.aboutText'))}</p>
+          <p class="small">GW2 Tyria Companion ${APP_VERSION} — ${esc(t('settings.aboutText'))}</p>
           <p class="small muted">${esc(t('settings.legal'))}</p>
         </div>
       </div>`;
@@ -120,7 +121,7 @@ export async function mount(root) {
     $('#st-gw3').addEventListener('change', (e) => state.set('gw3Notify', e.target.checked));
     $('#st-sound').addEventListener('change', (e) => state.set('alertSound', e.target.checked));
     $('#st-vol').addEventListener('input', (e) => state.set('alertVolume', Number(e.target.value)));
-    $('#st-test').addEventListener('click', () => { native.beep(state.get('alertVolume')); if (state.get('alertNotify')) native.notify('Tyria Companion', t('settings.testNotif')); });
+    $('#st-test').addEventListener('click', () => { native.beep(state.get('alertVolume')); if (state.get('alertNotify')) native.notify('GW2 Tyria Companion', t('settings.testNotif')); });
     $('#st-fx').addEventListener('change', (e) => state.set('fx', e.target.checked));
     $('#st-gw1theme').addEventListener('change', (e) => state.set('gw1Theme', e.target.value));
     $('#st-gw2theme').addEventListener('change', (e) => state.set('gw2Theme', e.target.value));

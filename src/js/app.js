@@ -208,7 +208,7 @@ let current = { id: null, cleanup: null };
 
 function renderRail() {
   $('#rail').innerHTML = `
-    <a class="rail-logo" href="#/${HOME[currentGame]}" aria-label="Tyria Companion">T</a>
+    <a class="rail-logo" href="#/${HOME[currentGame]}" aria-label="GW2 Tyria Companion">T</a>
     <span class="rail-sep"></span>
     ${GAMES.map((g) => `<button class="rail-game ${g.id === currentGame ? 'active' : ''} ${g.soon ? 'soon' : ''}" data-game="${g.id}"
       title="${esc(g.name)}${g.soon ? ` — ${esc(t('games.soon'))}` : ''}" aria-label="${esc(g.name)}">${g.icon ? `<img src="${g.icon}" alt="">` : ''}<span class="rail-txt">${g.short}</span></button>`).join('')}`;
@@ -218,7 +218,7 @@ function renderRail() {
   $('#game-label').textContent = game.name;
   // Bloc d'en-tête façon fenêtre (GW1) : logo, nom et campagnes
   $('#game-logo').src = game.icon;
-  $('#game-name').textContent = game.id === 'gw3' ? 'Tyria Companion' : game.name;
+  $('#game-name').textContent = game.id === 'gw3' ? 'GW2 Tyria Companion' : game.name;
   $('#game-sub').textContent = game.id === 'gw3' ? game.name : t(`games.sub.${game.id}`);
 }
 

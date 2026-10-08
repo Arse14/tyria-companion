@@ -1,4 +1,4 @@
-# Guide de rédaction — écrire un guide de rencontre au gabarit (Tyria Companion, End-Game v2.0)
+# Guide de rédaction — écrire un guide de rencontre au gabarit (GW2 Tyria Companion, End-Game v2.0)
 
 > Livrable « Documentation » du CDCF End-Game v2.0 (§ 8). Pour les contributeurs qui ajoutent ou relisent un guide de raid, de rencontre de raid, de fractale ou de donjon. Version du 04/10/2026 (v0.71.0).
 

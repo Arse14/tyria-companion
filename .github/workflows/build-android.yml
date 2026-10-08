@@ -1,4 +1,4 @@
-# Compile la version Android de Tyria Companion (APK) sur une machine Linux fournie par GitHub,
+# Compile la version Android de GW2 Tyria Companion (APK) sur une machine Linux fournie par GitHub,
 # puis l'ajoute à la release de la version (à côté de l'installeur Windows).
 # Signature : clé du dépôt (android/tyria-release.p12) — toujours la même, pour que chaque nouvelle
 # version s'installe par-dessus la précédente sans perdre les données.
@@ -61,7 +61,7 @@ jobs:
           echo "APK non signé : $IN"
           BT=$ANDROID_HOME/build-tools/34.0.0
           "$BT/zipalign" -f -p 4 "$IN" aligned.apk
-          OUT="Tyria.Companion_${V}_android.apk"
+          OUT="GW2.Tyria.Companion_${V}_android.apk"
           "$BT/apksigner" sign --ks android/tyria-release.p12 --ks-type PKCS12 --ks-key-alias tyria --ks-pass env:KS_PASS --key-pass env:KS_PASS --out "$OUT" aligned.apk
           "$BT/apksigner" verify "$OUT"
           echo "v=$V" >> "$GITHUB_OUTPUT"
