@@ -1,0 +1,33 @@
+# Relève les pages « Succès » du Bus Magique (933 pages) et les range sur la branche bus-raw
+# (HTML allégé), pour construire les guides intégrés à l'appli (tools/build-bus-guides.mjs).
+# Lancé à la main, ou quand tools/bus-pages.trigger change.
+name: Fetch Bus Magique pages
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tools/bus-pages.trigger']
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Branche bus-raw (pages déjà relevées)
+        run: |
+          git fetch origin bus-raw:bus-raw 2>/dev/null && git worktree add raw bus-raw || { git worktree add --detach raw && cd raw && git checkout --orphan bus-raw && git rm -rfq . ; }
+      - name: Relevé
+        run: node tools/fetch-bus-pages.mjs raw
+      - name: Commit
+        run: |
+          cd raw
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "Pages Succès du Bus Magique (relevé)" || echo "rien à committer"
+          git push origin bus-raw
