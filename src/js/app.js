@@ -16,6 +16,7 @@ import * as gw2Themes from './gw2-themes.js';
 import * as navBack from './nav-back.js';
 import { checkGameUpdate } from './patchcheck.js';
 import { installFeedback } from './feedback.js';
+import { initOverlay } from './overlay.js';
 
 // Icônes (trait fin)
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -328,7 +329,7 @@ export function applyDisplay() {
 export async function setCompact(on) {
   state.set('compact', on);
   applyDisplay();
-  await native.setCompactWindow(on).catch(() => {});
+  if (!state.get('overlay')) await native.setCompactWindow(on).catch(() => {}); // en jeu, la fenêtre garde sa taille
 }
 
 function boot() {
@@ -390,7 +391,8 @@ function boot() {
   // Réglages natifs ré-appliqués au démarrage
   native.setAlwaysOnTop(!!state.get('onTop')).catch(() => {});
   if (state.get('shortcut') && state.get('shortcut') !== 'Alt+G') native.setShortcut(state.get('shortcut')).catch(() => {});
-  if (state.get('compact')) native.setCompactWindow(true).catch(() => {});
+  if (state.get('compact') && !state.get('overlay')) native.setCompactWindow(true).catch(() => {});
+  initOverlay();
 
   startAlertEngine();
   startTradeAlerts(); // alertes Kamadan Trade actives même quand l'onglet est fermé

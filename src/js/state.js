@@ -29,6 +29,13 @@ const DEFAULTS = {
   onTop: false,
   opacity: 1,
   shortcut: 'Alt+G',
+  // v0.86 — mode en jeu (fenêtre par-dessus GW2)
+  overlay: false,
+  overlayGeom: null,     // [x, y, largeur, hauteur] en pixels physiques, retenus d'une fois sur l'autre
+  normalGeom: null,
+  passShortcut: 'Alt+Shift+G',
+  pinIcon: true,          // v0.87 : icône dans la fenêtre de GW2 (Windows)
+  pinOffset: [340, 4],   // décalage (pixels logiques) depuis le coin haut-gauche de la zone de jeu
   // Carte
   mapLayers: { waypoint: true, landmark: true, vista: true, task: true, skill: true, mastery: true },
   // Armurerie

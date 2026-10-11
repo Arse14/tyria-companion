@@ -7,6 +7,9 @@
 //!   - notifications système — TIM-08 ;
 //!   - fenêtre toujours au premier plan, mode compact — AFF-01 / AFF-02 ;
 //!   - raccourci clavier global (Alt+G par défaut) — AFF-03 ;
+//!   - v0.86 « mode en jeu » : fenêtre sans bordure par-dessus Guild Wars 2, hors barre des tâches,
+//!     souris traversante (les clics vont au jeu) basculée par un second raccourci (Alt+Shift+G) ;
+//!   - v0.87 icône posée dans la fenêtre de GW2 (Windows) : un clic ouvre l'appli dans le jeu (gw2pin.rs) ;
 //!   - ouverture des guides (wiki, Bus Magique) dans le navigateur par défaut.
 //!
 //! v0.39 — version Android (Tauri mobile) : même interface ; la clé API est rangée dans le stockage
@@ -14,10 +17,17 @@
 //! de bureau (premier plan, mode compact, raccourci global) ne font rien sur téléphone.
 
 use tauri::Manager;
+
+#[cfg(windows)]
+mod gw2pin;
 #[cfg(desktop)]
 use tauri::{LogicalSize, Size};
 #[cfg(desktop)]
-use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+use std::sync::Mutex;
+#[cfg(desktop)]
+use tauri::{Emitter, PhysicalPosition, PhysicalSize, Position};
+#[cfg(desktop)]
+use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_opener::OpenerExt;
 
@@ -28,6 +38,15 @@ const KEYRING_SERVICE: &str = "tyria-companion";
 const KEYRING_USER: &str = "gw2-api-key";
 #[cfg(desktop)]
 const DEFAULT_SHORTCUT: &str = "Alt+G";
+#[cfg(desktop)]
+const DEFAULT_PASS_SHORTCUT: &str = "Alt+Shift+G";
+
+/// Raccourcis globaux en cours : afficher / cacher la fenêtre, souris traversante (mode en jeu).
+#[cfg(desktop)]
+struct Shortcuts {
+    main: Mutex<String>,
+    pass: Mutex<String>,
+}
 
 #[cfg(desktop)]
 fn entry() -> Result<keyring::Entry, String> {
@@ -121,17 +140,157 @@ fn set_compact(window: tauri::WebviewWindow, on: bool) -> Result<(), String> {
     window.set_size(Size::Logical(size)).map_err(|e| e.to_string())
 }
 
+/// Ré-enregistre les deux raccourcis globaux (afficher / cacher, souris traversante).
 #[cfg(desktop)]
-#[tauri::command]
-fn set_shortcut(app: tauri::AppHandle, accelerator: String) -> Result<(), String> {
+fn register_shortcuts(app: &tauri::AppHandle, main: &str, pass: &str) -> Result<(), String> {
     let gs = app.global_shortcut();
     gs.unregister_all().map_err(|e| e.to_string())?;
+    gs.register(main).map_err(|e| e.to_string())?;
+    if !pass.is_empty() && pass != main {
+        gs.register(pass).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+fn set_shortcut(app: tauri::AppHandle, state: tauri::State<Shortcuts>, accelerator: String) -> Result<(), String> {
     let acc = if accelerator.trim().is_empty() {
         DEFAULT_SHORTCUT.to_string()
     } else {
-        accelerator
+        accelerator.trim().to_string()
     };
-    gs.register(acc.as_str()).map_err(|e| e.to_string())
+    acc.parse::<Shortcut>().map_err(|e| e.to_string())?;
+    let pass = state.pass.lock().unwrap().clone();
+    register_shortcuts(&app, &acc, &pass)?;
+    *state.main.lock().unwrap() = acc;
+    Ok(())
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+fn set_pass_shortcut(app: tauri::AppHandle, state: tauri::State<Shortcuts>, accelerator: String) -> Result<(), String> {
+    let acc = if accelerator.trim().is_empty() {
+        DEFAULT_PASS_SHORTCUT.to_string()
+    } else {
+        accelerator.trim().to_string()
+    };
+    acc.parse::<Shortcut>().map_err(|e| e.to_string())?;
+    let main = state.main.lock().unwrap().clone();
+    register_shortcuts(&app, &main, &acc)?;
+    *state.pass.lock().unwrap() = acc;
+    Ok(())
+}
+
+// ---------------------------------------------------------------- mode en jeu (v0.86)
+/// Position et taille actuelles de la fenêtre (pixels physiques) : [x, y, largeur, hauteur].
+#[cfg(desktop)]
+#[tauri::command]
+fn get_geometry(window: tauri::WebviewWindow) -> Result<(i32, i32, u32, u32), String> {
+    let p = window.outer_position().map_err(|e| e.to_string())?;
+    let s = window.inner_size().map_err(|e| e.to_string())?;
+    Ok((p.x, p.y, s.width, s.height))
+}
+
+/// Passe la fenêtre en mode en jeu (sans bordure, au premier plan, hors barre des tâches) ou l'en sort.
+/// `geom` : position et taille à reprendre ; sans elle, en jeu = colonne de 460 × 760 px (logiques)
+/// contre le bord droit de l'écran.
+#[cfg(desktop)]
+#[tauri::command]
+fn set_overlay(window: tauri::WebviewWindow, on: bool, on_top: bool, geom: Option<(i32, i32, u32, u32)>) -> Result<(), String> {
+    let e = |e: tauri::Error| e.to_string();
+    window.set_decorations(!on).map_err(e)?;
+    window.set_skip_taskbar(on).map_err(e)?;
+    window.set_always_on_top(on || on_top).map_err(e)?;
+    if !on {
+        window.set_ignore_cursor_events(false).map_err(e)?;
+    }
+    if let Some((x, y, w, h)) = geom {
+        window.set_size(Size::Physical(PhysicalSize::new(w.max(320), h.max(320)))).map_err(e)?;
+        window.set_position(Position::Physical(PhysicalPosition::new(x, y))).map_err(e)?;
+    } else if on {
+        if let Some(m) = window.current_monitor().map_err(e)? {
+            let sf = m.scale_factor();
+            let (w, h) = ((460.0 * sf) as u32, ((760.0 * sf) as u32).min(m.size().height.saturating_sub((80.0 * sf) as u32)));
+            window.set_size(Size::Physical(PhysicalSize::new(w, h))).map_err(e)?;
+            let x = m.position().x + m.size().width as i32 - w as i32 - (24.0 * sf) as i32;
+            let y = m.position().y + (60.0 * sf) as i32;
+            window.set_position(Position::Physical(PhysicalPosition::new(x, y))).map_err(e)?;
+        }
+    } else {
+        window.set_size(Size::Logical(LogicalSize::new(1280.0, 800.0))).map_err(e)?;
+        window.center().map_err(e)?;
+    }
+    let _ = window.show();
+    Ok(())
+}
+
+/// Souris traversante : les clics passent au jeu sous la fenêtre.
+#[cfg(desktop)]
+#[tauri::command]
+fn set_click_through(window: tauri::WebviewWindow, on: bool) -> Result<(), String> {
+    window.set_ignore_cursor_events(on).map_err(|e| e.to_string())
+}
+
+/// Cacher la fenêtre (bouton « — » de la barre du mode en jeu ; Alt+G la rappelle).
+#[cfg(desktop)]
+#[tauri::command]
+fn hide_window(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.hide().map_err(|e| e.to_string())
+}
+
+/// Déplacer la fenêtre sans bordure (barre du mode en jeu).
+#[cfg(desktop)]
+#[tauri::command]
+fn start_drag(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.start_dragging().map_err(|e| e.to_string())
+}
+/// Poignée en bas à droite : nouvelle taille (pixels logiques), bornée.
+#[cfg(desktop)]
+#[tauri::command]
+fn set_window_size(window: tauri::WebviewWindow, width: f64, height: f64) -> Result<(), String> {
+    window
+        .set_size(Size::Logical(LogicalSize::new(width.max(340.0), height.max(360.0))))
+        .map_err(|e| e.to_string())
+}
+
+// ---------------------------------------------------------------- icône dans le jeu (v0.87, Windows)
+#[cfg(windows)]
+#[tauri::command]
+fn pin_click(app: tauri::AppHandle) {
+    gw2pin::click(&app);
+}
+#[cfg(windows)]
+#[tauri::command]
+fn pin_drag(app: tauri::AppHandle) {
+    gw2pin::drag(&app);
+}
+#[cfg(windows)]
+#[tauri::command]
+fn set_pin_config(app: tauri::AppHandle, enabled: bool, x: f64, y: f64) {
+    gw2pin::config(&app, enabled, x, y);
+}
+/// Zone de jeu de GW2 (pixels physiques), si le jeu est lancé.
+#[cfg(windows)]
+#[tauri::command]
+fn gw2_rect() -> Option<(i32, i32, i32, i32)> {
+    gw2pin::gw2_rect()
+}
+#[cfg(not(windows))]
+#[tauri::command]
+fn pin_click() {}
+#[cfg(not(windows))]
+#[tauri::command]
+fn pin_drag() {}
+#[cfg(not(windows))]
+#[tauri::command]
+fn set_pin_config(enabled: bool, x: f64, y: f64) {
+    let _ = (enabled, x, y);
+}
+#[cfg(not(windows))]
+#[tauri::command]
+fn gw2_rect() -> Option<(i32, i32, i32, i32)> {
+    None
 }
 
 // Téléphone : pas de fenêtres à gérer, pas de raccourci global.
@@ -151,6 +310,45 @@ fn set_compact(on: bool) -> Result<(), String> {
 #[tauri::command]
 fn set_shortcut(accelerator: String) -> Result<(), String> {
     let _ = accelerator;
+    Ok(())
+}
+#[cfg(mobile)]
+#[tauri::command]
+fn set_pass_shortcut(accelerator: String) -> Result<(), String> {
+    let _ = accelerator;
+    Ok(())
+}
+#[cfg(mobile)]
+#[tauri::command]
+fn get_geometry() -> Result<(i32, i32, u32, u32), String> {
+    Err("bureau uniquement".into())
+}
+#[cfg(mobile)]
+#[tauri::command]
+fn set_overlay(on: bool, on_top: bool, geom: Option<(i32, i32, u32, u32)>) -> Result<(), String> {
+    let _ = (on, on_top, geom);
+    Ok(())
+}
+#[cfg(mobile)]
+#[tauri::command]
+fn set_click_through(on: bool) -> Result<(), String> {
+    let _ = on;
+    Ok(())
+}
+#[cfg(mobile)]
+#[tauri::command]
+fn hide_window() -> Result<(), String> {
+    Ok(())
+}
+#[cfg(mobile)]
+#[tauri::command]
+fn start_drag() -> Result<(), String> {
+    Ok(())
+}
+#[cfg(mobile)]
+#[tauri::command]
+fn set_window_size(width: f64, height: f64) -> Result<(), String> {
+    let _ = (width, height);
     Ok(())
 }
 
@@ -232,8 +430,15 @@ pub fn run() {
     let builder = builder
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
-                .with_handler(|app, _shortcut, event| {
-                    if event.state() == ShortcutState::Pressed {
+                .with_handler(|app, shortcut, event| {
+                    if event.state() != ShortcutState::Pressed {
+                        return;
+                    }
+                    // Second raccourci : l'interface bascule la souris traversante (mode en jeu)
+                    let pass = app.state::<Shortcuts>().pass.lock().unwrap().clone();
+                    if pass.parse::<Shortcut>().map(|p| &p == shortcut).unwrap_or(false) {
+                        let _ = app.emit("overlay-pass", ());
+                    } else {
                         toggle_main_window(app);
                     }
                 })
@@ -241,7 +446,15 @@ pub fn run() {
         )
         .setup(|app| {
             // Le raccourci choisi par l'utilisateur est ré-appliqué par l'interface au démarrage.
-            let _ = app.global_shortcut().register(DEFAULT_SHORTCUT);
+            app.manage(Shortcuts {
+                main: Mutex::new(DEFAULT_SHORTCUT.into()),
+                pass: Mutex::new(DEFAULT_PASS_SHORTCUT.into()),
+            });
+            let _ = register_shortcuts(app.handle(), DEFAULT_SHORTCUT, DEFAULT_PASS_SHORTCUT);
+            #[cfg(windows)]
+            if let Err(e) = gw2pin::start(app.handle()) {
+                eprintln!("icône du mode en jeu indisponible : {e}");
+            }
             Ok(())
         });
     builder
@@ -253,6 +466,17 @@ pub fn run() {
             set_always_on_top,
             set_compact,
             set_shortcut,
+            set_pass_shortcut,
+            get_geometry,
+            set_overlay,
+            set_click_through,
+            hide_window,
+            start_drag,
+            set_window_size,
+            pin_click,
+            pin_drag,
+            set_pin_config,
+            gw2_rect,
             open_url,
             hom_lookup,
             fetch_text
