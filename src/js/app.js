@@ -17,6 +17,7 @@ import * as navBack from './nav-back.js';
 import { checkGameUpdate } from './patchcheck.js';
 import { installFeedback } from './feedback.js';
 import { initOverlay } from './overlay.js';
+import { initArc } from './arcdps.js';
 
 // Icônes (trait fin)
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -393,6 +394,7 @@ function boot() {
   if (state.get('shortcut') && state.get('shortcut') !== 'Alt+G') native.setShortcut(state.get('shortcut')).catch(() => {});
   if (state.get('compact') && !state.get('overlay')) native.setCompactWindow(true).catch(() => {});
   initOverlay();
+  initArc(); // v0.88 : lancer GW2 avec arcdps au démarrage (option)
 
   startAlertEngine();
   startTradeAlerts(); // alertes Kamadan Trade actives même quand l'onglet est fermé

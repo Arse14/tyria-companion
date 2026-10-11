@@ -56,6 +56,13 @@ export async function setWindowSize(width, height) { if (canOverlay) return invo
 // v0.87 — icône dans la fenêtre de GW2 (Windows) : clic → « pin-click », glisser → « pin-offset »
 export async function setPinConfig(enabled, x, y) { if (canOverlay) return invoke('set_pin_config', { enabled, x, y }); }
 export async function gw2Rect() { return canOverlay ? invoke('gw2_rect') : null; }
+// v0.88 — compteur DPS : arcdps installé / mis à jour / lancé avec GW2 (Windows)
+export async function arcStatus(dir) { return canOverlay ? invoke('arc_status', { dir: dir || null }) : null; }
+export async function arcPickDir() { return canOverlay ? invoke('arc_pick_dir') : null; }
+export async function arcRemoteMd5() { return canOverlay ? invoke('arc_remote_md5') : null; }
+export async function arcInstall(dir) { return invoke('arc_install', { dir }); }
+export async function arcRemove(dir) { return invoke('arc_remove', { dir }); }
+export async function arcLaunch(dir, args) { return invoke('arc_launch', { dir, args: args || null }); }
 export function onNative(name, cb) { if (canOverlay && tauri.event) tauri.event.listen(name, (e) => cb(e.payload)).catch(() => {}); }
 /** Second raccourci global (souris traversante) : la partie native prévient l'interface. */
 export function onOverlayPass(cb) { if (canOverlay && tauri.event) tauri.event.listen('overlay-pass', cb).catch(() => {}); }

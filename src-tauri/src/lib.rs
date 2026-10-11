@@ -10,6 +10,7 @@
 //!   - v0.86 « mode en jeu » : fenêtre sans bordure par-dessus Guild Wars 2, hors barre des tâches,
 //!     souris traversante (les clics vont au jeu) basculée par un second raccourci (Alt+Shift+G) ;
 //!   - v0.87 icône posée dans la fenêtre de GW2 (Windows) : un clic ouvre l'appli dans le jeu (gw2pin.rs) ;
+//!   - v0.88 compteur DPS : installe, met à jour et lance arcdps avec Guild Wars 2 (arcdps.rs) ;
 //!   - ouverture des guides (wiki, Bus Magique) dans le navigateur par défaut.
 //!
 //! v0.39 — version Android (Tauri mobile) : même interface ; la clé API est rangée dans le stockage
@@ -18,6 +19,7 @@
 
 use tauri::Manager;
 
+mod arcdps;
 #[cfg(windows)]
 mod gw2pin;
 #[cfg(desktop)]
@@ -428,6 +430,7 @@ pub fn run() {
         .plugin(tauri_plugin_http::init());
     #[cfg(desktop)]
     let builder = builder
+        .plugin(tauri_plugin_dialog::init())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, shortcut, event| {
@@ -477,6 +480,12 @@ pub fn run() {
             pin_drag,
             set_pin_config,
             gw2_rect,
+            arcdps::arc_status,
+            arcdps::arc_pick_dir,
+            arcdps::arc_remote_md5,
+            arcdps::arc_install,
+            arcdps::arc_remove,
+            arcdps::arc_launch,
             open_url,
             hom_lookup,
             fetch_text

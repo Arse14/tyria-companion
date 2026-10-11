@@ -36,6 +36,11 @@ const DEFAULTS = {
   passShortcut: 'Alt+Shift+G',
   pinIcon: true,          // v0.87 : icône dans la fenêtre de GW2 (Windows)
   pinOffset: [340, 4],   // décalage (pixels logiques) depuis le coin haut-gauche de la zone de jeu
+  // v0.88 — compteur DPS (arcdps, Windows)
+  arcDir: '',             // dossier de Guild Wars 2 (trouvé automatiquement ou choisi)
+  arcLaunchOnStart: false, // au lancement de l'appli : mettre arcdps à jour puis lancer GW2
+  arcAutoUpdate: true,    // mettre arcdps à jour avant chaque lancement
+  arcArgs: '',            // arguments de lancement de GW2 (ex. -autologin)
   // Carte
   mapLayers: { waypoint: true, landmark: true, vista: true, task: true, skill: true, mastery: true },
   // Armurerie
