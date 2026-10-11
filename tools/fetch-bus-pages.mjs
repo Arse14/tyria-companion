@@ -16,20 +16,25 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let ok = 0, fail = 0;
 const report = [];
 for (const p of pages) {
-  const file = path.join(OUT, decodeURI(p).endsWith('/') ? `${decodeURI(p)}index.html` : decodeURI(p));
+  let dp;
+  try { dp = decodeURI(p); } catch { dp = p; }
+  // adresse de dossier (« …/ » ou sans extension) : rangée en …/index.html
+  const file = path.join(OUT, /\.html?$/.test(dp) ? dp : `${dp.replace(/\/$/, '')}/index.html`);
   if (fs.existsSync(file)) { ok++; continue; }
   let html = null;
   for (let i = 0; i < 3 && !html; i++) {
     try {
-      const r = await fetch(BASE + encodeURI(decodeURI(p)), { headers: { 'user-agent': 'TyriaCompanion (guides des succes)' } });
+      const r = await fetch(BASE + encodeURI(dp), { headers: { 'user-agent': 'TyriaCompanion (guides des succes)' } });
       if (r.ok) html = await r.text(); else { report.push(`${r.status} ${p}`); if (r.status === 404) break; await sleep(5000 * (i + 1)); }
     } catch (e) { report.push(`ERR ${p} ${e.message}`); await sleep(5000); }
   }
   if (!html) { fail++; continue; }
   html = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<head>[\s\S]*?<\/head>/i, '<head><meta charset="utf-8"></head>');
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, html);
-  ok++;
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, html);
+    ok++;
+  } catch (e) { report.push(`ÉCRITURE ${p} ${e.message}`); fail++; }
   await sleep(400);
 }
 fs.writeFileSync(path.join(OUT, 'REPORT.txt'), `pages ${pages.size} · ok ${ok} · échecs ${fail}\n${report.join('\n')}\n`);

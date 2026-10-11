@@ -25,6 +25,7 @@ jobs:
       - name: Relevé
         run: node tools/fetch-bus-pages.mjs raw
       - name: Commit
+        if: always()
         run: |
           cd raw
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"

@@ -83,8 +83,11 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 const index = { at: new Date().toISOString().slice(0, 10), pages: [], a: {} };
 let bytes = 0;
-pages.forEach((file, n) => {
+let n = -1;
+pages.forEach((file) => {
   const p = ('/' + path.relative(RAW, file).split(path.sep).join('/')).replace(/\/index\.html$/, '/');
+  if (p === '/') return;
+  n++;
   const dom = new JSDOM(fs.readFileSync(file, 'utf8'));
   const doc = dom.window.document;
   const title = (doc.querySelector('h1')?.textContent || '').replace(/\s+/g, ' ').trim();

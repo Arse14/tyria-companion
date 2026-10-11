@@ -22,7 +22,8 @@ export async function pageByUrl(url) {
   if (!idx) return null;
   let p;
   try { const u = new URL(url); if (!/lebusmagique\.fr$/.test(u.hostname)) return null; p = decodeURI(u.pathname); } catch { return null; }
-  const n = idx.pages.indexOf(p);
+  let n = idx.pages.indexOf(p);
+  if (n < 0) n = idx.pages.indexOf(p.endsWith('/') ? p.slice(0, -1) : `${p}/`);
   return n < 0 ? null : loadPage(n);
 }
 
