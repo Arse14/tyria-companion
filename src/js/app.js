@@ -271,7 +271,12 @@ async function route() {
   $('#page-title').textContent = t(`nav.${mod.id}`);
   $('#page-eyebrow').textContent = `${GAMES.find((g) => g.id === currentGame).name} · ${t(`sub.${mod.id}`)}`;
   $('#sidebar').classList.remove('open'); $('#nav-scrim').hidden = true; document.body.classList.remove('drawer-open');
-  const view = $('#view');
+  // v0.90.1 — conteneur neuf à chaque page : les écouteurs posés par le module précédent (ou par une
+  // visite précédente du même module) disparaissent, sinon un clic se déclenchait plusieurs fois
+  // (ex. Timers : un filtre basculé deux fois ne changeait plus rien après un retour sur la page).
+  const old = $('#view');
+  const view = old.cloneNode(false);
+  old.replaceWith(view);
   view.innerHTML = `<div class="loading"><span class="spinner"></span>${esc(t('common.loading'))}</div>`;
   view.scrollTop = 0;
   try {
