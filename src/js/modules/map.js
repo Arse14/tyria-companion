@@ -9,7 +9,7 @@
 
 import * as state from '../state.js';
 import { t, tr } from '../i18n.js';
-import { esc, debounce } from '../util.js';
+import { esc, debounce, poiChatLink } from '../util.js';
 import { worldData, continentInfo, CONTINENT, FLOOR } from '../mapdata.js';
 import { loading, errorBox, copyWithToast } from '../ui.js';
 import * as api from '../api.js';
@@ -590,12 +590,28 @@ export async function mount(root) {
     </div>` : `<div class="small muted">${esc(t('common.noResult'))}</div>`;
   }, 120));
 
+  // v0.85 : ouverture demandée par un autre module (Armurerie : lieu d'un objectif, point de passage)
+  function applyFocus() {
+    const f = state.get('mapFocus');
+    if (!f || Date.now() - (f.at || 0) > 120e3) return;
+    state.set('mapFocus', null);
+    highlight = mapsList.find((m) => m.id === f.map) || null;
+    if (highlight) fitRect(highlight.rect, 0.3);
+    const i = f.poi ? points.findIndex((p) => p.code === poiChatLink(f.poi)) : -1;
+    if (i >= 0) {
+      const p = points[i];
+      if (!layersOn()[p.type]) { state.set('mapLayersGlobal', { ...layersOn(), [p.type]: true }); const cb = root.querySelector(`[data-layer="${p.type}"]`); if (cb) cb.checked = true; }
+      popup = i; pulse = i;
+      centerOn(p.x, p.y, 0);
+    } else if (Array.isArray(f.coord)) centerOn(f.coord[0], f.coord[1], 0);
+  }
+
   // Taille du cadre : la vue s'adapte (et reste "couvrante") si la fenêtre change
   let first = true;
   const ro = new ResizeObserver(() => {
     W = box.clientWidth; H = box.clientHeight;
     if (!W || !H) return;
-    if (first) { first = false; home(); } else clampView();
+    if (first) { first = false; home(); applyFocus(); } else clampView();
     stageS = -1; scheduleFull();
   });
   ro.observe(box);

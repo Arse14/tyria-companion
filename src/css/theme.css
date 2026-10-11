@@ -1088,6 +1088,56 @@ body[data-game="gw3"] { --nw-accent: rgba(196, 38, 94, .9); --nw-thumb: linear-g
 .leg-bits.wide { grid-template-columns: 1fr; }
 .leg-how { color: var(--text-2); }
 .leg-how a, .leg-step-head a { color: var(--gold); }
+/* v0.85 — Armurerie : guide détaillé des collections (fiches « Comment l'obtenir » / « Où le trouver ») */
+.lgx-intro { margin: 6px 0 0; }
+.lgx-order { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card-2); }
+.lgx-order ol { margin: 6px 0 4px; padding-left: 22px; display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.lgx-order li.on .lgx-link { color: var(--gold); font-weight: 700; }
+.lgx-order p { margin: 0; }
+.lgx-link { background: none; border: 0; padding: 0; font: inherit; color: var(--gold); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.lgx-link:hover { color: var(--gold-soft); }
+.lgx-ach.lgx-sub { margin-left: calc(var(--lgx-depth, 1) * 18px); border-left: 2px solid color-mix(in srgb, var(--gold) 45%, transparent); }
+.lgx-partof { display: block; font-weight: 400; }
+.lgx-next { color: var(--gold); margin-left: 4px; }
+.lgx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+.lgx-chips:empty { display: none; }
+.lgx-chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--card-2); color: var(--text-2); }
+.lgx-chip.ok { color: var(--ok); } .lgx-chip.warn { color: var(--err); }
+.lgx-note { margin: 6px 0; padding: 8px 12px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--gold) 9%, transparent); border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent); font-size: 13px; line-height: 1.5; }
+.lgx-note-h { font-weight: 700; margin-bottom: 2px; }
+.lgx-note p, .lgx-note ul { margin: 4px 0; } .lgx-note ul { padding-left: 18px; }
+.lgx-pre { margin: 6px 0; font-size: 13px; } .lgx-pre .ach-guide-body { max-height: none; margin-top: 2px; }
+.lgx-bits { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.lgx-bit > details > summary, .lgx-bit-line { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 6px 8px; border-radius: 8px; font-size: 13px; list-style: none; }
+.lgx-bit > details > summary { cursor: pointer; min-height: 32px; }
+.lgx-bit > details > summary::-webkit-details-marker { display: none; }
+.lgx-bit > details > summary:hover, .lgx-bit > details[open] > summary { background: var(--card-2); }
+.lgx-bit.done .lgx-bit-l { color: var(--muted); }
+.lgx-bit-l { display: inline-flex; gap: 6px; align-items: center; }
+.lgx-more { margin-left: auto; color: var(--gold); white-space: nowrap; }
+.lgx-bit > details[open] .lgx-more { visibility: hidden; }
+.lgx-bit-body { margin: 2px 0 10px 30px; padding: 8px 12px; border-left: 2px solid var(--border-strong); font-size: 13px; line-height: 1.5; }
+.lgx-bit-body h5 { margin: 10px 0 4px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.lgx-desc { margin: 0 0 4px; color: var(--text-2); }
+.lgx-hint-p { margin: 4px 0; }
+.lgx-chain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.lgx-cost { color: var(--text-2); margin-top: 2px; }
+.lgx-prog { font-weight: 700; color: var(--gold); }
+.lgx-src-block { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+.lgx-src-h { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-weight: 700; }
+.lgx-src-h .small { font-weight: 400; }
+.lgx-src-block .ach-guide-body { max-height: 340px; }
+.lgx-deeper { border-style: dashed; }
+.lgx-places { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+.lgx-place { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.lgx-wp { border: 1px solid var(--border-strong); background: var(--card-2); color: var(--text); border-radius: 6px; padding: 2px 8px; font: inherit; font-size: 12px; cursor: pointer; min-height: 28px; }
+.lgx-wp code { font-size: 11px; color: var(--gold); }
+.lgx-wp:hover { border-color: var(--gold); }
+.lgx-notes summary { cursor: pointer; color: var(--gold); font-size: 12.5px; margin-top: 6px; }
+.lgx-guide { margin-top: 10px; } .lgx-guide > summary { cursor: pointer; color: var(--gold); font-weight: 700; font-size: 13px; }
+.lgx-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
+.badge.warn { color: var(--warn); }
+@media (max-width: 640px) { .lgx-bit-body { margin-left: 8px; } .lgx-ach.lgx-sub { margin-left: 8px; } .lgx-more { margin-left: 0; } }
 
 /* ---------------------------------------------------------------- Succès (SUC-01..09) */
 .ach-bar { gap: 10px; flex-wrap: wrap; margin: 12px 0; align-items: center; }
@@ -2372,6 +2422,8 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .arv-kpi > b { font-size: 20px; }
 .arv-kpis .arv-verdict { padding: 10px 12px; }
 .arv-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+/* v0.85 : le guide pas à pas ouvert prend plus de place (fiches des collections détaillées) */
+.arv-cols:has(.arv-acc[data-acc="guide"][open]) { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
 .arv-col .arv-acc-body { overflow-x: auto; }
 .arv-col table.data { font-size: 13px; }
 .arv-col table.data td:first-child { min-width: 140px; }

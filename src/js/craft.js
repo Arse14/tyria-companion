@@ -47,6 +47,9 @@ function fromBundle(bkey) {
   };
 }
 
+/** Recette du référentiel pour un objet ou un succès (objets de collection absents de l'arbre). */
+export const recipeOf = (kind, id) => fromBundle(`${kind === 'achievement' ? 'A' : kind === 'skin' ? 'S' : 'I'}${id}`) || null;
+
 // ---------------------------------------------------------------- recettes
 export const recipeCache = new Map(); // clé -> recette | null
 export const recKey = (ing) => (ing.kind === 'forge' ? `f:${ing.key}` : ing.kind === 'achievement' ? `a:${ing.id}` : ing.kind === 'skin' ? `s:${ing.id}` : `i:${ing.id}`);
