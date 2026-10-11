@@ -44,6 +44,8 @@ pub struct ArcStatus {
     running: bool,
     /// Version Steam
     steam: bool,
+    /// v0.90 : extension « Tyria Companion dans le jeu » installée (addons/TyriaCompanion.dll)
+    ingame: bool,
 }
 
 enum Kind {
@@ -97,6 +99,7 @@ fn status_of(dir: &Path) -> ArcStatus {
         game: dir.join(EXE).is_file(),
         running: game_running(),
         steam: dir.to_string_lossy().to_lowercase().contains("steamapps"),
+        ingame: dir.join("addons").join("TyriaCompanion.dll").is_file(),
         ..Default::default()
     };
     let mut free = false;

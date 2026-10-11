@@ -8,7 +8,7 @@ import * as native from '../native.js';
 import { t } from '../i18n.js';
 import { esc } from '../util.js';
 import { toast } from '../ui.js';
-import { arcCardHtml, bindArcCard } from '../arcdps.js';
+import { arcCardHtml, bindArcCard, ingameCardHtml } from '../arcdps.js';
 import { session, activate, remove, onSession } from '../session.js';
 
 export async function mount(root) {
@@ -93,7 +93,7 @@ export async function mount(root) {
           <div class="ov-howto small"><b>${esc(t('overlay.howtoH'))}</b><ol>${['1', '2', '5', '3', '4'].map((n) => `<li>${t('overlay.howto' + n, { key: esc(s.shortcut), pass: esc(s.passShortcut || 'Alt+Shift+G') })}</li>`).join('')}</ol></div>
         </div>` : ''}
 
-        ${native.canOverlay ? arcCardHtml(s) : ''}
+        ${native.canOverlay ? ingameCardHtml() + arcCardHtml(s) : ''}
 
         <div class="card stack">
           <h2>${esc(t('settings.data'))}</h2>

@@ -50,6 +50,24 @@ export function arcCardHtml(s) {
   </div>`;
 }
 
+/** v0.90 — carte « Tyria Companion dans le jeu » (extension Nexus). */
+export function ingameCardHtml() {
+  return `<div class="card stack" id="ig-card">
+    <h2>${esc(t('ig.title'))}</h2>
+    <p class="small">${esc(t('ig.about'))}</p>
+    <p class="small" id="ig-state">…</p>
+    <div class="ov-howto small"><b>${esc(t('ig.howtoH'))}</b><ol>${['1', '2', '3', '4'].map((n) => `<li>${t('ig.howto' + n)}</li>`).join('')}</ol></div>
+  </div>`;
+}
+
+async function paintIngame(root, st) {
+  const el = root.querySelector('#ig-state');
+  if (!el) return;
+  if (!st || !st.game) { el.innerHTML = `<span class="muted">${esc(t('arc.noDir'))}</span>`; return; }
+  const yes = (ok, label) => `${ok ? '✔' : '✘'} ${esc(label)}`;
+  el.innerHTML = [yes(st.nexus, t(st.nexus ? 'ig.nexusOk' : 'ig.nexusNo')), yes(st.ingame, t(st.ingame ? 'ig.addonOk' : 'ig.addonNo'))].join('<br>');
+}
+
 export function bindArcCard(root) {
   const $ = (id) => root.querySelector(id);
   if (!$('#arc-card')) return;
@@ -72,13 +90,14 @@ export function bindArcCard(root) {
     st = await native.arcStatus(state.get('arcDir')).catch(() => null);
     if (st && !state.get('arcDir')) state.set('arcDir', st.dir);
     paint();
+    paintIngame(root, st);
   };
   $('#arc-pick').addEventListener('click', async () => {
     const picked = await native.arcPickDir().catch(() => null);
     if (!picked) return;
     if (!picked.game) { toast(esc(t('arc.noGame')), 'error'); return; }
     state.set('arcDir', picked.dir);
-    st = picked; paint();
+    st = picked; paint(); paintIngame(root, st);
   });
   $('#arc-install').addEventListener('click', async () => {
     busy(true);
