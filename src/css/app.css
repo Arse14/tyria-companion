@@ -310,6 +310,7 @@ body.overlay #compact-view { padding-top: 40px; }
 .ov-btn { width: 26px; height: 24px; border-radius: 5px; border: 1px solid transparent; background: none; color: inherit; cursor: pointer; font-size: 13px; }
 .ov-btn:hover { border-color: rgba(229, 180, 90, .6); color: #e5b45a; }
 .ov-btn[data-ov-exit]:hover { color: #ff8a73; border-color: #ff8a73; }
+.ov-btn[data-ov-arc] { width: auto; padding: 0 5px; font-size: 11px; font-weight: 600; letter-spacing: .03em; }
 .ov-passnote { display: none; }
 body.overlay #ov-grip { display: block; position: fixed; right: 0; bottom: 0; z-index: 1000; width: 18px; height: 18px; cursor: nwse-resize;
   background: linear-gradient(135deg, transparent 50%, rgba(229, 180, 90, .7) 50%, rgba(229, 180, 90, .7) 60%, transparent 60%, transparent 70%, rgba(229, 180, 90, .7) 70%, rgba(229, 180, 90, .7) 80%, transparent 80%); }

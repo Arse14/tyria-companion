@@ -30,6 +30,7 @@ function renderBar() {
   const op = state.get('opacity');
   el.innerHTML = `<span class="ov-title" title="${esc(t('overlay.drag'))}">⠿ ${esc(t('overlay.title'))}</span>
     <label class="ov-op" title="${esc(t('settings.transparency'))}">◐<input type="range" min="0.2" max="1" step="0.05" value="${op}" data-ov-op></label>
+    <button type="button" class="ov-btn" data-ov-arc title="${esc(t('arc.overlayBtn'))}">DPS</button>
     <button type="button" class="ov-btn" data-ov-pass title="${esc(t('overlay.passHint', { key: state.get('passShortcut') }))}">🖱</button>
     <button type="button" class="ov-btn" data-ov-hide title="${esc(t('overlay.hideHint', { key: state.get('shortcut') }))}">—</button>
     <button type="button" class="ov-btn" data-ov-exit title="${esc(t('overlay.exit'))}">✕</button>
@@ -43,7 +44,8 @@ function bindBar(el, grip) {
   });
   el.addEventListener('input', (e) => { if (e.target.matches('[data-ov-op]')) state.set('opacity', Number(e.target.value)); });
   el.addEventListener('click', (e) => {
-    if (e.target.closest('[data-ov-pass]')) setPass(true);
+    if (e.target.closest('[data-ov-arc]')) openArcCard();
+    else if (e.target.closest('[data-ov-pass]')) setPass(true);
     else if (e.target.closest('[data-ov-exit]')) setOverlay(false);
     else if (e.target.closest('[data-ov-hide]')) native.hideWindow().catch(() => {});
   });
@@ -59,6 +61,14 @@ function bindBar(el, grip) {
   });
   const end = () => { if (start) { start = null; rememberSoon(); } };
   grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+}
+
+/** Bouton « DPS » de la barre (v0.88) : Réglages, carte du compteur DPS (arcdps). */
+function openArcCard() {
+  if (!/^#\/settings/.test(location.hash)) location.hash = '#/settings';
+  let n = 0;
+  const tick = () => { const c = document.getElementById('arc-card'); if (c) c.scrollIntoView({ block: 'start' }); else if (++n < 40) setTimeout(tick, 50); };
+  tick();
 }
 
 async function rememberGeom() {

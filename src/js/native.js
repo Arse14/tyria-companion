@@ -63,6 +63,7 @@ export async function arcRemoteMd5() { return canOverlay ? invoke('arc_remote_md
 export async function arcInstall(dir) { return invoke('arc_install', { dir }); }
 export async function arcRemove(dir) { return invoke('arc_remove', { dir }); }
 export async function arcLaunch(dir, args) { return invoke('arc_launch', { dir, args: args || null }); }
+export async function arcRestart(dir, args, update) { return invoke('arc_restart', { dir, args: args || null, update: !!update }); }
 export function onNative(name, cb) { if (canOverlay && tauri.event) tauri.event.listen(name, (e) => cb(e.payload)).catch(() => {}); }
 /** Second raccourci global (souris traversante) : la partie native prévient l'interface. */
 export function onOverlayPass(cb) { if (canOverlay && tauri.event) tauri.event.listen('overlay-pass', cb).catch(() => {}); }

@@ -486,6 +486,7 @@ pub fn run() {
             arcdps::arc_install,
             arcdps::arc_remove,
             arcdps::arc_launch,
+            arcdps::arc_restart,
             open_url,
             hom_lookup,
             fetch_text

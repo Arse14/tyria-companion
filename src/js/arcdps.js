@@ -38,6 +38,7 @@ export function arcCardHtml(s) {
     <div class="row">
       <button class="btn" id="arc-install">${esc(t('arc.install'))}</button>
       <button class="btn" id="arc-launch">${esc(t('arc.launch'))}</button>
+      <button class="btn" id="arc-restart" hidden>${esc(t('arc.restart'))}</button>
       <button class="btn danger" id="arc-remove" hidden>${esc(t('arc.remove'))}</button>
     </div>
     <label class="row"><input type="checkbox" id="arc-start" ${s.arcLaunchOnStart ? 'checked' : ''}> ${esc(t('arc.onStart'))}</label>
@@ -53,15 +54,19 @@ export function bindArcCard(root) {
   const $ = (id) => root.querySelector(id);
   if (!$('#arc-card')) return;
   let st = null;
-  const busy = (on) => ['#arc-install', '#arc-launch', '#arc-remove', '#arc-pick'].forEach((id) => { $(id).disabled = on; });
+  const busy = (on) => ['#arc-install', '#arc-launch', '#arc-restart', '#arc-remove', '#arc-pick'].forEach((id) => { $(id).disabled = on; });
   const paint = async () => {
     $('#arc-dir').textContent = st ? st.dir : t('arc.notFound');
-    $('#arc-state').innerHTML = stateLine(st, st && st.installed && st.installed !== 'Nexus' ? await remoteMd5() : null);
     const own = st && st.installed && st.installed !== 'Nexus';
+    const md5 = own ? await remoteMd5() : null;
+    $('#arc-state').innerHTML = stateLine(st, md5) + (st && st.running ? ` · ${esc(t('arc.gameOpen'))}` : '');
     $('#arc-install').textContent = t(own ? 'arc.update' : 'arc.install');
-    $('#arc-install').hidden = !st || !st.game || st.installed === 'Nexus' || (st.nexus && !st.installed) || st.blocked;
-    $('#arc-remove').hidden = !own;
+    // jeu ouvert : première installation possible (active au prochain démarrage), mise à jour = redémarrage
+    $('#arc-install').hidden = !st || !st.game || st.installed === 'Nexus' || (st.nexus && !st.installed) || st.blocked || (st.running && own);
+    $('#arc-remove').hidden = !own || st.running;
+    $('#arc-launch').hidden = !!(st && st.running);
     $('#arc-launch').disabled = !st || (!st.game && !st.steam);
+    $('#arc-restart').hidden = !(st && st.running && (st.game || st.steam));
   };
   const refresh = async () => {
     st = await native.arcStatus(state.get('arcDir')).catch(() => null);
@@ -78,7 +83,11 @@ export function bindArcCard(root) {
   $('#arc-install').addEventListener('click', async () => {
     busy(true);
     $('#arc-state').textContent = t('arc.downloading');
-    try { st = await native.arcInstall(st.dir); toast(esc(t('arc.installedToast'))); } catch (e) { toast(esc(String(e)), 'error', 6000); }
+    try {
+      const running = st.running;
+      st = await native.arcInstall(st.dir);
+      toast(esc(t(running ? 'arc.installedNext' : 'arc.installedToast')), 'info', running ? 7000 : 3200);
+    } catch (e) { toast(esc(String(e)), 'error', 6000); }
     busy(false); paint();
   });
   $('#arc-remove').addEventListener('click', async () => {
@@ -88,6 +97,17 @@ export function bindArcCard(root) {
     busy(false); paint();
   });
   $('#arc-launch').addEventListener('click', () => launch({ force: true }));
+  $('#arc-restart').addEventListener('click', async () => {
+    if (!window.confirm(t('arc.restartConfirm'))) return;
+    busy(true);
+    $('#arc-state').textContent = t('arc.restarting');
+    const own = st.installed && st.installed !== 'Nexus';
+    try {
+      st = await native.arcRestart(st.dir, state.get('arcArgs') || '', own && state.get('arcAutoUpdate') !== false);
+      toast(esc(t('arc.launched')));
+    } catch (e) { toast(esc(String(e)), 'error', 7000); st = await native.arcStatus(st.dir).catch(() => st); }
+    busy(false); paint();
+  });
   $('#arc-start').addEventListener('change', (e) => state.set('arcLaunchOnStart', e.target.checked));
   $('#arc-auto').addEventListener('change', (e) => state.set('arcAutoUpdate', e.target.checked));
   $('#arc-args').addEventListener('change', (e) => state.set('arcArgs', e.target.value.trim()));

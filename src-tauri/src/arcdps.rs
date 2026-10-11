@@ -23,6 +23,7 @@ const EXE: &str = "Gw2-64.exe";
 const SLOTS: [&str; 2] = ["d3d11.dll", "dxgi.dll"];
 /// Version Steam : le jeu se lance par Steam (identifiant de l'application GW2).
 const STEAM_RUN: &str = "steam://rungameid/1284210";
+const IN_USE: &str = "le jeu utilise arcdps en ce moment : redémarre le jeu depuis l'appli pour le mettre à jour";
 
 #[derive(Serialize, Default)]
 #[serde(rename_all = "camelCase")]
@@ -234,8 +235,11 @@ pub async fn arc_install(dir: String) -> Result<ArcStatus, String> {
     if !st.game {
         return Err(format!("{EXE} introuvable dans ce dossier"));
     }
-    if st.running {
-        return Err("ferme Guild Wars 2 avant d'installer ou de mettre à jour arcdps".into());
+    // Jeu ouvert : une première installation est possible (le fichier n'existe pas encore, le jeu ne le
+    // tient pas) et prend effet au prochain démarrage du jeu ; une mise à jour attend que le jeu soit fermé,
+    // car le jeu garde ouvert l'arcdps qu'il a chargé.
+    if st.running && st.installed.is_some() {
+        return Err(IN_USE.into());
     }
     if st.installed.as_deref() == Some("Nexus") || (st.nexus && st.installed.is_none()) {
         return Err("Nexus est installé : ajoute arcdps depuis la bibliothèque d'extensions de Nexus, en jeu".into());
@@ -340,7 +344,7 @@ pub fn arc_remove(dir: String) -> Result<ArcStatus, String> {
     let dir = PathBuf::from(dir.trim());
     let st = status_of(&dir);
     if st.running {
-        return Err("ferme Guild Wars 2 avant de retirer arcdps".into());
+        return Err("le jeu utilise arcdps en ce moment : ferme Guild Wars 2 avant de le retirer".into());
     }
     if let Some(slot) = st.installed.as_deref().filter(|s| SLOTS.contains(s)) {
         let p = dir.join(slot);
@@ -374,4 +378,54 @@ pub fn arc_launch(app: tauri::AppHandle, dir: String, args: Option<String>) -> R
         .spawn()
         .map(|_| ())
         .map_err(|e| e.to_string())
+}
+
+/// Redémarre le jeu (pour charger arcdps tout juste installé ou le mettre à jour) : demande au jeu de se
+/// fermer comme avec la croix de sa fenêtre, attend sa fermeture, met arcdps à jour si demandé, puis relance.
+#[tauri::command]
+pub async fn arc_restart(app: tauri::AppHandle, dir: String, args: Option<String>, update: bool) -> Result<ArcStatus, String> {
+    if game_running() {
+        close_game()?;
+        let gone = tauri::async_runtime::spawn_blocking(|| {
+            for _ in 0..120 {
+                if !game_running() {
+                    // la fenêtre disparaît un peu avant que le jeu relâche ses fichiers
+                    std::thread::sleep(std::time::Duration::from_secs(3));
+                    return true;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(500));
+            }
+            false
+        })
+        .await
+        .map_err(|e| e.to_string())?;
+        if !gone {
+            return Err("Guild Wars 2 ne s'est pas fermé (une fenêtre de confirmation est peut-être ouverte)".into());
+        }
+    }
+    let mut err = None;
+    if update {
+        if let Err(e) = arc_install(dir.clone()).await {
+            err = Some(e);
+        }
+    }
+    arc_launch(app, dir.clone(), args)?;
+    match err {
+        Some(e) => Err(format!("jeu relancé, mais arcdps n'a pas pu être mis à jour : {e}")),
+        None => Ok(status_of(&PathBuf::from(dir.trim()))),
+    }
+}
+
+#[cfg(windows)]
+fn close_game() -> Result<(), String> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{PostMessageW, WM_CLOSE};
+    let h = crate::gw2pin::gw2_hwnd();
+    if h.is_null() || unsafe { PostMessageW(h, WM_CLOSE, 0, 0) } == 0 {
+        return Err("impossible de fermer Guild Wars 2".into());
+    }
+    Ok(())
+}
+#[cfg(not(windows))]
+fn close_game() -> Result<(), String> {
+    Err("bureau Windows uniquement".into())
 }
