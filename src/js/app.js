@@ -356,6 +356,7 @@ function boot() {
   };
   narrowMQ.addEventListener('change', placeRail); window.addEventListener('resize', placeRail); placeRail();
   document.body.classList.toggle('is-mobile', native.isMobile);
+  document.body.classList.toggle('is-ingame', native.inGame); // v0.90 : dans le jeu (extension Nexus)
   $('#rail').addEventListener('click', (e) => { if (e.target.closest('[data-game]') && narrowMQ.matches) setTimeout(() => setDrawer(false), 50); });
   $('#rail').addEventListener('click', (e) => {
     const b = e.target.closest('[data-game]');

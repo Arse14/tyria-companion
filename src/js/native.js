@@ -45,7 +45,10 @@ export async function setAlwaysOnTop(on) { if (isDesktop) return invoke('set_alw
 export async function setCompactWindow(on) { if (isDesktop) return invoke('set_compact', { on }); }
 export async function setShortcut(accelerator) { if (isDesktop) return invoke('set_shortcut', { accelerator }); }
 // v0.86 — mode en jeu : fenêtre sans bordure par-dessus Guild Wars 2, souris traversante
-export const canOverlay = isDesktop && !isMobile;
+// v0.90 — appli affichée dans le jeu par l'extension Nexus (pont fourni par le programme compagnon) :
+// pas de fenêtre à gérer, le jeu dessine l'appli lui-même.
+export const inGame = !!window.__TC_INGAME__;
+export const canOverlay = isDesktop && !isMobile && !inGame;
 export async function setPassShortcut(accelerator) { if (canOverlay) return invoke('set_pass_shortcut', { accelerator }); }
 export async function getGeometry() { return canOverlay ? invoke('get_geometry') : null; }
 export async function setOverlay(on, onTop, geom) { if (canOverlay) return invoke('set_overlay', { on, onTop, geom: geom || null }); }

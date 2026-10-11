@@ -8,6 +8,8 @@
 #nav-scrim { position: fixed; inset: 0; z-index: 49; background: rgba(0, 0, 0, .55); backdrop-filter: blur(2px); }
 #nav-scrim[hidden] { display: none; }
 body.is-mobile .desk-only, body.is-mobile #btn-compact { display: none !important; }
+/* v0.90 — dans le jeu (extension Nexus) : pas de fenêtre à régler */
+body.is-ingame .desk-only, body.is-ingame #btn-compact, body.is-ingame #btn-overlay { display: none !important; }
 
 /* ---------- Tiroir (téléphone + pliable ouvert) ---------- */
 @media (max-width: 760px), (max-width: 1100px) and (pointer: coarse) {

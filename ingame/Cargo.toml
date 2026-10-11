@@ -1,0 +1,18 @@
+# v0.90 — Tyria Companion dans le jeu, comme Nexus (Windows) :
+#   - addon/ : extension Nexus (TyriaCompanion.dll) qui dessine l'appli dans le jeu et lui passe souris et clavier ;
+#   - host/  : programme compagnon (tyria-companion-ingame.exe) qui fait tourner l'interface de l'appli (src/)
+#              dans un moteur Chromium invisible (CEF) et envoie chaque image à l'extension ;
+#   - ipc/   : mémoire partagée entre les deux (image, taille, événements souris / clavier).
+[workspace]
+resolver = "3"
+members = ["ipc", "addon", "host"]
+
+[workspace.package]
+version = "0.90.0"
+edition = "2024"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
