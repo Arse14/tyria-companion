@@ -8,12 +8,14 @@
 use std::sync::atomic::{AtomicU32, Ordering, fence};
 
 pub const MAGIC: u32 = 0x5443_4947; // « TCIG »
-pub const VERSION: u32 = 1;
+pub const VERSION: u32 = 2;
 /// Taille maximale de l'image (pixels).
 pub const MAX_W: u32 = 2560;
 pub const MAX_H: u32 = 1600;
 /// Nombre d'événements dans la file (puissance de deux).
 pub const RING: u32 = 512;
+/// Longueur maximale d'un texte à placer dans le chat du jeu (octets UTF-8).
+pub const CHAT_MAX: usize = 256;
 
 /// Types d'événements envoyés par l'extension.
 pub mod kind {
@@ -94,6 +96,10 @@ pub struct Header {
     pub head: AtomicU32,
     pub tail: AtomicU32,
     pub events: [Event; RING as usize],
+    /// v0.90.2 — texte à placer dans le chat du jeu (compagnon → extension) : `chat_seq` augmente à chaque demande
+    pub chat_seq: AtomicU32,
+    pub chat_len: AtomicU32,
+    pub chat: [u8; CHAT_MAX],
 }
 
 pub const PIXELS_OFFSET: usize = (std::mem::size_of::<Header>() + 4095) & !4095;
@@ -152,7 +158,32 @@ impl Shared {
         (s1 == s2).then_some(s1)
     }
 
+    /// Texte demandé pour le chat du jeu depuis `last_seq` (numéro, texte).
+    pub fn take_chat(&self, last_seq: u32) -> Option<(u32, String)> {
+        let h = self.header();
+        let seq = h.chat_seq.load(Ordering::Acquire);
+        if seq == last_seq {
+            return None;
+        }
+        let len = (h.chat_len.load(Ordering::Relaxed) as usize).min(CHAT_MAX);
+        let mut buf = vec![0u8; len];
+        unsafe { std::ptr::copy_nonoverlapping(h.chat.as_ptr(), buf.as_mut_ptr(), len) };
+        Some((seq, String::from_utf8_lossy(&buf).into_owned()))
+    }
+
     // ------------------------------------------------------------ côté compagnon
+    /// Demande à l'extension de placer `text` dans le chat du jeu (sans l'envoyer).
+    pub fn send_chat(&self, text: &str) {
+        let h = self.header();
+        let mut end = text.len().min(CHAT_MAX);
+        while !text.is_char_boundary(end) {
+            end -= 1;
+        }
+        unsafe { std::ptr::copy_nonoverlapping(text.as_ptr(), h.chat.as_ptr() as *mut u8, end) };
+        h.chat_len.store(end as u32, Ordering::Relaxed);
+        h.chat_seq.fetch_add(1, Ordering::Release);
+    }
+
     /// Retire l'événement suivant de la file.
     pub fn pop(&self) -> Option<Event> {
         let h = self.header();

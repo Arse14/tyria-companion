@@ -312,7 +312,7 @@ fn main() {
     let alive = parent_alive(parent);
     let dir = exe_dir();
 
-    let Some(port) = server::start(dir.join("web")) else {
+    let Some(port) = server::start(dir.join("web"), shm.clone()) else {
         shm.header().host_state.store(2, Ordering::Release);
         return;
     };

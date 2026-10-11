@@ -94,6 +94,11 @@ export async function mount(root) {
         </div>` : ''}
 
         ${native.canOverlay ? ingameCardHtml() + arcCardHtml(s) : ''}
+        ${native.inGame ? `<div class="card stack">
+          <h2>${esc(t('ig.title'))}</h2>
+          <label class="row"><input type="checkbox" id="st-chat" ${s.chatInsert !== false ? 'checked' : ''}> ${esc(t('ig.chat'))}</label>
+          <p class="small muted">${esc(t('ig.chatHelp'))}</p>
+        </div>` : ''}
 
         <div class="card stack">
           <h2>${esc(t('settings.data'))}</h2>
@@ -155,6 +160,7 @@ export async function mount(root) {
       const v = $('#st-psc').value.trim() || 'Alt+Shift+G';
       try { await native.setPassShortcut(v); state.set('passShortcut', v); toast(`${esc(t('settings.shortcutSaved'))} <b>${esc(v)}</b>`); } catch (err) { toast(`${esc(t('settings.shortcutError'))} (${esc(String(err))})`, 'error'); }
     });
+    $('#st-chat')?.addEventListener('change', (e) => state.set('chatInsert', e.target.checked));
     bindArcCard(root);
     $('#st-clear').addEventListener('click', async () => { await api.clearCache(); toast(esc(t('settings.cacheCleared'))); });
     $('#st-reset').addEventListener('click', async () => {

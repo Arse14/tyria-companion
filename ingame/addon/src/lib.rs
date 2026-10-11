@@ -7,6 +7,10 @@
 //! La souris et le clavier sont renvoyés au compagnon quand la fenêtre de l'appli est survolée / active.
 //!
 //! Icône dans la barre d'accès rapide de Nexus et raccourci (ALT+SHIFT+Y par défaut, modifiable dans Nexus).
+//!
+//! v0.90.2 — un code de discussion copié dans l'appli (point de passage, objet, build…) est placé dans la barre
+//! de discussion du jeu : l'extension rend la main au jeu, ouvre la discussion (Entrée) si elle ne l'est pas
+//! déjà, puis tape le code. Rien n'est envoyé : c'est le joueur qui appuie sur Entrée.
 
 use nexus::{
     AddonFlags, UpdateProvider,
@@ -21,7 +25,8 @@ use nexus::{
 use std::path::PathBuf;
 use std::process::Child;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
+use std::time::{Duration, Instant};
 use tc_ipc::{Event, Shared, kind, modifiers};
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::Graphics::Direct3D11::{
@@ -52,6 +57,23 @@ static VISIBLE: AtomicBool = AtomicBool::new(false);
 /// La fenêtre de l'appli a le focus clavier (les touches vont à l'appli, pas au jeu).
 static FOCUSED: AtomicBool = AtomicBool::new(false);
 static STATE: Mutex<Option<State>> = Mutex::new(None);
+/// Fenêtre du jeu (vue par la procédure de fenêtre).
+static GAME_HWND: AtomicIsize = AtomicIsize::new(0);
+
+/// Code à placer dans la discussion du jeu.
+struct ChatJob {
+    text: String,
+    stage: ChatStage,
+    since: Instant,
+}
+
+#[derive(PartialEq)]
+enum ChatStage {
+    /// Le focus vient d'être rendu au jeu
+    Release,
+    /// Entrée envoyée : on attend que la barre de discussion soit ouverte
+    Opening,
+}
 
 struct Frame {
     tex: ID3D11Texture2D,
@@ -71,6 +93,8 @@ struct State {
     hovered: bool,
     pressed: [bool; 3],
     last_mouse: (i32, i32),
+    chat_seq: u32,
+    chat: Option<ChatJob>,
 }
 
 fn load() {
@@ -98,7 +122,10 @@ fn load() {
         hovered: false,
         pressed: [false; 3],
         last_mouse: (-1, -1),
+        chat_seq: 0,
+        chat: None,
     };
+    st.chat_seq = st.shm.header().chat_seq.load(Ordering::Acquire);
     spawn_host(&mut st);
     *STATE.lock().unwrap() = Some(st);
 
@@ -374,8 +401,22 @@ fn draw(ui: &Ui) {
         }
     }
 
+    // Code de discussion demandé par l'appli : le clavier revient au jeu, puis on tape le code
+    if let Some((seq, text)) = st.shm.take_chat(st.chat_seq) {
+        st.chat_seq = seq;
+        if !text.is_empty() {
+            unsafe { nexus::imgui::sys::igSetWindowFocus_Str(std::ptr::null()) };
+            focused = false;
+            st.chat = Some(ChatJob { text, stage: ChatStage::Release, since: Instant::now() });
+        }
+    }
     if FOCUSED.swap(focused, Ordering::Relaxed) != focused {
         st.shm.push(Event { kind: kind::FOCUS, a: focused as i32, ..Default::default() });
+    }
+    if let Some(job) = st.chat.as_mut() {
+        if !chat_step(job) {
+            st.chat = None;
+        }
     }
     drop(guard);
     if !open {
@@ -384,7 +425,8 @@ fn draw(ui: &Ui) {
 }
 
 /// Clavier : tant que la fenêtre de l'appli est active, les touches lui sont envoyées et pas au jeu.
-extern "C-unwind" fn wnd_proc(_hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> u32 {
+extern "C-unwind" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> u32 {
+    GAME_HWND.store(hwnd.0 as isize, Ordering::Relaxed);
     if !(VISIBLE.load(Ordering::Relaxed) && FOCUSED.load(Ordering::Relaxed)) {
         return msg;
     }
@@ -397,6 +439,89 @@ extern "C-unwind" fn wnd_proc(_hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPA
         }
     }
     0
+}
+
+/// Avance la saisie d'un code dans la discussion ; renvoie `false` quand c'est fini (ou abandonné).
+fn chat_step(job: &mut ChatJob) -> bool {
+    use nexus::data_link::{get_mumble_link, mumble::UiState};
+    use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
+    // jeu au premier plan uniquement (la saisie simulée va à la fenêtre active)
+    let game = GAME_HWND.load(Ordering::Relaxed);
+    if game == 0 || unsafe { GetForegroundWindow() }.0 as isize != game {
+        return false;
+    }
+    let Some(link) = get_mumble_link() else { return false };
+    let typing = link.read_context().ui_state.contains(UiState::TEXTBOX_HAS_FOCUS);
+    match job.stage {
+        // une image après avoir rendu le focus : la discussion est déjà ouverte, ou on l'ouvre avec Entrée
+        ChatStage::Release => {
+            if job.since.elapsed() < Duration::from_millis(50) {
+                return true;
+            }
+            if typing {
+                type_text(&job.text);
+                return false;
+            }
+            send_keys(&[key(VK_RETURN_CODE, false), key(VK_RETURN_CODE, true)]);
+            job.stage = ChatStage::Opening;
+            job.since = Instant::now();
+            true
+        }
+        // jamais d'Entrée de plus : si la discussion ne s'ouvre pas (touche changée…), on abandonne
+        ChatStage::Opening => {
+            if typing {
+                type_text(&job.text);
+                return false;
+            }
+            job.since.elapsed() < Duration::from_millis(800)
+        }
+    }
+}
+
+const VK_RETURN_CODE: u16 = 0x0D;
+
+fn key(vk: u16, up: bool) -> windows::Win32::UI::Input::KeyboardAndMouse::INPUT {
+    use windows::Win32::UI::Input::KeyboardAndMouse::*;
+    INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT {
+                wVk: VIRTUAL_KEY(vk),
+                wScan: if vk == VK_RETURN_CODE { 0x1C } else { 0 },
+                dwFlags: if up { KEYEVENTF_KEYUP } else { KEYBD_EVENT_FLAGS(0) },
+                time: 0,
+                dwExtraInfo: 0,
+            },
+        },
+    }
+}
+
+/// Tape `text` (caractères Unicode, sans touche Entrée).
+fn type_text(text: &str) {
+    use windows::Win32::UI::Input::KeyboardAndMouse::*;
+    let mut inputs = Vec::new();
+    for u in text.encode_utf16() {
+        for up in [false, true] {
+            inputs.push(INPUT {
+                r#type: INPUT_KEYBOARD,
+                Anonymous: INPUT_0 {
+                    ki: KEYBDINPUT {
+                        wVk: VIRTUAL_KEY(0),
+                        wScan: u,
+                        dwFlags: if up { KEYEVENTF_UNICODE | KEYEVENTF_KEYUP } else { KEYEVENTF_UNICODE },
+                        time: 0,
+                        dwExtraInfo: 0,
+                    },
+                },
+            });
+        }
+    }
+    send_keys(&inputs);
+}
+
+fn send_keys(inputs: &[windows::Win32::UI::Input::KeyboardAndMouse::INPUT]) {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{INPUT, SendInput};
+    unsafe { SendInput(inputs, std::mem::size_of::<INPUT>() as i32) };
 }
 
 fn key_mods() -> i32 {

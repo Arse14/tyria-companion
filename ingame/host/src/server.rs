@@ -3,14 +3,20 @@
 //! bureau), lecture de pages publiques sans CORS, ouverture de liens dans le navigateur.
 
 use std::path::{Component, Path, PathBuf};
+use std::sync::{Arc, OnceLock};
+use tc_ipc::Shared;
 use tiny_http::{Header, Method, Request, Response, Server};
 
 const BRIDGE: &str = include_str!("bridge.js");
 /// Ports essayés (le premier est gardé d'une fois sur l'autre pour conserver le stockage local de l'appli).
 const PORTS: [u16; 5] = [47321, 47322, 47323, 47324, 47325];
 
+/// Mémoire partagée avec l'extension (texte à placer dans le chat du jeu).
+static SHM: OnceLock<Arc<Shared>> = OnceLock::new();
+
 /// Démarre le serveur dans un fil à part ; renvoie le port.
-pub fn start(root: PathBuf) -> Option<u16> {
+pub fn start(root: PathBuf, shm: Arc<Shared>) -> Option<u16> {
+    let _ = SHM.set(shm);
     for port in PORTS {
         if let Ok(server) = Server::http(("127.0.0.1", port)) {
             std::thread::spawn(move || {
@@ -132,6 +138,18 @@ fn invoke(body: &str) -> serde_json::Value {
                 Err("nom invalide".into())
             } else {
                 get(&format!("https://hom.guildwars2.com/character/{}", percent_encode(&name))).map(Value::from)
+            }
+        }
+        // v0.90.2 — code de discussion copié ([&…]) : l'extension le place dans le chat du jeu, sans l'envoyer
+        "chat_insert" => {
+            let text = args["text"].as_str().unwrap_or("").trim();
+            let ok = text.starts_with("[&") && text.ends_with(']') && text.len() <= tc_ipc::CHAT_MAX && !text.contains(['\n', '\r']);
+            match (ok, SHM.get()) {
+                (true, Some(shm)) => {
+                    shm.send_chat(text);
+                    Ok(Value::Bool(true))
+                }
+                _ => Ok(Value::Bool(false)),
             }
         }
         "open_url" => open_url(args["url"].as_str().unwrap_or("")).map(|_| Value::Null),

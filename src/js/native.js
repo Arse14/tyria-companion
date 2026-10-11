@@ -48,6 +48,11 @@ export async function setShortcut(accelerator) { if (isDesktop) return invoke('s
 // v0.90 — appli affichée dans le jeu par l'extension Nexus (pont fourni par le programme compagnon) :
 // pas de fenêtre à gérer, le jeu dessine l'appli lui-même.
 export const inGame = !!window.__TC_INGAME__;
+/** v0.90.2 — dans le jeu : place un code de discussion ([&…]) dans la barre de discussion, sans l'envoyer. */
+export async function chatInsert(text) {
+  if (!inGame) return false;
+  try { return !!(await invoke('chat_insert', { text })); } catch { return false; }
+}
 export const canOverlay = isDesktop && !isMobile && !inGame;
 export async function setPassShortcut(accelerator) { if (canOverlay) return invoke('set_pass_shortcut', { accelerator }); }
 export async function getGeometry() { return canOverlay ? invoke('get_geometry') : null; }
