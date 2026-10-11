@@ -10,16 +10,18 @@ const d = JSON.parse(fs.readFileSync('src/assets/gw2/bus-achievements.json', 'ut
 const pages = new Set();
 const walk = (n) => { if (n.p && /\.html$/.test(n.p)) pages.add(n.p); (n.c || []).forEach(walk); };
 d.tree.forEach(walk);
+// pages citées par les guides (« voir notre guide de … ») : lues dans l'appli elles aussi
+if (fs.existsSync('tools/bus-linked.txt')) fs.readFileSync('tools/bus-linked.txt', 'utf8').split('\n').forEach((l) => { l = l.trim(); if (l.startsWith('/pages/')) pages.add(l); });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let ok = 0, fail = 0;
 const report = [];
 for (const p of pages) {
-  const file = path.join(OUT, p);
+  const file = path.join(OUT, decodeURI(p).endsWith('/') ? `${decodeURI(p)}index.html` : decodeURI(p));
   if (fs.existsSync(file)) { ok++; continue; }
   let html = null;
   for (let i = 0; i < 3 && !html; i++) {
     try {
-      const r = await fetch(BASE + p, { headers: { 'user-agent': 'TyriaCompanion (guides des succes)' } });
+      const r = await fetch(BASE + encodeURI(decodeURI(p)), { headers: { 'user-agent': 'TyriaCompanion (guides des succes)' } });
       if (r.ok) html = await r.text(); else { report.push(`${r.status} ${p}`); if (r.status === 404) break; await sleep(5000 * (i + 1)); }
     } catch (e) { report.push(`ERR ${p} ${e.message}`); await sleep(5000); }
   }

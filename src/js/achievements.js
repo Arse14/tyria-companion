@@ -9,6 +9,8 @@
 //  - Explications (SUC-02) : 1. section de la page du Bus Magique consacrée au succès (lue en direct),
 //    2. wiki officiel français (page du même nom), 3. wiki officiel anglais (retrouvé par identifiant),
 //    4. description et objectif de l'API. La source affichée est toujours indiquée.
+//  - v0.91 : les pages du Bus Magique sont intégrées à l'appli (js/bus-guides.js) et servent en premier,
+//    sans limite de longueur, avec leurs images ; la lecture en direct ne sert plus qu'aux pages absentes.
 
 import * as api from './api.js';
 import * as state from './state.js';
@@ -16,6 +18,7 @@ import { getLang } from './i18n.js';
 import { fetchText } from './native.js';
 import { has } from './session.js';
 import * as cache from './cache.js';
+import { guidesFor } from './bus-guides.js';
 
 export const BUS_BASE = 'https://www.lebusmagique.fr';
 export const WIKI_FR = 'https://wiki-fr.guildwars2.com';
@@ -240,7 +243,9 @@ async function wikiEnGuide(id) {
  */
 export async function guideFor(def, busNodes, opts = {}) {
   const lang = getLang() === 'en' ? 'en' : 'fr';
-  const key = `guide:ach:${lang}:${opts.max || 6000}:${def.id}`;
+  const bundled = await bundledGuide(def.id, opts.busPath).catch(() => null);
+  if (bundled) return bundled;
+  const key = `guide:ach:v2:${lang}:${opts.max || 6000}:${def.id}`;
   const prev = await cache.getEntry(key).catch(() => null);
   if (prev && Date.now() - prev.t < GUIDE_TTL) return prev.d;
   const g = await guideLive(def, busNodes, opts, lang);
@@ -249,6 +254,29 @@ export async function guideFor(def, busNodes, opts = {}) {
   return prev ? { ...prev.d, cachedAt: prev.t } : g;
 }
 export const GUIDE_TTL = 7 * 86400e3;
+
+/** Guide intégré (pages du Bus Magique relevées) : section du succès, explications qui suivent,
+ *  introduction de la page et autres pages qui en parlent. */
+export async function bundledGuide(id, preferPath = null) {
+  const list = await guidesFor(id);
+  if (!list.length) return null;
+  // page dédiée demandée (Armurerie : guide de la collection) : elle d'abord, ou la lecture en direct si elle n'est pas intégrée
+  if (preferPath) {
+    const k = list.findIndex((x) => x.page.p === preferPath);
+    if (k < 0) return null;
+    list.unshift(...list.splice(k, 1));
+  }
+  const { page, sec } = list[0];
+  if (sec.length < 30 && !sec.context) return null;
+  // vidéos de la page : vignettes cliquables à leur place dans le texte
+  const thumbs = (h) => h.replace(/<span data-ach="\d+"><\/span>/g, '').replace(/<div data-video="([^"]+)"><\/div>/g, (m, v) => `<button type="button" class="ach-video bm-video" data-video="${v}">${videoThumb(v) ? `<img src="${videoThumb(v)}" alt="" loading="lazy">` : '<span class="ach-video-ph">▶</span>'}<span class="gw3-play" aria-hidden="true"></span></button>`);
+  const html = thumbs(`<div class="bm-part">${sec.part}</div>${sec.context ? `<div class="bm-context">${sec.contextTitle ? `<h4>${sec.contextTitle.replace(/</g, '&lt;')}</h4>` : ''}${sec.context}</div>` : ''}`);
+  return {
+    source: 'bus', bundled: true, html, intro: sec.intro ? thumbs(sec.intro) : '', videos: [], pageVideos: [],
+    url: BUS_BASE + page.p, title: page.t, busUrl: BUS_BASE + page.p,
+    others: list.slice(1).map((x) => ({ title: x.page.t, url: BUS_BASE + x.page.p })),
+  };
+}
 
 async function guideLive(def, busNodes, opts, lang) {
   const node = busNodes?.[0];

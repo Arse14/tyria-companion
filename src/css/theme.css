@@ -1207,6 +1207,22 @@ body[data-game="gw3"] { --nw-accent: rgba(196, 38, 94, .9); --nw-thumb: linear-g
 .ach-guide-body table { border-collapse: collapse; margin: 6px 0; }
 .ach-guide-body td, .ach-guide-body th { border: 1px solid var(--border); padding: 4px 6px; vertical-align: top; }
 .ach-guide-body a { color: var(--gold); }
+/* v0.91 : guides du Bus Magique intégrés (structure du site : rangées et cases) */
+.ach-guide-body.bm-guide { max-height: none; overflow: visible; }
+.bm-guide section.bm-row { margin: 10px 0; }
+.bm-guide section.bm-row + section.bm-row { border-top: 1px dashed var(--border); padding-top: 8px; }
+.bm-guide div:has(> div > .bm-cell) { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.bm-guide div:has(> .bm-cell) { flex: 1 1 240px; min-width: 0; }
+.bm-guide .bm-cell > :first-child { margin-top: 0; }
+.bm-guide h3 { font-size: 16px; margin: 10px 0 4px; color: var(--gold-soft, var(--gold)); }
+.bm-guide h4 { margin: 8px 0 4px; } .bm-guide h5 { margin: 4px 0; font-size: 12.5px; color: var(--text-2); }
+.bm-guide h3:empty, .bm-guide h4:empty { display: none; }
+.bm-guide img { vertical-align: middle; }
+.bm-context { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--border); }
+.bm-video { display: block; width: min(100%, 360px); margin: 8px 0; }
+.bm-intro { margin-top: 10px; } .bm-intro > summary { cursor: pointer; color: var(--gold); font-weight: 700; font-size: 13px; }
+.bm-reader-modal .gw3-modal-box { width: min(980px, 96vw); max-height: 92vh; overflow: auto; }
+.bm-reader h2 { margin: 0 30px 4px 0; }
 .ach-videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
 .ach-video { position: relative; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: #000; cursor: pointer; text-align: left; color: #fff; aspect-ratio: 16 / 9; }
 .ach-video img { width: 100%; height: 100%; object-fit: cover; opacity: .85; }

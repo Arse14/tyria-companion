@@ -324,7 +324,8 @@ async function fillGuide(d, el) {
   if (!box.isConnected) return;
   const videos = [...new Set([...(g.videos || []), ...(g.videos?.length ? [] : g.pageVideos || [])])];
   box.innerHTML = `${srcLine(g)}
-    ${g.html ? `<div class="ach-guide-body">${g.html}</div>` : `<p class="small muted">${esc(t('ach.noGuide'))}</p>`}
+    ${g.html ? `<div class="ach-guide-body${g.bundled ? ' bm-guide' : ''}">${g.html}</div>` : `<p class="small muted">${esc(t('ach.noGuide'))}</p>`}
+    ${g.intro ? `<details class="bm-intro"><summary>${esc(t('ach.busIntro'))}</summary><div class="ach-guide-body bm-guide">${g.intro}</div></details>` : ''}
     ${videos.length ? `<h5>${esc(t('ach.videos'))}</h5><div class="ach-videos">${videos.map((v) => `<button type="button" class="ach-video" data-video="${esc(v)}">${A.videoThumb(v) ? `<img src="${esc(A.videoThumb(v))}" alt="" loading="lazy">` : '<span class="ach-video-ph">▶</span>'}<span class="gw3-play" aria-hidden="true"></span></button>`).join('')}</div>` : ''}`;
 }
 

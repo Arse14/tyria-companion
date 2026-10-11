@@ -1,4 +1,4 @@
-# Relève les pages « Succès » du Bus Magique (933 pages) et les range sur la branche bus-raw
+# Relève les pages « Succès » du Bus Magique (972 pages) et les pages qu'elles citent (tools/bus-linked.txt) et les range sur la branche bus-raw
 # (HTML allégé), pour construire les guides intégrés à l'appli (tools/build-bus-guides.mjs).
 # Lancé à la main, ou quand tools/bus-pages.trigger change.
 name: Fetch Bus Magique pages
@@ -6,7 +6,7 @@ name: Fetch Bus Magique pages
 on:
   workflow_dispatch:
   push:
-    paths: ['tools/bus-pages.trigger']
+    paths: ['tools/bus-pages.trigger', 'tools/bus-linked.txt']
 
 permissions:
   contents: write

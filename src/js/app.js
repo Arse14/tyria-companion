@@ -17,6 +17,7 @@ import * as navBack from './nav-back.js';
 import { checkGameUpdate } from './patchcheck.js';
 import { installFeedback } from './feedback.js';
 import { initOverlay } from './overlay.js';
+import './bus-reader.js'; // liens entre pages du Bus Magique intégrées, lus dans l'appli
 import { initArc } from './arcdps.js';
 
 // Icônes (trait fin)
