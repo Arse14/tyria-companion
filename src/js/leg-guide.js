@@ -279,16 +279,55 @@ export async function resolvePlace(text) {
   if (!map) { for (const mp of g.maps.values()) { const s = findSector(mp); if (s) { map = mp; sector = s; break; } } }
   if (!map) return null;
   const coord = sector?.coord || [(map.rect[0][0] + map.rect[1][0]) / 2, (map.rect[0][1] + map.rect[1][1]) / 2];
-  return { map: { id: map.id, name: map.name || map.nameEn }, sector: sector ? { id: sector.id, name: sector.name || sector.nameEn } : null, coord, wp: nearestWaypoint(map, coord) };
+  return { map: { id: map.id, name: map.name || map.nameEn, rect: map.rect }, sector: sector ? { id: sector.id, name: sector.name || sector.nameEn } : null, coord, wp: nearestWaypoint(map, coord) };
 }
 /** Codes [&B…] → points d'intérêt connus. */
 export async function resolveCodes(codes) {
   const g = await geo();
-  return codes.map((c) => { const p = g.byPoi.get(poiIdFromChatLink(c)); return p ? { code: c, name: p.name, map: { id: p.map.id, name: p.map.name || p.map.nameEn }, coord: p.coord } : null; }).filter(Boolean);
+  return codes.map((c) => { const p = g.byPoi.get(poiIdFromChatLink(c)); return p ? { code: c, name: p.name, map: { id: p.map.id, name: p.map.name || p.map.nameEn, rect: p.map.rect }, coord: p.coord } : null; }).filter(Boolean);
 }
 
 /** Ouvre la carte de l'appli sur un lieu. */
 export function openOnMap(focus) {
   state.set('mapFocus', { ...focus, at: Date.now() });
   location.hash = '#/map';
+}
+
+// ---------------------------------------------------------------- recherche d'objet sur la carte
+/** Pages du wiki dont le titre correspond (wiki FR puis EN en français ; EN seul en anglais). */
+export async function wikiSearch(q) {
+  const bases = lang() === 'fr' ? [WIKI_FR, WIKI_EN] : [WIKI_EN];
+  const lists = await Promise.all(bases.map(async (base) => {
+    try {
+      const r = JSON.parse(await fetchText(`${base}/api.php?action=opensearch&search=${encodeURIComponent(q)}&limit=6&namespace=0&format=json&origin=*`));
+      return (r?.[1] || []).map((title) => ({ title, base }));
+    } catch { return []; }
+  }));
+  return lists.flat().slice(0, 10);
+}
+
+/**
+ * Tous les endroits où l'on peut obtenir un objet (ou trouver une créature) d'après le wiki :
+ * lieux de sa section Acquisition, puis lieux des pages liées (créatures, PNJ, nœuds), avec leur origine.
+ * Renvoie { title, url, base, hint, places: [{ text, via }], codes: [{ code, via }] }.
+ */
+export function itemDrops(link) {
+  return cached(`guide:drops:${link.base}:${link.title}`, async () => {
+    const page = await wikiItemPage(link.base, link.title);
+    if (!page) return null;
+    const places = page.places.map((text) => ({ text, via: null }));
+    const codes = page.codes.map((code) => ({ code, via: null }));
+    // Page de créature / lieu sans section Acquisition : ses propres lieux
+    if (!places.length && !page.links.length) {
+      const self = await placeWiki({ base: link.base, page: link.title }).catch(() => null);
+      self?.places.forEach((text) => places.push({ text, via: null }));
+      self?.codes.forEach((code) => codes.push({ code, via: null }));
+    }
+    for (const l of page.links) {
+      const pw = await placeWiki(l).catch(() => null);
+      pw?.places.forEach((text) => places.push({ text, via: l.name }));
+      pw?.codes.forEach((code) => codes.push({ code, via: l.name }));
+    }
+    return { title: page.title, url: page.url, base: link.base, hint: page.hint, places, codes };
+  }, { ok: (v) => !!v && (v.places.length + v.codes.length) > 0 });
 }

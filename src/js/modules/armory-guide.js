@@ -15,6 +15,7 @@
 // collection parente, et un ordre conseillé est proposé (les sous-collections d'abord).
 
 import { t } from '../i18n.js';
+import * as state from '../state.js';
 import { esc, coins, fmtNumber, itemLabel } from '../util.js';
 import { loading, copyWithToast } from '../ui.js';
 import { has } from '../session.js';
@@ -24,6 +25,7 @@ import { vendorInfo, recipeOf, COIN_CURRENCY } from '../craft.js';
 import { openFeedback } from '../feedback.js';
 import { achGuide, guideSnippet, guidePrereqs, itemWiki, placeWiki, vendorWiki, resolvePlace, resolveCodes, openOnMap } from '../leg-guide.js';
 import { noteFor, contentOf } from '../data/leg-notes.js';
+import { miniMap } from '../minimap.js';
 
 const ICON = { craft: '🔨', forge: '🔮', vendor: '🛒', container: '📦', achievement: '🏆', collection: '📜', custom: '♻', unlock: '👕' };
 const strip = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -228,23 +230,47 @@ const srcLine = (g) => (g?.url ? `<span class="small muted">${esc(t('ach.source'
 
 async function placeChip(text) {
   const p = await resolvePlace(text).catch(() => null);
-  if (!p) return `<span class="lgx-place">📍 ${esc(text)}</span>`;
-  return `<span class="lgx-place">📍 <b>${esc(p.map.name)}</b>${p.sector ? ` › ${esc(p.sector.name)}` : ''}
+  if (!p) return { html: `<span class="lgx-place">📍 ${esc(text)}</span>` };
+  const html = `<span class="lgx-place">📍 <b>${esc(p.map.name)}</b>${p.sector ? ` › ${esc(p.sector.name)}` : ''}
     ${p.wp ? `<button type="button" class="lgx-wp" data-copy="${esc(p.wp.code)}" title="${esc(t('lgx.wp.copyT'))}">⛳ ${esc(p.wp.name)} <code>${esc(p.wp.code)}</code></button>` : ''}
     <button type="button" class="lgx-link" data-map='${esc(JSON.stringify({ map: p.map.id, coord: p.coord, poi: p.wp?.id || null }))}'>🗺 ${esc(t('lgx.wp.map'))}</button></span>`;
+  const marks = [{ x: p.coord[0], y: p.coord[1], kind: 'place', label: p.sector?.name || p.map.name }];
+  if (p.wp) marks.push({ x: p.wp.coord[0], y: p.wp.coord[1], kind: 'wp', label: p.wp.name });
+  return { html, marks, rect: p.map.rect, focus: { map: p.map.id, coord: p.coord, poi: p.wp?.id || null } };
 }
 async function codeChips(codes) {
   const pts = await resolveCodes(codes).catch(() => []);
-  return pts.map((p) => `<span class="lgx-place">⛳ <b>${esc(p.name)}</b> <span class="small muted">${esc(p.map.name)}</span>
+  return pts.map((p) => ({
+    html: `<span class="lgx-place">⛳ <b>${esc(p.name)}</b> <span class="small muted">${esc(p.map.name)}</span>
     <button type="button" class="lgx-wp" data-copy="${esc(p.code)}"><code>${esc(p.code)}</code></button>
-    <button type="button" class="lgx-link" data-map='${esc(JSON.stringify({ map: p.map.id, coord: p.coord, poi: null }))}'>🗺 ${esc(t('lgx.wp.map'))}</button></span>`).join('');
+    <button type="button" class="lgx-link" data-map='${esc(JSON.stringify({ map: p.map.id, coord: p.coord, poi: null }))}'>🗺 ${esc(t('lgx.wp.map'))}</button></span>`,
+    marks: [{ x: p.coord[0], y: p.coord[1], kind: 'wp', label: p.name }], rect: p.map.rect, focus: { map: p.map.id, coord: p.coord, poi: null },
+  }));
 }
+/** Lieux reconnus : pastilles + mini-carte dynamique (mêmes tuiles que la carte de l'appli). */
 async function placesHtml(places, codes = []) {
-  const chips = [...new Set(await Promise.all(places.slice(0, 5).map(placeChip)))];
-  const shown = chips.join('');
+  const seen = new Set();
+  const chips = (await Promise.all(places.slice(0, 5).map(placeChip))).filter((c) => !seen.has(c.html) && seen.add(c.html));
+  const shown = chips.map((c) => c.html).join('');
   const rest = codes.filter((c) => !shown.includes(esc(c)));
-  const cc = rest.length ? await codeChips(rest) : '';
-  return chips.length || cc ? `<div class="lgx-places">${chips.join('')}${cc}</div>` : '';
+  const all = [...chips, ...(rest.length ? await codeChips(rest) : [])];
+  if (!all.length) return '';
+  const located = all.filter((c) => c.marks);
+  const marks = located.flatMap((c) => c.marks).filter((m, i, a) => a.findIndex((n) => n.x === m.x && n.y === m.y) === i);
+  // Une seule carte concernée : on la cadre entière ; plusieurs : on cadre l'ensemble des repères
+  const sameMap = located.length && located.every((c) => c.focus.map === located[0].focus.map);
+  let rect = sameMap ? located[0].rect : null;
+  if (!rect && marks.length) { const xs = marks.map((m) => m.x), ys = marks.map((m) => m.y); rect = [[Math.min(...xs) - 800, Math.min(...ys) - 800], [Math.max(...xs) + 800, Math.max(...ys) + 800]]; }
+  const mm = located.length ? `<div class="lgx-mm" data-mm='${esc(JSON.stringify({ rect, center: [marks.reduce((a, m) => a + m.x, 0) / marks.length, marks.reduce((a, m) => a + m.y, 0) / marks.length], marks, focus: located[0].focus }))}'></div>` : '';
+  return `<div class="lgx-places">${all.map((c) => c.html).join('')}</div>${mm}`;
+}
+/** Démarre les mini-cartes d'un bloc. */
+function initMaps(el) {
+  el.querySelectorAll('[data-mm]').forEach((host) => {
+    if (host.dataset.ready) return;
+    host.dataset.ready = '1';
+    try { const o = JSON.parse(host.dataset.mm); miniMap(host, { ...o, onOpen: () => openOnMap(o.focus) }); } catch (e) { console.warn('mini-carte', e); }
+  });
 }
 
 async function fillWhere(d, el) {
@@ -265,7 +291,8 @@ async function fillWhere(d, el) {
       ${where}
       ${w.acq ? `<div class="ach-guide-body lgx-acq">${w.acq}</div>` : ''}
       ${w.notes ? `<details class="lgx-notes" ${/\d\s?%|drop rate|taux/i.test(strip(w.notes)) ? 'open' : ''}><summary>${esc(t('lgx.where.notes'))}</summary><div class="ach-guide-body">${w.notes}</div></details>` : ''}
-      <p class="small ${w.hasRate ? '' : 'muted'}">${esc(t(w.hasRate ? 'lgx.rate.known' : 'lgx.rate.unknown'))}</p></div>`);
+      <p class="small ${w.hasRate ? '' : 'muted'}">${esc(t(w.hasRate ? 'lgx.rate.known' : 'lgx.rate.unknown'))}</p>
+      <p><button type="button" class="lgx-link" data-mapitem='${esc(JSON.stringify({ title: w.title, base: w.base }))}'>🗺 ${esc(t('lgx.map.all'))}</button></p></div>`);
     // Un cran plus loin : la créature, le PNJ ou la ressource nommés par l'acquisition
     for (const link of w.links.slice(0, 2)) {
       const pw = await placeWiki(link).catch(() => null);
@@ -276,6 +303,7 @@ async function fillWhere(d, el) {
   }
   if (!el.isConnected) return;
   el.innerHTML = parts.join('') || `<p class="small muted">${esc(t('lgx.where.none'))}</p>`;
+  initMaps(el);
 }
 
 async function fillVendor(el) {
@@ -284,7 +312,7 @@ async function fillVendor(el) {
   const pw = await vendorWiki(v).catch(() => null);
   const places = [...new Set([...(v.locations || []), ...(pw?.places || [])])];
   const html = await placesHtml(places, pw?.codes || []);
-  if (el.isConnected) el.innerHTML = html;
+  if (el.isConnected) { el.innerHTML = html; initMaps(el); }
 }
 
 async function fillGuide(d, el) {
@@ -329,12 +357,19 @@ export function bindGuide(root, d, ctx) {
     let p = card.parentElement?.closest('details'); while (p) { p.open = true; p = p.parentElement?.closest('details'); }
     card.open = true; card.scrollIntoView({ block: 'start', behavior: 'smooth' });
   };
+  // Dernière collection et dernier objectif ouverts : rouverts au retour (depuis la carte, par exemple)
+  const mem = state.get('legOpenCard');
+  if (mem?.leg === ctx.entry.id) {
+    const card = root.querySelector(`[data-achcard="${mem.ach}"]`);
+    if (card) { let p = card.parentElement?.closest('details'); while (p) { p.open = true; p = p.parentElement?.closest('details'); } card.open = true; }
+  }
   root.querySelectorAll('[data-achcard]').forEach((card) => {
     if (card.open) fillCard(d, card);
-    card.addEventListener('toggle', () => { if (card.open) fillCard(d, card); });
+    card.addEventListener('toggle', () => { if (card.open) { fillCard(d, card); state.set('legOpenCard', { leg: ctx.entry.id, ach: Number(card.dataset.achcard), bit: state.get('legOpenCard')?.bit || null }); } });
   });
   root.querySelectorAll('details[data-bit]').forEach((det) => det.addEventListener('toggle', () => {
     if (!det.open) return;
+    state.set('legOpenCard', { leg: ctx.entry.id, ach: Number(det.dataset.bit.split(':')[0]), bit: det.dataset.bit });
     const body = det.querySelector('[data-bitbody]');
     if (!body || body.dataset.done) return;
     body.dataset.done = '1';
@@ -349,6 +384,8 @@ export function bindGuide(root, d, ctx) {
     if (go) { e.preventDefault(); openCard(Number(go.dataset.goach)); return; }
     const cp = e.target.closest('[data-copy]');
     if (cp) { e.preventDefault(); copyWithToast(cp.dataset.copy, t('lgx.wp.copied')); return; }
+    const mi = e.target.closest('[data-mapitem]');
+    if (mi) { e.preventDefault(); try { openOnMap({ item: JSON.parse(mi.dataset.mapitem) }); } catch { /* ignore */ } return; }
     const mp = e.target.closest('[data-map]');
     if (mp) { e.preventDefault(); try { openOnMap(JSON.parse(mp.dataset.map)); } catch { /* ignore */ } return; }
     const v = e.target.closest('[data-video]');
@@ -356,5 +393,9 @@ export function bindGuide(root, d, ctx) {
     const rp = e.target.closest('[data-report]');
     if (rp) { e.preventDefault(); openFeedback({ topic: 'armory', kind: 'info', context: `${t('nav.armory', {}, 'Armurerie')} : ${ctx.entry.item.name} › ${d.achDefs.get(Number(rp.dataset.report))?.name || ''}` }); }
   });
+  if (mem?.leg === ctx.entry.id && mem.bit) {
+    const det = root.querySelector(`details[data-bit="${mem.bit}"]`);
+    if (det) { det.open = true; requestAnimationFrame(() => det.scrollIntoView({ block: 'center' })); }
+  }
   return { openCard };
 }

@@ -226,6 +226,9 @@ export async function mount(root) {
   const f = { cat: 'weapon', sub: 'all', src: 'all', weight: 'all', q: '' };
   let view = state.get('legView') === 'dash' ? 'dash' : 'catalog';
   let selected = null;
+  // v0.85 : retour depuis la carte (ou autre page) → la fiche ouverte juste avant se rouvre
+  const last = state.get('legLast');
+  if (last && byId.has(last.id) && Date.now() - last.at < 30 * 60e3) { selected = last.id; f.cat = byId.get(last.id).cat; }
   let timer = null;
   let keyOff = null;
   const pctCache = new Map(); // progression connue par légendaire (fiches déjà ouvertes)
@@ -337,7 +340,7 @@ export async function mount(root) {
     }
     renderFilters(); renderList();
 
-    const closeDrawer = () => { closeSub('armory'); selected = null; current = null; clearInterval(timer); detail.hidden = true; wrap.classList.remove('open'); renderList(); };
+    const closeDrawer = () => { closeSub('armory'); state.set('legLast', null); selected = null; current = null; clearInterval(timer); detail.hidden = true; wrap.classList.remove('open'); renderList(); };
     wrap.addEventListener('click', (e) => {
       if (e.target.closest('#ar-detail')) return;
       const b = e.target.closest('[data-cat],[data-sub],[data-src],[data-weight]');
@@ -369,6 +372,7 @@ export async function mount(root) {
 
     async function showDetail(entry, { forcePrices = false, silent = false } = {}) {
       current = entry;
+      state.set('legLast', { id: entry.id, at: Date.now() });
       clearInterval(timer);
       if (!silent) detail.innerHTML = loading(t('armory.loadingTree'));
       try {
@@ -601,7 +605,7 @@ export async function mount(root) {
       drawChart();
     }
 
-    if (selected && byId.has(selected)) showDetail(byId.get(selected)); else if (selected) closeDrawer();
+    if (selected && byId.has(selected)) { showDetail(byId.get(selected)); openSub('armory', closeDrawer); } else if (selected) closeDrawer();
   }
 
   // ============================================================ tableau de bord (LEG-08)

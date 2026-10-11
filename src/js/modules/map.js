@@ -15,6 +15,7 @@ import { loading, errorBox, copyWithToast } from '../ui.js';
 import * as api from '../api.js';
 import { has } from '../session.js';
 import { MASTERY_REGIONS, REGION_BY_ID, masteryIcon } from '../data/masteries.js';
+import { wikiSearch, itemDrops, resolvePlace, resolveCodes } from '../leg-guide.js';
 
 const TILE = 256;
 const NATIVE_ZOOM = 7; // zoom auquel 1 unité continent = 1 pixel (convention de la carte du wiki)
@@ -169,6 +170,7 @@ export async function mount(root) {
   let popup = null;        // index du point dont l'info-bulle est ouverte
   let highlight = null;    // carte surlignée (rectangle)
   let pulse = null;        // point mis en évidence par la recherche
+  let drops = [];          // v0.85 : lieux d'obtention d'un objet recherché (repères numérotés)
 
   function clampView() {
     s = Math.min(S_MAX, Math.max(sMin(), s));
@@ -268,6 +270,7 @@ export async function mount(root) {
     hideTip();
     let extra = '';
     if (pulse !== null && points[pulse]) { const [x, y] = toStage(points[pulse].x, points[pulse].y); extra += `<div class="mk-pulse" style="left:${x}px;top:${y}px"></div>`; }
+    drops.forEach((dp, k) => { const [x, y] = toStage(dp.x, dp.y); extra += `<div class="mk-drop" style="left:${x}px;top:${y}px" title="${esc(dp.label)}"><span>${k + 1}</span></div>`; });
     marksEl.innerHTML = extra + (popup !== null ? popupHtml() : '');
     paint();
   }
@@ -577,6 +580,47 @@ export async function mount(root) {
       centerOn(p.x, p.y, highlight ? Math.min(W / ((highlight.rect[1][0] - highlight.rect[0][0]) * 1.3), H / ((highlight.rect[1][1] - highlight.rect[0][1]) * 1.3)) : 0);
     }
   });
+  let wSeq = 0;
+  /** Lieux d'obtention d'un objet (wiki) : repères numérotés sur la carte et liste dans le panneau. */
+  async function showDrops(link) {
+    const out = root.querySelector('#mp-results');
+    out.innerHTML = `<div class="map-drops">${loading(t('map.items.loading'))}</div>`;
+    const r = await itemDrops(link).catch(() => null);
+    const placesR = await Promise.all((r?.places || []).slice(0, 12).map(async (p) => ({ p, at: await resolvePlace(p.text).catch(() => null) })));
+    const codesR = await resolveCodes((r?.codes || []).map((c) => c.code)).catch(() => []);
+    drops = [];
+    const rows = [];
+    placesR.forEach(({ p, at }) => {
+      const lbl = at ? `${at.sector ? `${at.sector.name}, ` : ''}${at.map.name}` : p.text;
+      const dup = rows.find((x) => x.text === lbl);
+      if (dup) { dup.via ||= p.via; return; } // même lieu cité par l'objet et par la créature
+      if (at) { drops.push({ x: at.coord[0], y: at.coord[1], label: `${at.sector ? `${at.sector.name}, ` : ''}${at.map.name}` }); rows.push({ k: drops.length, text: drops[drops.length - 1].label, via: p.via, wp: at.wp }); }
+      else rows.push({ k: null, text: p.text, via: p.via });
+    });
+    codesR.forEach((c, i) => { if (!rows.some((x) => x.wp?.code === c.code) && !drops.some((dp) => dp.x === c.coord[0] && dp.y === c.coord[1])) { drops.push({ x: c.coord[0], y: c.coord[1], label: `${c.name}, ${c.map.name}` }); rows.push({ k: drops.length, text: drops[drops.length - 1].label, via: r.codes[i]?.via, wp: { code: c.code, name: c.name } }); } });
+    if (!out.isConnected) return;
+    out.innerHTML = `<div class="map-drops">
+      <div class="row"><b style="flex:1">${esc(r?.title || link.title)}</b><button class="btn small" id="mp-drops-x">${esc(t('map.items.clear'))}</button></div>
+      ${r?.hint ? `<p class="small">💡 ${esc(r.hint)}</p>` : ''}
+      ${rows.length ? `<ol class="map-drops-l">${rows.map((x) => `<li ${x.k ? `data-drop="${x.k - 1}"` : ''}>${x.k ? `<span class="mk-drop-n">${x.k}</span>` : '📍'} ${esc(x.text)}${x.via ? ` <span class="small muted">— ${esc(x.via)}</span>` : ''}${x.wp ? ` <button class="lgx-wp" data-wcopy="${esc(x.wp.code)}"><code>${esc(x.wp.code)}</code></button>` : ''}</li>`).join('')}</ol>`
+        : `<p class="small muted">${esc(t('map.items.none'))}</p>`}
+      ${r?.url ? `<p class="small muted">${esc(t('ach.source'))} : <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.base?.includes('wiki-fr') ? t('ach.src.wikifr') : t('ach.src.wikien'))}</a></p>` : ''}
+    </div>`;
+    popup = null; pulse = null; highlight = null;
+    if (drops.length) {
+      const xs = drops.map((dp) => dp.x), ys = drops.map((dp) => dp.y);
+      fitRect([[Math.min(...xs) - 600, Math.min(...ys) - 600], [Math.max(...xs) + 600, Math.max(...ys) + 600]], 0.4);
+    } else draw();
+  }
+  root.querySelector('#mp-results').addEventListener('click', (ev) => {
+    const w = ev.target.closest('[data-witem]');
+    if (w) { ev.preventDefault(); ev.stopPropagation(); try { showDrops(JSON.parse(w.dataset.witem)); } catch { /* ignore */ } return; }
+    if (ev.target.closest('#mp-drops-x')) { drops = []; root.querySelector('#mp-results').innerHTML = ''; draw(); return; }
+    const cp = ev.target.closest('[data-wcopy]');
+    if (cp) { ev.stopPropagation(); copyWithToast(cp.dataset.wcopy); return; }
+    const dr = ev.target.closest('[data-drop]');
+    if (dr) { const dp = drops[Number(dr.dataset.drop)]; if (dp) centerOn(dp.x, dp.y, Math.min(S_MAX, sMin() * 12)); }
+  });
   root.querySelector('#mp-search').addEventListener('input', debounce((ev) => {
     const q = ev.target.value.trim().toLowerCase();
     const out = root.querySelector('#mp-results');
@@ -584,10 +628,20 @@ export async function mount(root) {
     const maps = mapsList.filter((m) => m.name.toLowerCase().includes(q)).slice(0, 8);
     const pts = [];
     points.forEach((p, i) => { if (pts.length < 12 && p.type !== 'skill' && p.type !== 'mastery' && p.name.toLowerCase().includes(q)) pts.push(i); });
-    out.innerHTML = (maps.length || pts.length) ? `<div class="region-list">
+    out.innerHTML = `${(maps.length || pts.length) ? `<div class="region-list">
       ${maps.map((m) => `<a data-map="${m.id}">▭ ${esc(m.name)} <span class="small">${esc(m.region)}</span></a>`).join('')}
       ${pts.map((i) => `<a data-pt="${i}"><img class="mk-ico" src="${iconFor(points[i])}" alt=""> ${esc(points[i].name)} <span class="small">${esc(points[i].map)}</span></a>`).join('')}
-    </div>` : `<div class="small muted">${esc(t('common.noResult'))}</div>`;
+    </div>` : ''}${q.length >= 3 ? `<div id="mp-witems"><div class="small muted">${esc(t('map.items.searching'))}</div></div>` : (maps.length || pts.length) ? '' : `<div class="small muted">${esc(t('common.noResult'))}</div>`}`;
+    // v0.85 : objets et créatures du wiki → « où l'obtenir » sur la carte
+    if (q.length >= 3) {
+      const seq = ++wSeq;
+      wikiSearch(ev.target.value.trim()).then((list) => {
+        const box2 = root.querySelector('#mp-witems');
+        if (seq !== wSeq || !box2) return;
+        box2.innerHTML = list.length ? `<h4 class="map-items-h">${esc(t('map.items.title'))}</h4><div class="region-list">${list.map((w) => `<a data-witem='${esc(JSON.stringify(w))}'>🔎 ${esc(w.title)} <span class="small">${esc(w.base.includes('wiki-fr') ? 'wiki FR' : 'wiki EN')}</span></a>`).join('')}</div>`
+          : (maps.length || pts.length) ? '' : `<div class="small muted">${esc(t('common.noResult'))}</div>`;
+      });
+    }
   }, 120));
 
   // v0.85 : ouverture demandée par un autre module (Armurerie : lieu d'un objectif, point de passage)
@@ -595,6 +649,7 @@ export async function mount(root) {
     const f = state.get('mapFocus');
     if (!f || Date.now() - (f.at || 0) > 120e3) return;
     state.set('mapFocus', null);
+    if (f.item) { showDrops(f.item); return; }
     highlight = mapsList.find((m) => m.id === f.map) || null;
     if (highlight) fitRect(highlight.rect, 0.3);
     const i = f.poi ? points.findIndex((p) => p.code === poiChatLink(f.poi)) : -1;
