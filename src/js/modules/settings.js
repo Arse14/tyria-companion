@@ -80,6 +80,16 @@ export async function mount(root) {
           ${native.isDesktop ? '' : `<p class="small muted">${esc(t('settings.desktopOnly'))}</p>`}
         </div>
 
+        ${native.canOverlay ? `<div class="card stack">
+          <h2>${esc(t('overlay.settings'))}</h2>
+          <p class="small">${esc(t('overlay.about'))}</p>
+          <label class="row"><input type="checkbox" id="st-ov" ${s.overlay ? 'checked' : ''}> ${esc(t('overlay.enter'))}</label>
+          <label class="row">${esc(t('overlay.passShortcut'))}
+            <input class="input" id="st-psc" value="${esc(s.passShortcut || 'Alt+Shift+G')}" style="width:140px">
+            <button class="btn" id="st-psc-save">${esc(t('common.apply'))}</button></label>
+          <div class="ov-howto small"><b>${esc(t('overlay.howtoH'))}</b><ol>${['1', '2', '3', '4'].map((n) => `<li>${t('overlay.howto' + n, { key: esc(s.shortcut), pass: esc(s.passShortcut || 'Alt+Shift+G') })}</li>`).join('')}</ol></div>
+        </div>` : ''}
+
         <div class="card stack">
           <h2>${esc(t('settings.data'))}</h2>
           <p class="small muted">${esc(t('settings.cacheHelp'))}</p>
@@ -132,6 +142,11 @@ export async function mount(root) {
     $('#st-sc-save').addEventListener('click', async () => {
       const v = $('#st-sc').value.trim() || 'Alt+G';
       try { await native.setShortcut(v); state.set('shortcut', v); toast(`${esc(t('settings.shortcutSaved'))} <b>${esc(v)}</b>`); } catch (err) { toast(`${esc(t('settings.shortcutError'))} (${esc(String(err))})`, 'error'); }
+    });
+    $('#st-ov')?.addEventListener('change', async (e) => { const { setOverlay } = await import('../overlay.js'); setOverlay(e.target.checked); });
+    $('#st-psc-save')?.addEventListener('click', async () => {
+      const v = $('#st-psc').value.trim() || 'Alt+Shift+G';
+      try { await native.setPassShortcut(v); state.set('passShortcut', v); toast(`${esc(t('settings.shortcutSaved'))} <b>${esc(v)}</b>`); } catch (err) { toast(`${esc(t('settings.shortcutError'))} (${esc(String(err))})`, 'error'); }
     });
     $('#st-clear').addEventListener('click', async () => { await api.clearCache(); toast(esc(t('settings.cacheCleared'))); });
     $('#st-reset').addEventListener('click', async () => {

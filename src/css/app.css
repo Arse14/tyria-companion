@@ -297,3 +297,29 @@ body.compact #compact-view { display: block !important; padding: 10px; }
 .rt-name { overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .rt-cd { margin-left: auto; font-family: Consolas, monospace; font-weight: 700; background: rgb(0 0 0 / .25); color: #fff; border-radius: 4px; padding: 0 5px; }
 .rt-region.collapsed .rt-rhead { opacity: .85; }
+
+/* ---------------------------------------------------------------- v0.86 mode en jeu (par-dessus GW2) */
+#ov-bar, #ov-grip { display: none; }
+body.overlay #ov-bar { display: flex; position: fixed; top: 0; left: 0; right: 0; z-index: 1000; height: 30px; align-items: center; gap: 6px; padding: 0 6px 0 10px;
+  background: rgba(16, 15, 20, .92); border-bottom: 1px solid rgba(229, 180, 90, .45); color: #e9dfc8; font-size: 12.5px; cursor: move; user-select: none; }
+body.overlay #app { padding-top: 30px; }
+body.overlay #compact-view { padding-top: 40px; }
+.ov-title { flex: 1; font-weight: 700; letter-spacing: .04em; color: #e5b45a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-op { display: inline-flex; align-items: center; gap: 4px; cursor: default; }
+.ov-op input { width: 70px; }
+.ov-btn { width: 26px; height: 24px; border-radius: 5px; border: 1px solid transparent; background: none; color: inherit; cursor: pointer; font-size: 13px; }
+.ov-btn:hover { border-color: rgba(229, 180, 90, .6); color: #e5b45a; }
+.ov-btn[data-ov-exit]:hover { color: #ff8a73; border-color: #ff8a73; }
+.ov-passnote { display: none; }
+body.overlay #ov-grip { display: block; position: fixed; right: 0; bottom: 0; z-index: 1000; width: 18px; height: 18px; cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 50%, rgba(229, 180, 90, .7) 50%, rgba(229, 180, 90, .7) 60%, transparent 60%, transparent 70%, rgba(229, 180, 90, .7) 70%, rgba(229, 180, 90, .7) 80%, transparent 80%); }
+/* souris traversante : la barre l'annonce, l'appli s'efface un peu */
+body.ov-pass #ov-bar { background: rgba(16, 15, 20, .6); }
+body.ov-pass #ov-bar > :not(.ov-passnote) { display: none; }
+body.ov-pass .ov-passnote { display: block; flex: 1; text-align: center; color: #e5b45a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ov-pass #app, body.ov-pass #compact-view { opacity: .82; }
+body.ov-pass #ov-grip { display: none; }
+/* la colonne est étroite : en-tête resserré (le thème GW2 a un grand bandeau) */
+body.overlay[data-game="gw2"] #topbar { min-height: 0; margin: 8px 8px 0; padding: 10px 12px; }
+body.overlay #topbar h1 { font-size: 22px; }
+.ov-howto ol { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
