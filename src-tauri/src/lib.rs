@@ -9,6 +9,7 @@
 //!   - raccourci clavier global (Alt+G par défaut) — AFF-03 ;
 //!   - v0.86 « mode en jeu » : fenêtre sans bordure par-dessus Guild Wars 2, hors barre des tâches,
 //!     souris traversante (les clics vont au jeu) basculée par un second raccourci (Alt+Shift+G) ;
+//!   - v0.87 icône posée dans la fenêtre de GW2 (Windows) : un clic ouvre l'appli dans le jeu (gw2pin.rs) ;
 //!   - ouverture des guides (wiki, Bus Magique) dans le navigateur par défaut.
 //!
 //! v0.39 — version Android (Tauri mobile) : même interface ; la clé API est rangée dans le stockage
@@ -16,6 +17,9 @@
 //! de bureau (premier plan, mode compact, raccourci global) ne font rien sur téléphone.
 
 use tauri::Manager;
+
+#[cfg(windows)]
+mod gw2pin;
 #[cfg(desktop)]
 use tauri::{LogicalSize, Size};
 #[cfg(desktop)]
@@ -250,6 +254,45 @@ fn set_window_size(window: tauri::WebviewWindow, width: f64, height: f64) -> Res
         .map_err(|e| e.to_string())
 }
 
+// ---------------------------------------------------------------- icône dans le jeu (v0.87, Windows)
+#[cfg(windows)]
+#[tauri::command]
+fn pin_click(app: tauri::AppHandle) {
+    gw2pin::click(&app);
+}
+#[cfg(windows)]
+#[tauri::command]
+fn pin_drag(app: tauri::AppHandle) {
+    gw2pin::drag(&app);
+}
+#[cfg(windows)]
+#[tauri::command]
+fn set_pin_config(app: tauri::AppHandle, enabled: bool, x: f64, y: f64) {
+    gw2pin::config(&app, enabled, x, y);
+}
+/// Zone de jeu de GW2 (pixels physiques), si le jeu est lancé.
+#[cfg(windows)]
+#[tauri::command]
+fn gw2_rect() -> Option<(i32, i32, i32, i32)> {
+    gw2pin::gw2_rect()
+}
+#[cfg(not(windows))]
+#[tauri::command]
+fn pin_click() {}
+#[cfg(not(windows))]
+#[tauri::command]
+fn pin_drag() {}
+#[cfg(not(windows))]
+#[tauri::command]
+fn set_pin_config(enabled: bool, x: f64, y: f64) {
+    let _ = (enabled, x, y);
+}
+#[cfg(not(windows))]
+#[tauri::command]
+fn gw2_rect() -> Option<(i32, i32, i32, i32)> {
+    None
+}
+
 // Téléphone : pas de fenêtres à gérer, pas de raccourci global.
 #[cfg(mobile)]
 #[tauri::command]
@@ -408,6 +451,10 @@ pub fn run() {
                 pass: Mutex::new(DEFAULT_PASS_SHORTCUT.into()),
             });
             let _ = register_shortcuts(app.handle(), DEFAULT_SHORTCUT, DEFAULT_PASS_SHORTCUT);
+            #[cfg(windows)]
+            if let Err(e) = gw2pin::start(app.handle()) {
+                eprintln!("icône du mode en jeu indisponible : {e}");
+            }
             Ok(())
         });
     builder
@@ -426,6 +473,10 @@ pub fn run() {
             hide_window,
             start_drag,
             set_window_size,
+            pin_click,
+            pin_drag,
+            set_pin_config,
+            gw2_rect,
             open_url,
             hom_lookup,
             fetch_text

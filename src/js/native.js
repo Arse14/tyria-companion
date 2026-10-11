@@ -53,6 +53,10 @@ export async function setClickThrough(on) { if (canOverlay) return invoke('set_c
 export async function hideWindow() { if (canOverlay) return invoke('hide_window'); }
 export async function startDrag() { if (canOverlay) return invoke('start_drag'); }
 export async function setWindowSize(width, height) { if (canOverlay) return invoke('set_window_size', { width, height }); }
+// v0.87 — icône dans la fenêtre de GW2 (Windows) : clic → « pin-click », glisser → « pin-offset »
+export async function setPinConfig(enabled, x, y) { if (canOverlay) return invoke('set_pin_config', { enabled, x, y }); }
+export async function gw2Rect() { return canOverlay ? invoke('gw2_rect') : null; }
+export function onNative(name, cb) { if (canOverlay && tauri.event) tauri.event.listen(name, (e) => cb(e.payload)).catch(() => {}); }
 /** Second raccourci global (souris traversante) : la partie native prévient l'interface. */
 export function onOverlayPass(cb) { if (canOverlay && tauri.event) tauri.event.listen('overlay-pass', cb).catch(() => {}); }
 

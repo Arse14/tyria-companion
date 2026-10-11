@@ -75,7 +75,30 @@ async function setPass(on) {
   await native.setClickThrough(on).catch(() => {});
 }
 
-export async function setOverlay(on) {
+/** Colonne par défaut dans la zone de jeu (pixels physiques) : contre le bord droit, sous la barre du haut. */
+function geomIn(rect) {
+  const [x, y, w, h] = rect;
+  const sf = window.devicePixelRatio || 1;
+  const saved = state.get('overlayGeom');
+  if (saved) {
+    const cx = saved[0] + saved[2] / 2, cy = saved[1] + saved[3] / 2;
+    if (cx > x && cx < x + w && cy > y && cy < y + h) return saved; // déjà placée dans le jeu : on la reprend
+  }
+  const gw = Math.round(Math.min(460 * sf, w * 0.45)), gh = Math.round(Math.max(360 * sf, Math.min(760 * sf, h - 180 * sf)));
+  return [x + w - gw - Math.round(24 * sf), y + Math.round(90 * sf), gw, gh];
+}
+
+/** Clic sur l'icône du jeu : cache l'appli si elle est ouverte en jeu, sinon l'ouvre dans la zone de jeu. */
+async function fromPin([visible, rect]) {
+  if (visible && state.get('overlay')) { native.hideWindow().catch(() => {}); return; }
+  if (rect) state.set('overlayGeom', geomIn(rect));
+  if (state.get('overlay')) {
+    await native.setOverlay(true, !!state.get('onTop'), state.get('overlayGeom')).catch(() => {});
+    renderBar();
+  } else await setOverlay(true, { quiet: true });
+}
+
+export async function setOverlay(on, { quiet = false } = {}) {
   if (!native.canOverlay) return;
   if (on === !!state.get('overlay') && document.body.classList.contains('overlay') === on) return;
   if (on) {
@@ -94,7 +117,12 @@ export async function setOverlay(on) {
   } catch (e) {
     toast(`${esc(t('overlay.error'))} (${esc(String(e))})`, 'error');
   }
-  if (on) toast(esc(t('overlay.onToast', { key: state.get('shortcut'), pass: state.get('passShortcut') })));
+  if (on && !quiet) toast(esc(t('overlay.onToast', { key: state.get('shortcut'), pass: state.get('passShortcut') })));
+}
+
+export function applyPin() {
+  const [x, y] = state.get('pinOffset') || [340, 4];
+  native.setPinConfig(state.get('pinIcon') !== false, x, y).catch(() => {});
 }
 
 export function initOverlay() {
@@ -105,6 +133,9 @@ export function initOverlay() {
     btn.addEventListener('click', () => setOverlay(!state.get('overlay')));
   }
   native.onOverlayPass(() => setPass(!pass));
+  native.onNative('pin-click', (p) => fromPin(p || [false, null]));
+  native.onNative('pin-offset', (off) => { if (Array.isArray(off)) state.set('pinOffset', off.map((v) => Math.round(v))); });
+  applyPin();
   if (state.get('passShortcut') && state.get('passShortcut') !== 'Alt+Shift+G') native.setPassShortcut(state.get('passShortcut')).catch(() => {});
   window.addEventListener('resize', () => { if (state.get('overlay')) rememberSoon(); });
   // la position n'est connue qu'en la demandant : relevée régulièrement tant que le mode est actif
