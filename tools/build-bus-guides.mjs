@@ -84,9 +84,9 @@ fs.mkdirSync(OUT, { recursive: true });
 const index = { at: new Date().toISOString().slice(0, 10), pages: [], a: {} };
 let bytes = 0;
 let n = -1;
-pages.forEach((file) => {
+for (const file of pages) {
   const p = ('/' + path.relative(RAW, file).split(path.sep).join('/')).replace(/\/index\.html$/, '/');
-  if (p === '/') return;
+  if (p === '/') continue;
   n++;
   const dom = new JSDOM(fs.readFileSync(file, 'utf8'));
   const doc = dom.window.document;
@@ -105,6 +105,8 @@ pages.forEach((file) => {
   bytes += json.length;
   fs.writeFileSync(path.join(OUT, `p${n}.json`), json);
   dom.window.close();
-});
+  // jsdom ne libère une fenêtre fermée qu'après un tour de boucle
+  await new Promise((r) => setImmediate(r));
+}
 fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index));
 console.log(`pages ${pages.length} · succès repérés ${Object.keys(index.a).length} · ${(bytes / 1e6).toFixed(1)} Mo`);
