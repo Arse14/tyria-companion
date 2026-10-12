@@ -44,6 +44,37 @@ export async function notify(title, body) {
 export async function setAlwaysOnTop(on) { if (isDesktop) return invoke('set_always_on_top', { on }); }
 export async function setCompactWindow(on) { if (isDesktop) return invoke('set_compact', { on }); }
 export async function setShortcut(accelerator) { if (isDesktop) return invoke('set_shortcut', { accelerator }); }
+// v0.86 — mode en jeu : fenêtre sans bordure par-dessus Guild Wars 2, souris traversante
+// v0.90 — appli affichée dans le jeu par l'extension Nexus (pont fourni par le programme compagnon) :
+// pas de fenêtre à gérer, le jeu dessine l'appli lui-même.
+export const inGame = !!window.__TC_INGAME__;
+/** v0.90.2 — dans le jeu : place un code de discussion ([&…]) dans la barre de discussion, sans l'envoyer. */
+export async function chatInsert(text) {
+  if (!inGame) return false;
+  try { return !!(await invoke('chat_insert', { text })); } catch { return false; }
+}
+export const canOverlay = isDesktop && !isMobile && !inGame;
+export async function setPassShortcut(accelerator) { if (canOverlay) return invoke('set_pass_shortcut', { accelerator }); }
+export async function getGeometry() { return canOverlay ? invoke('get_geometry') : null; }
+export async function setOverlay(on, onTop, geom) { if (canOverlay) return invoke('set_overlay', { on, onTop, geom: geom || null }); }
+export async function setClickThrough(on) { if (canOverlay) return invoke('set_click_through', { on }); }
+export async function hideWindow() { if (canOverlay) return invoke('hide_window'); }
+export async function startDrag() { if (canOverlay) return invoke('start_drag'); }
+export async function setWindowSize(width, height) { if (canOverlay) return invoke('set_window_size', { width, height }); }
+// v0.87 — icône dans la fenêtre de GW2 (Windows) : clic → « pin-click », glisser → « pin-offset »
+export async function setPinConfig(enabled, x, y) { if (canOverlay) return invoke('set_pin_config', { enabled, x, y }); }
+export async function gw2Rect() { return canOverlay ? invoke('gw2_rect') : null; }
+// v0.88 — compteur DPS : arcdps installé / mis à jour / lancé avec GW2 (Windows)
+export async function arcStatus(dir) { return canOverlay ? invoke('arc_status', { dir: dir || null }) : null; }
+export async function arcPickDir() { return canOverlay ? invoke('arc_pick_dir') : null; }
+export async function arcRemoteMd5() { return canOverlay ? invoke('arc_remote_md5') : null; }
+export async function arcInstall(dir) { return invoke('arc_install', { dir }); }
+export async function arcRemove(dir) { return invoke('arc_remove', { dir }); }
+export async function arcLaunch(dir, args) { return invoke('arc_launch', { dir, args: args || null }); }
+export async function arcRestart(dir, args, update) { return invoke('arc_restart', { dir, args: args || null, update: !!update }); }
+export function onNative(name, cb) { if (canOverlay && tauri.event) tauri.event.listen(name, (e) => cb(e.payload)).catch(() => {}); }
+/** Second raccourci global (souris traversante) : la partie native prévient l'interface. */
+export function onOverlayPass(cb) { if (canOverlay && tauri.event) tauri.event.listen('overlay-pass', cb).catch(() => {}); }
 
 // Ouvre un lien externe dans le navigateur par défaut (et non dans la fenêtre de l'application).
 export async function openUrl(url) {

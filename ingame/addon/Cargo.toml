@@ -1,0 +1,22 @@
+[package]
+name = "tyria_companion_nexus"
+version.workspace = true
+edition.workspace = true
+description = "Tyria Companion dans le jeu : extension Nexus"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+tc_ipc = { path = "../ipc" }
+log = "0.4"
+nexus = { git = "https://github.com/zerthox/nexus-rs", rev = "51bff5ab38ad11332316448b452ece1b773018cd", features = ["log", "mumble"] }
+windows = { version = "0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_System_Threading",
+] }

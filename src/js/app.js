@@ -16,6 +16,9 @@ import * as gw2Themes from './gw2-themes.js';
 import * as navBack from './nav-back.js';
 import { checkGameUpdate } from './patchcheck.js';
 import { installFeedback } from './feedback.js';
+import { initOverlay } from './overlay.js';
+import './bus-reader.js'; // liens entre pages du Bus Magique intégrées, lus dans l'appli
+import { initArc } from './arcdps.js';
 
 // Icônes (trait fin)
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -269,7 +272,12 @@ async function route() {
   $('#page-title').textContent = t(`nav.${mod.id}`);
   $('#page-eyebrow').textContent = `${GAMES.find((g) => g.id === currentGame).name} · ${t(`sub.${mod.id}`)}`;
   $('#sidebar').classList.remove('open'); $('#nav-scrim').hidden = true; document.body.classList.remove('drawer-open');
-  const view = $('#view');
+  // v0.90.1 — conteneur neuf à chaque page : les écouteurs posés par le module précédent (ou par une
+  // visite précédente du même module) disparaissent, sinon un clic se déclenchait plusieurs fois
+  // (ex. Timers : un filtre basculé deux fois ne changeait plus rien après un retour sur la page).
+  const old = $('#view');
+  const view = old.cloneNode(false);
+  old.replaceWith(view);
   view.innerHTML = `<div class="loading"><span class="spinner"></span>${esc(t('common.loading'))}</div>`;
   view.scrollTop = 0;
   try {
@@ -328,7 +336,7 @@ export function applyDisplay() {
 export async function setCompact(on) {
   state.set('compact', on);
   applyDisplay();
-  await native.setCompactWindow(on).catch(() => {});
+  if (!state.get('overlay')) await native.setCompactWindow(on).catch(() => {}); // en jeu, la fenêtre garde sa taille
 }
 
 function boot() {
@@ -354,6 +362,7 @@ function boot() {
   };
   narrowMQ.addEventListener('change', placeRail); window.addEventListener('resize', placeRail); placeRail();
   document.body.classList.toggle('is-mobile', native.isMobile);
+  document.body.classList.toggle('is-ingame', native.inGame); // v0.90 : dans le jeu (extension Nexus)
   $('#rail').addEventListener('click', (e) => { if (e.target.closest('[data-game]') && narrowMQ.matches) setTimeout(() => setDrawer(false), 50); });
   $('#rail').addEventListener('click', (e) => {
     const b = e.target.closest('[data-game]');
@@ -390,7 +399,9 @@ function boot() {
   // Réglages natifs ré-appliqués au démarrage
   native.setAlwaysOnTop(!!state.get('onTop')).catch(() => {});
   if (state.get('shortcut') && state.get('shortcut') !== 'Alt+G') native.setShortcut(state.get('shortcut')).catch(() => {});
-  if (state.get('compact')) native.setCompactWindow(true).catch(() => {});
+  if (state.get('compact') && !state.get('overlay')) native.setCompactWindow(true).catch(() => {});
+  initOverlay();
+  initArc(); // v0.88 : lancer GW2 avec arcdps au démarrage (option)
 
   startAlertEngine();
   startTradeAlerts(); // alertes Kamadan Trade actives même quand l'onglet est fermé

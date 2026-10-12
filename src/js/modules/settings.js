@@ -8,6 +8,7 @@ import * as native from '../native.js';
 import { t } from '../i18n.js';
 import { esc } from '../util.js';
 import { toast } from '../ui.js';
+import { arcCardHtml, bindArcCard, ingameCardHtml } from '../arcdps.js';
 import { session, activate, remove, onSession } from '../session.js';
 
 export async function mount(root) {
@@ -80,6 +81,25 @@ export async function mount(root) {
           ${native.isDesktop ? '' : `<p class="small muted">${esc(t('settings.desktopOnly'))}</p>`}
         </div>
 
+        ${native.canOverlay ? `<div class="card stack">
+          <h2>${esc(t('overlay.settings'))}</h2>
+          <p class="small">${esc(t('overlay.about'))}</p>
+          <label class="row"><input type="checkbox" id="st-ov" ${s.overlay ? 'checked' : ''}> ${esc(t('overlay.enter'))}</label>
+          <label class="row"><input type="checkbox" id="st-pin" ${s.pinIcon !== false ? 'checked' : ''}> ${esc(t('overlay.pin'))}</label>
+          <p class="small muted">${esc(t('overlay.pinHelp'))} <button class="btn small" id="st-pin-reset">${esc(t('overlay.pinReset'))}</button></p>
+          <label class="row">${esc(t('overlay.passShortcut'))}
+            <input class="input" id="st-psc" value="${esc(s.passShortcut || 'Alt+Shift+G')}" style="width:140px">
+            <button class="btn" id="st-psc-save">${esc(t('common.apply'))}</button></label>
+          <div class="ov-howto small"><b>${esc(t('overlay.howtoH'))}</b><ol>${['1', '2', '5', '3', '4'].map((n) => `<li>${t('overlay.howto' + n, { key: esc(s.shortcut), pass: esc(s.passShortcut || 'Alt+Shift+G') })}</li>`).join('')}</ol></div>
+        </div>` : ''}
+
+        ${native.canOverlay ? ingameCardHtml() + arcCardHtml(s) : ''}
+        ${native.inGame ? `<div class="card stack">
+          <h2>${esc(t('ig.title'))}</h2>
+          <label class="row"><input type="checkbox" id="st-chat" ${s.chatInsert !== false ? 'checked' : ''}> ${esc(t('ig.chat'))}</label>
+          <p class="small muted">${esc(t('ig.chatHelp'))}</p>
+        </div>` : ''}
+
         <div class="card stack">
           <h2>${esc(t('settings.data'))}</h2>
           <p class="small muted">${esc(t('settings.cacheHelp'))}</p>
@@ -133,6 +153,15 @@ export async function mount(root) {
       const v = $('#st-sc').value.trim() || 'Alt+G';
       try { await native.setShortcut(v); state.set('shortcut', v); toast(`${esc(t('settings.shortcutSaved'))} <b>${esc(v)}</b>`); } catch (err) { toast(`${esc(t('settings.shortcutError'))} (${esc(String(err))})`, 'error'); }
     });
+    $('#st-ov')?.addEventListener('change', async (e) => { const { setOverlay } = await import('../overlay.js'); setOverlay(e.target.checked); });
+    $('#st-pin')?.addEventListener('change', async (e) => { state.set('pinIcon', e.target.checked); (await import('../overlay.js')).applyPin(); });
+    $('#st-pin-reset')?.addEventListener('click', async () => { state.set('pinOffset', [340, 4]); (await import('../overlay.js')).applyPin(); toast(esc(t('overlay.pinResetDone'))); });
+    $('#st-psc-save')?.addEventListener('click', async () => {
+      const v = $('#st-psc').value.trim() || 'Alt+Shift+G';
+      try { await native.setPassShortcut(v); state.set('passShortcut', v); toast(`${esc(t('settings.shortcutSaved'))} <b>${esc(v)}</b>`); } catch (err) { toast(`${esc(t('settings.shortcutError'))} (${esc(String(err))})`, 'error'); }
+    });
+    $('#st-chat')?.addEventListener('change', (e) => state.set('chatInsert', e.target.checked));
+    bindArcCard(root);
     $('#st-clear').addEventListener('click', async () => { await api.clearCache(); toast(esc(t('settings.cacheCleared'))); });
     $('#st-reset').addEventListener('click', async () => {
       if (!window.confirm(t('settings.resetConfirm'))) return;

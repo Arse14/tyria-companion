@@ -18,12 +18,20 @@ tauri-plugin-opener = "2"
 tauri-plugin-http = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# v0.88 : vérification de l'empreinte d'arcdps téléchargé
+md5 = "0.7"
 
 # Bureau uniquement : coffre du système pour la clé API, raccourci clavier global.
 # (Android : la clé est rangée dans le stockage privé de l'application, voir lib.rs.)
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-global-shortcut = "2"
 keyring = { version = "3", features = ["windows-native", "apple-native", "linux-native"] }
+# v0.88 : choisir le dossier de Guild Wars 2 (arcdps)
+tauri-plugin-dialog = "2"
+
+# Windows : repérer la fenêtre de Guild Wars 2 pour y poser l'icône du mode en jeu (v0.87)
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Threading", "Win32_UI_Shell", "Win32_System_Registry"] }
 
 [profile.release]
 codegen-units = 1

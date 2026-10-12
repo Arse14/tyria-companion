@@ -211,7 +211,7 @@ export function createRegionTimeline(body, { getSearch, doneToday, alerts }) {
         </div>
         <div class="rt-body">
           ${narrowMode ? '' : `<div class="rt-overlay"><div class="rt-grid">${grid}</div><div class="rt-past" id="rt-past"></div><div class="rt-nowline" id="rt-now"></div></div>`}
-          ${html || `<div class="notice" style="margin:12px">${esc(t('timers.none'))}</div>`}
+          ${html || `<div class="notice" style="margin:12px">${esc(t('timers.none'))} <button class="btn small" data-reset-filters type="button" style="margin-left:10px">${esc(t('timers.resetFilters'))}</button></div>`}
         </div>
       </div>
       <p class="small muted">${esc(t('timeline.source'))}</p>`;

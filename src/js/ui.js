@@ -5,6 +5,7 @@ import { t } from './i18n.js';
 import { session, has } from './session.js';
 import * as api from './api.js';
 import * as native from './native.js';
+import * as state from './state.js';
 
 export function toast(msg, type = 'info', ms = 3200) {
   const zone = document.getElementById('toast-zone');
@@ -50,5 +51,11 @@ export function syncNote(path) {
 
 export async function copyWithToast(text, extra = '') {
   const ok = await native.copyText(text);
+  // v0.90.2 — appli dans le jeu : le code de discussion copié va aussi dans la barre de discussion du jeu
+  const code = String(text).trim();
+  if (native.inGame && state.get('chatInsert') !== false && /^\[&[A-Za-z0-9+/=]+\]$/.test(code) && await native.chatInsert(code)) {
+    toast(`${esc(t('common.copiedChat'))} <b>${esc(code)}</b>${extra ? `<div class="small muted">${esc(extra)}</div>` : ''}`);
+    return;
+  }
   toast(ok ? `${esc(t('common.copied'))} <b>${esc(text)}</b>${extra ? `<div class="small muted">${esc(extra)}</div>` : ''}` : esc(t('common.copyFail')), ok ? 'info' : 'error');
 }

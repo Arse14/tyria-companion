@@ -9,16 +9,20 @@
 //  - Explications (SUC-02) : 1. section de la page du Bus Magique consacrée au succès (lue en direct),
 //    2. wiki officiel français (page du même nom), 3. wiki officiel anglais (retrouvé par identifiant),
 //    4. description et objectif de l'API. La source affichée est toujours indiquée.
+//  - v0.91 : les pages du Bus Magique sont intégrées à l'appli (js/bus-guides.js) et servent en premier,
+//    sans limite de longueur, avec leurs images ; la lecture en direct ne sert plus qu'aux pages absentes.
 
 import * as api from './api.js';
 import * as state from './state.js';
 import { getLang } from './i18n.js';
 import { fetchText } from './native.js';
 import { has } from './session.js';
+import * as cache from './cache.js';
+import { guidesFor } from './bus-guides.js';
 
 export const BUS_BASE = 'https://www.lebusmagique.fr';
-const WIKI_FR = 'https://wiki-fr.guildwars2.com';
-const WIKI_EN = 'https://wiki.guildwars2.com';
+export const WIKI_FR = 'https://wiki-fr.guildwars2.com';
+export const WIKI_EN = 'https://wiki.guildwars2.com';
 
 // ---------------------------------------------------------------- référentiel Bus Magique
 let busP = null;
@@ -121,7 +125,7 @@ export function videoId(u) {
 }
 
 /** Nettoie un fragment HTML (sécurité + liens absolus). Renvoie { html, videos, text }. */
-function sanitize(node, base) {
+export function sanitize(node, base) {
   const videos = new Set();
   const clean = (el) => {
     [...el.childNodes].forEach((c) => {
@@ -137,6 +141,8 @@ function sanitize(node, base) {
       }
       if (c.classList && [...c.classList].some((k) => /^(check|mw-editsection|navbox|toc|infobox|reference|noprint)$/.test(k))) { c.remove(); return; }
       clean(c);
+      // Titres de premier niveau (le Bus Magique titre chaque objet de collection en H2) : gardés, ramenés en H3
+      if (tag === 'H1' || tag === 'H2') { const h3 = c.ownerDocument.createElement('h3'); h3.append(...c.childNodes); c.replaceWith(h3); return; }
       if (!ALLOWED_TAGS.has(tag)) { c.replaceWith(...c.childNodes); return; }
       const keep = KEEP_ATTR[tag] || [];
       [...c.attributes].forEach((a) => { if (!keep.includes(a.name)) c.removeAttribute(a.name); });
@@ -158,7 +164,7 @@ function sanitize(node, base) {
 const markerId = (el) => Number((el.className.match(/achievement_(\d+)/) || [])[1]);
 
 /** Section de la page du Bus Magique consacrée à un succès. */
-async function busGuide(id, path) {
+async function busGuide(id, path, max = 6000) {
   const doc = await busDoc(path);
   const root = doc.querySelector('#wrapper') || doc.body;
   root.querySelectorAll('#menu, header, footer, nav, .breadcrumb, aside, script, style').forEach((e) => e.remove());
@@ -179,11 +185,11 @@ async function busGuide(id, path) {
   // Les blocs repliés (« Afficher ») sont montrés
   box.querySelectorAll('[style]').forEach((e) => e.removeAttribute('style'));
   const out = sanitize(box, BUS_BASE + path);
-  if (out.text.length > 6000) { out.html = ''; }
+  if (out.text.length > max) { out.html = ''; }
   return { ...out, pageVideos: [...pageVideos], title };
 }
 
-async function wikiParse(base, page) {
+export async function wikiParse(base, page) {
   const u = `${base}/api.php?action=parse&page=${encodeURIComponent(page)}&prop=text&redirects=1&format=json&origin=*&disablelimitreport=1`;
   const r = JSON.parse(await fetchText(u));
   if (r.error) return null;
@@ -231,20 +237,59 @@ async function wikiEnGuide(id) {
 
 /**
  * Explication d'un succès selon l'ordre de priorité du CDCF.
- * @returns {{ source:'bus'|'wikifr'|'wikien'|'api', html, videos, url, title, busUrl? }}
+ * opts.max : longueur maximale du texte d'une section du Bus (l'Armurerie accepte les longues pages de collection).
+ * v0.85 : chaque explication lue est gardée en cache local (IndexedDB) et resservie hors connexion.
+ * @returns {{ source:'bus'|'wikifr'|'wikien'|'api', html, videos, url, title, busUrl?, cachedAt? }}
  */
-export async function guideFor(def, busNodes) {
+export async function guideFor(def, busNodes, opts = {}) {
+  const lang = getLang() === 'en' ? 'en' : 'fr';
+  const bundled = await bundledGuide(def.id, opts.busPath).catch(() => null);
+  if (bundled) return bundled;
+  const key = `guide:ach:v2:${lang}:${opts.max || 6000}:${def.id}`;
+  const prev = await cache.getEntry(key).catch(() => null);
+  if (prev && Date.now() - prev.t < GUIDE_TTL) return prev.d;
+  const g = await guideLive(def, busNodes, opts, lang);
+  if (g.source !== 'api') { cache.put(key, g).catch(() => {}); return g; }
+  // Rien en ligne (hors connexion ou site indisponible) : dernière explication connue
+  return prev ? { ...prev.d, cachedAt: prev.t } : g;
+}
+export const GUIDE_TTL = 7 * 86400e3;
+
+/** Guide intégré (pages du Bus Magique relevées) : section du succès, explications qui suivent,
+ *  introduction de la page et autres pages qui en parlent. */
+export async function bundledGuide(id, preferPath = null) {
+  const list = await guidesFor(id);
+  if (!list.length) return null;
+  // page dédiée demandée (Armurerie : guide de la collection) : elle d'abord, ou la lecture en direct si elle n'est pas intégrée
+  if (preferPath) {
+    const k = list.findIndex((x) => x.page.p === preferPath);
+    if (k < 0) return null;
+    list.unshift(...list.splice(k, 1));
+  }
+  const { page, sec } = list[0];
+  if (sec.length < 30 && !sec.context) return null;
+  // vidéos de la page : vignettes cliquables à leur place dans le texte
+  const thumbs = (h) => h.replace(/<span data-ach="\d+"><\/span>/g, '').replace(/<div data-video="([^"]+)"><\/div>/g, (m, v) => `<button type="button" class="ach-video bm-video" data-video="${v}">${videoThumb(v) ? `<img src="${videoThumb(v)}" alt="" loading="lazy">` : '<span class="ach-video-ph">▶</span>'}<span class="gw3-play" aria-hidden="true"></span></button>`);
+  const html = thumbs(`<div class="bm-part">${sec.part}</div>${sec.context ? `<div class="bm-context">${sec.contextTitle ? `<h4>${sec.contextTitle.replace(/</g, '&lt;')}</h4>` : ''}${sec.context}</div>` : ''}`);
+  return {
+    source: 'bus', bundled: true, html, intro: sec.intro ? thumbs(sec.intro) : '', videos: [], pageVideos: [],
+    url: BUS_BASE + page.p, title: page.t, busUrl: BUS_BASE + page.p,
+    others: list.slice(1).map((x) => ({ title: x.page.t, url: BUS_BASE + x.page.p })),
+  };
+}
+
+async function guideLive(def, busNodes, opts, lang) {
   const node = busNodes?.[0];
-  const busUrl = node ? BUS_BASE + node.p : null;
+  const path = node?.p || opts.busPath || null;
+  const busUrl = path ? BUS_BASE + path : null;
   let pageVideos = [];
-  if (node) {
+  if (path) {
     try {
-      const g = await busGuide(def.id, node.p);
+      const g = await busGuide(def.id, path, opts.max || 6000);
       pageVideos = g.pageVideos;
-      if (g.html && g.text.length > 40) return { source: 'bus', html: g.html, videos: g.videos, pageVideos, url: busUrl, title: g.title || node.t, busUrl };
+      if (g.html && g.text.length > 40) return { source: 'bus', html: g.html, videos: g.videos, pageVideos, url: busUrl, title: g.title || node?.t || '', busUrl };
     } catch (e) { console.warn('Bus Magique', e); }
   }
-  const lang = getLang() === 'en' ? 'en' : 'fr';
   if (lang === 'fr') {
     try { const g = await wikiFrGuide(def.name); if (g) return { source: 'wikifr', ...g, pageVideos, busUrl }; } catch (e) { console.warn('wiki FR', e); }
   }
