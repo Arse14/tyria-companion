@@ -3,11 +3,18 @@
 // « Liste des points de maîtrise » du Bus Magique (lebusmagique.fr), avec le lien de leur guide.
 // Format : #Région  @Section  >chemin du guide (relatif à https://www.lebusmagique.fr/pages/)  puis les ids.
 //          %Région ids… : succès à maîtrise non référencés par le Bus Magique (groupés par catégorie API).
+// v0.92 — les 15 succès de « Code of Creation » (15/09/2026), jusque-là non classés, sont rangés dans la
+// région Magic (ids et noms vérifiés sur l'API officielle /v2/achievements ; guides rédigés dans
+// data/mastery-guides.js tant que le Bus Magique n'a pas de page intégrée).
 
 export const BUS_BASE = 'https://www.lebusmagique.fr/pages/';
 
 // Régions de maîtrise (codes de l'API) → extension, icône officielle, pages du Bus Magique.
 // total/requis : points disponibles / nécessaires pour tout débloquer (d'après le Bus Magique).
+// v0.92 — « need » vérifié avec l'API officielle (/v2/masteries, somme des point_cost des lignes de la région,
+// relevé le 2026-10-14) : Janthir Wilds 90 (et non 77 : lignes Contrôle des ombres mursaat et niveaux 6-7
+// d'Aménagement de pavillon ajoutés depuis la page du Bus) ; Visions of Eternity 67 = 53 + 14 de la ligne
+// « Amplification de brèche » (Rift Amplification, id 48) ajoutée par Code of Creation le 15/09/2026.
 export const MASTERY_REGIONS = [
   { id: 'Tyria', exp: 'Central Tyria', name: { fr: 'Tyrie centrale', en: 'Central Tyria' }, color: '#d9432e', need: 49, bus: 'guides/maitrises/liste-des-points-de-maitrise/tyrie-centrale.html' },
   { id: 'Maguuma', exp: 'Heart of Thorns', name: { fr: 'Cœur de Maguuma', en: 'Heart of Maguuma' }, color: '#3fbf4a', need: 144, bus: 'guides/maitrises/liste-des-points-de-maitrise/coeur-de-maguuma.html' },
@@ -15,8 +22,8 @@ export const MASTERY_REGIONS = [
   { id: 'Tundra', exp: 'Icebrood Saga', name: { fr: 'Épopée du givre', en: 'Icebrood Saga' }, color: '#3aa3c9', need: 63, bus: 'guides/maitrises/liste-des-points-de-maitrise/epopee-du-givre.html' },
   { id: 'Jade', exp: 'End of Dragons', name: { fr: 'Cantha (End of Dragons)', en: 'Cantha (End of Dragons)' }, color: '#2fd0c4', need: 89, bus: 'guides/maitrises/liste-des-points-de-maitrise/points-de-maitrise-de-end-of-dragons.html' },
   { id: 'Sky', exp: 'Secrets of the Obscure', name: { fr: 'Secrets of the Obscure', en: 'Secrets of the Obscure' }, color: '#e0a526', need: 88, bus: 'guides/maitrises/liste-des-points-de-maitrise/points-de-maitrise-de-secrets-of-the-obscure.html' },
-  { id: 'Wild', exp: 'Janthir Wilds', name: { fr: 'Janthir Wilds', en: 'Janthir Wilds' }, color: '#4a6fe0', need: 77, bus: 'extension/gw2-jw/maitrises-jw/points-de-maitrise-de-janthir-wilds.html' },
-  { id: 'Magic', exp: 'Visions of Eternity', name: { fr: 'Visions of Eternity', en: 'Visions of Eternity' }, color: '#ec6a3c', need: 53, bus: 'extension/gw2-voe/maitrises-voe/points-de-maitrise-de-visions-of-eternity.html' },
+  { id: 'Wild', exp: 'Janthir Wilds', name: { fr: 'Janthir Wilds', en: 'Janthir Wilds' }, color: '#4a6fe0', need: 90, bus: 'extension/gw2-jw/maitrises-jw/points-de-maitrise-de-janthir-wilds.html' },
+  { id: 'Magic', exp: 'Visions of Eternity', name: { fr: 'Visions of Eternity', en: 'Visions of Eternity' }, color: '#ec6a3c', need: 67, bus: 'extension/gw2-voe/maitrises-voe/points-de-maitrise-de-visions-of-eternity.html' },
 ];
 export const REGION_BY_ID = Object.fromEntries(MASTERY_REGIONS.map((r) => [r.id, r]));
 export const masteryIcon = (region) => `assets/map/mastery-${String(region || 'tyria').toLowerCase()}.png`;
@@ -860,6 +867,17 @@ const RAW = `
 @Castora
 >extension/gw2-voe/castora/agent-de-terrain-de-l-alliance-tyrienne.html
 8974
+@Code de la création (Code of Creation)
+>extension/gw2-voe/chroniques/visions-of-eternity-code-de-la-creation.html
+9354 9421 9400
+@Crevasses aux sources des lignes de force
+>https://v2.lebusmagique.fr/fr/achievements/9417
+9417
+>
+9468 9441 9392 9465
+@Sources de connaissance
+>
+9391 9364 9376 9406 9359 9381 9436
 %Tyria 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 98 99 5438 8783
 %Maguuma 2143 2144 2145 2146 2147 2148 2149 2150 2157 2160 2164 2168 2173 2188 2200 2204 2210 2214 2215 2230 2240 2243 2249 2252 2256 2265 2267 2269 2275 2276 2298 2305 2324 2326 2328 2331 2334 2335 2339 2347 2349 2350 2365 2376 2380 2382 2387 2396 2401 2406 2414 2424 2425 2430 2435 2437 2439 2445 2446 2457 2460 2465 2484 2494 2499 2505 2512 2515 2517 2526 2538 2540 2544 2546 2552 2558 2565 2575 2583 2590 2595 2601 2605 2607 2608 2612 2617 2624 2631 2633
 %Desert 3563 3567 3573 3591 3592 3600 3603 3605 3610 3620 3627 3630 3640 3645 3655 3656 3659 3671 3692 3695 3701 3704 3710 3713 3714 3717 3755 3761 3763 3767 3769 3783 3795 3800 3803 3805 3806 3810 3818 3841 3852 3867 3875 3878 3885
@@ -867,7 +885,6 @@ const RAW = `
 %Jade 6164 6389
 %Sky 7218 7656 7710 7728
 %Wild 8245 8319 8454 8456 8472 8485 8579 8640 8705 8713 8722 8726 8731 8733 8734 8737 8738 8754 8755 8758 8768 8769 8772 8779
-%Magic 9354 9359 9364 9376 9381 9391 9392 9400 9406 9417 9421 9436 9441 9465 9468
 `;
 
 // → { Tyria: { sections: [{ name, items: [{ id, guide }] }], other: [ids] }, … }

@@ -79,21 +79,25 @@ function around(doc, root, marker, id) {
     }
   }
   const context = ctx.join('');
+  const others = idsIn(part).filter((x) => x !== id).length; // v0.92 — > 0 : sommaire qui cite d'autres succès
   const len = text(part).length + context.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').length + (context.match(/<img/g) || []).length * 40;
-  return { part, context, contextTitle, len, row };
+  return { part, context, contextTitle, len, row, others };
 }
 
 /**
  * Explication d'un succès dans une page intégrée. Un succès peut être repéré plusieurs fois sur une page
  * (sommaire en haut, puis section détaillée) : on garde le passage le plus complet.
+ * v0.92 — opts.detail : préférer la section détaillée du succès à un sommaire qui en cite plusieurs, même plus
+ * long (pages « sources de connaissance » : liste en tête, puis une case par point avec sa vidéo).
  * @returns {{ part: string, context: string, contextTitle: string, intro: string, videos: string[], length: number } | null}
  */
-export function sectionFor(page, id) {
+export function sectionFor(page, id, opts = {}) {
   const doc = new DOMParser().parseFromString(`<div id="r">${page.h}</div>`, 'text/html');
   const root = doc.getElementById('r');
   const markers = [...root.querySelectorAll(`[data-ach="${id}"]`)];
   if (!markers.length) return null;
-  const best = markers.map((m) => around(doc, root, m, id)).sort((a, b) => b.len - a.len)[0];
+  const best = markers.map((m) => around(doc, root, m, id))
+    .sort((a, b) => (opts.detail ? (a.others > 0) - (b.others > 0) : 0) || b.len - a.len)[0];
   // Introduction de la page : rangées avant la première qui contient un succès
   const rows = topRows(root);
   const first = rows.findIndex((r) => r.querySelector('[data-ach]'));
@@ -101,13 +105,60 @@ export function sectionFor(page, id) {
   const tmp = doc.createElement('div'); tmp.innerHTML = best.context;
   const videos = [...new Set([...best.part.querySelectorAll('[data-video]'), ...tmp.querySelectorAll('[data-video]')].map((v) => v.dataset.video))];
   best.part.querySelectorAll('[data-ach]').forEach((e) => e.remove());
-  return { part: best.part.innerHTML, context: best.context, contextTitle: best.contextTitle, intro, videos, length: best.len };
+  return { part: best.part.innerHTML, context: best.context, contextTitle: best.contextTitle, intro, videos, length: best.len, summary: best.others > 0 };
 }
 
 /** Toutes les pages intégrées qui traitent d'un succès (la première est la principale). */
-export async function guidesFor(id) {
+export async function guidesFor(id, opts = {}) {
   const idx = await loadIndex();
   const ns = idx?.a?.[id] || [];
   const pages = (await Promise.all(ns.map(loadPage))).filter(Boolean);
-  return pages.map((page) => ({ page, sec: sectionFor(page, id) })).filter((x) => x.sec);
+  return pages.map((page) => ({ page, sec: sectionFor(page, id, opts) })).filter((x) => x.sec);
+}
+
+// ---------------------------------------------------------------- v0.92 — recherche par nom
+// Certaines pages (anciennes sources de connaissance de HoT et PoF, par ex.) n'ont pas de repères de succès :
+// on y retrouve le passage d'un succès par le titre qui porte son nom (« 4 - Navires abandonnés » ↔
+// « Connaissance des Hautes-terres du désert : Navires abandonnés »).
+
+const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .replace(/[’`´]/g, "'").replace(/["«»“”]/g, '').replace(/\s+/g, ' ').trim();
+function nameKey(s) {
+  const full = fold(s).replace(/^\d+\s*[-–.)]\s*/, '').replace(/[\s.!]+$/, '');
+  const i = full.lastIndexOf(':');
+  return { full, tail: (i >= 0 ? full.slice(i + 1) : full).trim() };
+}
+const sameName = (a, b) => !!a.full && (a.full === b.full || (a.tail.length >= 5 && a.tail === b.tail));
+
+/**
+ * Passage d'une page intégrée dont un titre (h3 à h5) porte le nom du succès : du titre au titre suivant
+ * de même niveau (ou supérieur). Même forme que sectionFor, ou null.
+ */
+export function sectionByName(page, name) {
+  const want = nameKey(name);
+  if (!page || !want.full) return null;
+  const doc = new DOMParser().parseFromString(`<div id="r">${page.h}</div>`, 'text/html');
+  const root = doc.getElementById('r');
+  const heads = [...root.querySelectorAll('h3,h4,h5')];
+  const h = heads.find((x) => sameName(nameKey(text(x)), want));
+  if (!h) return null;
+  const lvl = Number(h.tagName[1]);
+  const next = heads.slice(heads.indexOf(h) + 1).find((x) => Number(x.tagName[1]) <= lvl && text(x).length > 2);
+  const range = doc.createRange();
+  range.setStartBefore(h);
+  if (next) range.setEndBefore(next); else range.setEndAfter(h.closest('section.bm-row') || root.lastChild);
+  const box = doc.createElement('div');
+  box.append(range.cloneContents());
+  box.querySelectorAll('[data-ach]').forEach((e) => e.remove());
+  const videos = [...new Set([...box.querySelectorAll('[data-video]')].map((v) => v.dataset.video))];
+  const length = text(box).length + box.querySelectorAll('img').length * 40;
+  return { part: box.innerHTML, context: '', contextTitle: '', intro: '', videos, length };
+}
+
+/** Pages intégrées d'après leurs chemins (/pages/…), dans l'ordre, sans les absentes. */
+export async function pagesByPath(paths) {
+  const idx = await loadIndex();
+  if (!idx) return [];
+  const ns = paths.map((p) => idx.pages.indexOf(p)).filter((n) => n >= 0);
+  return (await Promise.all(ns.map(loadPage))).filter(Boolean);
 }

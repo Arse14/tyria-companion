@@ -8,11 +8,13 @@ import { openUrl } from './native.js';
 import { pageByUrl } from './bus-guides.js';
 import { videoThumb, videoEmbed, videoUrl } from './achievements.js';
 
-// v0.92 — exportées : l'onglet Montures rend aussi des pages intégrées (guides d'obtention pas à pas)
+/** Vidéos d'une page intégrée → vignettes cliquables (data-video) ; repères de succès retirés.
+ *  v0.92 — exportée : aussi utilisée par les onglets Montures et Points de maîtrise. */
 export const thumbs = (h) => h
   .replace(/<span data-ach="\d+"><\/span>/g, '')
   .replace(/<div data-video="([^"]+)"><\/div>/g, (m, v) => `<button type="button" class="ach-video bm-video" data-video="${esc(v)}">${videoThumb(v) ? `<img src="${esc(videoThumb(v))}" alt="" loading="lazy">` : '<span class="ach-video-ph">▶</span>'}<span class="gw3-play" aria-hidden="true"></span></button>`);
 
+/** Lecture d'une vidéo (« yt:… » / « vm:… ») dans une fenêtre. v0.92 — exportée (Points de maîtrise). */
 export function playVideo(v) {
   modal(`<div class="gw3-player"><iframe src="${esc(videoEmbed(v))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
     <div class="gw3-modal-foot"><a class="btn" href="${esc(videoUrl(v))}" target="_blank" rel="noopener">${esc(t('ach.openBrowser'))}</a></div>`, 'video');
