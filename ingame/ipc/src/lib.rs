@@ -8,7 +8,7 @@
 use std::sync::atomic::{AtomicU32, Ordering, fence};
 
 pub const MAGIC: u32 = 0x5443_4947; // « TCIG »
-pub const VERSION: u32 = 3;
+pub const VERSION: u32 = 4;
 /// Taille maximale de l'image (pixels).
 pub const MAX_W: u32 = 2560;
 pub const MAX_H: u32 = 1600;
@@ -104,6 +104,12 @@ pub struct Header {
     pub opacity: AtomicU32,
     /// v0.92 — demande de fermeture de la fenêtre (Échap dans l'appli) : augmente à chaque demande
     pub close_seq: AtomicU32,
+    /// v0.92 — la page dessine son contour « papier déchiré » et sa barre de titre (1) : l'extension retire le cadre
+    /// d'ImGui et laisse voir le jeu autour de la feuille ; 0 = cadre d'ImGui (titre et liseré dorés)
+    pub frame: AtomicU32,
+    /// v0.92 — la barre de titre de la page est saisie : l'extension déplace la fenêtre tant que le bouton gauche
+    /// reste enfoncé ; augmente à chaque demande
+    pub drag_seq: AtomicU32,
 }
 
 pub const PIXELS_OFFSET: usize = (std::mem::size_of::<Header>() + 4095) & !4095;
@@ -170,6 +176,11 @@ impl Shared {
         }
     }
 
+    /// v0.92 — la page dessine son propre contour (pas de cadre ImGui).
+    pub fn framed(&self) -> bool {
+        self.header().frame.load(Ordering::Relaxed) == 1
+    }
+
     /// Texte demandé pour le chat du jeu depuis `last_seq` (numéro, texte).
     pub fn take_chat(&self, last_seq: u32) -> Option<(u32, String)> {
         let h = self.header();
@@ -204,6 +215,16 @@ impl Shared {
     /// v0.92 — demande à l'extension de fermer la fenêtre de l'appli (Échap).
     pub fn request_close(&self) {
         self.header().close_seq.fetch_add(1, Ordering::Release);
+    }
+
+    /// v0.92 — contour dessiné par la page (oui / non).
+    pub fn set_frame(&self, on: bool) {
+        self.header().frame.store(on as u32, Ordering::Relaxed);
+    }
+
+    /// v0.92 — la barre de titre de la page est saisie : l'extension déplace la fenêtre.
+    pub fn request_drag(&self) {
+        self.header().drag_seq.fetch_add(1, Ordering::Release);
     }
 
     /// Retire l'événement suivant de la file.

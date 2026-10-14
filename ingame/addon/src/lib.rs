@@ -101,6 +101,9 @@ struct State {
     chat_seq: u32,
     chat: Option<ChatJob>,
     close_seq: u32,
+    /// v0.92 — barre de titre de la page saisie : la fenêtre suit la souris tant que le bouton gauche est enfoncé
+    drag_seq: u32,
+    dragging: bool,
 }
 
 fn load() {
@@ -131,9 +134,12 @@ fn load() {
         chat_seq: 0,
         chat: None,
         close_seq: 0,
+        drag_seq: 0,
+        dragging: false,
     };
     st.chat_seq = st.shm.header().chat_seq.load(Ordering::Acquire);
     st.close_seq = st.shm.header().close_seq.load(Ordering::Acquire);
+    st.drag_seq = st.shm.header().drag_seq.load(Ordering::Acquire);
     spawn_host(&mut st);
     *STATE.lock().unwrap() = Some(st);
 
@@ -298,35 +304,63 @@ fn draw(ui: &Ui) {
     };
     let alpha = st.shm.opacity();
     let gold = [0.898, 0.706, 0.353, 1.0];
+    // v0.92 — contour « papier déchiré » dessiné par la page (section GW2) : ni titre, ni fond, ni liseré d'ImGui ;
+    // autour de la feuille, on voit le jeu. La poignée de redimensionnement n'apparaît qu'au survol.
+    let framed = st.shm.framed();
+    let (bg, border, grip) = if framed {
+        ([0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0], [0.898, 0.706, 0.353, 0.0])
+    } else {
+        ([0.055, 0.047, 0.035, 0.98 * alpha], [0.898, 0.706, 0.353, 0.45], [0.898, 0.706, 0.353, 0.25])
+    };
     let skin = (
         [
-            ui.push_style_color(StyleColor::WindowBg, [0.055, 0.047, 0.035, 0.98 * alpha]),
+            ui.push_style_color(StyleColor::WindowBg, bg),
             ui.push_style_color(StyleColor::TitleBg, [0.078, 0.067, 0.047, 0.96 * alpha.max(0.6)]),
             ui.push_style_color(StyleColor::TitleBgActive, [0.118, 0.094, 0.059, 0.98 * alpha.max(0.6)]),
             ui.push_style_color(StyleColor::TitleBgCollapsed, [0.078, 0.067, 0.047, 0.8]),
-            ui.push_style_color(StyleColor::Border, [0.898, 0.706, 0.353, 0.45]),
+            ui.push_style_color(StyleColor::Border, border),
             ui.push_style_color(StyleColor::Text, gold),
-            ui.push_style_color(StyleColor::ResizeGrip, [0.898, 0.706, 0.353, 0.25]),
+            ui.push_style_color(StyleColor::ResizeGrip, grip),
             ui.push_style_color(StyleColor::ResizeGripHovered, [0.898, 0.706, 0.353, 0.6]),
             ui.push_style_color(StyleColor::ResizeGripActive, gold),
         ],
         [
             ui.push_style_var(StyleVar::WindowPadding([0.0, 0.0])),
             ui.push_style_var(StyleVar::WindowRounding(6.0)),
-            ui.push_style_var(StyleVar::WindowBorderSize(1.0)),
+            ui.push_style_var(StyleVar::WindowBorderSize(if framed { 0.0 } else { 1.0 })),
         ],
     );
     let mut open = true;
     let mut focused = false;
+    // v0.92 — la page a demandé à déplacer la fenêtre (sa barre de titre est saisie)
+    let drag_seq = st.shm.header().drag_seq.load(Ordering::Acquire);
+    if drag_seq != st.drag_seq {
+        st.drag_seq = drag_seq;
+        st.dragging = framed && ui.io().mouse_down[0];
+    }
+    if st.dragging && !ui.io().mouse_down[0] {
+        st.dragging = false;
+    }
+    let mut flags = WindowFlags::NO_SCROLLBAR | WindowFlags::NO_SCROLL_WITH_MOUSE | WindowFlags::NO_COLLAPSE;
+    if framed {
+        flags |= WindowFlags::NO_TITLE_BAR | WindowFlags::NO_BACKGROUND;
+    }
     Window::new(WINDOW)
         .size([480.0, 820.0], Condition::FirstUseEver)
         .position([120.0, 90.0], Condition::FirstUseEver)
         .size_constraints([340.0, 360.0], [tc_ipc::MAX_W as f32, tc_ipc::MAX_H as f32])
-        .flags(WindowFlags::NO_SCROLLBAR | WindowFlags::NO_SCROLL_WITH_MOUSE | WindowFlags::NO_COLLAPSE)
+        .flags(flags)
         .opened(&mut open)
         .build(ui, || {
             // fenêtre ouverte avec son habillage : on le retire aussitôt (rien d'autre n'en hérite)
             drop(skin);
+            if st.dragging {
+                let d = ui.io().mouse_delta;
+                if d[0] != 0.0 || d[1] != 0.0 {
+                    let p = ui.window_pos();
+                    unsafe { nexus::imgui::sys::igSetWindowPos_Vec2(nexus::imgui::sys::ImVec2 { x: p[0] + d[0], y: p[1] + d[1] }, 0) };
+                }
+            }
             focused = ui.is_window_focused();
             let avail = ui.content_region_avail();
             let (aw, ah) = (avail[0].max(1.0) as u32, avail[1].max(1.0) as u32);

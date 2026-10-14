@@ -9,6 +9,7 @@ import * as native from './native.js';
 import { t } from './i18n.js';
 import { esc } from './util.js';
 import { toast } from './ui.js';
+import { updateFrame } from './frame.js';
 
 let pass = false;
 let saveTimer = null;
@@ -128,6 +129,7 @@ export async function setOverlay(on, { quiet = false } = {}) {
   } catch (e) {
     toast(`${esc(t('overlay.error'))} (${esc(String(e))})`, 'error');
   }
+  updateFrame(); // v0.92 : cadre et contour selon le nouveau mode (après la partie native)
   if (on && !quiet) toast(esc(t('overlay.onToast', { key: state.get('shortcut'), pass: state.get('passShortcut') })));
 }
 
@@ -155,6 +157,6 @@ export function initOverlay() {
   if (state.get('overlay')) {
     document.body.classList.add('overlay');
     renderBar();
-    native.setOverlay(true, !!state.get('onTop'), state.get('overlayGeom')).catch(() => {});
+    native.setOverlay(true, !!state.get('onTop'), state.get('overlayGeom')).catch(() => {}).then(updateFrame);
   }
 }
