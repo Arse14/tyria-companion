@@ -70,8 +70,8 @@ export async function mount(root) {
       ${collectionsHtml(titles, ownedTitles)}
     </div>`;
     root.querySelector('#acb-refresh').addEventListener('click', () => { inv = null; render(true); });
-    root.querySelector('#acb-fun')?.addEventListener('click', (e) => {
-      const b = e.currentTarget; const f = playtimeFun(hours, getLang(), +b.dataset.i);
+    root.querySelector('#acb-fun .acb-dice')?.addEventListener('click', (e) => {
+      const b = e.currentTarget.parentElement; const f = playtimeFun(hours, getLang(), +b.dataset.i);
       if (f) { b.dataset.i = f.i; b.querySelector('.acb-fun-t').textContent = f.text; }
     });
     wireSearch(force);
@@ -172,7 +172,7 @@ export async function mount(root) {
   function funHtml(hours) {
     const f = playtimeFun(hours, getLang());
     if (!f) return '';
-    return `<button type="button" class="acb-fun" id="acb-fun" data-i="${f.i}" title="${esc(tx('Un clic pour une autre idée', 'Click for another one'))}">🎲 ${esc(tx('Ou bien :', 'Or:'))} <span class="acb-fun-t">${esc(f.text)}</span></button>`;
+    return `<div class="acb-fun" id="acb-fun" data-i="${f.i}">${esc(tx('Ou bien :', 'Or:'))} <span class="acb-fun-t">${esc(f.text)}</span> <button type="button" class="acb-dice" title="${esc(tx('Une autre idée', 'Another one'))}" aria-label="${esc(tx('Une autre idée', 'Another one'))}">🎲</button></div>`;
   }
   const charFun = (age) => { const f = playtimeFun(Math.round((age || 0) / 3600), getLang()); return f ? `${tx('Ou bien :', 'Or:')} ${f.text}` : ''; };
   function charsHtml(chars) {
