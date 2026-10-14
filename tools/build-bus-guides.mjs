@@ -80,15 +80,21 @@ const pages = [];
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => { const f = path.join(dir, e.name); if (e.isDirectory()) walk(f); else if (e.name.endsWith('.html')) pages.push(f); });
 walk(path.join(RAW, 'pages'));
 pages.sort();
+// Les numéros de page sont conservés d'une reconstruction à l'autre (un nouveau relevé ne réécrit que les pages
+// qui ont changé) : les pages déjà intégrées gardent leur numéro, les nouvelles prennent les suivants.
+let previous = [];
+try { previous = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8')).pages || []; } catch { /* première construction */ }
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
-const index = { at: new Date().toISOString().slice(0, 10), pages: [], a: {} };
+const index = { at: new Date().toISOString().slice(0, 10), pages: [...previous], a: {} };
 let bytes = 0;
-let n = -1;
+const seen = new Set();
 for (const file of pages) {
   const p = ('/' + path.relative(RAW, file).split(path.sep).join('/')).replace(/\/index\.html$/, '/');
   if (p === '/') continue;
-  n++;
+  let n = index.pages.indexOf(p);
+  if (n < 0) { n = index.pages.length; index.pages.push(p); }
+  seen.add(n);
   const dom = new JSDOM(fs.readFileSync(file, 'utf8'));
   const doc = dom.window.document;
   const title = (doc.querySelector('h1')?.textContent || '').replace(/\s+/g, ' ').trim();
@@ -100,7 +106,6 @@ for (const file of pages) {
   box.querySelectorAll('section.bm-row').forEach((s) => { if (!s.textContent.trim() && !s.querySelector('img, [data-video], [data-ach]')) s.remove(); });
   const h = box.innerHTML.replace(/\s*\n\s*/g, '\n').replace(/[ \t]{2,}/g, ' ').replace(/&nbsp;/g, ' ');
   const ids = [...new Set([...box.querySelectorAll('[data-ach]')].map((e) => Number(e.getAttribute('data-ach'))))];
-  index.pages.push(p);
   ids.forEach((id) => { (index.a[id] ||= []).push(n); });
   const json = JSON.stringify({ p, t: title, h });
   bytes += json.length;
@@ -109,6 +114,9 @@ for (const file of pages) {
   // jsdom ne libère une fenêtre fermée qu'après un tour de boucle
   await new Promise((r) => setImmediate(r));
 }
+// pages disparues du relevé : numéro libéré (chemin vide), fichier retiré
+index.pages.forEach((p, n) => { if (!seen.has(n)) { index.pages[n] = ''; fs.rmSync(path.join(OUT, `p${n}.json`), { force: true }); } });
+Object.values(index.a).forEach((ns) => ns.sort((a, b) => a - b));
 fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index));
 console.log(`pages ${pages.length} · succès repérés ${Object.keys(index.a).length} · ${(bytes / 1e6).toFixed(1)} Mo`);
 // v0.92 — index des titres (recherche d'un succès ou d'un objet par son nom) : src/assets/gw2/bus-guides/titles.json

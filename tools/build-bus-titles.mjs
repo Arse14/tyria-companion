@@ -17,6 +17,7 @@ const decode = (s) => s.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 
 const perPage = idx.pages.map((p, n) => {
+  if (!p) return new Set(); // numéro libéré (page disparue du relevé)
   const page = JSON.parse(fs.readFileSync(`${OUT}/p${n}.json`, 'utf8'));
   const keys = new Set(titleKeys(page.t || ''));
   for (const m of page.h.matchAll(/<h([3-6])>([\s\S]*?)<\/h\1>/g)) titleKeys(decode(m[2])).forEach((k) => keys.add(k));
