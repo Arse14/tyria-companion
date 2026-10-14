@@ -10,6 +10,7 @@ import { keyGate, syncNote } from '../ui.js';
 import { has } from '../session.js';
 import { loadInventory, characters } from '../inventory.js';
 import * as state from '../state.js';
+import { playtimeFun } from '../data/playtime-fun.js';
 
 const tx = (fr, en) => (getLang() === 'en' ? en : fr);
 const PROF_COLOR = { Guardian: '#72c1d9', Warrior: '#ffd166', Engineer: '#d09c59', Ranger: '#8cdc82', Thief: '#c08f95', Elementalist: '#f68a87', Mesmer: '#b679d5', Necromancer: '#52a76f', Revenant: '#d16e5a' };
@@ -58,6 +59,7 @@ export async function mount(root) {
         <span class="spacer"></span>
         <span id="acb-sync">${syncNote('/v2/account')}</span>
         <button class="btn" id="acb-refresh">⟳ ${esc(t('common.refresh'))}</button>
+        ${funHtml(hours)}
       </div>
       ${searchHtml()}
       <div class="acb-cols">
@@ -68,6 +70,10 @@ export async function mount(root) {
       ${collectionsHtml(titles, ownedTitles)}
     </div>`;
     root.querySelector('#acb-refresh').addEventListener('click', () => { inv = null; render(true); });
+    root.querySelector('#acb-fun')?.addEventListener('click', (e) => {
+      const b = e.currentTarget; const f = playtimeFun(hours, getLang(), +b.dataset.i);
+      if (f) { b.dataset.i = f.i; b.querySelector('.acb-fun-t').textContent = f.text; }
+    });
     wireSearch(force);
   }
 
@@ -162,6 +168,13 @@ export async function mount(root) {
       <div class="small muted">${esc(tx('Compte créé le', 'Account created'))} ${esc(fmtDate(acc.created, state.get('lang')))}</div>
     </section>`;
   }
+  // « Ou bien : … » — le temps de jeu traduit en vraie vie, un clic en tire un autre
+  function funHtml(hours) {
+    const f = playtimeFun(hours, getLang());
+    if (!f) return '';
+    return `<button type="button" class="acb-fun" id="acb-fun" data-i="${f.i}" title="${esc(tx('Un clic pour une autre idée', 'Click for another one'))}">🎲 ${esc(tx('Ou bien :', 'Or:'))} <span class="acb-fun-t">${esc(f.text)}</span></button>`;
+  }
+  const charFun = (age) => { const f = playtimeFun(Math.round((age || 0) / 3600), getLang()); return f ? `${tx('Ou bien :', 'Or:')} ${f.text}` : ''; };
   function charsHtml(chars) {
     if (!chars) return `<section class="card acb-card"><h3 class="acb-h">${esc(tx('Personnages', 'Characters'))}</h3>${keyGate(['characters']) || `<div class="small muted">${esc(tx('Permission « characters » requise.', '“characters” permission required.'))}</div>`}</section>`;
     const list = [...chars].sort((a, b) => b.age - a.age);
@@ -179,7 +192,7 @@ export async function mount(root) {
             <span class="acb-bar"><span style="width:${Math.round(((c.age || 0) / max) * 100)}%"></span></span>
             ${craft ? `<span class="small muted">${esc(craft)}</span>` : ''}
           </span>
-          <b class="acb-num">${fmtNumber(Math.round((c.age || 0) / 3600))} h</b>
+          <b class="acb-num" title="${esc(charFun(c.age))}">${fmtNumber(Math.round((c.age || 0) / 3600))} h</b>
         </div>`;
       }).join('')}
     </section>`;

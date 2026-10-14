@@ -2856,6 +2856,8 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .acb { display: flex; flex-direction: column; gap: 14px; }
 .acb-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .acb-name { margin: 0; font-family: var(--font-display); font-size: 30px; font-weight: 600; }
+.acb-fun { flex-basis: 100%; margin-top: -8px; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-style: italic; color: var(--text-2); text-align: left; cursor: pointer; }
+.acb-fun:hover .acb-fun-t { color: var(--gold-soft); }
 .acb-h { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--text); }
 .acb-search { display: flex; flex-direction: column; gap: 10px; border-color: color-mix(in srgb, var(--gold) 40%, transparent) !important; }
 .acb-search .acb-h { font-size: 24px; }
