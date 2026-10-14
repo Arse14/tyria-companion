@@ -13,7 +13,7 @@ export const PLAYTIME_FUN = [
   { per: 1 / 40, fr: (n, f) => `${f} pizza${s(n)} napolitaine${s(n)} cuite${s(n)} 90 secondes au feu de bois`, en: (n, f) => `${f} Neapolitan pizza${s(n, 'en')}, 90 seconds each in a wood-fired oven` },
   { per: 11.4, fr: (n, f) => `${f} fois la trilogie du Seigneur des anneaux en version longue`, en: (n, f) => `${f} viewing${s(n, 'en')} of the extended Lord of the Rings trilogy` },
   { per: 19.7, fr: (n, f) => `${f} marathon${s(n)} des 8 films Harry Potter`, en: (n, f) => `${f} marathon${s(n, 'en')} of all 8 Harry Potter films` },
-  { per: 40, fr: (n, f) => `lire ${f} fois Guerre et Paix — Ogden Pierre-Lisse serait fier`, en: (n, f) => `reading War and Peace ${f} time${s(n, 'en')} — Ogden Stonehealer would be proud` },
+  { per: 40, fr: (n, f) => `lire ${f} fois Guerre et Paix — Ogden, le dernier des Nains, serait fier`, en: (n, f) => `reading War and Peace ${f} time${s(n, 'en')} — Ogden Stonehealer would be proud` },
   { per: 600, fr: (n, f) => `apprendre ${f} langue${s(n)} comme l’espagnol, selon le barème des diplomates américains (≈ 600 h)`, en: (n, f) => `learning ${f} language${s(n, 'en')} like Spanish, by the US diplomats’ yardstick (≈ 600 h)` },
   { per: 35, fr: (n, f) => `${f} permis de conduire (≈ 35 h de leçons chacun), sans griffon ni raptor`, en: (n, f) => `${f} driving licence${s(n, 'en')} (≈ 35 h of lessons each), no griffon or raptor allowed` },
   { per: 45, fr: (n, f) => `${f} brevet${s(n)} de pilote d’avion (45 h de vol minimum) — moins pratique que le planeur, mais quand même`, en: (n, f) => `${f} private pilot licence${s(n, 'en')} (45 flight hours minimum) — less handy than a glider, but still` },
