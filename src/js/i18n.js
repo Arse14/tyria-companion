@@ -456,6 +456,13 @@ const DICT = {
     'mnt.skinsCount': '{n} apparences', 'mnt.skinsOwned': '{n} possédée(s)', 'mnt.skinsKey': 'Ajoutez une clé API (permission unlocks) pour voir celles que vous possédez.',
     'mnt.sf.all': 'Toutes', 'mnt.sf.own': 'Possédées', 'mnt.sf.missing': 'Manquantes', 'mnt.guides': 'Guides',
     'mnt.credits': 'Illustrations et icônes © ArenaNet (API officielle et wiki officiel). Guides : Bus Magique et wiki officiel.',
+    // v0.92 — obtention pas à pas
+    'mnt.g.title': 'Obtention pas à pas', 'mnt.g.pre': 'Avant de commencer', 'mnt.g.where': 'Où', 'mnt.g.cost': 'Coût', 'mnt.g.tip': 'Astuce',
+    'mnt.g.wp': 'Copier le code de discussion, à coller dans le chat du jeu', 'mnt.g.bus': 'Guide du Bus Magique', 'mnt.g.busLoading': 'Chargement du guide…',
+    'mnt.g.busMissing': 'Ce guide n’est pas intégré à l’appli : ouvrez-le sur le site du Bus Magique.', 'mnt.g.done': 'Fait', 'mnt.g.todo': 'À faire', 'mnt.g.part': '{n}/{t} succès', 'mnt.g.started': 'En cours',
+    'mnt.g.progress': '{n}/{t} étapes suivies terminées', 'mnt.g.owned': 'Déjà débloquée sur votre compte : le guide reste consultable (autres personnages, collections facultatives, maîtrises).',
+    'mnt.g.extra': 'véhicule, pas une monture',
+    'mnt.g.credits': 'Étapes rédigées d’après les guides du Bus Magique (lebusmagique.fr), intégrés ici avec leurs textes et images, et recoupées avec le wiki officiel. Merci aux rédacteurs et correcteurs du Bus Magique ; les vidéos restent la propriété de leurs auteurs.',
   },
   en: {
     'sub.timers': 'World events', 'sub.map': 'Map of Tyria', 'sub.armory': 'Legendary crafting',
@@ -885,5 +892,12 @@ const DICT = {
     'mnt.skinsCount': '{n} skins', 'mnt.skinsOwned': '{n} owned', 'mnt.skinsKey': 'Add an API key (unlocks permission) to see which ones you own.',
     'mnt.sf.all': 'All', 'mnt.sf.own': 'Owned', 'mnt.sf.missing': 'Missing', 'mnt.guides': 'Guides',
     'mnt.credits': 'Artwork and icons © ArenaNet (official API and official wiki). Guides: Bus Magique and the official wiki.',
+    // v0.92 — step-by-step acquisition
+    'mnt.g.title': 'Step-by-step acquisition', 'mnt.g.pre': 'Before you start', 'mnt.g.where': 'Where', 'mnt.g.cost': 'Cost', 'mnt.g.tip': 'Tip',
+    'mnt.g.wp': 'Copy the chat code, to paste in the game chat', 'mnt.g.bus': 'Bus Magique guide (in French)', 'mnt.g.busLoading': 'Loading the guide…',
+    'mnt.g.busMissing': 'This guide is not bundled with the app: open it on the Bus Magique website.', 'mnt.g.done': 'Done', 'mnt.g.todo': 'To do', 'mnt.g.part': '{n}/{t} achievements', 'mnt.g.started': 'In progress',
+    'mnt.g.progress': '{n}/{t} tracked steps done', 'mnt.g.owned': 'Already unlocked on your account: the guide stays available (other characters, optional collections, masteries).',
+    'mnt.g.extra': 'vehicle, not a mount',
+    'mnt.g.credits': 'Steps written from the Bus Magique guides (lebusmagique.fr), bundled here with their text and images, and cross-checked with the official wiki. Thanks to the Bus Magique writers and proofreaders; videos remain the property of their authors.',
   },
 };

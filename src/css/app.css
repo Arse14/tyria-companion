@@ -339,3 +339,27 @@ body.overlay #topbar h1 { font-size: 22px; }
 .tc-zoom-btn { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 17px; border: 1px solid rgba(229, 180, 90, .45); background: rgba(20, 16, 11, .85); color: #f1d9a6; font-size: 18px; line-height: 1; cursor: pointer; text-decoration: none; }
 .tc-zoom-btn:hover { background: rgba(229, 180, 90, .2); }
 .tc-zoom-x { position: absolute; top: 10px; right: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .6); color: #fff; font-size: 16px; cursor: pointer; }
+/* v0.92 — Montures : obtention pas à pas (étapes numérotées, guides intégrés du Bus Magique) */
+.mnt-g { margin-top: 14px; }
+.mnt-g-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.mnt-g-section { margin: 18px 0 6px; padding-top: 10px; border-top: 1px solid var(--border); }
+.mnt-g-pre { margin: 6px 0 12px; padding: 8px 12px; border-left: 3px solid var(--mc, var(--gold)); border-radius: var(--radius-sm); background: var(--card-2); }
+.mnt-g-pre h4 { margin: 0 0 4px; }
+.mnt-g-pre ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+.mnt-g-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mnt-g-step { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.mnt-g-step.done { box-shadow: inset 3px 0 0 var(--ok); }
+.mnt-g-step.part { box-shadow: inset 3px 0 0 var(--gold); }
+.mnt-g-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mnt-g-head h4 { margin: 0; flex: 1 1 200px; min-width: 0; }
+.mnt-g-num { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: var(--mc, var(--gold)); color: #fff; }
+.mnt-g-step.done .mnt-g-num { background: var(--ok); }
+.mnt-g-where, .mnt-g-note { margin-top: 6px; }
+.mnt-g-wps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.mnt-g-wp code { font-size: 11px; opacity: .8; }
+.mnt-g-do { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; line-height: 1.45; }
+.mnt-g-ach { margin: 8px 0 0; }
+.mnt-g-bus { margin-top: 8px; }
+.mnt-g-bus > summary { cursor: pointer; color: var(--gold); font-weight: 700; font-size: 13px; }
+.mnt-g-bus-body { margin-top: 6px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--card-2); }
+.mnt-g-credits { margin-top: 12px; }
