@@ -125,6 +125,9 @@ async function analyze(entry, { forcePrices = false, stock = null, onProgress } 
     getUnlocks(),
     getInventory(),
   ]);
+  // v0.92 — prérequis du jeu des collections (ex. « Aurora : éveil » avant « Aurora II ») : définitions et progression
+  const pre = [...new Set([...achDefs.values()].flatMap((a) => a.prerequisites || []))].filter((id) => !achDefs.has(id));
+  if (pre.length) { (await api.getMany('/v2/achievements', pre).catch(() => new Map())).forEach((a, id) => achDefs.set(id, a)); achIds.push(...pre.filter((id) => achDefs.has(id))); }
   const wallet = await getWallet();
   // v0.85 : noms anglais (résumés rédigés des collections, objets limités à 1 fabrication par jour)
   const [achEn, itemEn] = await Promise.all([

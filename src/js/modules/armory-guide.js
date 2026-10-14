@@ -55,7 +55,27 @@ export function collectionLayout(d, collIds, treeAch) {
   const order = [];
   const post = (id) => { kids(id).forEach(post); if (!collState(d, id).done) order.push(id); };
   collIds.filter((id) => !parent.has(id)).forEach(post);
-  return { rows, order, parent };
+  return { rows, order: byPrereqs(d, order), parent };
+}
+
+/** v0.92 — prérequis du jeu d'une collection (champ « prerequisites » de l'API) pas encore terminés. */
+export function missingPrereqs(d, id) {
+  if (!has('progression')) return [];
+  return (d.achDefs.get(id)?.prerequisites || []).filter((p) => d.achDefs.has(p) && !collState(d, p).done);
+}
+
+/** v0.92 — l'ordre conseillé respecte les prérequis du jeu : une collection verrouillée (ex. « Aurora II :
+ *  renforcement » tant que « Aurora : éveil » n'est pas terminée) passe après celles qui la débloquent. */
+function byPrereqs(d, order) {
+  const left = [...order];
+  const out = [];
+  while (left.length) {
+    const k = left.findIndex((id) => !(d.achDefs.get(id)?.prerequisites || []).some((p) => left.includes(p)));
+    out.push(...left.splice(k < 0 ? 0 : k, 1)); // k < 0 : boucle de prérequis (ne devrait pas arriver)
+  }
+  // une collection dont un prérequis hors de la fiche n'est pas terminé ne peut pas être « à commencer »
+  const ready = out.filter((id) => !missingPrereqs(d, id).length);
+  return [...ready, ...out.filter((id) => !ready.includes(id))];
 }
 
 // ---------------------------------------------------------------- chaîne d'obtention (synchrone)
@@ -204,6 +224,7 @@ export function achCardHtml(d, row, ctx) {
       ${note ? `<div class="lgx-note"><div class="lgx-note-h">📝 ${esc(t('lgx.note.title'))}${note.reviewed ? '' : ` <span class="small muted">· ${esc(t('lgx.note.draft'))}</span>`}</div>${note.html}</div>` : ''}
       ${a.description ? `<p class="small muted">${esc(strip(a.description))}</p>` : ''}
       ${a.requirement ? `<p class="small"><b>${esc(t('leg.coll.goal'))}</b> ${esc(strip(a.requirement))}</p>` : ''}
+      ${!dn && missingPrereqs(d, id).length ? `<p class="small lgx-locked">🔒 ${esc(t('lgx.lockedBy', { ach: missingPrereqs(d, id).map((p) => d.achDefs.get(p)?.name || `#${p}`).join(', ') }))}</p>` : ''}
       <div class="lgx-prereq" data-prereq="${id}"></div>
       ${bitRows ? `<ul class="lgx-bits">${bitRows}</ul>` : ''}
       <details class="lgx-guide" data-guide="${id}"><summary>📖 ${esc(t('lgx.guide.full'))}</summary><div class="lgx-guide-body"></div></details>
