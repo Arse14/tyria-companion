@@ -299,13 +299,12 @@ export async function mount(root) {
     if (!gEl.isConnected || S.open !== id) return;
     gEl.innerHTML = `
       <div class="row ach-guide-head"><h4 style="margin:0;flex:1">${esc(t('ach.guide'))}</h4>
-        <span class="small muted">${esc(t('ach.source'))} : ${g.url ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(srcLabel)}${g.title ? ` — ${esc(g.title)}` : ''}</a>` : esc(srcLabel)}</span>
+        ${g.source === 'bus' && busUrl ? '' : `<span class="small muted">${esc(t('ach.source'))} : ${g.url ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(srcLabel)}${g.title ? ` — ${esc(g.title)}` : ''}</a>` : esc(srcLabel)}</span>`}
         ${!busUrl && g.url ? `<a class="btn small" href="${esc(g.url)}" target="_blank" rel="noopener">🌐 ${esc(t('ach.openWiki'))}</a>` : ''}</div>
       ${g.html && enOnly ? `<details class="lgx-wiki-more"><summary>🌐 ${esc(t('lgx.wiki.en'))}</summary><div class="ach-guide-body">${enHtml}</div></details>` : g.html ? `<div class="ach-guide-body${g.bundled ? ' bm-guide' : ''}">${g.html}</div>` : `<p class="small">${esc(strip(def.description) || '')} ${esc(strip(def.requirement) || '')}</p><p class="small muted">${esc(t('ach.noGuide'))}</p>`}
       ${g.byTitle ? `<p class="small muted">${esc(t('ach.busByTitle'))}</p>` : ''}
       ${g.intro ? `<details class="bm-intro"><summary>${esc(t('ach.busIntro'))}</summary><div class="ach-guide-body bm-guide">${g.intro}</div></details>` : ''}
       ${g.others?.length ? `<p class="small muted">${esc(t('ach.busOthers'))} ${g.others.map((o) => `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.title)}</a>`).join(' · ')}</p>` : ''}
-      ${g.bundled ? `<p class="small muted">${esc(t('ach.busBundled'))}</p>` : ''}
       ${g.frOnly ? `<p class="notice small">${esc(t('ach.frOnly'))}</p>` : ''}
       ${videos.length ? `<h4>${esc(t(g.videos?.length ? 'ach.videos' : 'ach.pageVideos'))}</h4><div class="ach-videos">${videos.map((v) => `<button class="ach-video" data-video="${esc(v)}">${A.videoThumb(v) ? `<img src="${esc(A.videoThumb(v))}" alt="" loading="lazy">` : '<span class="ach-video-ph">▶</span>'}<span class="gw3-play" aria-hidden="true"></span><span class="ach-video-author small" data-author="${esc(v)}"></span></button>`).join('')}</div>` : ''}`;
     gEl.querySelectorAll('[data-author]').forEach(async (el) => { const a = await A.videoAuthor(el.dataset.author); if (a && el.isConnected) el.textContent = a.author ? `${a.author}${a.title ? ` — ${a.title}` : ''}` : ''; });

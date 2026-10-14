@@ -20,6 +20,7 @@ import { initOverlay } from './overlay.js';
 import { initFrame, updateFrame } from './frame.js';
 import './bus-reader.js'; // liens entre pages du Bus Magique intégrées, lus dans l'appli
 import { close as closeZoom } from './zoom.js'; // v0.92 : images des guides agrandissables
+import './ext-links.js'; // v0.92.1 : liens externes des guides (fiche d'objet dans l'appli, jamais de navigation hors de l'appli)
 import { initArc } from './arcdps.js';
 
 // Icônes (trait fin)

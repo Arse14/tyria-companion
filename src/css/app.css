@@ -390,3 +390,17 @@ body.overlay #topbar h1 { font-size: 22px; }
 .mst-srcs { margin: 2px 0 0; padding-left: 18px; }
 .mst-code { margin: 0 2px; min-height: 0; padding: 0 6px; vertical-align: baseline; }
 .linkish { background: none; border: none; padding: 0; font: inherit; color: var(--gold); cursor: pointer; text-decoration: underline; }
+
+/* v0.92.1 — fiche d'objet (liens gw2treasures des guides, affichée dans l'appli) */
+.gw3-modal.item .gw3-modal-box { width: min(560px, 100%); }
+.tc-item { padding: 6px 4px 0; }
+.tc-item-head { display: flex; gap: 12px; align-items: center; margin-right: 36px; }
+.tc-item-head h3 { margin: 0 0 2px; font-size: 1.15rem; }
+.tc-item-head .icon.lg { width: 48px; height: 48px; border-radius: 6px; flex: none; }
+.tc-item-desc { margin: 12px 0 8px; line-height: 1.45; }
+.tc-item-desc .api-flavor { font-style: italic; opacity: .85; }
+.tc-item-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 10px 0 0; font-size: .92rem; }
+.tc-item-dl dt { opacity: .7; } .tc-item-dl dd { margin: 0; }
+.tc-item-dl .linkish { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; font: inherit; }
+.tc-item-foot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.tc-item-foot .small:first-child { flex: 1; }

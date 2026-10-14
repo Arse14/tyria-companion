@@ -221,10 +221,35 @@ wrap_display_handler! {
     }
 }
 
+// v0.92.1 — la fenêtre en jeu ne quitte jamais l'appli : un lien externe suivi « en place » (gw2treasures.com
+// depuis un guide du Bus Magique, par exemple) remplaçait l'appli par le site, sans moyen de revenir. L'appli
+// traite ces liens elle-même (fiche d'objet, adresse copiée) ; ici, filet de sécurité : toute navigation hors
+// du serveur local est refusée, ainsi que les ouvertures dans un nouvel onglet.
+wrap_request_handler! {
+    struct LocalOnlyBuilder {
+        origin: String,
+    }
+
+    impl RequestHandler {
+        fn on_before_browse(&self, _browser: Option<&mut Browser>, _frame: Option<&mut Frame>, request: Option<&mut Request>, _user_gesture: ::std::os::raw::c_int, _is_redirect: ::std::os::raw::c_int) -> ::std::os::raw::c_int {
+            let url = request.map(|r| CefString::from(&r.url()).to_string()).unwrap_or_default();
+            let ok = url.starts_with(&self.origin) || url.starts_with("about:") || url.starts_with("devtools:") || url.starts_with("chrome-error:");
+            if !ok {
+                eprintln!("navigation refusée : {url}");
+            }
+            (!ok) as ::std::os::raw::c_int
+        }
+        fn on_open_urlfrom_tab(&self, _browser: Option<&mut Browser>, _frame: Option<&mut Frame>, _target_url: Option<&CefString>, _target_disposition: WindowOpenDisposition, _user_gesture: ::std::os::raw::c_int) -> ::std::os::raw::c_int {
+            1
+        }
+    }
+}
+
 wrap_client! {
     struct ClientBuilder {
         render_handler: RenderHandler,
         display_handler: DisplayHandler,
+        request_handler: RequestHandler,
     }
 
     impl Client {
@@ -233,6 +258,9 @@ wrap_client! {
         }
         fn display_handler(&self) -> Option<DisplayHandler> {
             Some(self.display_handler.clone())
+        }
+        fn request_handler(&self) -> Option<RequestHandler> {
+            Some(self.request_handler.clone())
         }
     }
 }
@@ -355,7 +383,7 @@ fn main() {
     let size = (h.req_w.load(Ordering::Relaxed).max(480), h.req_h.load(Ordering::Relaxed).max(800));
     let view = StdRc::new(RefCell::new(View { size, page: Vec::new(), page_size: (0, 0), popup: None, popup_rect: None }));
     let paint = Paint { view: view.clone(), shm: shm.clone() };
-    let mut client = ClientBuilder::new(RenderHandlerBuilder::new(paint), DisplayHandlerBuilder::new(Cursor { shm: shm.clone() }));
+    let mut client = ClientBuilder::new(RenderHandlerBuilder::new(paint), DisplayHandlerBuilder::new(Cursor { shm: shm.clone() }), LocalOnlyBuilder::new(format!("http://127.0.0.1:{port}/")));
     let window_info = WindowInfo { windowless_rendering_enabled: 1, ..Default::default() };
     let browser_settings = BrowserSettings { windowless_frame_rate: 30, background_color: 0x00000000, ..Default::default() };
     let url: CefString = format!("http://127.0.0.1:{port}/index.html").as_str().into();

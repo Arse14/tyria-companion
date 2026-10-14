@@ -254,7 +254,6 @@ export async function mount(root) {
     const url = BUS + page.p;
     const body = thumbs(`<div class="bm-part">${sec.part}</div>${sec.context ? `<div class="bm-context">${sec.contextTitle ? `<h4>${esc(sec.contextTitle)}</h4>` : ''}${sec.context}</div>` : ''}`);
     return `<div class="row ach-guide-head"><h4 style="margin:0;flex:1">${esc(t('ach.guide'))}</h4>
-        <span class="small muted">${esc(t('ach.source'))} : <a href="${esc(url)}" target="_blank" rel="noopener">${esc(t('ach.src.lbm'))} — ${esc(page.t)}</a></span>
         <button type="button" class="btn small" data-buspage="${esc(url)}">📖 ${esc(t('mst.g.read'))}</button>
         <a class="btn small" href="${esc(url)}" target="_blank" rel="noopener">🌐 ${esc(t('mst.g.site'))}</a></div>
       <div class="ach-guide-body bm-guide">${body}</div>
