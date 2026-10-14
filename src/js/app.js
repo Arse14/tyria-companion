@@ -338,7 +338,7 @@ export function applyDisplay() {
   // v0.43 — fond animé GW2 (écran de sélection des personnages du jeu)
   gw2Themes.renderButton();
   // v0.92 — en jeu (extension Nexus) : fond immobile, le moteur ne redessine pas l'overlay en continu
-  document.body.classList.toggle('gw2-still', state.get('gw2Fx') === false || !!state.get('compact') || native.inGame);
+  document.body.classList.toggle('gw2-still', state.get('gw2Fx') === false || !!state.get('compact')); // v0.92.1 : animé en jeu aussi (réglage « Animer le fond »)
   $('#compact-view').hidden = !state.get('compact');
   if (state.get('compact')) renderCompact($('#compact-view'));
   snow.update();

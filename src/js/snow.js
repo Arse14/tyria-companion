@@ -8,7 +8,6 @@
 // Le canvas est posé entre l'illustration de fond (#tc-art) et l'interface (#app) : rien ne passe sur le texte.
 
 import * as state from './state.js';
-import { inGame } from './native.js';
 
 let canvas = null, ctx = null, parts = [], birds = [], raf = 0, last = 0, W = 0, H = 0, dpr = 1, running = false, key = '', nextFlock = 0;
 const reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false, addEventListener() {} };
@@ -190,8 +189,9 @@ function config() {
 function wanted() {
   const g = document.body.dataset.game;
   const on = g === 'gw1' ? state.get('gw1Snow') !== false : g === 'gw2' ? state.get('gw2Fx') !== false : false;
-  // v0.92 — pas de particules en jeu (extension Nexus) : le moteur redessinerait l'overlay en continu
-  return on && !inGame && !state.get('sobre') && !!config() && !reduced.matches && !document.hidden && !document.body.classList.contains('compact');
+  // v0.92.1 — particules aussi en jeu (extension Nexus) : ArseniK y tient ; la fenêtre est de toute façon
+  // redessinée à 30 images/s au plus (windowless_frame_rate du compagnon)
+  return on && !state.get('sobre') && !!config() && !reduced.matches && !document.hidden && !document.body.classList.contains('compact');
 }
 
 function fill() {
