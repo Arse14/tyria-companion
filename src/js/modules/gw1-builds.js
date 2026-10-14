@@ -167,8 +167,8 @@ export async function mount(root) {
       ${counts.incomplete && savedF !== 'complete' ? `<div class="row gw1-purge"><small class="muted">${esc(t('gw1.b.incompleteHint'))}</small>
         <button class="btn ${purgeArmed ? 'danger' : ''}" id="b-purge">${esc(purgeArmed ? t('gw1.b.purgeConfirm', { n: counts.incomplete }) : t('gw1.b.purge', { n: counts.incomplete }))}</button></div>` : ''}
       ${shown.length ? shown.map(({ b, i, ok: done }) => `
-      <div class="gw1-saved ${done ? '' : 'incomplete'}"><img src="${profIcon(b.primary)}" alt=""><span><b>${esc(b.name || '—')}</b>
-        <small>${b.skills.map((id) => `<img data-skill="${id}" src="${skillIcon(id)}" alt="" ${id ? '' : 'hidden'}>`).join('')}</small>
+      <div class="gw1-saved ${done ? '' : 'incomplete'}"><img src="${profIcon(b.primary)}" alt="" loading="lazy"><span><b>${esc(b.name || '—')}</b>
+        <small>${b.skills.map((id) => `<img data-skill="${id}" src="${skillIcon(id)}" alt="" loading="lazy" ${id ? '' : 'hidden'}>`).join('')}</small>
         ${done ? '' : `<em class="gw1-miss">${esc(t('gw1.b.incomplete'))} : ${esc(missingOf(b.skills, b.attributes))}</em>`}</span>
         <button class="btn" data-open="${i}">${esc(t('gw1.b.load'))}</button><button class="btn" data-del="${i}" title="${esc(t('gw1.b.delete'))}">×</button></div>`).join('')
       : `<div class="small muted">${esc(list.length ? t('common.noResult') : t('gw1.b.noSaved'))}</div>`}`;
@@ -198,11 +198,11 @@ export async function mount(root) {
         const b0 = bars[0];
         return `<div class="gw1-pvxrow ${pvxOpen === idx ? 'open' : ''}">
           <button class="gw1-pvxhead" data-pvx="${idx}">
-            <img src="${profIcon(b0[1])}" alt=""><span class="gw1-pvxname"><b>${esc(name)}</b>
+            <img src="${profIcon(b0[1])}" alt="" loading="lazy"><span class="gw1-pvxname"><b>${esc(name)}</b>
             <small>${tg.map((x) => x.toUpperCase()).join(' · ')}${bars.length > 1 ? ` · ${esc(t('gw1.b.team', { n: bars.length }))}` : ''}</small></span>
             ${okSet.has(list[i]) ? '' : `<span class="gw1-inc" title="${esc(bars.map((b) => missingOf(b[3], b[4])).filter(Boolean).join(' / '))}">${esc(t('gw1.b.incomplete'))}</span>`}
             <span class="gw1-status ${status}">${esc(t(`gw1.b.status.${status}`, {}, status))}</span>
-            <span class="gw1-mini">${b0[3].map((id) => (id ? `<img data-skill="${id}" src="${skillIcon(id)}" alt="">` : '<i></i>')).join('')}</span>
+            <span class="gw1-mini">${b0[3].map((id) => (id ? `<img data-skill="${id}" src="${skillIcon(id)}" alt="" loading="lazy">` : '<i></i>')).join('')}</span>
           </button>
           ${pvxOpen === idx ? `<div class="gw1-pvxbars">${bars.map((b, j) => `<button class="btn" data-pvxbar="${idx}:${j}">
             <img src="${profIcon(b[1])}" alt="" width="18" height="18"> ${esc(b[0] || name)}</button>`).join('')}

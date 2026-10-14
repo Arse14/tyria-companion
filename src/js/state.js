@@ -69,7 +69,16 @@ function load() {
 export function get(k) { return settings[k]; }
 export function all() { return settings; }
 
+// v0.92 — empreinte JSON de chaque clé au chargement puis à chaque écriture : set() n'écrit rien (ni ne prévient
+// les abonnés) si la valeur ne change pas. On compare à cette empreinte et non à settings[k], car un objet
+// peut avoir été modifié sur place avant l'appel à set().
+const jsonOf = (v) => { try { return JSON.stringify(v); } catch { return null; } };
+const savedJson = new Map(Object.entries(settings).map(([k, v]) => [k, jsonOf(v)]));
+
 export function set(k, v) {
+  const j = jsonOf(v);
+  if (j !== null && j === savedJson.get(k)) { settings[k] = v; return; }
+  savedJson.set(k, j);
   settings[k] = v;
   try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* stockage indisponible */ }
   listeners.forEach((fn) => fn(k, v));
@@ -86,6 +95,7 @@ export function onChange(fn) { listeners.add(fn); return () => listeners.delete(
 
 export function resetAll() {
   settings = structuredClone(DEFAULTS);
+  savedJson.clear(); Object.entries(settings).forEach(([k, v]) => savedJson.set(k, jsonOf(v)));
   try { localStorage.removeItem(KEY); } catch { /* ignore */ }
   listeners.forEach((fn) => fn('*'));
 }

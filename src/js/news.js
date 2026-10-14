@@ -146,8 +146,11 @@ export function news(game) {
     markRead: (ids) => { const u = unread(); ids.forEach((id) => u.delete(id)); state.set(K.unread, [...u]); },
     startWatch(delay = 4000) {
       if (started) return; started = true;
-      setTimeout(() => refresh().catch(console.error), delay);
-      setInterval(() => refresh().catch(console.error), EVERY);
+      // v0.92 — au démarrage, on ne relit les sources que si la dernière lecture date de plus de 30 min
+      // (ou si elle est dans une autre langue) ; sinon la prochaine lecture est planifiée à l'échéance.
+      const f = getFeed();
+      const wait = f.lang && f.lang !== getLang() ? delay : Math.min(EVERY, Math.max(delay, f.at + EVERY - Date.now()));
+      setTimeout(() => { refresh().catch(console.error); setInterval(() => refresh().catch(console.error), EVERY); }, wait);
       state.onChange((k) => { if (k === 'lang' && getFeed().lang && getFeed().lang !== getLang()) refresh({ silent: true }).catch(console.error); });
     },
   };

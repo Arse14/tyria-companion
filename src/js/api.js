@@ -27,6 +27,7 @@ let tokens = RATE.capacity;
 let lastRefill = Date.now();
 let running = 0;
 const queue = [];
+let pumpTimer = null;
 
 function refill() {
   const now = Date.now();
@@ -41,7 +42,9 @@ function pump() {
     const job = queue.shift();
     job().finally(() => { running--; pump(); });
   }
-  if (queue.length) setTimeout(pump, 200);
+  // v0.92 — un seul minuteur gardé (au lieu d'un setTimeout par appel) ; inutile s'il ne manque qu'une place
+  // libre : la fin d'une requête relance pump(). Il attend le prochain jeton.
+  if (queue.length && tokens < 1 && !pumpTimer) pumpTimer = setTimeout(() => { pumpTimer = null; pump(); }, Math.max(20, Math.ceil(((1 - tokens) / RATE.refillPerSec) * 1000)));
 }
 function schedule(fn) {
   return new Promise((resolve, reject) => {
@@ -95,6 +98,9 @@ function rawFetch(url) {
 }
 /** v0.92 — données de référence : une valeur périmée est servie tout de suite, puis rafraîchie en arrière-plan. */
 const swr = (ttl) => ttl >= TTL.STATIC;
+/** v0.92 — fraîcheur d'une entrée : une donnée publique ('pub:') antérieure au dernier patch détecté
+ *  (state 'pubEpoch', posé par patchcheck.js) est périmée, au lieu de vider tout le cache public. */
+const fresh = (e, key, ttl) => Date.now() - e.t < ttl && !(key.startsWith('pub:') && e.t < (state.get('pubEpoch') || 0));
 
 async function rawFetchOnce(url) {
   return schedule(async () => {
@@ -122,7 +128,7 @@ export async function get(path, opt = {}) {
   if (auth && !apiKey) throw new ApiError(401, 'no-key');
   const { url, cacheKey } = buildUrl(path, params, { auth, lang });
   const cached = await cache.getEntry(cacheKey);
-  if (cached && !force && Date.now() - cached.t < ttl) {
+  if (cached && !force && fresh(cached, cacheKey, ttl)) {
     syncInfo.set(cacheKey, { t: cached.t, stale: false });
     return cached.d;
   }
@@ -161,7 +167,7 @@ export async function getMany(path, ids, opt = {}) {
   const stale = [];
   ids.forEach((id) => {
     const e = cached.get(prefix + id);
-    if (e && Date.now() - e.t < ttl) out.set(id, e.d);
+    if (e && fresh(e, prefix, ttl)) out.set(id, e.d);
     else if (e && swr(ttl)) { out.set(id, e.d); stale.push(id); } // v0.92 : servi tout de suite, rafraîchi ensuite
     else missing.push(id);
   });
@@ -200,8 +206,8 @@ export const REQUIRED_PERMISSIONS = ['account', 'inventories', 'characters', 'wa
 /** Vérifie une clé : renvoie { name, permissions, missing } ou lève une erreur. */
 export async function checkKey(key) {
   const url = `${BASE}/v2/tokeninfo?access_token=${encodeURIComponent(key)}&v=latest`;
-  const info = await rawFetch(url);
-  const acc = await rawFetch(`${BASE}/v2/account?access_token=${encodeURIComponent(key)}&v=latest`);
+  // v0.92 — tokeninfo et compte en parallèle
+  const [info, acc] = await Promise.all([rawFetch(url), rawFetch(`${BASE}/v2/account?access_token=${encodeURIComponent(key)}&v=latest`)]);
   const missing = REQUIRED_PERMISSIONS.filter((p) => !(info.permissions || []).includes(p));
   return { tokenName: info.name, account: acc.name, permissions: info.permissions || [], missing };
 }

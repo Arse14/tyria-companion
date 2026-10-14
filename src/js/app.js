@@ -192,6 +192,8 @@ const GAMES = [
 ];
 // Illustrations d'en-tête de la section Guild Wars 2 : écrans de chargement officiels (© ArenaNet, via le GW2 Wiki)
 const WIKI_IMG = 'https://wiki.guildwars2.com/images/';
+// v0.92 — bandeau d'en-tête : vignette 1280 px du wiki (les écrans de chargement d'origine pèsent plusieurs Mo)
+const heroThumb = (p) => `${WIKI_IMG}thumb/${p}/1280px-${p.split('/').pop()}`;
 const GW3_IMG = 'https://d169gnos68toqd.cloudfront.net/moon-announce/attachments/';
 const HERO_GW3 = {
   'gw3-home': 'b4nxr3xgnqawjjsx1vbb3fj3-farmartboard.full.jpg', 'gw3-news': 'a70s8q43cjxrww91bwi6bcmw-gw3vista.full.png', 'gw3-videos': 'cgofcxdyznm4o9b412e6e7au-gw3-behind-the-music-textless-with-logo-1920x1080.full.jpg',
@@ -261,7 +263,7 @@ async function route() {
   gw2Themes.renderButton(); snow.update(); gw1Themes.renderButton();
   // v0.30 — direction « Aquarelle » (GW2) : illustration de l'écran de chargement propre à chaque section
   // v0.70 — direction « Âge d'or d'Orr » (GW3) : illustration officielle propre à chaque section
-  document.body.style.setProperty('--hero', currentGame === 'gw2' ? `url("${WIKI_IMG}${HERO[mod.id] || HERO.default}")`
+  document.body.style.setProperty('--hero', currentGame === 'gw2' ? `url("${heroThumb(HERO[mod.id] || HERO.default)}")`
     : currentGame === 'gw3' ? `url("${GW3_IMG}${(HERO_GW3[mod.id] || HERO_GW3.default).replace('.full.', '.two-thirds.')}")` : 'none');
   document.body.dataset.module = mod.id;
   if (current.cleanup) { try { current.cleanup(); } catch (e) { console.error(e); } }
@@ -331,7 +333,8 @@ export function applyDisplay() {
   gw1Themes.renderButton();
   // v0.43 — fond animé GW2 (écran de sélection des personnages du jeu)
   gw2Themes.renderButton();
-  document.body.classList.toggle('gw2-still', state.get('gw2Fx') === false || !!state.get('compact'));
+  // v0.92 — en jeu (extension Nexus) : fond immobile, le moteur ne redessine pas l'overlay en continu
+  document.body.classList.toggle('gw2-still', state.get('gw2Fx') === false || !!state.get('compact') || native.inGame);
   $('#compact-view').hidden = !state.get('compact');
   if (state.get('compact')) renderCompact($('#compact-view'));
   snow.update();

@@ -39,13 +39,13 @@ const ICON = { craft: '🔨', forge: '🔮', vendor: '🛒', container: '📦', 
 
 // ---------------------------------------------------------------- catalogue (LEG-01)
 async function loadCatalog() {
+  // v0.92 — l'armurerie du compte part en parallèle du catalogue et des objets
+  const ownedP = has('unlocks') && has('inventories') ? api.account('/v2/account/legendaryarmory', { lang: false }).catch(() => []) : Promise.resolve([]);
   const armory = await api.get('/v2/legendaryarmory', { params: { ids: 'all' }, lang: false });
   const ids = armory.map((a) => a.id);
-  const [loc, en] = await Promise.all([api.items(ids), api.getMany('/v2/items', ids, { langCode: 'en' })]);
+  const [loc, en, mine] = await Promise.all([api.items(ids), api.getMany('/v2/items', ids, { langCode: 'en' }), ownedP]);
   const owned = new Map();
-  if (has('unlocks') && has('inventories')) {
-    try { (await api.account('/v2/account/legendaryarmory', { lang: false })).forEach((o) => owned.set(o.id, o.count)); } catch { /* ignore */ }
-  }
+  (Array.isArray(mine) ? mine : []).forEach((o) => owned.set(o.id, o.count));
   return armory.map((a) => {
     const item = loc.get(a.id);
     if (!item || /Legendary Equipment Unlocked/.test(en.get(a.id)?.name || '')) return null;

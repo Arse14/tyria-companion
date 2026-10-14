@@ -74,7 +74,8 @@ function openArcCard() {
 async function rememberGeom() {
   if (!state.get('overlay')) return;
   const g = await native.getGeometry().catch(() => null);
-  if (g) state.set('overlayGeom', g);
+  // v0.92 — géométrie réécrite seulement si elle a changé
+  if (g && JSON.stringify(g) !== JSON.stringify(state.get('overlayGeom'))) state.set('overlayGeom', g);
 }
 function rememberSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(rememberGeom, 600); }
 

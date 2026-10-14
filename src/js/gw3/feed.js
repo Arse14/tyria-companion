@@ -215,8 +215,11 @@ let started = false;
 export function startWatch() {
   if (started) return;
   started = true;
-  setTimeout(() => refresh().catch(console.error), 2500);
-  setInterval(() => refresh().catch(console.error), EVERY);
+  // v0.92 — au démarrage, on ne relit les sources que si la dernière lecture date de plus de 30 min
+  // (ou si elle est dans une autre langue) ; sinon la prochaine lecture est planifiée à l'échéance.
+  const f = getFeed();
+  const wait = f.lang && f.lang !== getLang() ? 2500 : Math.min(EVERY, Math.max(2500, (f.at || 0) + EVERY - Date.now()));
+  setTimeout(() => { refresh().catch(console.error); setInterval(() => refresh().catch(console.error), EVERY); }, wait);
   // Changement de langue : titres des articles dans la nouvelle langue, sans notifier
   state.onChange((k) => { if (k === 'lang' && getFeed().lang && getFeed().lang !== getLang()) refresh({ silent: true }).catch(console.error); });
 }
