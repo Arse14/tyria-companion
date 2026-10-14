@@ -328,6 +328,7 @@ export function applyDisplay() {
   document.documentElement.style.setProperty('--bg-alpha', String(state.get('opacity')));
   document.body.classList.toggle('compact', !!state.get('compact'));
   document.body.classList.toggle('no-fx', state.get('fx') === false);
+  document.body.classList.toggle('sobre', !!state.get('sobre')); // v0.93 : thème sobre (css/sobre.css)
   // v0.33 — thème Guild Wars 1 façon lanceur : Tyrie / Cantha / Elona / Eye of the North (par défaut)
   document.body.dataset.gw1theme = gw1Themes.current();
   gw1Themes.renderButton();
@@ -424,7 +425,7 @@ function boot() {
   });
   state.onChange((k) => {
     if (k === 'lang' || k === '*') { setLang(state.get('lang')); relabelFeedback(); renderRail(); renderNav(); renderApiStatus(); route(); }
-    if (['theme', 'opacity', 'compact', 'fx', 'gw1Theme', 'gw1Snow', 'gw2Theme', 'gw2Fx', '*'].includes(k)) applyDisplay();
+    if (['theme', 'opacity', 'compact', 'fx', 'gw1Theme', 'gw1Snow', 'gw2Theme', 'gw2Fx', 'sobre', '*'].includes(k)) applyDisplay();
     if (k === 'gw3Unread' || k === 'gw3Feed') renderBadges();
   });
 

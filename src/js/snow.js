@@ -191,7 +191,7 @@ function wanted() {
   const g = document.body.dataset.game;
   const on = g === 'gw1' ? state.get('gw1Snow') !== false : g === 'gw2' ? state.get('gw2Fx') !== false : false;
   // v0.92 — pas de particules en jeu (extension Nexus) : le moteur redessinerait l'overlay en continu
-  return on && !inGame && !!config() && !reduced.matches && !document.hidden && !document.body.classList.contains('compact');
+  return on && !inGame && !state.get('sobre') && !!config() && !reduced.matches && !document.hidden && !document.body.classList.contains('compact');
 }
 
 function fill() {

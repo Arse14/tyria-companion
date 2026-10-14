@@ -41,6 +41,8 @@ export async function mount(root) {
             <select class="input" id="st-lang"><option value="fr">Français</option><option value="en">English</option></select></label>
           <label class="row">${esc(t('settings.theme'))}
             <select class="input" id="st-theme"><option value="dark">${esc(t('settings.dark'))}</option><option value="light">${esc(t('settings.light'))}</option></select></label>
+          <label class="row"><input type="checkbox" id="st-sobre" ${s.sobre ? 'checked' : ''}> ${esc(t('settings.sobre'))}</label>
+          <p class="small muted">${esc(t('settings.sobreHelp'))}</p>
         </div>
 
         <div class="card stack">
@@ -139,6 +141,7 @@ export async function mount(root) {
     $('#st-del')?.addEventListener('click', async () => { await remove(); toast(esc(t('settings.keyDeleted'))); });
     $('#st-lang').addEventListener('change', (e) => state.set('lang', e.target.value));
     $('#st-theme').addEventListener('change', (e) => state.set('theme', e.target.value));
+    $('#st-sobre').addEventListener('change', (e) => state.set('sobre', e.target.checked));
     $('#st-lead').addEventListener('change', (e) => state.set('alertMinutes', Number(e.target.value)));
     $('#st-notify').addEventListener('change', (e) => state.set('alertNotify', e.target.checked));
     $('#st-gw2n').addEventListener('change', (e) => state.set('gw2NewsNotify', e.target.checked));
