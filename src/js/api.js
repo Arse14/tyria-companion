@@ -5,7 +5,7 @@
 //   la dernière valeur connue est renvoyée (mode hors connexion, § 5.4).
 // - v0.92 : données de référence (objets, succès, recettes…) périmées renvoyées tout de suite et rafraîchies
 //   en arrière-plan ; une même requête en cours n'est jamais envoyée deux fois ; débit ajusté aux limites
-//   d'ArenaNet (300 requêtes d'avance, ~10 par seconde) : les onglets s'ouvrent sans attendre le réseau.
+//   d'ArenaNet (200 requêtes d'avance, 8 par seconde) : les onglets s'ouvrent sans attendre le réseau.
 
 import * as cache from './cache.js';
 import * as state from './state.js';

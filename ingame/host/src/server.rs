@@ -192,9 +192,11 @@ fn get(url: &str) -> Result<String, String> {
 
 /// Mêmes hôtes autorisés que l'application de bureau (src-tauri/src/lib.rs, fetch_text).
 fn fetch_text(url: &str) -> Result<String, String> {
-    const ALLOWED: [&str; 12] = [
+    // v0.92 — veille GW3 élargie (src/js/gw3/data.js, SOURCES) : MassivelyOP, PC Gamer, Guild Wars 3 Blog, Reddit
+    const ALLOWED: [&str; 16] = [
         "wiki.guildwars.com", "www.guildwars3.com", "www.guildwars2.com", "www.youtube.com", "gw2crafts.net", "snowcrows.com",
         "api.steampowered.com", "en-forum.guildwars2.com", "www.lebusmagique.fr", "lebusmagique.fr", "wiki-fr.guildwars2.com", "wiki.guildwars2.com",
+        "massivelyop.com", "www.pcgamer.com", "guildwars3.blog", "www.reddit.com",
     ];
     let rest = url.strip_prefix("https://").ok_or("adresse non autorisée")?;
     let host = rest.split(['/', '?', '#']).next().unwrap_or("");

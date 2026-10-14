@@ -27,6 +27,9 @@ const RAR = [['Junk', 'Camelote', 'Junk', '#aaaaaa'], ['Basic', 'Basique', 'Basi
 const STAT = { Power: ['Puissance', 'Power'], Precision: ['Précision', 'Precision'], Toughness: ['Robustesse', 'Toughness'], Vitality: ['Vitalité', 'Vitality'], CritDamage: ['Férocité', 'Ferocity'], Healing: ['Guérison', 'Healing Power'], ConditionDamage: ['Dégâts par altération', 'Condition Damage'], BoonDuration: ['Concentration', 'Concentration'], ConditionDuration: ['Expertise', 'Expertise'] };
 const BEGINNER = new Set(["Berserker's", "Viper's", 'Celestial', "Soldier's", "Knight's", "Ritualist's", "Minstrel's", "Harrier's", 'Marauder', "Diviner's", "Dragon's", "Carrion", "Dire", "Cleric's", "Valkyrie", "Trailblazer's", "Plaguedoctor's", "Giver's"]);
 
+// v0.92 — Promise.all (upgrades, itemstats, traits) mémorisé par langue, partagé entre les montages
+const EXTRA_P = {};
+
 const ui0quiz = (saved) => (Array.isArray(saved.quiz) && saved.quiz.length === QUIZ.length ? saved.quiz : null);
 
 export async function mount(root) {
@@ -431,11 +434,15 @@ export async function mount(root) {
   }
   function closeSheet() { closeSub('g2start-sheet'); if (sheet) sheet.hidden = true; document.removeEventListener('pointerdown', sheetOutside, true); }
   function sheetOutside(ev) { if (!root.isConnected) { document.removeEventListener('pointerdown', sheetOutside, true); return; } if (sheet?.contains(ev.target) || ev.target.closest?.('[data-skill], [data-term], [data-trait], #btn-back')) return; closeSheet(); }
-  document.addEventListener('click', (ev) => { if (sheet && ev.target.closest('.g-sheet-x') && sheet.contains(ev.target)) closeSheet(); });
+  // v0.92 — écouteur nommé, retiré au démontage (il s'accumulait à chaque visite de l'onglet)
+  const onSheetX = (ev) => { if (sheet && ev.target.closest('.g-sheet-x') && sheet.contains(ev.target)) closeSheet(); };
+  document.addEventListener('click', onSheetX);
 
   render();
   // données secondaires, chargées après le premier rendu
-  Promise.all([getJson('upgrades.json'), getJson('itemstats.json'), getJson(`traits-${lang}.json`), lang === 'en' ? null : getJson('traits-en.json')]).then(([u, i, t, te]) => { upgrades = u; itemstats = i; traits = t; traitsEn = te || t; if (root.isConnected && (st.page || q)) render(); });
+  // v0.92 — chargement mémorisé au niveau du module (par langue) : plus de re-téléchargement à chaque montage
+  if (!EXTRA_P[lang]) EXTRA_P[lang] = Promise.all([getJson('upgrades.json'), getJson('itemstats.json'), getJson(`traits-${lang}.json`), lang === 'en' ? null : getJson('traits-en.json')]).then((r) => { if (r.slice(0, 3).some((x) => !x)) delete EXTRA_P[lang]; return r; });
+  EXTRA_P[lang].then(([u, i, t, te]) => { upgrades = u; itemstats = i; traits = t; traitsEn = te || t; if (root.isConnected && (st.page || q)) render(); });
 
-  return () => { hideSkillHover(); root.removeEventListener('pointerover', over); if (floatEl) floatEl.remove(); if (sheet) sheet.remove(); document.removeEventListener('pointerdown', sheetOutside, true); };
+  return () => { hideSkillHover(); root.removeEventListener('pointerover', over); if (floatEl) floatEl.remove(); if (sheet) sheet.remove(); document.removeEventListener('pointerdown', sheetOutside, true); document.removeEventListener('click', onSheetX); };
 }

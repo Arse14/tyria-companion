@@ -51,6 +51,7 @@ export function modal(inner, cls = '') {
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('[data-close]')) close(); });
   document.addEventListener('keydown', onKey);
+  el._close = close; // v0.92 — fermée par route() au changement de page (app.js)
   document.body.appendChild(el);
   return el;
 }

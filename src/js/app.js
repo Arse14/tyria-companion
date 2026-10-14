@@ -18,7 +18,7 @@ import { checkGameUpdate } from './patchcheck.js';
 import { installFeedback } from './feedback.js';
 import { initOverlay } from './overlay.js';
 import './bus-reader.js'; // liens entre pages du Bus Magique intégrées, lus dans l'appli
-import './zoom.js'; // v0.92 : images des guides agrandissables
+import { close as closeZoom } from './zoom.js'; // v0.92 : images des guides agrandissables
 import { initArc } from './arcdps.js';
 
 // Icônes (trait fin)
@@ -250,6 +250,9 @@ async function route() {
   const id = (location.hash.match(/^#\/([\w-]+)/) || [])[1] || HOME[currentGame];
   const mod = MODULES.find((m) => m.id === id && !m.soon) || MODULES.find((m) => m.id === HOME[currentGame]);
   navBack.onRoute();
+  // v0.92 — une fenêtre (vidéo, image GW3) ou une image agrandie ne survit pas au changement de page
+  document.querySelectorAll('.gw3-modal').forEach((m) => (m._close ? m._close() : m.remove()));
+  closeZoom();
   // Le jeu affiché suit le module (un module commun, comme les réglages, garde le jeu en cours)
   if (!mod.games.includes(currentGame)) { currentGame = mod.games[0]; state.set('game', currentGame); renderRail(); renderNav(); }
   document.body.dataset.game = currentGame;
@@ -403,7 +406,10 @@ function boot() {
   navBack.onBackChange((can) => document.body.classList.toggle('can-back', can));
   $('#btn-compact').addEventListener('click', () => setCompact(true));
   $('#btn-compact').title = t('display.compact');
-  $('#compact-view').addEventListener('click', (e) => { if (e.target.closest('[data-expand]')) setCompact(false); });
+  // v0.92 — #compact-view est réécrit chaque seconde : un clic (appui + relâchement) pouvait tomber sur deux
+  // boutons différents et se perdre. On réagit à l'appui ; le clic reste pour le clavier (Entrée / Espace, detail 0).
+  $('#compact-view').addEventListener('pointerdown', (e) => { if (e.button === 0 && e.target.closest('[data-expand]')) { e.preventDefault(); setCompact(false); } });
+  $('#compact-view').addEventListener('click', (e) => { if (e.detail === 0 && e.target.closest('[data-expand]')) setCompact(false); });
 
   window.addEventListener('hashchange', route);
   let prevStatus = session.status;

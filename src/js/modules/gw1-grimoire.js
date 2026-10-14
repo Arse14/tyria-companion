@@ -174,7 +174,9 @@ export async function mount(root) {
     if (pin.contains(ev.target) || ev.target.closest?.('#g-grid [data-skill], #btn-back')) return; // ‹ retour : il ferme lui-même la fiche
     closeSheet();
   }
-  narrow.addEventListener?.('change', () => { if (!narrow.matches) closeSheet(); });
+  // v0.92 — écouteur nommé, retiré au démontage
+  const onNarrow = () => { if (!narrow.matches) closeSheet(); };
+  narrow.addEventListener?.('change', onNarrow);
   $('#g-more').addEventListener('click', (ev) => { if (ev.target.id === 'g-morebtn') { limit += PAGE; renderGrid(); } });
   $('#g-pin').addEventListener('click', (ev) => {
     if (ev.target.closest('.g-sheet-x')) { closeSheet(); return; }
@@ -189,5 +191,5 @@ export async function mount(root) {
   const detach = attachSkillHover($('#g-grid'), (id) => db.byId.get(id), () => ({ rank: f.rank }), { touch: false });
 
   renderProfs(); renderSelects(); rankLabel(); renderGrid(); renderPin();
-  return () => { detach(); hideSkillHover(); document.removeEventListener('pointerdown', sheetOutside, true); };
+  return () => { detach(); hideSkillHover(); document.removeEventListener('pointerdown', sheetOutside, true); narrow.removeEventListener?.('change', onNarrow); };
 }

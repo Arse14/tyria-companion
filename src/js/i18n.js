@@ -86,7 +86,7 @@ const DICT = {
     'mst.loc.show': 'Voir sur la carte', 'mst.loc.copy': 'Copier le code (à coller dans la discussion du jeu)', 'mst.loc.search': 'Recherche du lieu…',
 
     'common.loading': 'Chargement…', 'common.error': 'Erreur', 'common.copy': 'Copier', 'common.copied': 'Copié :', 'common.copiedChat': 'Placé dans la discussion du jeu (Entrée pour l\'envoyer) :',
-    'common.copyFail': 'Copie impossible', 'common.noResult': 'Aucun résultat', 'common.back': 'Retour', 'common.refresh': 'Actualiser',
+    'common.copyFail': 'Copie impossible', 'common.noResult': 'Aucun résultat', 'common.back': 'Retour', 'common.refresh': 'Actualiser', 'common.close': 'Fermer', // v0.92
     'common.lastSync': 'Dernière synchronisation :', 'common.offlineData': 'données hors connexion',
     'common.total': 'Total', 'common.apply': 'Appliquer', 'common.clockHint': 'Heure locale · heure serveur (UTC)',
 
@@ -545,7 +545,7 @@ const DICT = {
     'mst.loc.show': 'Show on the map', 'mst.loc.copy': 'Copy the code (paste it in the game chat)', 'mst.loc.search': 'Looking up the place…',
 
     'common.loading': 'Loading…', 'common.error': 'Error', 'common.copy': 'Copy', 'common.copied': 'Copied:', 'common.copiedChat': 'Put in the game chat (press Enter to send):',
-    'common.copyFail': 'Copy failed', 'common.noResult': 'No result', 'common.back': 'Back', 'common.refresh': 'Refresh',
+    'common.copyFail': 'Copy failed', 'common.noResult': 'No result', 'common.back': 'Back', 'common.refresh': 'Refresh', 'common.close': 'Close', // v0.92
     'common.lastSync': 'Last sync:', 'common.offlineData': 'offline data',
     'common.total': 'Total', 'common.apply': 'Apply', 'common.clockHint': 'Local time · server time (UTC)',
 

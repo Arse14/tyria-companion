@@ -345,7 +345,9 @@ export async function mount(root) {
     if (pin?.contains(ev.target) || ev.target.closest?.('[data-skill], #btn-back')) return;
     closeSheet();
   }
-  narrow.addEventListener?.('change', () => { if (!narrow.matches) closeSheet(); });
+  // v0.92 — écouteur nommé, retiré au démontage
+  const onNarrow = () => { if (!narrow.matches) closeSheet(); };
+  narrow.addEventListener?.('change', onNarrow);
 
   // ---------- événements ----------
   shell(); renderBody();
@@ -391,5 +393,5 @@ export async function mount(root) {
   // Mise à jour silencieuse si le jeu a changé de build depuis l'instantané
   refreshIfOutdated().then((fresh) => { if (fresh && root.isConnected) { loadGrimoire().then((g) => { G = g; shell(); renderBody(); }).catch(() => {}); } });
 
-  return () => { detach(); hideSkillHover(); document.removeEventListener('pointerdown', sheetOutside, true); };
+  return () => { detach(); hideSkillHover(); document.removeEventListener('pointerdown', sheetOutside, true); narrow.removeEventListener?.('change', onNarrow); };
 }
