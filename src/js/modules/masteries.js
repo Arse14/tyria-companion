@@ -21,6 +21,7 @@ import { esc, debounce, uniq, fmtNumber } from '../util.js';
 import { loading, errorBox, copyWithToast } from '../ui.js';
 import { has } from '../session.js';
 import { MASTERY_REGIONS, REGION_BY_ID, MASTERY_ACHIEVEMENTS, masteryIcon, busUrl } from '../data/masteries.js';
+import { MASTERY_SECTIONS_EN } from '../data/masteries-en.js';
 import { REGION_GUIDES, CUSTOM_GUIDES, COMMON_PAGES, XP_BOOSTS } from '../data/mastery-guides.js';
 import * as A from '../achievements.js';
 import { guidesFor, pagesByPath, sectionByName } from '../bus-guides.js';
@@ -234,9 +235,9 @@ export async function mount(root) {
       ${bitsHtml}
       ${d?.tiers?.length > 1 ? `<div class="small muted">${esc(t('mst.tiers'))} : ${d.tiers.map((x) => x.count).join(' · ')}</div>` : ''}
       <div class="row mst-links">
-        ${item.guide ? `<a class="btn primary" href="${esc(busUrl(item.guide))}" target="_blank" rel="noopener">📘 ${esc(t('mst.guideBus'))}</a>` : ''}
+        ${item.guide ? `<a class="btn ${getLang() === 'en' ? '' : 'primary'}" href="${esc(busUrl(item.guide))}" target="_blank" rel="noopener">📘 ${esc(t('mst.guideBus'))}</a>` : ''}
         <a class="btn" href="${esc(WIKI_FR(nameFr))}" target="_blank" rel="noopener">${esc(t('mst.wikiFr'))}</a>
-        <a class="btn" href="${esc(WIKI_EN(nameEn))}" target="_blank" rel="noopener">${esc(t('mst.wikiEn'))}</a>
+        <a class="btn ${getLang() === 'en' ? 'primary' : ''}" href="${esc(WIKI_EN(nameEn))}" target="_blank" rel="noopener">${esc(t('mst.wikiEn'))}</a>
         <span class="small muted">ID ${item.id}</span>
       </div>
       <div class="mst-loc" id="ms-loc-${item.id}" hidden></div>
@@ -259,7 +260,8 @@ export async function mount(root) {
       <div class="ach-guide-body bm-guide">${body}</div>
       ${sec.intro ? `<details class="bm-intro"><summary>${esc(t('ach.busIntro'))}</summary><div class="ach-guide-body bm-guide">${thumbs(sec.intro)}</div></details>` : ''}
       ${others.length ? `<p class="small muted">${esc(t('mst.g.others'))} ${others.map((o) => `<button type="button" class="linkish" data-buspage="${esc(BUS + o.p)}">${esc(o.t)}</button>`).join(' · ')}</p>` : ''}
-      <p class="small muted">${esc(t('ach.busBundled'))}${byName ? ` ${esc(t('mst.g.byName'))}` : ''}</p>`;
+      <p class="small muted">${esc(t('ach.busBundled'))}${byName ? ` ${esc(t('mst.g.byName'))}` : ''}</p>
+      ${getLang() === 'en' ? `<p class="notice small">${esc(t('ach.frOnly'))}</p>` : ''}`;
   }
 
   /** Guide rédigé pour l'appli : {a:ID} → nom du succès (API, langue de l'appli). */
@@ -281,8 +283,14 @@ export async function mount(root) {
     const id = item.id;
     // 1. guide rédigé pour l'appli (le Bus n'a pas encore de page intégrée)
     if (CUSTOM_GUIDES[id]) return customHtml(CUSTOM_GUIDES[id]);
-    // 2. pages intégrées où le succès est repéré : la page du guide d'abord si elle en parle assez
     const pref = busPath(item.guide);
+    // en anglais : le wiki officiel anglais d'abord, les pages du Bus (en français) seulement en repli
+    if (getLang() === 'en') {
+      const def = regionData.defs.get(id) || { id, name: regionData.en.get(id)?.name || '' };
+      const g = await A.guideFor(def, pref ? [{ p: pref, t: '' }] : []).catch(() => null);
+      if (g && (g.source === 'wikien' || g.source === 'tc')) return liveHtml(g, def);
+    }
+    // 2. pages intégrées où le succès est repéré : la page du guide d'abord si elle en parle assez
     const list = await guidesFor(id, { detail: true }).catch(() => []);
     if (list.length) {
       const p0 = list.find((x) => x.page.p === pref && !x.sec.summary && x.sec.length >= 120);
@@ -299,6 +307,11 @@ export async function mount(root) {
     // 4. lecture en direct (Bus, wiki FR, wiki EN) ou description de l'API
     const def = regionData.defs.get(id) || { id, name: names[0] || '' };
     const g = await A.guideFor(def, pref ? [{ p: pref, t: '' }] : []).catch(() => ({ source: 'api', html: '', videos: [], pageVideos: [] }));
+    return liveHtml(g, def);
+  }
+
+  /** Guide lu par A.guideFor (Bus en direct, wikis, API) → HTML. */
+  async function liveHtml(g, def) {
     const videos = uniq([...(g.videos || []), ...(g.videos?.length ? [] : g.pageVideos || [])]);
     // v0.92 — en français, un texte du seul wiki anglais vient replié, après la description de l'API
     const enOnly = g.source === 'wikien' && getLang() !== 'en';
@@ -310,6 +323,7 @@ export async function mount(root) {
       ${g.byTitle ? `<p class="small muted">${esc(t('ach.busByTitle'))}</p>` : ''}
       ${g.intro ? `<details class="bm-intro"><summary>${esc(t('ach.busIntro'))}</summary><div class="ach-guide-body bm-guide">${g.intro}</div></details>` : ''}
       ${g.bundled ? `<p class="small muted">${esc(t('ach.busBundled'))}</p>` : ''}
+      ${g.frOnly ? `<p class="notice small">${esc(t('ach.frOnly'))}</p>` : ''}
       ${videoGrid(videos)}`;
   }
 
@@ -439,7 +453,7 @@ export async function mount(root) {
       const items = sec.items.filter(matches);
       if (!items.length) return '';
       const done = withKey ? sec.items.filter((i) => isDone(i.id)).length : null;
-      return `<section class="card mst-sec"><h3>${esc(sec.name || '—')} <span class="muted small">${done !== null ? `${done}/` : ''}${sec.items.length}</span></h3>
+      return `<section class="card mst-sec"><h3>${esc((getLang() === 'en' && MASTERY_SECTIONS_EN[sec.name]) || sec.name || '—')} <span class="muted small">${done !== null ? `${done}/` : ''}${sec.items.length}</span></h3>
         ${items.map(rowHtml).join('')}</section>`;
     }).join('');
     // Succès restants, regroupés par catégorie de l'API

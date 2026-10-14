@@ -35,7 +35,8 @@ export async function mount(root) {
   const busIds = new Set(bus ? bus.byAch.keys() : []);
   const allCatIds = new Set([...game.achCat.keys()]);
   const S = {
-    tree: bus && state.get('achTree') !== 'game' ? 'bus' : 'game',
+    // en anglais, l'arborescence du jeu (noms officiels anglais) par défaut : celle du Bus Magique est en français
+    tree: bus && (getLang() === 'en' ? state.get('achTree') === 'bus' : state.get('achTree') !== 'game') ? 'bus' : 'game',
     view: 'browse', sel: null, q: '', reward: 'all', hideDone: !!state.get('achHideDone'), shown: PAGE, open: null,
   };
   const favs = () => state.get('achFav') || [];
@@ -305,6 +306,7 @@ export async function mount(root) {
       ${g.intro ? `<details class="bm-intro"><summary>${esc(t('ach.busIntro'))}</summary><div class="ach-guide-body bm-guide">${g.intro}</div></details>` : ''}
       ${g.others?.length ? `<p class="small muted">${esc(t('ach.busOthers'))} ${g.others.map((o) => `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.title)}</a>`).join(' · ')}</p>` : ''}
       ${g.bundled ? `<p class="small muted">${esc(t('ach.busBundled'))}</p>` : ''}
+      ${g.frOnly ? `<p class="notice small">${esc(t('ach.frOnly'))}</p>` : ''}
       ${videos.length ? `<h4>${esc(t(g.videos?.length ? 'ach.videos' : 'ach.pageVideos'))}</h4><div class="ach-videos">${videos.map((v) => `<button class="ach-video" data-video="${esc(v)}">${A.videoThumb(v) ? `<img src="${esc(A.videoThumb(v))}" alt="" loading="lazy">` : '<span class="ach-video-ph">▶</span>'}<span class="gw3-play" aria-hidden="true"></span><span class="ach-video-author small" data-author="${esc(v)}"></span></button>`).join('')}</div>` : ''}`;
     gEl.querySelectorAll('[data-author]').forEach(async (el) => { const a = await A.videoAuthor(el.dataset.author); if (a && el.isConnected) el.textContent = a.author ? `${a.author}${a.title ? ` — ${a.title}` : ''}` : ''; });
   }

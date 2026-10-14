@@ -95,9 +95,9 @@ export function guidePrereqs(html) {
   const root = fragment(html);
   // v0.92 — « Prérequis : Avoir terminé … » sur une ligne (en-tête des pages de collections)
   const inline = [...root.querySelectorAll('h3,h4,h5,h6,p')].map((x) => x.innerHTML.split(/<br\s*\/?>/i)).flat()
-    .find((part) => /^\s*pr[ée]requis\s*:\s*\S/i.test(fragment(part).textContent) && fragment(part).textContent.length < 400);
-  if (inline) return `<p>${inline.replace(/^[\s\S]*?pr[ée]requis\s*:\s*/i, '')}</p>`;
-  const h = [...root.querySelectorAll('h1,h2,h3,h4,h5,h6,p,b,strong')].find((x) => /^pr[ée]requis/i.test(x.textContent.trim()) && x.textContent.trim().length < 30);
+    .find((part) => /^\s*(pr[ée]requis|prerequisites?)\s*:\s*\S/i.test(fragment(part).textContent) && fragment(part).textContent.length < 400);
+  if (inline) return `<p>${inline.replace(/^[\s\S]*?(pr[ée]requis|prerequisites?)\s*:\s*/i, '')}</p>`;
+  const h = [...root.querySelectorAll('h1,h2,h3,h4,h5,h6,p,b,strong')].find((x) => /^(pr[ée]requis|prerequisites?)/i.test(x.textContent.trim()) && x.textContent.trim().length < 30);
   if (!h) return '';
   let el = (h.tagName === 'B' || h.tagName === 'STRONG') ? h.closest('p') || h : h;
   const out = [];

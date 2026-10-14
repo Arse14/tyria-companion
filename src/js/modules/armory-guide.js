@@ -312,14 +312,15 @@ async function fillWhere(d, el) {
   if (!el.isConnected) return;
   const parts = [];
   // 1. Le Bus Magique : passage du guide de la collection, sinon d'une autre page intégrée qui titre l'objet
-  let snip = g?.source === 'bus' && it ? guideSnippet(g.html, it.name) : '';
+  // en anglais : passage du guide du wiki anglais
+  let snip = (g?.source === 'bus' || g?.source === 'wikien') && it ? guideSnippet(g.html, it.name) : '';
   let busSrc = g;
-  if (!snip && it) {
+  if (!snip && it && getLang() !== 'en') {
     const bp = await busItemPassage(it).catch(() => null);
     if (bp) { snip = bp.html; busSrc = { source: 'bus', url: bp.url, title: bp.title }; }
   }
   if (!el.isConnected) return;
-  if (snip) parts.push(`<div class="lgx-src-block"><div class="lgx-src-h">📖 ${esc(t('lgx.where.bus'))} ${srcLine(busSrc)}</div><div class="ach-guide-body">${snip}</div></div>`);
+  if (snip) parts.push(`<div class="lgx-src-block"><div class="lgx-src-h">📖 ${esc(t(busSrc?.source === 'wikien' ? 'lgx.where.guide' : 'lgx.where.bus'))} ${srcLine(busSrc)}</div><div class="ach-guide-body">${snip}</div></div>`);
   // 2. Le wiki : lieux (pastilles et carte, en français), taux ; son texte en complément
   if (w) {
     const en = frUi() && w.source === 'wikien';
@@ -429,9 +430,9 @@ async function fillCard(d, card) {
   }).catch(() => {});
   // Prérequis tirés du guide du Bus Magique
   const g = await achGuide(def);
-  const pre = g?.source === 'bus' ? guidePrereqs(g.html) || guidePrereqs(g.intro) : '';
+  const pre = g?.source === 'bus' || g?.source === 'wikien' ? guidePrereqs(g.html) || guidePrereqs(g.intro) : '';
   const box = card.querySelector('[data-prereq]');
-  if (pre && box?.isConnected) box.innerHTML = `<div class="lgx-pre"><b>${esc(t('lgx.prereq'))}</b> <span class="small muted">(${esc(t('ach.src.lbm'))})</span><div class="ach-guide-body">${pre}</div></div>`;
+  if (pre && box?.isConnected) box.innerHTML = `<div class="lgx-pre"><b>${esc(t('lgx.prereq'))}</b> <span class="small muted">(${esc(SRC()[g.source] || t('ach.src.lbm'))})</span><div class="ach-guide-body">${pre}</div></div>`;
 }
 
 /**

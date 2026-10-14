@@ -273,6 +273,31 @@ async function wikiEnGuide(id) {
  */
 export async function guideFor(def, busNodes, opts = {}) {
   const lang = getLang() === 'en' ? 'en' : 'fr';
+  if (lang === 'en') return guideForEn(def, busNodes, opts);
+  return guideForFr(def, busNodes, opts, lang);
+}
+
+/** Appli en anglais : le Bus Magique n'existe qu'en français. Guide rédigé pour l'appli (anglais) d'abord,
+ *  puis le wiki officiel anglais ; le guide du Bus ne sert qu'en repli (hors connexion, rien sur le wiki),
+ *  signalé « en français » (frOnly). */
+async function guideForEn(def, busNodes, opts) {
+  const tc = tcGuide(def.id, 'en', busNodes);
+  if (tc) return tc;
+  const busPage = busNodes?.find((n) => n.p)?.p || opts.busPath || null;
+  const busUrl = busPage ? BUS_BASE + busPage : null;
+  const key = `guide:ach:wikien:${def.id}`;
+  const prev = await cache.getEntry(key).catch(() => null);
+  if (prev && Date.now() - prev.t < GUIDE_TTL) return prev.d;
+  try {
+    const g = await wikiEnGuide(def.id);
+    if (g) { const out = { source: 'wikien', ...g, pageVideos: [], busUrl }; cache.put(key, out).catch(() => {}); return out; }
+  } catch (e) { console.warn('wiki EN', e); }
+  if (prev) return { ...prev.d, cachedAt: prev.t };
+  const fr = await guideForFr(def, busNodes, opts, 'en');
+  return fr.source === 'api' || fr.source === 'wikien' || fr.source === 'tc' ? fr : { ...fr, frOnly: true };
+}
+
+async function guideForFr(def, busNodes, opts, lang) {
   const bundled = await bundledGuide(def.id, opts.busPath).catch(() => null);
   if (bundled) return bundled;
   const tc = tcGuide(def.id, lang, busNodes);
