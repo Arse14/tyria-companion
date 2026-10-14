@@ -73,6 +73,29 @@ function addTcNodes(d) {
 }
 
 /** Tous les succès d'un nœud (et de ses enfants), dans l'ordre, sans doublon. */
+/** v0.92.1 — chemin de page du Bus normalisé (dossier ou .html, avec ou sans « / » final). */
+export const busPath = (urlOrPath) => {
+  let p = urlOrPath || '';
+  try { if (/^https?:/i.test(p)) { const u = new URL(p); if (!/lebusmagique\.fr$/.test(u.hostname)) return null; p = decodeURI(u.pathname); } } catch { return null; }
+  return p.replace(/\/index\.html$/, '/').replace(/\.html$/, '').replace(/\/$/, '').toLowerCase();
+};
+/** v0.92.1 — nœud de l'arborescence du Bus Magique (onglet Succès) qui correspond à une page du site, ou null. */
+export async function busNodeForUrl(url) {
+  const want = busPath(url);
+  if (!want) return null;
+  const bus = await loadBus();
+  if (!bus) return null;
+  let found = null;
+  const walk = (n) => { if (found) return; if (n.p && busPath(n.p) === want) { found = n; return; } (n.c || []).forEach(walk); };
+  bus.tree.forEach(walk);
+  return found;
+}
+
+/** v0.92.1 — ouvre l'onglet Succès sur un succès ou une page du Bus (voir modules/achievements.js goTo). */
+export function goToAchievements(target) {
+  import('./modules/achievements.js').then((m) => m.goTo(target));
+}
+
 export function nodeAchievements(node) {
   const out = []; const seen = new Set();
   const walk = (n) => { (n.a || []).forEach((id) => { if (!seen.has(id)) { seen.add(id); out.push(id); } }); (n.c || []).forEach(walk); };

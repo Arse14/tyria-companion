@@ -99,6 +99,8 @@ export function onOverlayPass(cb) { if (canOverlay && tauri.event) tauri.event.l
 // Ouvre un lien externe dans le navigateur par défaut (et non dans la fenêtre de l'application).
 export async function openUrl(url) {
   if (!/^(https?:\/\/|mailto:)/.test(url)) return;
+  // v0.92.1 — en jeu, rien ne quitte l'appli : l'adresse est copiée et un message le dit (ext-links.js écoute)
+  if (inGame) { navigator.clipboard?.writeText(url).catch(() => {}); document.dispatchEvent(new CustomEvent('tc:external', { detail: { url } })); return; }
   if (isDesktop) { try { await invoke('open_url', { url }); return; } catch (e) { console.warn(e); } }
   if (url.startsWith('mailto:')) { location.href = url; return; }
   window.open(url, '_blank', 'noopener');

@@ -21,6 +21,7 @@ import { loading, copyWithToast } from '../ui.js';
 import { has } from '../session.js';
 import { modal } from '../gw3/ui.js';
 import * as A from '../achievements.js';
+import { openBusPage } from '../bus-reader.js';
 import { vendorInfo, recipeOf, COIN_CURRENCY } from '../craft.js';
 import { openFeedback } from '../feedback.js';
 import { achGuide, guideSnippet, guidePrereqs, itemWiki, placeWiki, vendorWiki, resolvePlace, resolveCodes, openOnMap, busItemPassage, frenchWiki } from '../leg-guide.js';
@@ -250,7 +251,10 @@ function playVideo(v) {
     <div class="gw3-modal-foot"><span class="small"></span><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${esc(t('ach.openBrowser'))}</a></div>`, 'video');
 }
 const SRC = () => ({ bus: t('ach.src.lbm'), tc: t('ach.src.tc'), wikifr: t('ach.src.wikifr'), wikien: t('ach.src.wikien'), api: t('ach.src.api') });
-const srcLine = (g) => (g?.url ? `<span class="small muted">${esc(t('ach.source'))} : <a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(SRC()[g.source] || g.source)}${g.title ? ` — ${esc(g.title)}` : ''}</a>${g.cachedAt ? ` · ${esc(t('lgx.cached'))}` : ''}</span>` : '');
+// v0.92.1 — source du Bus Magique : bouton vers l'onglet Succès de l'appli (ou la page lue dans l'appli), jamais le site
+const srcLine = (g) => (!g?.url ? '' : g.source === 'bus'
+  ? `<button type="button" class="lgx-link small" data-gopage="${esc(g.url)}">🏆 ${esc(t('item.findAch'))}</button>`
+  : `<span class="small muted">${esc(t('ach.source'))} : <a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(SRC()[g.source] || g.source)}${g.title ? ` — ${esc(g.title)}` : ''}</a>${g.cachedAt ? ` · ${esc(t('lgx.cached'))}` : ''}</span>`);
 
 async function placeChip(text) {
   const p = await resolvePlace(text).catch(() => null);
@@ -386,7 +390,7 @@ async function subGuidesHtml(d, ctx, id) {
     const g = gs[k];
     if (!g) return '';
     const p = fragmentText(g.html);
-    return `<li><button type="button" class="lgx-link" data-goach="${s}"><b>${esc(d.achDefs.get(s)?.name || g.title)}</b></button>${p ? ` — ${esc(p)}` : ''} <a class="small" href="${esc(g.url)}" target="_blank" rel="noopener">${esc(t('ach.src.lbm'))}</a></li>`;
+    return `<li><button type="button" class="lgx-link" data-goach="${s}"><b>${esc(d.achDefs.get(s)?.name || g.title)}</b></button>${p ? ` — ${esc(p)}` : ''}</li>`;
   }).filter(Boolean);
   return rows.length ? `<div class="lgx-src-block"><div class="lgx-src-h">📖 ${esc(t('ach.src.lbm'))}</div><p class="small">${esc(t('lgx.guide.subs'))}</p><ul>${rows.join('')}</ul></div>` : '';
 }
@@ -470,7 +474,9 @@ export function bindGuide(root, d, ctx) {
   root.querySelectorAll('details[data-guide]').forEach((det) => det.addEventListener('toggle', () => { if (det.open && !det.dataset.done) { det.dataset.done = '1'; fillGuide(d, det, ctx); } }));
   root.addEventListener('click', (e) => {
     const go = e.target.closest('[data-goach]');
-    if (go) { e.preventDefault(); openCard(Number(go.dataset.goach)); return; }
+    if (go) { e.preventDefault(); const id = Number(go.dataset.goach); if (root.querySelector(`[data-achcard="${id}"]`)) openCard(id); else A.goToAchievements({ id }); return; } // v0.92.1 : hors de cette page → onglet Succès
+    const gp = e.target.closest('[data-gopage]');
+    if (gp) { e.preventDefault(); A.busNodeForUrl(gp.dataset.gopage).then((n) => (n ? A.goToAchievements({ page: gp.dataset.gopage }) : openBusPage(gp.dataset.gopage))); return; }
     const cp = e.target.closest('[data-copy]');
     if (cp) { e.preventDefault(); copyWithToast(cp.dataset.copy, t('lgx.wp.copied')); return; }
     const mi = e.target.closest('[data-mapitem]');

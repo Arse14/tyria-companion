@@ -6,7 +6,8 @@
 //    Échap pour la fermer, en jeu comme sur le bureau ;
 //  - les autres liens externes s'ouvrent dans le navigateur sur le bureau ; en jeu, l'adresse est copiée et un
 //    message le dit, l'appli reste affichée.
-// Les liens vers les pages du Bus Magique sont lus dans l'appli par bus-reader.js (avant ce fichier).
+// Les liens vers les pages du Bus Magique dans un guide sont lus dans l'appli par bus-reader.js (avant ce fichier) ;
+// ailleurs, ils mènent à l'arborescence des succès de l'appli (ou à la page lue dans l'appli).
 
 import { t, getLang } from './i18n.js';
 import { esc, coins, bytesToB64, rarityClass } from './util.js';
@@ -14,6 +15,8 @@ import { toast, loading } from './ui.js';
 import { modal } from './gw3/ui.js';
 import * as api from './api.js';
 import * as native from './native.js';
+import * as A from './achievements.js';
+import { openBusPage } from './bus-reader.js';
 
 const TREASURES = /^https?:\/\/(?:[a-z]{2}\.)?gw2treasures\.com\/(item|skin|currency|achievement|skill|minis?)\/(\d+)/i;
 const BUS = /^https?:\/\/(www\.)?lebusmagique\.fr\//i;
@@ -109,7 +112,18 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a[href]');
   if (!a) return;
   const href = a.href || '';
-  if (!/^https?:/i.test(href) || href.startsWith(location.origin + '/') || BUS.test(href)) return;
+  if (!/^https?:/i.test(href) || href.startsWith(location.origin + '/')) return;
+  if (BUS.test(href)) {
+    if (a.closest('.bm-guide') && /lebusmagique\.fr\/pages\//i.test(href)) return; // bus-reader.js : lu dans l'appli
+    if (/lebusmagique\.fr\/pages\//i.test(href)) {
+      // v0.92.1 — page du Bus citée dans l'appli (prérequis de l'Armurerie…) : l'arborescence des succès si elle
+      // connaît la page, sinon la page lue dans l'appli ; jamais le site (demande d'ArseniK)
+      e.preventDefault(); e.stopPropagation();
+      A.busNodeForUrl(href).then((n) => (n ? A.goToAchievements({ page: href }) : openBusPage(href)));
+      return;
+    }
+    if (e.target.closest('img')) return; // image du Bus : zoom.js
+  }
   if (e.target.closest('img') && a.closest('.bm-guide, .ach-guide-body, [data-zoom]')) return; // zoom.js
   const m = href.match(TREASURES);
   if (m) {
@@ -119,10 +133,14 @@ document.addEventListener('click', (e) => {
   }
   if (native.inGame) {
     e.preventDefault(); e.stopPropagation();
-    let host = href; try { host = new URL(href).hostname.replace(/^www\./, ''); } catch { /* ignore */ }
-    navigator.clipboard?.writeText(href).catch(() => {});
-    toast(esc(t('ext.ingame', { host })));
+    native.openUrl(href); // en jeu : adresse copiée + message (tc:external)
     return;
   }
   if (a.target !== '_blank') { e.preventDefault(); e.stopPropagation(); native.openUrl(href); } // sinon native.js s'en charge
 }, true);
+
+// En jeu, un lien externe demandé par l'appli (native.openUrl) : message, l'adresse est déjà copiée
+document.addEventListener('tc:external', (e) => {
+  let host = e.detail?.url || ''; try { host = new URL(host).hostname.replace(/^www\./, ''); } catch { /* ignore */ }
+  toast(esc(t('ext.ingame', { host })));
+});

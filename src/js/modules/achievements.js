@@ -19,10 +19,22 @@ import { modal } from '../gw3/ui.js';
 import * as A from '../achievements.js';
 import { openSub, closeSub } from '../nav-back.js';
 import { frenchWiki } from '../leg-guide.js';
+import { openBusPage } from '../bus-reader.js';
 
 const PAGE = 60;
 const strip = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+// v0.92.1 — ouverture d'un succès (ou d'une page de l'arborescence du Bus) depuis un autre onglet (Armurerie…) :
+// le joueur reste dans l'appli, dans l'onglet Succès, au lieu d'être envoyé sur le site.
+let pending = null;
+let opener = null;
+/** @param {{ id?: number, page?: string }} target  identifiant du succès et/ou chemin de page du Bus (/pages/…) */
+export function goTo(target) {
+  if (opener && /^#\/achievements/.test(location.hash)) { opener(target); return; }
+  pending = target;
+  location.hash = '#/achievements';
+}
 
 export async function mount(root) {
   root.innerHTML = loading(t('ach.loading'));
@@ -183,7 +195,7 @@ export async function mount(root) {
     }).join('');
     const total = groups.reduce((s, g) => s + g.ids.map((id) => defs.get(id)).filter(Boolean).filter(passes).length, 0);
     main.innerHTML = `
-      ${S.view === 'browse' && !S.q && node ? `<div class="ach-head"><h2>${esc(node.h || node.t)}</h2>${node.p ? `<a class="btn small" href="${A.BUS_BASE}${esc(node.p)}" target="_blank" rel="noopener">${esc(t('ach.openBusPage'))}</a>` : ''}</div>` : ''}
+      ${S.view === 'browse' && !S.q && node ? `<div class="ach-head"><h2>${esc(node.h || node.t)}</h2>${node.p ? `<button type="button" class="btn small" data-buspage="${A.BUS_BASE}${esc(node.p)}">📖 ${esc(t('ach.openBusPage'))}</button>` : ''}</div>` : ''}
       ${sections || `<div class="notice">${esc(S.view === 'fav' ? t('ach.favEmpty') : t('ach.none'))}</div>`}
       ${total > shown ? `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="ac-more">${esc(t('news.more'))} (${total - shown})</button></div>` : ''}`;
     main._defs = defs;
@@ -281,7 +293,7 @@ export async function mount(root) {
             ${progress && p.tiers.length > 1 ? `<p class="small">${esc(p.reached >= p.tiers.length ? t('ach.tierAll') : t('ach.tierNext', { n: p.reached + 1, left: fmtNumber(p.tiers[p.reached].count - p.current) }))}</p>` : ''}` : ''}
           ${rewards ? `<h4>${esc(t('ach.rewards'))}</h4><ul class="ach-rewards">${rewards}</ul>` : ''}
           <div class="row" style="gap:6px;margin-top:8px">
-            <a class="btn" href="${esc(busUrl || A.BUS_BASE)}" target="_blank" rel="noopener" ${busUrl ? '' : 'hidden'}>📖 ${esc(t('ach.openBus'))}</a>
+            <button type="button" class="btn" data-buspage="${esc(busUrl || A.BUS_BASE)}" ${busUrl ? '' : 'hidden'}>📖 ${esc(t('ach.openBus'))}</button>
             <button class="btn ${isFav(id) ? 'primary' : ''}" data-fav="${id}">${isFav(id) ? '★' : '☆'} ${esc(t(isFav(id) ? 'ach.unfav' : 'ach.fav'))}</button>
           </div>
         </div>
@@ -342,6 +354,7 @@ export async function mount(root) {
     const f = e.target.closest('[data-fav]');
     if (f) { const id = Number(f.dataset.fav); toggleFav(id); renderTop(); if (S.view === 'fav') renderMain(); else { const row = $(`#ac-main [data-ach="${id}"] .ach-fav`); if (row) { row.classList.toggle('on', isFav(id)); row.textContent = isFav(id) ? '★' : '☆'; } if (f.classList.contains('btn')) openDetail(id); } return; }
     const v = e.target.closest('[data-video]'); if (v) { playVideo(v.dataset.video); return; }
+    const bp = e.target.closest('[data-buspage]'); if (bp) { openBusPage(bp.dataset.buspage); return; } // v0.92.1 : page du Bus lue dans l'appli
     if (e.target.closest('#ac-more')) { S.shown += PAGE; renderMain(); return; }
     if (e.target.closest('a')) return;
     const o = e.target.closest('[data-open]');
@@ -353,4 +366,36 @@ export async function mount(root) {
   const inTree = (k) => (S.tree === 'bus' ? /^(b|o|other)/.test(k) : /^(g|c)/.test(k));
   S.sel = saved && index.has(saved) && inTree(saved) ? saved : (topNodes()[0]?.key || null);
   renderTop(); renderNav(); renderMain();
+
+  // v0.92.1 — venir d'un autre onglet : nœud du Bus de la page demandée (sinon celui du succès, sinon sa catégorie
+  // du jeu, sinon recherche par le nom), puis le succès ouvert et amené à l'écran.
+  const focus = async ({ id, page } = {}) => {
+    let node = null;
+    if (page && bus) { const want = A.busPath(page); const walk = (n) => { if (node) return; if (n.p && A.busPath(n.p) === want) { node = n; return; } (n.c || []).forEach(walk); }; bus.tree.forEach(walk); }
+    if (!node && id && bus) node = (bus.byAch.get(id) || [])[0] || null;
+    let def = null;
+    if (id && !node) { const cat = game.achCat.get(id); if (cat && index.has(`c${cat.id}`)) node = index.get(`c${cat.id}`); }
+    if (node) {
+      S.tree = node.key.startsWith('c') || node.key.startsWith('g') ? 'game' : 'bus';
+      state.set('achTree', S.tree);
+      S.sel = node.key; S.q = ''; $('#ac-q').value = ''; S.view = 'browse'; S.open = null;
+      for (let n = node; n; n = n.parentNode) expanded.add(n.key);
+      state.set('achOpenNodes', [...expanded].slice(-60)); state.set('achSel', S.sel);
+    } else if (id) {
+      def = (await A.getDefs([id]).catch(() => new Map())).get(id);
+      if (!def) return;
+      S.q = def.name; $('#ac-q').value = def.name; S.view = 'browse'; S.open = null;
+    } else return;
+    S.shown = 100000;
+    renderTop(); renderNav(); await renderMain();
+    if (!id) return;
+    if (!$(`#ac-main [data-ach="${id}"]`) && S.hideDone) { S.hideDone = false; $('#ac-hide').checked = false; await renderMain(); }
+    const row = $(`#ac-main [data-ach="${id}"]`);
+    if (!row) return;
+    await openDetail(id);
+    row.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+  opener = focus;
+  if (pending) { const p = pending; pending = null; focus(p); }
+  return () => { if (opener === focus) opener = null; };
 }
