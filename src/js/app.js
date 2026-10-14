@@ -461,4 +461,5 @@ function prefetchModules() {
   idle(next, { timeout: 3000 });
 }
 
-boot();
+// v0.92.1 — réglages communs bureau ↔ jeu repris avant le premier affichage
+state.initShared().catch(() => {}).then(boot);

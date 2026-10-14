@@ -115,6 +115,48 @@ fn delete_api_key(app: tauri::AppHandle) -> Result<(), String> {
     }
 }
 
+// v0.92.1 — réglages partagés entre l'appli de bureau et la version en jeu (extension Nexus) : un fichier dans
+// %LOCALAPPDATA%\TyriaCompanion\shared, lu au lancement et à chaque retour au premier plan, écrit à chaque réglage
+// (le programme compagnon fait de même : ingame/host/src/server.rs). La clé API, elle, est déjà commune (coffre Windows).
+#[cfg(desktop)]
+fn shared_settings_path() -> Result<std::path::PathBuf, String> {
+    let base = std::env::var("LOCALAPPDATA").map(std::path::PathBuf::from).map_err(|_| "LOCALAPPDATA introuvable".to_string())?;
+    let dir = base.join("TyriaCompanion").join("shared");
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir.join("settings.json"))
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+fn shared_settings_read() -> Result<Option<String>, String> {
+    match std::fs::read_to_string(shared_settings_path()?) {
+        Ok(s) => Ok(Some(s)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+fn shared_settings_write(json: String) -> Result<(), String> {
+    let path = shared_settings_path()?;
+    let tmp = path.with_extension("json.tmp");
+    std::fs::write(&tmp, json).map_err(|e| e.to_string())?;
+    std::fs::rename(&tmp, &path).map_err(|e| e.to_string())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn shared_settings_read() -> Result<Option<String>, String> {
+    Ok(None)
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn shared_settings_write(_json: String) -> Result<(), String> {
+    Ok(())
+}
+
 #[tauri::command]
 fn notify(app: tauri::AppHandle, title: String, body: String) -> Result<(), String> {
     app.notification()
@@ -568,7 +610,9 @@ pub fn run() {
             arcdps::arc_restart,
             open_url,
             hom_lookup,
-            fetch_text
+            fetch_text,
+            shared_settings_read,
+            shared_settings_write
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de Tyria Companion");

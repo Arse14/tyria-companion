@@ -22,6 +22,16 @@ export async function deleteApiKey() {
   try { sessionStorage.removeItem(DEV_KEY); } catch { /* ignore */ }
 }
 
+// v0.92.1 — réglages partagés entre l'appli de bureau et la version en jeu (fichier commun, voir state.js)
+export async function readSharedSettings() {
+  if (!isDesktop || isMobile) return null;
+  try { return (await invoke('shared_settings_read')) || null; } catch { return null; }
+}
+export async function writeSharedSettings(json) {
+  if (!isDesktop || isMobile) return;
+  try { await invoke('shared_settings_write', { json }); } catch { /* ancien compagnon ou disque indisponible */ }
+}
+
 export async function notify(title, body) {
   try {
     if (isDesktop && isMobile) {

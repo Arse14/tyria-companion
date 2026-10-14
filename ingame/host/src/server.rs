@@ -132,6 +132,17 @@ fn invoke(body: &str) -> serde_json::Value {
             Err(e) => Err(e.to_string()),
         }),
         "fetch_text" => fetch_text(args["url"].as_str().unwrap_or("")).map(Value::from),
+        // v0.92.1 — réglages partagés avec l'appli de bureau (même fichier : src-tauri/src/lib.rs)
+        "shared_settings_read" => shared_settings_path().and_then(|p| match std::fs::read_to_string(p) {
+            Ok(s) => Ok(Value::from(s)),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Value::Null),
+            Err(e) => Err(e.to_string()),
+        }),
+        "shared_settings_write" => shared_settings_path().and_then(|p| {
+            let tmp = p.with_extension("json.tmp");
+            std::fs::write(&tmp, args["json"].as_str().unwrap_or("{}")).map_err(|e| e.to_string())?;
+            std::fs::rename(&tmp, &p).map(|_| Value::Null).map_err(|e| e.to_string())
+        }),
         "hom_lookup" => {
             let name = args["name"].as_str().unwrap_or("").trim().to_string();
             if name.is_empty() || name.len() > 40 {
@@ -189,6 +200,14 @@ fn invoke(body: &str) -> serde_json::Value {
 }
 
 /// Même entrée du coffre Windows que l'application de bureau : la clé API est partagée.
+/// v0.92.1 — fichier des réglages partagés bureau ↔ jeu (%LOCALAPPDATA%\TyriaCompanion\shared\settings.json).
+fn shared_settings_path() -> Result<PathBuf, String> {
+    let base = std::env::var("LOCALAPPDATA").map(PathBuf::from).map_err(|_| "LOCALAPPDATA introuvable".to_string())?;
+    let dir = base.join("TyriaCompanion").join("shared");
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir.join("settings.json"))
+}
+
 fn key() -> Result<keyring::Entry, String> {
     keyring::Entry::new("tyria-companion", "gw2-api-key").map_err(|e| e.to_string())
 }
