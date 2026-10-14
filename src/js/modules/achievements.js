@@ -102,7 +102,7 @@ export async function mount(root) {
       <div class="card kpi"><div class="l">${esc(t('ach.kpi.done'))}</div><div class="v">${done != null ? `${fmtNumber(done)} / ${fmtNumber(total)}` : fmtNumber(total)}</div>${done != null ? `<div class="progress" style="margin-top:6px"><div style="width:${(done / total) * 100}%"></div></div>` : ''}</div>
       <div class="card kpi"><div class="l">${esc(t('ach.kpi.inprog'))}</div><div class="v">${progress ? fmtNumber([...progress.values()].filter((p) => !p.done && p.current > 0).length) : '—'}</div></div>
       <div class="card kpi"><div class="l">${esc(t('ach.kpi.fav'))}</div><div class="v">${favs().length}</div></div>
-      <div class="card kpi"><div class="l">${esc(t('ach.kpi.bus'))}</div><div class="v">${bus ? fmtNumber(busIds.size) : '—'}</div><div class="small muted">${esc(bus ? t('ach.kpi.busAt', { at: bus.at }) : '')}</div></div>`;
+      <div class="card kpi"><div class="l">${esc(t('ach.kpi.bus'))}</div><div class="v">${bus ? fmtNumber(busIds.size - (bus.tcIds?.size || 0)) : '—'}</div><div class="small muted">${esc(bus ? t('ach.kpi.busAt', { at: bus.at }) : '')}</div></div>`;
   }
 
   // ------------------------------------------------------------ navigation
@@ -262,7 +262,9 @@ export async function mount(root) {
       else label = `🎯 ${esc(b.text || '')}`;
       return `<li class="${ok ? 'done' : ''}"><span class="leg-check">${ok ? '✔' : ''}</span><span>${label}${b.type !== 'Text' && b.text ? ` <span class="small muted">— ${esc(b.text)}</span>` : ''}</span></li>`;
     }).join('');
-    const busUrl = busNodes[0] ? A.BUS_BASE + busNodes[0].p : null;
+    // v0.92 — les nœuds « Tyria Companion » n'ont pas toujours de page du Bus
+    const busPage = busNodes.find((n) => n.p);
+    const busUrl = busPage ? A.BUS_BASE + busPage.p : null;
     box.innerHTML = `
       <div class="ach-detail-grid">
         <div>
@@ -287,7 +289,7 @@ export async function mount(root) {
     const g = await A.guideFor(def, busNodes).catch(() => ({ source: 'api', html: '', videos: [], pageVideos: [] }));
     const gEl = box.querySelector(`#ac-guide-${id}`);
     if (!gEl || S.open !== id) return;
-    const srcLabel = { bus: t('ach.src.bus'), wikifr: t('ach.src.wikifr'), wikien: t('ach.src.wikien'), api: t('ach.src.api') }[g.source];
+    const srcLabel = { bus: t('ach.src.bus'), tc: t('ach.src.tc'), wikifr: t('ach.src.wikifr'), wikien: t('ach.src.wikien'), api: t('ach.src.api') }[g.source];
     const videos = [...new Set([...(g.videos || []), ...(g.videos?.length ? [] : g.pageVideos || [])])];
     gEl.innerHTML = `
       <div class="row ach-guide-head"><h4 style="margin:0;flex:1">${esc(t('ach.guide'))}</h4>

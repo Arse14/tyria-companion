@@ -11,6 +11,9 @@
 //    4. description et objectif de l'API. La source affichée est toujours indiquée.
 //  - v0.91 : les pages du Bus Magique sont intégrées à l'appli (js/bus-guides.js) et servent en premier,
 //    sans limite de longueur, avec leurs images ; la lecture en direct ne sert plus qu'aux pages absentes.
+//  - v0.92 : succès de Code of Creation (fin de Visions of Eternity) absents du relevé du Bus : rubrique
+//    « Code of Creation » ajoutée sous Visions of Eternity et guides « Tyria Companion »
+//    (js/data/voe-code-of-creation.js), servis après le Bus et avant les wikis.
 
 import * as api from './api.js';
 import * as state from './state.js';
@@ -19,6 +22,7 @@ import { fetchText } from './native.js';
 import { has } from './session.js';
 import * as cache from './cache.js';
 import { guidesFor } from './bus-guides.js';
+import { tcTree, tcGuideHtml } from './data/voe-code-of-creation.js';
 
 export const BUS_BASE = 'https://www.lebusmagique.fr';
 export const WIKI_FR = 'https://wiki-fr.guildwars2.com';
@@ -30,6 +34,7 @@ export function loadBus() {
   if (!busP) {
     busP = fetch('assets/gw2/bus-achievements.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
       if (!d) return null;
+      addTcNodes(d);
       let n = 0;
       const byAch = new Map(); // id → [nœuds]
       const walk = (node, path, parent) => {
@@ -44,6 +49,27 @@ export function loadBus() {
   }
   return busP;
 }
+/** v0.92 — Rubrique « Code of Creation » (guides Tyria Companion) rangée sous Visions of Eternity.
+ *  Seuls les succès que le référentiel du Bus ne traite pas y figurent : après un nouveau relevé qui les
+ *  couvre, la rubrique se vide d'elle-même et les pages du Bus reprennent la main. */
+function addTcNodes(d) {
+  const inBus = new Set();
+  let voe = null;
+  const w = (x) => { (x.a || []).forEach((id) => inBus.add(id)); if (!voe && (x.p === '/pages/succes/gw2-voe/' || x.t === 'Visions of Eternity')) voe = x; (x.c || []).forEach(w); };
+  d.tree.forEach(w);
+  const tcIds = new Set();
+  const prune = (x) => {
+    x.a = x.a.filter((id) => !inBus.has(id));
+    x.a.forEach((id) => tcIds.add(id));
+    x.c = x.c.map(prune).filter(Boolean);
+    return x.a.length || x.c.length ? x : null;
+  };
+  const tc = prune(tcTree(getLang()));
+  d.tcIds = tcIds;
+  if (!tc) return;
+  if (voe) (voe.c ||= []).push(tc); else d.tree.push(tc);
+}
+
 /** Tous les succès d'un nœud (et de ses enfants), dans l'ordre, sans doublon. */
 export function nodeAchievements(node) {
   const out = []; const seen = new Set();
@@ -239,16 +265,22 @@ async function wikiEnGuide(id) {
  * Explication d'un succès selon l'ordre de priorité du CDCF.
  * opts.max : longueur maximale du texte d'une section du Bus (l'Armurerie accepte les longues pages de collection).
  * v0.85 : chaque explication lue est gardée en cache local (IndexedDB) et resservie hors connexion.
- * @returns {{ source:'bus'|'wikifr'|'wikien'|'api', html, videos, url, title, busUrl?, cachedAt? }}
+ * v0.92 : guide « Tyria Companion » (source 'tc') après le Bus (intégré, puis en direct s'il a une page)
+ *         et avant les wikis ; jamais mis en cache (il est dans l'appli).
+ * @returns {{ source:'bus'|'tc'|'wikifr'|'wikien'|'api', html, videos, url, title, busUrl?, cachedAt? }}
  */
 export async function guideFor(def, busNodes, opts = {}) {
   const lang = getLang() === 'en' ? 'en' : 'fr';
   const bundled = await bundledGuide(def.id, opts.busPath).catch(() => null);
   if (bundled) return bundled;
+  const tc = tcGuide(def.id, lang, busNodes);
+  // Pas de page du Bus à lire en direct : le guide de l'appli suffit
+  if (tc && !opts.busPath && !busNodes?.some((n) => n.p)) return tc;
   const key = `guide:ach:v2:${lang}:${opts.max || 6000}:${def.id}`;
   const prev = await cache.getEntry(key).catch(() => null);
   if (prev && Date.now() - prev.t < GUIDE_TTL) return prev.d;
-  const g = await guideLive(def, busNodes, opts, lang);
+  const g = await guideLive(def, busNodes, opts, lang, tc);
+  if (g.source === 'tc') return g;
   if (g.source !== 'api') { cache.put(key, g).catch(() => {}); return g; }
   // Rien en ligne (hors connexion ou site indisponible) : dernière explication connue
   return prev ? { ...prev.d, cachedAt: prev.t } : g;
@@ -278,7 +310,15 @@ export async function bundledGuide(id, preferPath = null) {
   };
 }
 
-async function guideLive(def, busNodes, opts, lang) {
+/** v0.92 — Guide rédigé pour l'appli (succès de Code of Creation), ou null. */
+export function tcGuide(id, lang = getLang() === 'en' ? 'en' : 'fr', busNodes = null) {
+  const html = tcGuideHtml(id, lang);
+  if (!html) return null;
+  const p = busNodes?.find((n) => n.p)?.p;
+  return { source: 'tc', html, videos: [], pageVideos: [], url: null, title: 'Visions of Eternity : Code of Creation', busUrl: p ? BUS_BASE + p : null };
+}
+
+async function guideLive(def, busNodes, opts, lang, tc = null) {
   const node = busNodes?.[0];
   const path = node?.p || opts.busPath || null;
   const busUrl = path ? BUS_BASE + path : null;
@@ -290,6 +330,7 @@ async function guideLive(def, busNodes, opts, lang) {
       if (g.html && g.text.length > 40) return { source: 'bus', html: g.html, videos: g.videos, pageVideos, url: busUrl, title: g.title || node?.t || '', busUrl };
     } catch (e) { console.warn('Bus Magique', e); }
   }
+  if (tc) return { ...tc, pageVideos: pageVideos.length ? pageVideos : tc.pageVideos };
   if (lang === 'fr') {
     try { const g = await wikiFrGuide(def.name); if (g) return { source: 'wikifr', ...g, pageVideos, busUrl }; } catch (e) { console.warn('wiki FR', e); }
   }

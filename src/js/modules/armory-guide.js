@@ -246,7 +246,7 @@ function playVideo(v) {
   modal(`<div class="gw3-player"><iframe src="${esc(A.videoEmbed(v))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
     <div class="gw3-modal-foot"><span class="small"></span><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${esc(t('ach.openBrowser'))}</a></div>`, 'video');
 }
-const SRC = () => ({ bus: t('ach.src.bus'), wikifr: t('ach.src.wikifr'), wikien: t('ach.src.wikien'), api: t('ach.src.api') });
+const SRC = () => ({ bus: t('ach.src.bus'), tc: t('ach.src.tc'), wikifr: t('ach.src.wikifr'), wikien: t('ach.src.wikien'), api: t('ach.src.api') });
 const srcLine = (g) => (g?.url ? `<span class="small muted">${esc(t('ach.source'))} : <a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(SRC()[g.source] || g.source)}${g.title ? ` — ${esc(g.title)}` : ''}</a>${g.cachedAt ? ` · ${esc(t('lgx.cached'))}` : ''}</span>` : '');
 
 async function placeChip(text) {
