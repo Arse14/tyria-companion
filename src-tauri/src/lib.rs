@@ -256,6 +256,63 @@ fn set_window_size(window: tauri::WebviewWindow, width: f64, height: f64) -> Res
         .map_err(|e| e.to_string())
 }
 
+// ---------------------------------------------------------------- contour « papier déchiré » (v0.92)
+/// Le contour est dessiné par la page : la fenêtre perd son cadre Windows et son ombre rectangulaire
+/// (la fenêtre est transparente autour de la feuille). Sans contour, la fenêtre normale retrouve son cadre ;
+/// en mode en jeu elle reste sans bordure.
+#[cfg(desktop)]
+#[tauri::command]
+fn set_frame(window: tauri::WebviewWindow, on: bool, overlay: bool) -> Result<(), String> {
+    let e = |e: tauri::Error| e.to_string();
+    if on {
+        window.set_decorations(false).map_err(e)?;
+        window.set_shadow(false).map_err(e)?;
+    } else {
+        window.set_decorations(!overlay).map_err(e)?;
+        window.set_shadow(true).map_err(e)?;
+    }
+    Ok(())
+}
+
+/// Boutons de la barre de titre de l'appli : réduire, agrandir / restaurer, fermer ; « state » : agrandie ou non.
+#[cfg(desktop)]
+#[tauri::command]
+fn window_ctl(window: tauri::WebviewWindow, action: String) -> Result<serde_json::Value, String> {
+    let e = |e: tauri::Error| e.to_string();
+    match action.as_str() {
+        "minimize" => window.minimize().map_err(e)?,
+        "maximize" => {
+            if window.is_maximized().map_err(e)? {
+                window.unmaximize().map_err(e)?
+            } else {
+                window.maximize().map_err(e)?
+            }
+        }
+        "close" => window.close().map_err(e)?,
+        _ => {}
+    }
+    Ok(serde_json::json!({ "maximized": window.is_maximized().unwrap_or(false) }))
+}
+
+/// Poignées de la marge : redimensionner la fenêtre sans cadre.
+#[cfg(desktop)]
+#[tauri::command]
+fn start_resize(window: tauri::Window, dir: String) -> Result<(), String> {
+    use tauri_runtime::ResizeDirection as D;
+    let d = match dir.as_str() {
+        "North" => D::North,
+        "South" => D::South,
+        "West" => D::West,
+        "East" => D::East,
+        "NorthWest" => D::NorthWest,
+        "NorthEast" => D::NorthEast,
+        "SouthWest" => D::SouthWest,
+        "SouthEast" => D::SouthEast,
+        _ => return Ok(()),
+    };
+    window.start_resize_dragging(d).map_err(|e| e.to_string())
+}
+
 // ---------------------------------------------------------------- icône dans le jeu (v0.87, Windows)
 #[cfg(windows)]
 #[tauri::command]
@@ -351,6 +408,24 @@ fn start_drag() -> Result<(), String> {
 #[tauri::command]
 fn set_window_size(width: f64, height: f64) -> Result<(), String> {
     let _ = (width, height);
+    Ok(())
+}
+#[cfg(mobile)]
+#[tauri::command]
+fn set_frame(on: bool, overlay: bool) -> Result<(), String> {
+    let _ = (on, overlay);
+    Ok(())
+}
+#[cfg(mobile)]
+#[tauri::command]
+fn window_ctl(action: String) -> Result<serde_json::Value, String> {
+    let _ = action;
+    Ok(serde_json::Value::Null)
+}
+#[cfg(mobile)]
+#[tauri::command]
+fn start_resize(dir: String) -> Result<(), String> {
+    let _ = dir;
     Ok(())
 }
 
@@ -477,6 +552,9 @@ pub fn run() {
             hide_window,
             start_drag,
             set_window_size,
+            set_frame,
+            window_ctl,
+            start_resize,
             pin_click,
             pin_drag,
             set_pin_config,

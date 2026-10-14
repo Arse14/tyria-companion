@@ -159,6 +159,19 @@ fn invoke(body: &str) -> serde_json::Value {
             }
             Ok(Value::Null)
         }
+        // v0.92 — contour « papier déchiré » dessiné par la page, et déplacement par sa barre de titre
+        "ingame_frame" => {
+            if let Some(shm) = SHM.get() {
+                shm.set_frame(args["on"].as_bool().unwrap_or(false));
+            }
+            Ok(Value::Null)
+        }
+        "ingame_drag" => {
+            if let Some(shm) = SHM.get() {
+                shm.request_drag();
+            }
+            Ok(Value::Null)
+        }
         "ingame_close" => {
             if let Some(shm) = SHM.get() {
                 shm.request_close();

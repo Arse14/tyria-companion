@@ -93,6 +93,18 @@ impl Paint {
                     }
                 }
             }
+            // v0.92 — contour « papier déchiré » : le moteur livre des couleurs prémultipliées par la transparence,
+            // le jeu les mélange comme des couleurs simples ; on les divise pour que les bords ne foncent pas.
+            if self.shm.framed() {
+                for px in dst.chunks_exact_mut(4) {
+                    let a = px[3] as u32;
+                    if a != 0 && a != 255 {
+                        for c in &mut px[..3] {
+                            *c = ((*c as u32 * 255 + a / 2) / a).min(255) as u8;
+                        }
+                    }
+                }
+            }
         });
     }
 }
@@ -330,7 +342,8 @@ fn main() {
         accept_language_list: "fr-FR,fr,en".into(),
         log_severity: LogSeverity::WARNING,
         log_file: data.join("cef.log").to_string_lossy().as_ref().into(),
-        background_color: 0xFF0E0C09,
+        // v0.92 — fond transparent : autour du contour « papier déchiré », on voit le jeu
+        background_color: 0x00000000,
         ..Default::default()
     };
     if initialize(Some(args.as_main_args()), Some(&settings), Some(&mut app), std::ptr::null_mut()) != 1 {
@@ -344,7 +357,7 @@ fn main() {
     let paint = Paint { view: view.clone(), shm: shm.clone() };
     let mut client = ClientBuilder::new(RenderHandlerBuilder::new(paint), DisplayHandlerBuilder::new(Cursor { shm: shm.clone() }));
     let window_info = WindowInfo { windowless_rendering_enabled: 1, ..Default::default() };
-    let browser_settings = BrowserSettings { windowless_frame_rate: 30, background_color: 0xFF0E0C09, ..Default::default() };
+    let browser_settings = BrowserSettings { windowless_frame_rate: 30, background_color: 0x00000000, ..Default::default() };
     let url: CefString = format!("http://127.0.0.1:{port}/index.html").as_str().into();
     let Some(browser) = browser_host_create_browser_sync(Some(&window_info), Some(&mut client), Some(&url), Some(&browser_settings), None, None) else {
         h.host_state.store(2, Ordering::Release);

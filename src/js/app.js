@@ -17,6 +17,7 @@ import * as navBack from './nav-back.js';
 import { checkGameUpdate } from './patchcheck.js';
 import { installFeedback } from './feedback.js';
 import { initOverlay } from './overlay.js';
+import { initFrame, updateFrame } from './frame.js';
 import './bus-reader.js'; // liens entre pages du Bus Magique intégrées, lus dans l'appli
 import { close as closeZoom } from './zoom.js'; // v0.92 : images des guides agrandissables
 import { initArc } from './arcdps.js';
@@ -258,6 +259,7 @@ async function route() {
   // Le jeu affiché suit le module (un module commun, comme les réglages, garde le jeu en cours)
   if (!mod.games.includes(currentGame)) { currentGame = mod.games[0]; state.set('game', currentGame); renderRail(); renderNav(); }
   document.body.dataset.game = currentGame;
+  updateFrame(); // v0.92 : contour « papier déchiré » (GW2 seulement)
   // v0.53 — le mode compact n'affiche que des timers GW2 : bouton masqué dans GW1 et GW3
   $('#btn-compact').hidden = currentGame !== 'gw2';
   gw2Themes.renderButton(); snow.update(); gw1Themes.renderButton();
@@ -339,6 +341,7 @@ export function applyDisplay() {
   $('#compact-view').hidden = !state.get('compact');
   if (state.get('compact')) renderCompact($('#compact-view'));
   snow.update();
+  updateFrame();
 }
 
 export async function setCompact(on) {
@@ -434,6 +437,7 @@ function boot() {
   if (state.get('shortcut') && state.get('shortcut') !== 'Alt+G') native.setShortcut(state.get('shortcut')).catch(() => {});
   if (state.get('compact') && !state.get('overlay')) native.setCompactWindow(true).catch(() => {});
   initOverlay();
+  initFrame();
   initArc(); // v0.88 : lancer GW2 avec arcdps au démarrage (option)
 
   startAlertEngine();

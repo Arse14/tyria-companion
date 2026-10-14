@@ -61,6 +61,14 @@ export async function setIngameOpacity(value) {
 export async function closeIngame() {
   if (inGame) { try { await invoke('ingame_close'); } catch { /* ancien compagnon */ } }
 }
+/** v0.92 — dans le jeu : la page dessine son propre contour (papier déchiré) et sa barre de titre ; l'extension
+ *  retire alors le cadre d'ImGui. `drag` : déplacer la fenêtre tant que le bouton gauche reste enfoncé. */
+export async function setIngameFrame(on) {
+  if (inGame) { try { await invoke('ingame_frame', { on: !!on }); } catch { /* ancien compagnon */ } }
+}
+export async function ingameDrag() {
+  if (inGame) { try { await invoke('ingame_drag'); } catch { /* ancien compagnon */ } }
+}
 export const canOverlay = isDesktop && !isMobile && !inGame;
 export async function setPassShortcut(accelerator) { if (canOverlay) return invoke('set_pass_shortcut', { accelerator }); }
 export async function getGeometry() { return canOverlay ? invoke('get_geometry') : null; }
@@ -68,6 +76,10 @@ export async function setOverlay(on, onTop, geom) { if (canOverlay) return invok
 export async function setClickThrough(on) { if (canOverlay) return invoke('set_click_through', { on }); }
 export async function hideWindow() { if (canOverlay) return invoke('hide_window'); }
 export async function startDrag() { if (canOverlay) return invoke('start_drag'); }
+// v0.92 — contour « papier déchiré » (js/frame.js) : fenêtre sans cadre Windows, barre de titre de l'appli
+export async function setFrame(on, overlay) { if (canOverlay) return invoke('set_frame', { on, overlay }); }
+export async function windowCtl(action) { return canOverlay ? invoke('window_ctl', { action }) : null; } // 'minimize' | 'maximize' | 'close' | 'state'
+export async function startResize(dir) { if (canOverlay) return invoke('start_resize', { dir }); }
 export async function setWindowSize(width, height) { if (canOverlay) return invoke('set_window_size', { width, height }); }
 // v0.87 — icône dans la fenêtre de GW2 (Windows) : clic → « pin-click », glisser → « pin-offset »
 export async function setPinConfig(enabled, x, y) { if (canOverlay) return invoke('set_pin_config', { enabled, x, y }); }
