@@ -328,7 +328,7 @@ export function applyDisplay() {
   document.documentElement.style.setProperty('--bg-alpha', String(state.get('opacity')));
   document.body.classList.toggle('compact', !!state.get('compact'));
   document.body.classList.toggle('no-fx', state.get('fx') === false);
-  document.body.classList.toggle('sobre', !!state.get('sobre')); // v0.93 : thème sobre (css/sobre.css)
+  document.body.classList.toggle('sobre', !!state.get('sobre')); // v0.92 : thème sobre (css/sobre.css)
   // v0.33 — thème Guild Wars 1 façon lanceur : Tyrie / Cantha / Elona / Eye of the North (par défaut)
   document.body.dataset.gw1theme = gw1Themes.current();
   gw1Themes.renderButton();
