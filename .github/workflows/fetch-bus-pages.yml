@@ -11,6 +11,12 @@ on:
 permissions:
   contents: write
 
+# v0.92 — un seul relevé à la fois : plusieurs branches poussées à la suite (rebasées sur le même lot) lançaient
+# des relevés en parallèle, et seul le premier arrivait à pousser bus-raw (les autres : « exit code 1 », alerte GitHub)
+concurrency:
+  group: bus-raw
+  cancel-in-progress: false
+
 jobs:
   fetch:
     runs-on: ubuntu-latest
@@ -30,5 +36,11 @@ jobs:
           cd raw
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           git add -A
-          git commit -qm "Pages Succès du Bus Magique (relevé)" || echo "rien à committer"
-          git push origin bus-raw
+          git commit -qm "Pages Succès du Bus Magique (relevé)" || { echo "rien à committer"; exit 0; }
+          # bus-raw a pu avancer pendant le relevé : on se replace dessus avant d'envoyer (3 essais)
+          for i in 1 2 3; do
+            git pull -q --rebase origin bus-raw || true
+            git push origin bus-raw && exit 0
+            sleep 10
+          done
+          exit 1
