@@ -4,6 +4,7 @@
 //  - flèches ← → (ou boutons) pour passer aux autres images du même guide ;
 //  - Échap, ✕ ou clic sur le fond pour fermer.
 // Une image placée dans un lien vers sa version en grand (habitude du Bus Magique) s'ouvre avec cette version.
+// Un clic sur une image n'ouvre jamais de page internet : elle s'agrandit dans l'appli (demande d'ArseniK).
 
 import { t } from './i18n.js';
 import { esc } from './util.js';
@@ -23,6 +24,7 @@ function bigSrc(img) {
 
 function zoomable(img) {
   if (!img || img.tagName !== 'IMG' || !img.closest(SCOPE) || img.closest('button, .ach-video, [data-video], [data-nozoom]')) return false;
+  if (img.closest('a[href]')) return true; // image-lien : agrandie, jamais ouverte dans le navigateur
   const w = img.naturalWidth || img.width;
   const h = img.naturalHeight || img.height;
   return w >= MIN_SIZE || h >= MIN_SIZE;
@@ -44,7 +46,6 @@ export function openZoom(img) {
       <span class="tc-zoom-cap"></span>
       <button type="button" class="tc-zoom-btn" data-z="in" aria-label="${esc(t('zoom.in'))}">＋</button>
       <button type="button" class="tc-zoom-btn" data-z="out" aria-label="${esc(t('zoom.out'))}">－</button>
-      <a class="tc-zoom-btn" data-z="open" target="_blank" rel="noopener" title="${esc(t('zoom.open'))}">↗</a>
       <button type="button" class="tc-zoom-btn" data-z="next" aria-label="${esc(t('zoom.next'))}" ${list.length > 1 ? '' : 'hidden'}>›</button>
     </div>
     <button type="button" class="tc-zoom-x" data-z="close" aria-label="${esc(t('gw3.close'))}">✕</button>`;
@@ -74,7 +75,6 @@ export function openZoom(img) {
     big.onerror = () => { big.onerror = null; if (list[i] && big.src !== list[i].src) big.src = list[i].src; };
     const cap = list[i]?.alt || list[i]?.closest('figure')?.querySelector('figcaption')?.textContent || '';
     box.querySelector('.tc-zoom-cap').textContent = `${list.length > 1 ? `${i + 1} / ${list.length}${cap ? ' · ' : ''}` : ''}${cap}`;
-    box.querySelector('[data-z="open"]').href = src;
   };
   // glisser l'image zoomée
   let drag = null;
@@ -94,7 +94,6 @@ export function openZoom(img) {
   box.addEventListener('click', (e) => {
     const b = e.target.closest('[data-z]');
     const z = b?.dataset.z;
-    if (z === 'open') return; // lien : navigateur
     if (z === 'close') { close(); return; }
     if (z === 'prev') { show(i - 1); return; }
     if (z === 'next') { show(i + 1); return; }
