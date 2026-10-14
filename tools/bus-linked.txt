@@ -1003,3 +1003,10 @@
 /pages/succes/raids/passage-de-la-redemption-succes.html
 /pages/succes/raids/vallee-des-esprits-succes.html
 /pages/super-adventure-box-la-rentree/monde-2/expert-en-secrets.html
+/pages/extension/gw2-voe/chroniques/visions-of-eternity-code-de-la-creation.html
+/pages/succes/les-collections/colifichets-legendaires/vision-i-eveil/
+/pages/extension/gw2-jw/lance-legendaire-klobjarne-geirr/
+/pages/succes/les-collections/armes-legendaires/chuka-et-champawat-ii-l-embuscade.html
+/pages/succes/les-collections/armes-legendaires/chuka-et-champawat-iv-promenade-isolee.html
+/pages/succes/les-collections/armes-legendaires/chuka-et-champawat-i-la-chasse.html
+/pages/guides/armurerie-legendaire/runes-et-cachets-legendaires/les-cachets-d-armes.html

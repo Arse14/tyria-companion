@@ -1134,6 +1134,9 @@ body[data-game="gw3"] { --nw-accent: rgba(196, 38, 94, .9); --nw-thumb: linear-g
 .lgx-wp code { font-size: 11px; color: var(--gold); }
 .lgx-wp:hover { border-color: var(--gold); }
 .lgx-notes summary { cursor: pointer; color: var(--gold); font-size: 12.5px; margin-top: 6px; }
+.lgx-wiki-more { margin-top: 6px; }
+.lgx-wiki-more > summary { cursor: pointer; color: var(--gold); font-size: 12.5px; }
+.lgx-wiki-more > summary .small { margin-left: 4px; }
 .lgx-guide { margin-top: 10px; } .lgx-guide > summary { cursor: pointer; color: var(--gold); font-weight: 700; font-size: 13px; }
 .lgx-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
 .badge.warn { color: var(--warn); }

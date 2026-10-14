@@ -121,9 +121,9 @@ export async function guidesFor(id, opts = {}) {
 // on y retrouve le passage d'un succès par le titre qui porte son nom (« 4 - Navires abandonnés » ↔
 // « Connaissance des Hautes-terres du désert : Navires abandonnés »).
 
-const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+export const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
   .replace(/[’`´]/g, "'").replace(/["«»“”]/g, '').replace(/\s+/g, ' ').trim();
-function nameKey(s) {
+export function nameKey(s) {
   const full = fold(s).replace(/^\d+\s*[-–.)]\s*/, '').replace(/[\s.!]+$/, '');
   const i = full.lastIndexOf(':');
   return { full, tail: (i >= 0 ? full.slice(i + 1) : full).trim() };
@@ -153,6 +153,98 @@ export function sectionByName(page, name) {
   const videos = [...new Set([...box.querySelectorAll('[data-video]')].map((v) => v.dataset.video))];
   const length = text(box).length + box.querySelectorAll('img').length * 40;
   return { part: box.innerHTML, context: '', contextTitle: '', intro: '', videos, length };
+}
+
+// ---------------------------------------------------------------- v0.92 — index des titres (titles.json)
+// Les pages du Bus parlent souvent d'un succès sans repère data-ach : son nom figure en titre (h3 à h6, ou
+// titre de la page). tools/build-bus-titles.mjs relève ces titres en empreintes (FNV-1a ramené à 25 bits, base 36),
+// rangées par page : { at, h: ["empreinte empreinte …" (page 0), …] }. Une empreinte ne fait que désigner
+// les pages à ouvrir : le titre est ensuite comparé en clair (titleMatches), une collision est donc sans effet.
+
+/** Empreinte d'un nom normalisé. */
+export function titleHash(key) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 7).toString(36); // 25 bits : 5 caractères au plus
+}
+const GENERIC = /^(recompenses?|prerequis|sommaire|introduction|succes|guide video|carte interactive|video|videos|collection|collections|craft|fabrication|obtention|exploration|evenements?|divers|rappels|carte|armes|detail|guides?|astuces?|conseils?|notes?|meta-succes|meta-evenement|etape suivante|liste des succes|informations generales)\b/;
+/** Clés d'un titre du Bus : le titre entier et ce qui suit chaque « : » (« Colifichets légendaires : Aurora : éveil »
+ *  → aussi « aurora : eveil »), sans numéro d'ordre, assez longues et pas génériques. */
+export function titleKeys(s) {
+  const { full } = nameKey(s);
+  const out = new Set();
+  if (full.length >= 6 && !GENERIC.test(full)) out.add(full);
+  let i = full.indexOf(':');
+  while (i >= 0) {
+    const tail = full.slice(i + 1).trim();
+    if (tail.length >= 8 && / /.test(tail) && !GENERIC.test(tail)) out.add(tail);
+    i = full.indexOf(':', i + 1);
+  }
+  return [...out];
+}
+/** Clés cherchées pour un nom de succès : le nom entier ; pour une source de connaissance, aussi le lieu après
+ *  « : » (« Connaissance de la Désolation : saut du chacal des sables » → « saut du chacal des sables »).
+ *  Pas pour les autres succès : la fin y est souvent un nom de carte (« Intervention locale : Marais de la
+ *  pierre de sang »), titre de bien des pages qui ne parlent pas de ce succès. */
+export function queryKeys(name) {
+  const { full, tail } = nameKey(name);
+  const out = [];
+  if (full.length >= 6 && !GENERIC.test(full)) out.push(full);
+  if (tail !== full && /^(connaissance|insight)\b/.test(full) && tail.length >= 6 && !GENERIC.test(tail)) out.push(tail);
+  return out;
+}
+export const titleMatches = (heading, name) => { const q = queryKeys(name); return titleKeys(heading).some((k) => q.includes(k)); };
+
+let titlesP = null;
+function loadTitles() {
+  titlesP ||= fetch('assets/gw2/bus-guides/titles.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
+    if (!d) return null;
+    const m = new Map();
+    d.h.forEach((s, n) => s && s.split(' ').forEach((h) => { if (!m.has(h)) m.set(h, []); m.get(h).push(n); }));
+    return m;
+  }).catch(() => null);
+  return titlesP;
+}
+
+/**
+ * Passage d'une page dont un titre porte exactement le nom cherché (titleMatches) : du titre au titre suivant
+ * de même niveau ou supérieur. Si c'est le titre de la page (ou son premier titre), toute la page.
+ */
+export function sectionByTitle(page, name) {
+  if (!page) return null;
+  const doc = new DOMParser().parseFromString(`<div id="r">${page.h}</div>`, 'text/html');
+  const root = doc.getElementById('r');
+  const heads = [...root.querySelectorAll('h3,h4,h5,h6')].filter((x) => text(x).length > 2);
+  const h = heads.find((x) => titleMatches(text(x), name));
+  const whole = (page.t && titleMatches(page.t, name)) || (h && h === heads[0]);
+  const box = doc.createElement('div');
+  if (whole) box.append(...root.childNodes);
+  else {
+    if (!h) return null;
+    const lvl = Number(h.tagName[1]);
+    const next = heads.slice(heads.indexOf(h) + 1).find((x) => Number(x.tagName[1]) <= lvl);
+    const range = doc.createRange();
+    range.setStartBefore(h);
+    if (next) range.setEndBefore(next); else range.setEndAfter(root.lastChild);
+    box.append(range.cloneContents());
+  }
+  box.querySelectorAll('[data-ach]').forEach((e) => e.remove());
+  const videos = [...new Set([...box.querySelectorAll('[data-video]')].map((v) => v.dataset.video))];
+  const length = text(box).length + box.querySelectorAll('img').length * 40;
+  return { part: box.innerHTML, context: '', contextTitle: '', intro: '', videos, length, whole: !!whole };
+}
+
+/** Pages intégrées dont un titre porte ce nom, avec leur passage, le plus complet d'abord. min : longueur minimale. */
+export async function guidesByTitle(name, { min = 120 } = {}) {
+  const keys = queryKeys(name);
+  if (!keys.length) return [];
+  const m = await loadTitles();
+  if (!m) return [];
+  const ns = [...new Set(keys.flatMap((k) => m.get(titleHash(k)) || []))].slice(0, 8);
+  const pages = (await Promise.all(ns.map(loadPage))).filter(Boolean);
+  return pages.map((page) => ({ page, sec: sectionByTitle(page, name) }))
+    .filter((x) => x.sec && x.sec.length >= min)
+    .sort((a, b) => (b.sec.whole - a.sec.whole) || b.sec.length - a.sec.length);
 }
 
 /** Pages intégrées d'après leurs chemins (/pages/…), dans l'ordre, sans les absentes. */

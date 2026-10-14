@@ -18,6 +18,7 @@ import { getLang } from './i18n.js';
 import { fetchText } from './native.js';
 import { sanitize, wikiParse, WIKI_FR, WIKI_EN, GUIDE_TTL, BUS_BASE, loadBus, guideFor } from './achievements.js';
 import { ACH_GUIDE } from './data/legendary.js';
+import { guidesByTitle } from './bus-guides.js';
 import { worldData, CONTINENT, FLOOR, PATCH_FLOORS } from './mapdata.js';
 import { poiIdFromChatLink } from './util.js';
 
@@ -74,10 +75,28 @@ export function guideSnippet(html, name) {
   return b.tagName === 'LI' ? `<ul>${b.outerHTML}</ul>` : b.outerHTML;
 }
 
+/** v0.92 — Passage du Bus consacré à un objet, cherché dans toutes les pages intégrées par son nom français
+ *  (titre à son nom : « Graine sensible », « 4 - Électrum pierreux »…), quand le guide de la collection n'en parle pas.
+ *  Renvoie { html, title, url } ou null. */
+export async function busItemPassage(item) {
+  let name = lang() === 'fr' ? item.name : null;
+  if (!name) name = (await api.getMany('/v2/items', [item.id], { langCode: 'fr' }).catch(() => null))?.get?.(item.id)?.name;
+  if (!name || norm(name).length < 5) return null;
+  const list = await guidesByTitle(name, { min: 60 }).catch(() => []);
+  // une page entière consacrée à l'objet serait trop longue ici : seulement un passage
+  const hit = list.find((x) => !x.sec.whole) || null;
+  if (!hit) return null;
+  return { html: hit.sec.part, title: hit.page.t, url: BUS_BASE + hit.page.p };
+}
+
 /** Section « Prérequis » d'un guide du Bus Magique (titre suivi d'une liste). */
 export function guidePrereqs(html) {
   if (!html) return '';
   const root = fragment(html);
+  // v0.92 — « Prérequis : Avoir terminé … » sur une ligne (en-tête des pages de collections)
+  const inline = [...root.querySelectorAll('h3,h4,h5,h6,p')].map((x) => x.innerHTML.split(/<br\s*\/?>/i)).flat()
+    .find((part) => /^\s*pr[ée]requis\s*:\s*\S/i.test(fragment(part).textContent) && fragment(part).textContent.length < 400);
+  if (inline) return `<p>${inline.replace(/^[\s\S]*?pr[ée]requis\s*:\s*/i, '')}</p>`;
   const h = [...root.querySelectorAll('h1,h2,h3,h4,h5,h6,p,b,strong')].find((x) => /^pr[ée]requis/i.test(x.textContent.trim()) && x.textContent.trim().length < 30);
   if (!h) return '';
   let el = (h.tagName === 'B' || h.tagName === 'STRONG') ? h.closest('p') || h : h;
@@ -291,6 +310,51 @@ export async function resolveCodes(codes) {
 export function openOnMap(focus) {
   state.set('mapFocus', { ...focus, at: Date.now() });
   location.hash = '#/map';
+}
+
+// ---------------------------------------------------------------- v0.92 — wiki anglais en mode français
+// Quand seul le wiki anglais a l'information, l'appli en français n'en montre que ce qu'elle sait mettre en
+// français : intitulés des tables et formules courantes (glossaire ci-dessous), noms de cartes et de secteurs
+// (données de carte de l'API, dans les deux langues). Le reste (phrases, noms de créatures) reste en anglais :
+// la fiche le range dans un bloc replié, signalé comme tel, après les sources françaises.
+const EN_FR = [
+  [/^acquisition$/, 'Obtention'], [/^sold by$/, 'Vendu par'], [/^contained in$/, 'Contenu dans'], [/^dropped by$/, 'Lâché par'],
+  [/^salvaged from$/, 'Recyclage de'], [/^gathered from$/, 'Récolté sur'], [/^rewarded by$/, 'Récompense de'], [/^rewarded from$/, 'Récompense de'],
+  [/^vendors?$/, 'Marchand'], [/^locations?$/, 'Lieu'], [/^area$/, 'Secteur'], [/^zone$/, 'Carte'], [/^map$/, 'Carte'], [/^cost$/, 'Coût'],
+  [/^notes?$/, 'Notes'], [/^containers?$/, 'Conteneur'], [/^items?$/, 'Objet'], [/^(qty\.?|quantity)$/, 'Qté'], [/^rarity$/, 'Rareté'],
+  [/^(drop )?rate$/, 'Taux'], [/^sample size$/, 'Échantillon'], [/^events?$/, 'Événement'], [/^achievements?$/, 'Succès'],
+  [/^collections?$/, 'Collection'], [/^recipe$/, 'Recette'], [/^requires?$/, 'Prérequis'], [/^mystic forge$/, 'Forge mystique'],
+  [/^level$/, 'Niveau'], [/^type$/, 'Type'], [/^npc$/, 'PNJ'], [/^creature$/, 'Créature'], [/^source$/, 'Source'],
+  [/^gathering$/, 'Récolte'], [/^crafting$/, 'Fabrication'], [/^salvaging$/, 'Recyclage'], [/^mail$/, 'Courrier'],
+  [/^random$/, 'Au hasard'], [/^guaranteed$/, 'Garanti'], [/^daily$/, 'Quotidien'], [/^once per day$/, 'Une fois par jour'],
+  [/^exotic$/, 'Exotique'], [/^rare$/, 'Rare'], [/^masterwork$/, 'Chef-d\'œuvre'], [/^fine$/, 'Raffiné'], [/^basic$/, 'Simple'],
+  [/^ascended$/, 'Élevé'], [/^legendary$/, 'Légendaire'], [/^junk$/, 'Déchet'],
+];
+/** Met en français ce qui peut l'être dans un fragment du wiki anglais. Renvoie le HTML. */
+export async function frenchWiki(html) {
+  if (!html) return html;
+  const g = await geo().catch(() => null);
+  const mapsEn = new Map();
+  g?.maps.forEach((m) => {
+    if (m.nameEn && m.name && m.nameEn !== m.name) mapsEn.set(norm(m.nameEn), m.name);
+    m.sectors.forEach((x) => { if (x.nameEn && x.name && x.nameEn !== x.name && !mapsEn.has(norm(x.nameEn))) mapsEn.set(norm(x.nameEn), x.name); });
+  });
+  const root = fragment(html);
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach((n) => {
+    const raw = n.nodeValue;
+    const k = norm(raw).replace(/[:.]$/, '');
+    if (!k) return;
+    const hit = EN_FR.find(([re]) => re.test(k));
+    if (hit) { n.nodeValue = raw.replace(raw.trim(), hit[1] + (/:\s*$/.test(raw) ? ' :' : '')); return; }
+    if (mapsEn.has(k)) { n.nodeValue = raw.replace(raw.trim(), mapsEn.get(k)); return; }
+    // « Secteur (Carte) »
+    const m = raw.trim().match(/^(.*?)\s*\(([^()]+)\)$/);
+    if (m && (mapsEn.has(norm(m[1])) || mapsEn.has(norm(m[2])))) n.nodeValue = raw.replace(raw.trim(), `${mapsEn.get(norm(m[1])) || m[1]} (${mapsEn.get(norm(m[2])) || m[2]})`);
+  });
+  return root.innerHTML;
 }
 
 // ---------------------------------------------------------------- recherche d'objet sur la carte

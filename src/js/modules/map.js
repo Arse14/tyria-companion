@@ -8,7 +8,7 @@
 // couvre 256 × 2^(7-z) unités.
 
 import * as state from '../state.js';
-import { t, tr } from '../i18n.js';
+import { t, tr, getLang } from '../i18n.js';
 import { esc, debounce, poiChatLink } from '../util.js';
 import { worldData, continentInfo, CONTINENT, FLOOR } from '../mapdata.js';
 import { loading, errorBox, copyWithToast } from '../ui.js';
@@ -601,7 +601,7 @@ export async function mount(root) {
     if (!out.isConnected) return;
     out.innerHTML = `<div class="map-drops">
       <div class="row"><b style="flex:1">${esc(r?.title || link.title)}</b><button class="btn small" id="mp-drops-x">${esc(t('map.items.clear'))}</button></div>
-      ${r?.hint ? `<p class="small">💡 ${esc(r.hint)}</p>` : ''}
+      ${r?.hint ? (getLang() !== 'en' && !r.base?.includes('wiki-fr') ? `<details class="lgx-wiki-more small"><summary>💡 ${esc(t('lgx.wiki.en'))}</summary><p class="small">${esc(r.hint)}</p></details>` : `<p class="small">💡 ${esc(r.hint)}</p>`) : ''}
       ${rows.length ? `<ol class="map-drops-l">${rows.map((x) => `<li ${x.k ? `data-drop="${x.k - 1}"` : ''}>${x.k ? `<span class="mk-drop-n">${x.k}</span>` : '📍'} ${esc(x.text)}${x.via ? ` <span class="small muted">— ${esc(x.via)}</span>` : ''}${x.wp ? ` <button class="lgx-wp" data-wcopy="${esc(x.wp.code)}"><code>${esc(x.wp.code)}</code></button>` : ''}</li>`).join('')}</ol>`
         : `<p class="small muted">${esc(t('map.items.none'))}</p>`}
       ${r?.url ? `<p class="small muted">${esc(t('ach.source'))} : <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.base?.includes('wiki-fr') ? t('ach.src.wikifr') : t('ach.src.wikien'))}</a></p>` : ''}

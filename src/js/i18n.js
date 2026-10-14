@@ -474,6 +474,7 @@ const DICT = {
     'mnt.g.progress': '{n}/{t} étapes suivies terminées', 'mnt.g.owned': 'Déjà débloquée sur votre compte : le guide reste consultable (autres personnages, collections facultatives, maîtrises).',
     'mnt.g.extra': 'véhicule, pas une monture',
     'mnt.g.credits': 'Étapes rédigées d’après les guides du Bus Magique (lebusmagique.fr), intégrés ici avec leurs textes et images, et recoupées avec le wiki officiel. Merci aux rédacteurs et correcteurs du Bus Magique ; les vidéos restent la propriété de leurs auteurs.',
+    'ach.src.lbm': 'Le Bus Magique', 'ach.busByTitle': 'Passage retrouvé par le nom du succès dans les pages du Bus Magique intégrées à l’appli.', 'lgx.wiki.en': 'Texte du wiki officiel anglais (non traduit)', 'lgx.wiki.more': 'Compléments du wiki', 'lgx.where.enOnly': 'Ni le Bus Magique ni le wiki français ne détaillent cet objet : lieux et taux ci-dessous d’après le wiki anglais, dont le texte est replié plus bas.', 'lgx.rate.folded': 'Des taux d’obtention mesurés par les joueurs figurent dans le texte du wiki (replié ci-dessous).', 'lgx.guide.subs': 'Le Bus Magique explique cette collection étape par étape dans ses sous-collections :',
   },
   en: {
     'sub.timers': 'World events', 'sub.map': 'Map of Tyria', 'sub.armory': 'Legendary crafting',
@@ -921,5 +922,6 @@ const DICT = {
     'mnt.g.progress': '{n}/{t} tracked steps done', 'mnt.g.owned': 'Already unlocked on your account: the guide stays available (other characters, optional collections, masteries).',
     'mnt.g.extra': 'vehicle, not a mount',
     'mnt.g.credits': 'Steps written from the Bus Magique guides (lebusmagique.fr), bundled here with their text and images, and cross-checked with the official wiki. Thanks to the Bus Magique writers and proofreaders; videos remain the property of their authors.',
+    'ach.src.lbm': 'Le Bus Magique', 'ach.busByTitle': 'Passage found by the achievement’s name in the Le Bus Magique pages bundled with the app.', 'lgx.wiki.en': 'Official English wiki text', 'lgx.wiki.more': 'More from the wiki', 'lgx.where.enOnly': 'Neither Le Bus Magique nor the French wiki details this item: locations and rates below come from the English wiki, whose text is folded further down.', 'lgx.rate.folded': 'Drop rates measured by players are in the wiki text (folded below).', 'lgx.guide.subs': 'Le Bus Magique explains this collection step by step in its sub-collections:',
   },
 };

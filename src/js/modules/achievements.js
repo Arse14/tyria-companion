@@ -18,6 +18,7 @@ import { REGION_BY_ID } from '../data/masteries.js';
 import { modal } from '../gw3/ui.js';
 import * as A from '../achievements.js';
 import { openSub, closeSub } from '../nav-back.js';
+import { frenchWiki } from '../leg-guide.js';
 
 const PAGE = 60;
 const strip = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -289,13 +290,18 @@ export async function mount(root) {
     const g = await A.guideFor(def, busNodes).catch(() => ({ source: 'api', html: '', videos: [], pageVideos: [] }));
     const gEl = box.querySelector(`#ac-guide-${id}`);
     if (!gEl || S.open !== id) return;
-    const srcLabel = { bus: t('ach.src.bus'), tc: t('ach.src.tc'), wikifr: t('ach.src.wikifr'), wikien: t('ach.src.wikien'), api: t('ach.src.api') }[g.source];
+    const srcLabel = { bus: t('ach.src.lbm'), tc: t('ach.src.tc'), wikifr: t('ach.src.wikifr'), wikien: t('ach.src.wikien'), api: t('ach.src.api') }[g.source];
     const videos = [...new Set([...(g.videos || []), ...(g.videos?.length ? [] : g.pageVideos || [])])];
+    // v0.92 — en français, un texte du seul wiki anglais vient replié, après la description de l'API (en français)
+    const enOnly = g.source === 'wikien' && getLang() !== 'en';
+    const enHtml = enOnly && g.html ? await frenchWiki(g.html).catch(() => g.html) : '';
+    if (!gEl.isConnected || S.open !== id) return;
     gEl.innerHTML = `
       <div class="row ach-guide-head"><h4 style="margin:0;flex:1">${esc(t('ach.guide'))}</h4>
         <span class="small muted">${esc(t('ach.source'))} : ${g.url ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(srcLabel)}${g.title ? ` — ${esc(g.title)}` : ''}</a>` : esc(srcLabel)}</span>
         ${!busUrl && g.url ? `<a class="btn small" href="${esc(g.url)}" target="_blank" rel="noopener">🌐 ${esc(t('ach.openWiki'))}</a>` : ''}</div>
-      ${g.html ? `<div class="ach-guide-body${g.bundled ? ' bm-guide' : ''}">${g.html}</div>` : `<p class="small">${esc(strip(def.description) || '')} ${esc(strip(def.requirement) || '')}</p><p class="small muted">${esc(t('ach.noGuide'))}</p>`}
+      ${g.html && enOnly ? `<details class="lgx-wiki-more"><summary>🌐 ${esc(t('lgx.wiki.en'))}</summary><div class="ach-guide-body">${enHtml}</div></details>` : g.html ? `<div class="ach-guide-body${g.bundled ? ' bm-guide' : ''}">${g.html}</div>` : `<p class="small">${esc(strip(def.description) || '')} ${esc(strip(def.requirement) || '')}</p><p class="small muted">${esc(t('ach.noGuide'))}</p>`}
+      ${g.byTitle ? `<p class="small muted">${esc(t('ach.busByTitle'))}</p>` : ''}
       ${g.intro ? `<details class="bm-intro"><summary>${esc(t('ach.busIntro'))}</summary><div class="ach-guide-body bm-guide">${g.intro}</div></details>` : ''}
       ${g.others?.length ? `<p class="small muted">${esc(t('ach.busOthers'))} ${g.others.map((o) => `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.title)}</a>`).join(' · ')}</p>` : ''}
       ${g.bundled ? `<p class="small muted">${esc(t('ach.busBundled'))}</p>` : ''}

@@ -25,7 +25,7 @@ import { REGION_GUIDES, CUSTOM_GUIDES, COMMON_PAGES, XP_BOOSTS } from '../data/m
 import * as A from '../achievements.js';
 import { guidesFor, pagesByPath, sectionByName } from '../bus-guides.js';
 import { thumbs, playVideo, openBusPage } from '../bus-reader.js';
-import { resolvePlace, resolveCodes, openOnMap } from '../leg-guide.js';
+import { resolvePlace, resolveCodes, openOnMap, frenchWiki } from '../leg-guide.js';
 import { worldData } from '../mapdata.js';
 import { miniMap } from '../minimap.js';
 
@@ -245,7 +245,7 @@ export async function mount(root) {
   }
 
   // ---------------- guide d'un point (v0.92), chargé à l'ouverture
-  const srcLabel = (s) => ({ bus: t('ach.src.bus'), wikifr: t('ach.src.wikifr'), wikien: t('ach.src.wikien'), api: t('ach.src.api'), app: t('mst.g.app') }[s] || s);
+  const srcLabel = (s) => ({ bus: t('ach.src.lbm'), wikifr: t('ach.src.wikifr'), wikien: t('ach.src.wikien'), api: t('ach.src.api'), app: t('mst.g.app') }[s] || s);
   const videoGrid = (vs) => (vs.length ? `<h4>${esc(t('ach.pageVideos'))}</h4><div class="ach-videos">${vs.map((v) => `<button type="button" class="ach-video" data-video="${esc(v)}">${A.videoThumb(v) ? `<img src="${esc(A.videoThumb(v))}" alt="" loading="lazy">` : '<span class="ach-video-ph">▶</span>'}<span class="gw3-play" aria-hidden="true"></span></button>`).join('')}</div>` : '');
 
   /** Passage d'une page intégrée → HTML du guide (source, boutons, texte, introduction, autres pages). */
@@ -253,7 +253,7 @@ export async function mount(root) {
     const url = BUS + page.p;
     const body = thumbs(`<div class="bm-part">${sec.part}</div>${sec.context ? `<div class="bm-context">${sec.contextTitle ? `<h4>${esc(sec.contextTitle)}</h4>` : ''}${sec.context}</div>` : ''}`);
     return `<div class="row ach-guide-head"><h4 style="margin:0;flex:1">${esc(t('ach.guide'))}</h4>
-        <span class="small muted">${esc(t('ach.source'))} : <a href="${esc(url)}" target="_blank" rel="noopener">${esc(t('ach.src.bus'))} — ${esc(page.t)}</a></span>
+        <span class="small muted">${esc(t('ach.source'))} : <a href="${esc(url)}" target="_blank" rel="noopener">${esc(t('ach.src.lbm'))} — ${esc(page.t)}</a></span>
         <button type="button" class="btn small" data-buspage="${esc(url)}">📖 ${esc(t('mst.g.read'))}</button>
         <a class="btn small" href="${esc(url)}" target="_blank" rel="noopener">🌐 ${esc(t('mst.g.site'))}</a></div>
       <div class="ach-guide-body bm-guide">${body}</div>
@@ -300,10 +300,14 @@ export async function mount(root) {
     const def = regionData.defs.get(id) || { id, name: names[0] || '' };
     const g = await A.guideFor(def, pref ? [{ p: pref, t: '' }] : []).catch(() => ({ source: 'api', html: '', videos: [], pageVideos: [] }));
     const videos = uniq([...(g.videos || []), ...(g.videos?.length ? [] : g.pageVideos || [])]);
+    // v0.92 — en français, un texte du seul wiki anglais vient replié, après la description de l'API
+    const enOnly = g.source === 'wikien' && getLang() !== 'en';
+    const enHtml = enOnly && g.html ? await frenchWiki(g.html).catch(() => g.html) : '';
     return `<div class="row ach-guide-head"><h4 style="margin:0;flex:1">${esc(t('ach.guide'))}</h4>
         <span class="small muted">${esc(t('ach.source'))} : ${g.url ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(srcLabel(g.source))}${g.title ? ` — ${esc(g.title)}` : ''}</a>` : esc(srcLabel(g.source))}</span>
         ${g.bundled && g.url ? `<button type="button" class="btn small" data-buspage="${esc(g.url)}">📖 ${esc(t('mst.g.read'))}</button>` : ''}</div>
-      ${g.html ? `<div class="ach-guide-body bm-guide">${g.html}</div>` : `<p class="small muted">${esc(t('ach.noGuide'))}</p>`}
+      ${g.html && enOnly ? `<p class="small">${esc(stripTags(def.description))} ${esc(stripTags(def.requirement))}</p><details class="lgx-wiki-more"><summary>🌐 ${esc(t('lgx.wiki.en'))}</summary><div class="ach-guide-body">${enHtml}</div></details>` : g.html ? `<div class="ach-guide-body bm-guide">${g.html}</div>` : `<p class="small muted">${esc(t('ach.noGuide'))}</p>`}
+      ${g.byTitle ? `<p class="small muted">${esc(t('ach.busByTitle'))}</p>` : ''}
       ${g.intro ? `<details class="bm-intro"><summary>${esc(t('ach.busIntro'))}</summary><div class="ach-guide-body bm-guide">${g.intro}</div></details>` : ''}
       ${g.bundled ? `<p class="small muted">${esc(t('ach.busBundled'))}</p>` : ''}
       ${videoGrid(videos)}`;

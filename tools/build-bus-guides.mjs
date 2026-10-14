@@ -2,6 +2,7 @@
 // par tools/fetch-bus-pages.mjs (branche bus-raw).
 //   node tools/build-bus-guides.mjs <dossier des pages> [dossier de jsdom]
 // Sortie : src/assets/gw2/bus-guides/index.json { at, pages: [chemin], a: { idSuccès: [n° de page] } }
+//          src/assets/gw2/bus-guides/titles.json (tools/build-bus-titles.mjs, lancé à la fin)
 //          src/assets/gw2/bus-guides/p<n>.json   { p: chemin, t: titre, h: contenu nettoyé }
 // Le contenu garde la structure du site (rangées .bm-row, cases .bm-cell) et les repères de succès
 // (<span data-ach="id">) : l'appli en tire l'explication de chaque succès (js/bus-guides.js).
@@ -110,3 +111,5 @@ for (const file of pages) {
 }
 fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index));
 console.log(`pages ${pages.length} · succès repérés ${Object.keys(index.a).length} · ${(bytes / 1e6).toFixed(1)} Mo`);
+// v0.92 — index des titres (recherche d'un succès ou d'un objet par son nom) : src/assets/gw2/bus-guides/titles.json
+await import('./build-bus-titles.mjs');

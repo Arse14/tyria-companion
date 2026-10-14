@@ -11,6 +11,8 @@
 //    4. description et objectif de l'API. La source affichée est toujours indiquée.
 //  - v0.91 : les pages du Bus Magique sont intégrées à l'appli (js/bus-guides.js) et servent en premier,
 //    sans limite de longueur, avec leurs images ; la lecture en direct ne sert plus qu'aux pages absentes.
+//  - v0.92 : succès sans repère dans les pages intégrées retrouvés par leur nom dans les titres de ces pages
+//    (assets/gw2/bus-guides/titles.json, tools/build-bus-titles.mjs), avant tout wiki.
 //  - v0.92 : succès de Code of Creation (fin de Visions of Eternity) absents du relevé du Bus : rubrique
 //    « Code of Creation » ajoutée sous Visions of Eternity et guides « Tyria Companion »
 //    (js/data/voe-code-of-creation.js), servis après le Bus et avant les wikis.
@@ -21,7 +23,7 @@ import { getLang } from './i18n.js';
 import { fetchText } from './native.js';
 import { has } from './session.js';
 import * as cache from './cache.js';
-import { guidesFor } from './bus-guides.js';
+import { guidesFor, guidesByTitle, loadIndex, loadPage } from './bus-guides.js';
 import { tcTree, tcGuideHtml } from './data/voe-code-of-creation.js';
 
 export const BUS_BASE = 'https://www.lebusmagique.fr';
@@ -274,6 +276,10 @@ export async function guideFor(def, busNodes, opts = {}) {
   const bundled = await bundledGuide(def.id, opts.busPath).catch(() => null);
   if (bundled) return bundled;
   const tc = tcGuide(def.id, lang, busNodes);
+  // v0.92 — page du Bus intégrée sans repère de ce succès, mais qui le traite sous un titre à son nom
+  // (pas pour les succès de Code of Creation, plus récents que le relevé : un homonyme n'en parlerait pas)
+  const named = tc ? null : await titleGuide(def, lang).catch(() => null);
+  if (named) return named;
   // Pas de page du Bus à lire en direct : le guide de l'appli suffit
   if (tc && !opts.busPath && !busNodes?.some((n) => n.p)) return tc;
   const key = `guide:ach:v2:${lang}:${opts.max || 6000}:${def.id}`;
@@ -291,23 +297,56 @@ export const GUIDE_TTL = 7 * 86400e3;
  *  introduction de la page et autres pages qui en parlent. */
 export async function bundledGuide(id, preferPath = null) {
   const list = await guidesFor(id);
-  if (!list.length) return null;
-  // page dédiée demandée (Armurerie : guide de la collection) : elle d'abord, ou la lecture en direct si elle n'est pas intégrée
+  // page dédiée demandée (Armurerie : guide de la collection) : elle d'abord ; v0.92 — intégrée mais sans repère
+  // du succès (pages de collections légendaires), elle est servie entière ; absente du relevé (adresse de dossier
+  // « …/aurora-eveil/ » quand la page est « …/aurora-eveil.html »), on garde les pages qui portent le repère.
   if (preferPath) {
-    const k = list.findIndex((x) => x.page.p === preferPath);
-    if (k < 0) return null;
-    list.unshift(...list.splice(k, 1));
+    const k = list.findIndex((x) => x.page.p === preferPath || x.page.p === preferPath.replace(/\/$/, '.html'));
+    if (k >= 0) list.unshift(...list.splice(k, 1));
+    else {
+      const whole = await wholePage(preferPath);
+      if (whole) return busOut(whole, list.map((x) => x.page));
+    }
   }
+  if (!list.length) return null;
   const { page, sec } = list[0];
   if (sec.length < 30 && !sec.context) return null;
-  // vidéos de la page : vignettes cliquables à leur place dans le texte
-  const thumbs = (h) => h.replace(/<span data-ach="\d+"><\/span>/g, '').replace(/<div data-video="([^"]+)"><\/div>/g, (m, v) => `<button type="button" class="ach-video bm-video" data-video="${v}">${videoThumb(v) ? `<img src="${videoThumb(v)}" alt="" loading="lazy">` : '<span class="ach-video-ph">▶</span>'}<span class="gw3-play" aria-hidden="true"></span></button>`);
+  return busOut({ page, sec }, list.slice(1).map((x) => x.page));
+}
+
+// vidéos de la page : vignettes cliquables à leur place dans le texte
+const thumbs = (h) => h.replace(/<span data-ach="\d+"><\/span>/g, '').replace(/<div data-video="([^"]+)"><\/div>/g, (m, v) => `<button type="button" class="ach-video bm-video" data-video="${v}">${videoThumb(v) ? `<img src="${videoThumb(v)}" alt="" loading="lazy">` : '<span class="ach-video-ph">▶</span>'}<span class="gw3-play" aria-hidden="true"></span></button>`);
+/** Guide « Bus Magique » à partir d'un passage de page intégrée. */
+function busOut({ page, sec }, others = [], extra = {}) {
   const html = thumbs(`<div class="bm-part">${sec.part}</div>${sec.context ? `<div class="bm-context">${sec.contextTitle ? `<h4>${sec.contextTitle.replace(/</g, '&lt;')}</h4>` : ''}${sec.context}</div>` : ''}`);
   return {
     source: 'bus', bundled: true, html, intro: sec.intro ? thumbs(sec.intro) : '', videos: [], pageVideos: [],
     url: BUS_BASE + page.p, title: page.t, busUrl: BUS_BASE + page.p,
-    others: list.slice(1).map((x) => ({ title: x.page.t, url: BUS_BASE + x.page.p })),
+    others: others.filter((p) => p.p !== page.p).map((p) => ({ title: p.t, url: BUS_BASE + p.p })),
+    ...extra,
   };
+}
+/** Page intégrée entière (chemin /pages/…, ou sa forme « .html » pour une adresse de dossier), ou null. */
+async function wholePage(path) {
+  const idx = await loadIndex();
+  if (!idx) return null;
+  let n = idx.pages.indexOf(path);
+  if (n < 0 && path.endsWith('/')) n = idx.pages.indexOf(path.replace(/\/$/, '.html'));
+  const page = n < 0 ? null : await loadPage(n);
+  if (!page?.h) return null;
+  const len = page.h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').length;
+  return len < 80 ? null : { page, sec: { part: page.h, context: '', contextTitle: '', intro: '' } };
+}
+
+/** v0.92 — Guide du Bus retrouvé par le nom français du succès dans les titres des pages intégrées
+ *  (titles.json), quand aucune page ne porte son repère. */
+export async function titleGuide(def, lang = getLang() === 'en' ? 'en' : 'fr') {
+  let name = lang === 'fr' ? def.name : null;
+  if (!name) name = (await api.getMany('/v2/achievements', [def.id], { langCode: 'fr' }).catch(() => null))?.get?.(def.id)?.name;
+  if (!name) return null;
+  const list = await guidesByTitle(name);
+  if (!list.length) return null;
+  return busOut(list[0], list.slice(1).map((x) => x.page), { byTitle: true });
 }
 
 /** v0.92 — Guide rédigé pour l'appli (succès de Code of Creation), ou null. */

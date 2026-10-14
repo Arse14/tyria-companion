@@ -4,7 +4,8 @@
 //    relevée le 11/10/2026), repérés par leur nom anglais ;
 //  - NOTES : résumés rédigés pour les collections les plus longues (durée, pièges, limites par jour),
 //    clé = nom anglais du succès. `reviewed: false` tant que les relecteurs ne les ont pas validés :
-//    l'appli affiche alors « brouillon, à relire ». Sources : wiki officiel (pages des collections).
+//    l'appli affiche alors « brouillon, à relire ». Sources : pages du Bus Magique intégrées quand elles
+//    traitent la collection (v0.92), sinon wiki officiel (pages des collections).
 //  - contentOf() : contenu requis d'un succès d'après sa catégorie (extension / saison), vérifié sur le compte
 //    (/v2/account, champ access) quand c'est une extension.
 
@@ -67,10 +68,12 @@ const NOTES = {
     reviewed: false,
     fr: `<p>Première étape de Vision, en 6 parties (une par carte de la saison 4 du Monde vivant).</p>
       <ul><li><b>Prérequis :</b> le dracaille avec la maîtrise « Réparation de faille » (Rift Repair), les 6 succès de maîtrise de la saison 4 (ou leurs pistes de récompenses JcJ / McM ; le chef du bâton de Palawa Joko ne s'obtient pas par piste), les 6 apparences d'armes astrales, la bannière du commandant (recette de Dame Camilla), l'armure Élégie, les 6 armes en sang de dragon et une armure complète d'éclats des Brumes.</li>
-      <li>Il faut fabriquer 6 encapsuleurs d'essence de souvenir (≈ 300 boules d'ectoplasme, 60 filigranes d'orichalque…) et les garder sur soi pendant 6 méta-événements à horaires fixes (Domain of Istan, Sandswept Isles, Domain of Kourna, Jahai Bluffs, Thunderhead Peaks, Dragonfall).</li></ul>`,
+      <li>Il faut 6 encapsulateurs d'essence mémorielle (≈ 300 boules d'ectoplasme et 60 filigranes en orichalque au total) et les garder sur soi pendant 6 méta-événements à horaires fixes (Domaine d'Istan, Îles de Ventesable, Domaine de Kourna, Promontoire de Jahai, Pics de Chef-Tonnerre, Chute draconique). D'après le Bus Magique, chacun s'achète aux marchands de magie volatile des cartes de la saison 4 (50 boules d'ectoplasme, 10 filigranes en orichalque, 1 cristal de vision mineur, 3 lingots d'électrum Xunlai).</li>
+      <li>Chaque carte a sa sous-collection « Visions de… » (Istan, Îles de Ventesable, Kourna, Jahai, Pics de Chef-Tonnerre, Chute draconique), expliquée pas à pas par le Bus Magique dans sa propre fiche ci-dessous.</li></ul>`,
     en: `<p>First step of Vision, in 6 parts (one per Living World Season 4 map).</p>
       <ul><li><b>Prerequisites:</b> Skyscale with the Rift Repair mastery, the 6 Season 4 mastery achievements (or their PvP / WvW reward tracks; Palawa Joko's Staff Head has no reward track), the 6 Astral weapon skins, the Banner of the Commander (recipe from Lady Camilla), Elegy armor, the 6 Dragonsblood weapons and a full Mist Shard armor set.</li>
-      <li>You craft 6 Memory Essence Encapsulators (≈ 300 Globs of Ectoplasm, 60 Orichalcum Filigree…) and hold them during 6 timed meta events (Istan, Sandswept Isles, Kourna, Jahai Bluffs, Thunderhead Peaks, Dragonfall).</li></ul>`,
+      <li>You need 6 Memory Essence Encapsulators (≈ 300 Globs of Ectoplasm and 60 Orichalcum Filigree in total) and hold them during 6 timed meta events (Istan, Sandswept Isles, Kourna, Jahai Bluffs, Thunderhead Peaks, Dragonfall). Per Le Bus Magique, each is bought from the Volatile Magic merchants of the Season 4 maps (50 Globs of Ectoplasm, 10 Orichalcum Filigree, 1 Minor Vision Crystal, 3 Xunlai Electrum Ingots).</li>
+      <li>Each map has its own “Visions of…” sub-collection, explained step by step by Le Bus Magique in its own card below.</li></ul>`,
   },
 };
 
