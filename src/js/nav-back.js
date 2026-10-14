@@ -12,6 +12,8 @@ const listeners = new Set();
 const notify = () => listeners.forEach((f) => f(canGoBack()));
 
 export const canGoBack = () => subs.length > 0 || pages.length > 1;
+/** v0.92 — nombre de sous-vues ouvertes (Échap dans le jeu). */
+export const subCount = () => subs.length;
 export function onBackChange(f) { listeners.add(f); f(canGoBack()); }
 
 /** Une sous-vue s'ouvre (ou change de contenu sous la même clé : pas de nouvelle entrée). */

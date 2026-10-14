@@ -3,6 +3,9 @@
 // - Requêtes groupées par 200 identifiants.
 // - Cache local avec durée de validité par type de donnée ; en cas d'erreur réseau,
 //   la dernière valeur connue est renvoyée (mode hors connexion, § 5.4).
+// - v0.92 : données de référence (objets, succès, recettes…) périmées renvoyées tout de suite et rafraîchies
+//   en arrière-plan ; une même requête en cours n'est jamais envoyée deux fois ; débit ajusté aux limites
+//   d'ArenaNet (300 requêtes d'avance, ~10 par seconde) : les onglets s'ouvrent sans attendre le réseau.
 
 import * as cache from './cache.js';
 import * as state from './state.js';
@@ -19,7 +22,7 @@ export const TTL = {
 // ---------- Régulation du débit ----------
 // ArenaNet limite le nombre de requêtes par minute ; on reste volontairement prudent.
 // Valeur à ajuster si besoin (voir documentation de l'API).
-const RATE = { capacity: 100, refillPerSec: 5, maxConcurrent: 6 };
+const RATE = { capacity: 200, refillPerSec: 8, maxConcurrent: 8 };
 let tokens = RATE.capacity;
 let lastRefill = Date.now();
 let running = 0;
@@ -82,7 +85,18 @@ function buildUrl(path, params, { auth, lang }) {
   return { url: u.toString(), cacheKey };
 }
 
-async function rawFetch(url) {
+// v0.92 — requêtes identiques en cours : une seule part sur le réseau
+const inflight = new Map();
+function rawFetch(url) {
+  if (inflight.has(url)) return inflight.get(url);
+  const p = rawFetchOnce(url).finally(() => inflight.delete(url));
+  inflight.set(url, p);
+  return p;
+}
+/** v0.92 — données de référence : une valeur périmée est servie tout de suite, puis rafraîchie en arrière-plan. */
+const swr = (ttl) => ttl >= TTL.STATIC;
+
+async function rawFetchOnce(url) {
   return schedule(async () => {
     const res = await fetch(url);
     if (res.status === 404) {
@@ -112,6 +126,11 @@ export async function get(path, opt = {}) {
     syncInfo.set(cacheKey, { t: cached.t, stale: false });
     return cached.d;
   }
+  if (cached && !force && swr(ttl)) {
+    syncInfo.set(cacheKey, { t: cached.t, stale: true });
+    rawFetch(url).then((data) => { cache.put(cacheKey, data); syncInfo.set(cacheKey, { t: Date.now(), stale: false }); }).catch(() => {});
+    return cached.d;
+  }
   try {
     const data = await rawFetch(url);
     await cache.put(cacheKey, data);
@@ -139,10 +158,21 @@ export async function getMany(path, ids, opt = {}) {
   const cached = await cache.getMany(ids.map((id) => prefix + id));
   const out = new Map();
   const missing = [];
+  const stale = [];
   ids.forEach((id) => {
     const e = cached.get(prefix + id);
-    if (e && Date.now() - e.t < ttl) out.set(id, e.d); else missing.push(id);
+    if (e && Date.now() - e.t < ttl) out.set(id, e.d);
+    else if (e && swr(ttl)) { out.set(id, e.d); stale.push(id); } // v0.92 : servi tout de suite, rafraîchi ensuite
+    else missing.push(id);
   });
+  if (stale.length) {
+    chunk(stale, 200).forEach((part) => {
+      const params = { ids: part.join(',') };
+      if (langCode) params.lang = langCode;
+      const { url } = buildUrl(path, params, { auth, lang });
+      rawFetch(url).then((list) => cache.putMany(list.map((obj) => [prefix + obj.id, obj]))).catch(() => {});
+    });
+  }
   const results = await Promise.allSettled(chunk(missing, 200).map(async (part) => {
     const params = { ids: part.join(',') };
     if (langCode) params.lang = langCode;

@@ -18,6 +18,7 @@ import { checkGameUpdate } from './patchcheck.js';
 import { installFeedback } from './feedback.js';
 import { initOverlay } from './overlay.js';
 import './bus-reader.js'; // liens entre pages du Bus Magique intégrées, lus dans l'appli
+import './zoom.js'; // v0.92 : images des guides agrandissables
 import { initArc } from './arcdps.js';
 
 // Icônes (trait fin)
@@ -363,6 +364,28 @@ function boot() {
   narrowMQ.addEventListener('change', placeRail); window.addEventListener('resize', placeRail); placeRail();
   document.body.classList.toggle('is-mobile', native.isMobile);
   document.body.classList.toggle('is-ingame', native.inGame); // v0.90 : dans le jeu (extension Nexus)
+  if (native.inGame) {
+    native.setIngameOpacity(state.get('igOpacity') ?? 1); // v0.92 : transparence choisie dans les Réglages
+    // v0.92 — Échap dans le jeu : ferme d'abord ce qui est ouvert dans l'appli (fenêtre, image agrandie, liste,
+    // champ de saisie, sous-vue, tiroir) ; sinon ferme l'appli et rend le clavier au jeu.
+    const LAYERS = '.gw3-modal, .fb-modal, .tc-zoom, .gs-pop, .hp-picker, #btn-gw2theme[aria-expanded="true"], #btn-gw1theme[aria-expanded="true"]';
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || e.repeat) return;
+      const a = document.activeElement;
+      const typing = a && a !== document.body && a.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select, [contenteditable]');
+      const layer = !!document.querySelector(LAYERS);
+      const subs = navBack.subCount();
+      const drawer = $('#sidebar').classList.contains('open');
+      // après les gestionnaires de l'appli (fenêtres, panneaux) : on ne fait que ce qu'ils n'ont pas fait
+      setTimeout(() => {
+        if (layer) return;
+        if (typing) { a.blur(); return; }
+        if (subs) { if (navBack.subCount() === subs) navBack.back(); return; }
+        if (drawer) { setDrawer(false); return; }
+        native.closeIngame();
+      }, 0);
+    }, true);
+  }
   $('#rail').addEventListener('click', (e) => { if (e.target.closest('[data-game]') && narrowMQ.matches) setTimeout(() => setDrawer(false), 50); });
   $('#rail').addEventListener('click', (e) => {
     const b = e.target.closest('[data-game]');
@@ -411,6 +434,16 @@ function boot() {
   initSession();
   route();
   setTimeout(() => checkGameUpdate(), 2000); // patch du jeu et base des modificateurs
+  setTimeout(prefetchModules, 6000);
+}
+
+// v0.92 — onglets du jeu affiché chargés pendant les temps morts (un à la fois, sans gêner l'appli) :
+// l'ouverture d'un onglet n'attend plus le chargement de son code.
+function prefetchModules() {
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  const list = MODULES.filter((m) => !m.soon && m.load && m.games.includes(currentGame) && m.id !== current.id);
+  const next = () => { const m = list.shift(); if (m) m.load().catch(() => {}).finally(() => idle(next, { timeout: 3000 })); };
+  idle(next, { timeout: 3000 });
 }
 
 boot();

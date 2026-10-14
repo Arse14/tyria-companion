@@ -8,7 +8,7 @@
 use std::sync::atomic::{AtomicU32, Ordering, fence};
 
 pub const MAGIC: u32 = 0x5443_4947; // « TCIG »
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 3;
 /// Taille maximale de l'image (pixels).
 pub const MAX_W: u32 = 2560;
 pub const MAX_H: u32 = 1600;
@@ -100,6 +100,10 @@ pub struct Header {
     pub chat_seq: AtomicU32,
     pub chat_len: AtomicU32,
     pub chat: [u8; CHAT_MAX],
+    /// v0.92 — opacité de la fenêtre dans le jeu, en % (compagnon → extension) ; 0 = pas encore réglée (100 %)
+    pub opacity: AtomicU32,
+    /// v0.92 — demande de fermeture de la fenêtre (Échap dans l'appli) : augmente à chaque demande
+    pub close_seq: AtomicU32,
 }
 
 pub const PIXELS_OFFSET: usize = (std::mem::size_of::<Header>() + 4095) & !4095;
@@ -158,6 +162,14 @@ impl Shared {
         (s1 == s2).then_some(s1)
     }
 
+    /// v0.92 — opacité demandée (0,2 à 1,0).
+    pub fn opacity(&self) -> f32 {
+        match self.header().opacity.load(Ordering::Relaxed) {
+            0 => 1.0,
+            p => (p.clamp(20, 100) as f32) / 100.0,
+        }
+    }
+
     /// Texte demandé pour le chat du jeu depuis `last_seq` (numéro, texte).
     pub fn take_chat(&self, last_seq: u32) -> Option<(u32, String)> {
         let h = self.header();
@@ -182,6 +194,16 @@ impl Shared {
         unsafe { std::ptr::copy_nonoverlapping(text.as_ptr(), h.chat.as_ptr() as *mut u8, end) };
         h.chat_len.store(end as u32, Ordering::Relaxed);
         h.chat_seq.fetch_add(1, Ordering::Release);
+    }
+
+    /// v0.92 — opacité de la fenêtre dans le jeu (20 à 100 %).
+    pub fn set_opacity(&self, percent: u32) {
+        self.header().opacity.store(percent.clamp(20, 100), Ordering::Relaxed);
+    }
+
+    /// v0.92 — demande à l'extension de fermer la fenêtre de l'appli (Échap).
+    pub fn request_close(&self) {
+        self.header().close_seq.fetch_add(1, Ordering::Release);
     }
 
     /// Retire l'événement suivant de la file.

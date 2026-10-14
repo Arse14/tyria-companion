@@ -11,6 +11,11 @@
 //! v0.90.2 — un code de discussion copié dans l'appli (point de passage, objet, build…) est placé dans la barre
 //! de discussion du jeu : l'extension rend la main au jeu, ouvre la discussion (Entrée) si elle ne l'est pas
 //! déjà, puis tape le code. Rien n'est envoyé : c'est le joueur qui appuie sur Entrée.
+//!
+//! v0.92 — l'habillage (couleurs, arrondis) ne s'applique qu'à la fenêtre de l'appli : il est retiré dès la fenêtre
+//! ouverte et le style d'ImGui (partagé avec Nexus et les autres extensions) est remis tel quel après le dessin.
+//! Opacité réglable dans les Réglages de l'appli ; Échap dans l'appli ferme la fenêtre (l'appli ferme d'abord ses
+//! propres fenêtres et panneaux ouverts).
 
 use nexus::{
     AddonFlags, UpdateProvider,
@@ -95,6 +100,7 @@ struct State {
     last_mouse: (i32, i32),
     chat_seq: u32,
     chat: Option<ChatJob>,
+    close_seq: u32,
 }
 
 fn load() {
@@ -124,8 +130,10 @@ fn load() {
         last_mouse: (-1, -1),
         chat_seq: 0,
         chat: None,
+        close_seq: 0,
     };
     st.chat_seq = st.shm.header().chat_seq.load(Ordering::Acquire);
+    st.close_seq = st.shm.header().close_seq.load(Ordering::Acquire);
     spawn_host(&mut st);
     *STATE.lock().unwrap() = Some(st);
 
@@ -280,24 +288,34 @@ fn draw(ui: &Ui) {
     let Some(st) = guard.as_mut() else { return };
     upload(st);
 
-    // Habillage de la fenêtre aux couleurs de l'appli (fond sombre, liseré et titre dorés)
+    // Habillage de la fenêtre aux couleurs de l'appli (fond sombre, liseré et titre dorés), opacité choisie dans
+    // les Réglages. v0.92 : le style d'ImGui est commun à Nexus et à toutes les extensions ; on le note avant, on
+    // retire l'habillage dès la fenêtre ouverte (couleurs et arrondis ne servent qu'à son cadre), et on remet le
+    // style tel quel à la fin, pour que rien ne déborde sur les fenêtres de Nexus.
+    let saved = unsafe {
+        let style = &*nexus::imgui::sys::igGetStyle();
+        (style.Colors, style.WindowPadding, style.WindowRounding, style.WindowBorderSize, style.Alpha)
+    };
+    let alpha = st.shm.opacity();
     let gold = [0.898, 0.706, 0.353, 1.0];
-    let _c = [
-        ui.push_style_color(StyleColor::WindowBg, [0.055, 0.047, 0.035, 0.98]),
-        ui.push_style_color(StyleColor::TitleBg, [0.078, 0.067, 0.047, 0.96]),
-        ui.push_style_color(StyleColor::TitleBgActive, [0.118, 0.094, 0.059, 0.98]),
-        ui.push_style_color(StyleColor::TitleBgCollapsed, [0.078, 0.067, 0.047, 0.8]),
-        ui.push_style_color(StyleColor::Border, [0.898, 0.706, 0.353, 0.45]),
-        ui.push_style_color(StyleColor::Text, gold),
-        ui.push_style_color(StyleColor::ResizeGrip, [0.898, 0.706, 0.353, 0.25]),
-        ui.push_style_color(StyleColor::ResizeGripHovered, [0.898, 0.706, 0.353, 0.6]),
-        ui.push_style_color(StyleColor::ResizeGripActive, gold),
-    ];
-    let _v = [
-        ui.push_style_var(StyleVar::WindowPadding([0.0, 0.0])),
-        ui.push_style_var(StyleVar::WindowRounding(6.0)),
-        ui.push_style_var(StyleVar::WindowBorderSize(1.0)),
-    ];
+    let skin = (
+        [
+            ui.push_style_color(StyleColor::WindowBg, [0.055, 0.047, 0.035, 0.98 * alpha]),
+            ui.push_style_color(StyleColor::TitleBg, [0.078, 0.067, 0.047, 0.96 * alpha.max(0.6)]),
+            ui.push_style_color(StyleColor::TitleBgActive, [0.118, 0.094, 0.059, 0.98 * alpha.max(0.6)]),
+            ui.push_style_color(StyleColor::TitleBgCollapsed, [0.078, 0.067, 0.047, 0.8]),
+            ui.push_style_color(StyleColor::Border, [0.898, 0.706, 0.353, 0.45]),
+            ui.push_style_color(StyleColor::Text, gold),
+            ui.push_style_color(StyleColor::ResizeGrip, [0.898, 0.706, 0.353, 0.25]),
+            ui.push_style_color(StyleColor::ResizeGripHovered, [0.898, 0.706, 0.353, 0.6]),
+            ui.push_style_color(StyleColor::ResizeGripActive, gold),
+        ],
+        [
+            ui.push_style_var(StyleVar::WindowPadding([0.0, 0.0])),
+            ui.push_style_var(StyleVar::WindowRounding(6.0)),
+            ui.push_style_var(StyleVar::WindowBorderSize(1.0)),
+        ],
+    );
     let mut open = true;
     let mut focused = false;
     Window::new(WINDOW)
@@ -307,6 +325,8 @@ fn draw(ui: &Ui) {
         .flags(WindowFlags::NO_SCROLLBAR | WindowFlags::NO_SCROLL_WITH_MOUSE | WindowFlags::NO_COLLAPSE)
         .opened(&mut open)
         .build(ui, || {
+            // fenêtre ouverte avec son habillage : on le retire aussitôt (rien d'autre n'en hérite)
+            drop(skin);
             focused = ui.is_window_focused();
             let avail = ui.content_region_avail();
             let (aw, ah) = (avail[0].max(1.0) as u32, avail[1].max(1.0) as u32);
@@ -325,6 +345,7 @@ fn draw(ui: &Ui) {
                     let tex = TextureId::new(f.srv.as_raw() as usize);
                     ui.get_window_draw_list()
                         .add_image(tex, origin, [origin[0] + f.w as f32, origin[1] + f.h as f32])
+                        .col([1.0, 1.0, 1.0, alpha])
                         .build();
                 }
                 None => {
@@ -390,6 +411,19 @@ fn draw(ui: &Ui) {
             }
             st.hovered = hovered;
         });
+
+    // Style d'ImGui remis tel qu'avant le dessin (garde-fou : Nexus et les autres extensions gardent le leur)
+    {
+        let style = unsafe { &mut *nexus::imgui::sys::igGetStyle() };
+        (style.Colors, style.WindowPadding, style.WindowRounding, style.WindowBorderSize, style.Alpha) = saved;
+    }
+
+    // v0.92 — Échap dans l'appli (aucune fenêtre de l'appli ouverte) : on ferme
+    let close_seq = st.shm.header().close_seq.load(Ordering::Acquire);
+    if close_seq != st.close_seq {
+        st.close_seq = close_seq;
+        open = false;
+    }
 
     // Moteur arrêté (plantage) : relance automatique
     if let Some(child) = st.host.as_mut() {

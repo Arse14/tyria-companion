@@ -152,6 +152,19 @@ fn invoke(body: &str) -> serde_json::Value {
                 _ => Ok(Value::Bool(false)),
             }
         }
+        // v0.92 — opacité de la fenêtre dans le jeu (Réglages) et fermeture par Échap
+        "ingame_opacity" => {
+            if let Some(shm) = SHM.get() {
+                shm.set_opacity(args["percent"].as_u64().unwrap_or(100) as u32);
+            }
+            Ok(Value::Null)
+        }
+        "ingame_close" => {
+            if let Some(shm) = SHM.get() {
+                shm.request_close();
+            }
+            Ok(Value::Null)
+        }
         "open_url" => open_url(args["url"].as_str().unwrap_or("")).map(|_| Value::Null),
         // fenêtre, notifications système, raccourcis : sans objet dans le jeu
         _ => Ok(Value::Null),

@@ -41,6 +41,7 @@ const DEFAULTS = {
   arcLaunchOnStart: false, // au lancement de l'appli : mettre arcdps à jour puis lancer GW2
   arcAutoUpdate: true,    // mettre arcdps à jour avant chaque lancement
   chatInsert: true,       // v0.90.2 — dans le jeu : code copié placé dans la discussion
+  igOpacity: 1,           // v0.92 — dans le jeu : opacité de la fenêtre (0,2 à 1)
   arcArgs: '',            // arguments de lancement de GW2 (ex. -autologin)
   // Carte
   mapLayers: { waypoint: true, landmark: true, vista: true, task: true, skill: true, mastery: true },

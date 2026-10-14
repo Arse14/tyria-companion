@@ -10,6 +10,7 @@ import { esc } from '../util.js';
 import { toast } from '../ui.js';
 import { arcCardHtml, bindArcCard, ingameCardHtml } from '../arcdps.js';
 import { session, activate, remove, onSession } from '../session.js';
+import { APP_VERSION } from '../version.js';
 
 export async function mount(root) {
   const render = () => {
@@ -98,6 +99,11 @@ export async function mount(root) {
           <h2>${esc(t('ig.title'))}</h2>
           <label class="row"><input type="checkbox" id="st-chat" ${s.chatInsert !== false ? 'checked' : ''}> ${esc(t('ig.chat'))}</label>
           <p class="small muted">${esc(t('ig.chatHelp'))}</p>
+          <label class="row">${esc(t('ig.opacity'))}
+            <input type="range" id="st-igop" min="0.2" max="1" step="0.05" value="${s.igOpacity ?? 1}" style="flex:1">
+            <span class="mono small" id="st-igop-v">${Math.round((1 - (s.igOpacity ?? 1)) * 100)} %</span></label>
+          <p class="small muted">${esc(t('ig.opacityHelp'))}</p>
+          <p class="small muted">${esc(t('ig.escHelp'))}</p>
         </div>` : ''}
 
         <div class="card stack">
@@ -111,7 +117,7 @@ export async function mount(root) {
 
         <div class="card stack">
           <h2>${esc(t('settings.about'))}</h2>
-          <p class="small">Tyria Companion 0.4.6 — ${esc(t('settings.aboutText'))}</p>
+          <p class="small">Tyria Companion ${esc(APP_VERSION)} — ${esc(t('settings.aboutText'))}</p>
           <p class="small muted">${esc(t('settings.legal'))}</p>
         </div>
       </div>`;
@@ -161,6 +167,7 @@ export async function mount(root) {
       try { await native.setPassShortcut(v); state.set('passShortcut', v); toast(`${esc(t('settings.shortcutSaved'))} <b>${esc(v)}</b>`); } catch (err) { toast(`${esc(t('settings.shortcutError'))} (${esc(String(err))})`, 'error'); }
     });
     $('#st-chat')?.addEventListener('change', (e) => state.set('chatInsert', e.target.checked));
+    $('#st-igop')?.addEventListener('input', (e) => { state.set('igOpacity', Number(e.target.value)); $('#st-igop-v').textContent = `${Math.round((1 - e.target.value) * 100)} %`; native.setIngameOpacity(e.target.value); });
     bindArcCard(root);
     $('#st-clear').addEventListener('click', async () => { await api.clearCache(); toast(esc(t('settings.cacheCleared'))); });
     $('#st-reset').addEventListener('click', async () => {

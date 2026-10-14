@@ -53,6 +53,14 @@ export async function chatInsert(text) {
   if (!inGame) return false;
   try { return !!(await invoke('chat_insert', { text })); } catch { return false; }
 }
+/** v0.92 — dans le jeu : opacité de la fenêtre de l'appli (0,2 à 1). */
+export async function setIngameOpacity(value) {
+  if (inGame) { try { await invoke('ingame_opacity', { percent: Math.round(Math.min(1, Math.max(0.2, Number(value) || 1)) * 100) }); } catch { /* ancien compagnon */ } }
+}
+/** v0.92 — dans le jeu : ferme la fenêtre de l'appli (Échap), le clavier revient au jeu. */
+export async function closeIngame() {
+  if (inGame) { try { await invoke('ingame_close'); } catch { /* ancien compagnon */ } }
+}
 export const canOverlay = isDesktop && !isMobile && !inGame;
 export async function setPassShortcut(accelerator) { if (canOverlay) return invoke('set_pass_shortcut', { accelerator }); }
 export async function getGeometry() { return canOverlay ? invoke('get_geometry') : null; }
