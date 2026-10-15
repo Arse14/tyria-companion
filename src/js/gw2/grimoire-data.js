@@ -7,7 +7,7 @@
 import { getLang } from '../i18n.js';
 
 const BASE = 'assets/gw2/grimoire/';
-const RAW = 'https://raw.githubusercontent.com/quentinleduc1-netizen/tyria-companion/main/src/assets/gw2/grimoire/';
+const RAW = 'https://raw.githubusercontent.com/quentinleduc1-netizen/gw2-tyria-companion/main/src/assets/gw2/grimoire/';
 const CACHE = 'tc-grimoire-v1';
 
 /** Ordre d'affichage des professions (celui de l'écran de création de personnage). */

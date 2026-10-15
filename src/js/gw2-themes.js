@@ -30,7 +30,7 @@ export const THEMES = [
   { id: 'desert', exp: 'Path of Fire', src: '0/0e/Character_Selection_Background_Crystal_Desert.jpg' },
   { id: 'maguuma', exp: 'Heart of Thorns', src: '9/9c/Character_Selection_Background_Heart_of_Maguuma.jpg' },
   { id: 'arche', exp: 'Guild Wars 2', src: 'b/b3/Character_Selection_Background_Lion%27s_Arch.jpg' },
-  { id: 'aquarelle', exp: 'Tyria Companion', src: null },
+  { id: 'aquarelle', exp: 'GW2 Tyria Companion', src: null },
 ];
 const IDS = THEMES.map((x) => x.id);
 

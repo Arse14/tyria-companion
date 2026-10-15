@@ -84,7 +84,7 @@ function buildReport({ kind, where, text, expected, tech, topic, sev, ref }, ctx
   if (expected?.trim()) lines.push('', `${S('Attendu / source', 'Expected / source')} :`, expected.trim());
   if (tech) {
     lines.push('', '--- ' + S('Infos techniques', 'Technical info') + ' ---',
-      `Tyria Companion ${ctx.version} · ${ctx.platform} · ${ctx.lang} · ${S('thème', 'theme')} ${ctx.theme} · ${ctx.screen}`,
+      `GW2 Tyria Companion ${ctx.version} · ${ctx.platform} · ${ctx.lang} · ${S('thème', 'theme')} ${ctx.theme} · ${ctx.screen}`,
       `${S('Écran', 'Screen')} : ${ctx.hash}${ctx.game ? ` (${ctx.game})` : ''}`,
       ctx.ua);
   }
@@ -194,7 +194,7 @@ async function sendReport({ subject: subj, message, email }) {
     const res = await fetch(ENDPOINT, {
       method: 'POST', signal: ctrl.signal,
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ access_key: FEEDBACK_KEY, subject: subj, from_name: 'Tyria Companion', message, ...(email ? { email, replyto: email } : {}), botcheck: false }),
+      body: JSON.stringify({ access_key: FEEDBACK_KEY, subject: subj, from_name: 'GW2 Tyria Companion', message, ...(email ? { email, replyto: email } : {}), botcheck: false }),
     });
     clearTimeout(timer);
     const j = await res.json().catch(() => ({}));

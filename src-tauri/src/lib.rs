@@ -1,4 +1,4 @@
-//! Partie native de Tyria Companion.
+//! Partie native de GW2 Tyria Companion.
 //!
 //! Tout le fonctionnel (timers, carte, armurerie...) est dans l'interface web (dossier `src/`).
 //! Ce fichier ne fournit que ce qu'un navigateur ne sait pas faire :
@@ -258,5 +258,5 @@ pub fn run() {
             fetch_text
         ])
         .run(tauri::generate_context!())
-        .expect("erreur au lancement de Tyria Companion");
+        .expect("erreur au lancement de GW2 Tyria Companion");
 }

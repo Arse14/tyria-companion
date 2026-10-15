@@ -178,7 +178,7 @@ export function renderGuide(g, { lang = 'fr', tx = (fr, en) => (lang === 'en' ? 
       ${links.snowcrows ? `<a class="btn" href="${esc(links.snowcrows)}" target="_blank" rel="noopener">Snow Crows ↗</a>` : ''}
       <button type="button" class="btn primary" data-report="${esc(S('Guide', 'Guide'))} : ${esc(T(g.name, lang))}" data-report-kind="info">⚠ ${S('Signaler une erreur', 'Report an error')}</button>
     </div>
-    <small class="muted">${S('Révisé le', 'Revised')} ${esc(g.rev || '—')}${g.reviewer ? ` · ${esc(T(g.reviewer, lang))}` : ''} · ${S('Textes et schémas rédigés pour Tyria Companion ; structure inspirée de hardstuck.gg ; valeurs du Guild Wars 2 Wiki.', 'Texts and diagrams written for Tyria Companion; structure inspired by hardstuck.gg; values from the Guild Wars 2 Wiki.')}</small>
+    <small class="muted">${S('Révisé le', 'Revised')} ${esc(g.rev || '—')}${g.reviewer ? ` · ${esc(T(g.reviewer, lang))}` : ''} · ${S('Textes et schémas rédigés pour GW2 Tyria Companion ; structure inspirée de hardstuck.gg ; valeurs du Guild Wars 2 Wiki.', 'Texts and diagrams written for Tyria Companion; structure inspired by hardstuck.gg; values from the Guild Wars 2 Wiki.')}</small>
   </footer>`;
 
   const animBtn = `<button type="button" class="egg-anim ${animOn() ? 'on' : ''}" data-anim title="${S('Animer les schémas (télégraphes, déplacements)', 'Animate the diagrams (telegraphs, movement)')}">${animOn() ? '⏸' : '▶'} ${S('Animations', 'Animations')}</button>`;

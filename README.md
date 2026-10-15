@@ -4,14 +4,14 @@ Tu n'as plus qu'à copier-coller ça sur ton dépôt !
 
 ---
 
-# 🐉 Tyria Companion
+# 🐉 GW2 Tyria Companion
 
 > **L'assistant de bureau tout-en-un ultime pour Guild Wars 2 & Guild Wars 3.**
 > *Une expérience "Zéro-Recherche" pour les joueurs exigeants.*
 
 ## 📖 À propos du projet
 
-**Tyria Companion** est une application locale pensée pour centraliser absolument tous les outils nécessaires au *endgame* de Guild Wars 2 (et préparer l'arrivée de Guild Wars 3).
+**GW2 Tyria Companion** est une application locale pensée pour centraliser absolument tous les outils nécessaires au *endgame* de Guild Wars 2 (et préparer l'arrivée de Guild Wars 3).
 
 Fini les dizaines d'onglets ouverts sur le Wiki, GW2Efficiency ou Le Bus Magique. L'application se connecte directement à votre **clé API Guild Wars 2** pour vous offrir un suivi dynamique, ultra-personnalisé et instantané. Pensée avec une ergonomie
 ---

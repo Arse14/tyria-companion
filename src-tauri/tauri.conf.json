@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Tyria Companion",
+  "productName": "GW2 Tyria Companion",
   "version": "0.84.1",
   "identifier": "fr.tyriacompanion.app",
   "build": {
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Tyria Companion",
+        "title": "GW2 Tyria Companion",
         "width": 1280,
         "height": 800,
         "minWidth": 420,

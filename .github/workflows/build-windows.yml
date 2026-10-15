@@ -1,4 +1,4 @@
-# Compile Tyria Companion sur un PC Windows fourni gratuitement par GitHub.
+# Compile GW2 Tyria Companion sur un PC Windows fourni gratuitement par GitHub.
 # Onglet "Actions" du dépôt → "Build Windows" → "Run workflow".
 # À la fin, le .exe se télécharge en bas de la page du run (section "Artifacts").
 name: Build Windows
@@ -40,12 +40,12 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.ver.outputs.v }}
-          name: Tyria Companion ${{ steps.ver.outputs.v }}
+          name: GW2 Tyria Companion ${{ steps.ver.outputs.v }}
           body: |
-            Téléchargez **Tyria.Companion_${{ steps.ver.outputs.v }}_x64-setup.exe** (installeur) ou **tyria-companion.exe** (version portable, sans installation).
+            Téléchargez **GW2.Tyria.Companion_${{ steps.ver.outputs.v }}_x64-setup.exe** (installeur) ou **tyria-companion.exe** (version portable, sans installation).
             Au premier lancement, Windows SmartScreen peut afficher un avertissement : « Informations complémentaires » → « Exécuter quand même ».
 
-            **Android** : **Tyria.Companion_${{ steps.ver.outputs.v }}_android.apk** (ajouté quelques minutes après, par la compilation Android). Sur le téléphone : ouvrir le fichier téléchargé → autoriser l'installation depuis cette source → Installer.
+            **Android** : **GW2.Tyria.Companion_${{ steps.ver.outputs.v }}_android.apk** (ajouté quelques minutes après, par la compilation Android). Sur le téléphone : ouvrir le fichier téléchargé → autoriser l'installation depuis cette source → Installer.
           files: |
             src-tauri/target/release/bundle/nsis/*.exe
             src-tauri/target/release/tyria-companion.exe
