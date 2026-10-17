@@ -3315,7 +3315,7 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .gw3a-marks li { position: relative; padding: 3px 10px; }
 .gw3a-marks li + li::before { content: '→'; position: absolute; left: -7px; color: var(--border-strong); }
 .gw3a-marks li:first-child, .gw3a-marks li:last-child { color: var(--gold-soft); font-weight: 600; }
-.gw3a-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+.gw3a-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0 14px; }
 .gw3a-tab { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; text-align: left; font: inherit; border-left: 4px solid var(--tone); }
 .gw3a-tt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
 .gw3a-logo { flex: none; height: 46px; width: auto; max-width: 72px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .45)); }
@@ -3323,7 +3323,8 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .gw3a-txt h2 .gw3k-th { width: 26px; height: 26px; }
 .gw3a-tab.on { background: linear-gradient(135deg, color-mix(in srgb, var(--tone) 28%, transparent), var(--card) 70%); border-color: color-mix(in srgb, var(--tone) 60%, transparent); }
 .gw3a-game { font-size: 10.5px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
-.gw3a-tab b { font-family: var(--font-display); font-size: 20px; }
+.gw3a-tab b { font-family: var(--font-display); font-size: 16px; line-height: 1.2; }
+.gw3a-tab .gw3a-logo { height: 34px; max-width: 52px; }
 .gw3a-tab small { color: var(--muted); font-size: 12px; }
 .gw3a-age { display: grid; grid-template-columns: minmax(260px, 2fr) 3fr; overflow: hidden; padding: 0; }
 .gw3a-img { position: relative; min-height: 260px; background: var(--img, none) center/cover no-repeat, linear-gradient(160deg, color-mix(in srgb, var(--tone) 55%, #000), color-mix(in srgb, var(--tone) 15%, #000)); }
@@ -3333,7 +3334,51 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .gw3a-txt h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 2px; font-size: 28px; }
 .gw3a-sub { margin: 0 0 12px !important; color: var(--gold-soft) !important; font-style: italic; }
 .gw3a-txt p { margin: 0 0 10px; line-height: 1.55; color: var(--text-2); }
-@media (max-width: 900px) { .gw3a-tabs { grid-template-columns: 1fr; } .gw3a-age { grid-template-columns: 1fr; } .gw3a-img { min-height: 180px; } }
+@media (max-width: 900px) { .gw3a-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gw3a-age { grid-template-columns: 1fr; } .gw3a-img { min-height: 180px; } }
+/* v0.94 — chronique d'Orr : sections, essentiel, fils rouges, fiches, carte, questions */
+.gw3a-h { font-family: var(--font-display); font-size: 24px; margin: 26px 0 6px; scroll-margin-top: 16px; }
+.gw3a-h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 14px 0 8px; }
+.gw3a-lead { margin: 0 0 12px; max-width: 900px; }
+.gw3a-logo.xs { height: 18px; max-width: 30px; vertical-align: -4px; filter: none; }
+.gw3a-logo.sm { height: 30px; max-width: 46px; }
+.gw3a-logo.big { height: 110px; max-width: 70%; position: absolute; inset: 0; margin: auto; }
+.gw3a-img.nologo { background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 55%, #000), color-mix(in srgb, var(--tone) 18%, #000)); }
+.gw3a-rel { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 6px; }
+.gw3a-rel .muted { margin-right: 4px; }
+.gw3a-primers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.gw3a-primer { display: flex; flex-direction: column; gap: 8px; }
+.gw3a-primer header { display: flex; align-items: center; gap: 10px; }
+.gw3a-primer header div { display: flex; flex-direction: column; min-width: 0; }
+.gw3a-primer header b { font-family: var(--font-display); font-size: 17px; }
+.gw3a-primer p { margin: 0; color: var(--text-2); line-height: 1.5; flex: 1; }
+.gw3a-primer .btn { align-self: flex-start; }
+.gw3a-grid { display: grid; gap: 6px; }
+.gw3a-gh, .gw3a-gr { display: grid; grid-template-columns: minmax(120px, 1fr) repeat(3, minmax(0, 2fr)); gap: 12px; align-items: start; }
+.gw3a-gh { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 0 12px; }
+.gw3a-gr { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--card-2); font-size: 14px; line-height: 1.45; color: var(--text-2); }
+.gw3a-gr b { color: var(--text); } .gw3a-gr b a { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+.gw3a-link { grid-column: 2 / -1; margin: 0; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.gw3a-link .gw3k-th { width: 18px; height: 18px; border-width: 1px; box-shadow: none; }
+.gw3a-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.gw3a-card { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; text-align: left; font: inherit; }
+.gw3a-card:hover, .gw3a-card:focus-visible { border-color: var(--gold); outline: none; }
+.gw3a-ci { flex: none; width: 64px; height: 44px; border-radius: 4px; background: var(--img, none) center / cover no-repeat, var(--card-2); display: grid; place-items: center; }
+.gw3a-ci .gw3a-logo { height: 30px; max-width: 54px; }
+.gw3a-ct { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.gw3a-cg { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.gw3a-theories li { border-left-color: #b58ad8; }
+.gw3k-st.theory, .gw3k-th.theory { --ring: #b58ad8; }
+.gw3a-modal { max-width: 640px; }
+.gw3a-modal h2 { font-family: var(--font-display); margin: 6px 0; }
+.gw3a-modal p { color: var(--text-2); line-height: 1.55; }
+.gw3a-mimg { height: 220px; border-radius: var(--radius-sm); background: var(--img) center / cover no-repeat; margin-bottom: 8px; }
+@media (max-width: 900px) {
+  .gw3a-primers { grid-template-columns: 1fr; }
+  .gw3a-gh { display: none; }
+  .gw3a-gr { grid-template-columns: 1fr; gap: 4px; }
+  .gw3a-gr span::before { content: attr(data-l) ' · '; color: var(--muted); font-size: 12px; }
+  .gw3a-link { grid-column: 1; }
+}
 
 /* ===================================================== v0.71.0 — End-Game v2.0 : gabarit de guide Hardstuck (egg-*), schémas (dg-*), préparation (egp-*) */
 .egg { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 14px; align-items: start; }
@@ -3519,3 +3564,6 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .fb-sevopt.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--card)); }
 .fb-sevopt:nth-of-type(1).on { border-color: var(--err, #e64646); background: color-mix(in srgb, var(--err, #e64646) 14%, var(--card)); }
 @media (max-width: 600px) { .fb-sev { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fb-sev > span { grid-column: 1 / -1; } }
+.gw3-modal.gw3a-m .gw3-modal-box { width: min(680px, 100%); padding: 20px 22px; }
+.gw3a-intro .gw3k-legend .gw3k-st { width: auto; grid-auto-flow: column; align-items: center; gap: 6px; margin: 0; }
+.gw3a-intro .gw3k-legend .gw3k-th { width: 24px; height: 24px; }
