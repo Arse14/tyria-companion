@@ -8,7 +8,7 @@ resolver = "3"
 members = ["ipc", "addon", "host"]
 
 [workspace.package]
-version = "0.92.1"
+version = "0.93.0"
 edition = "2024"
 
 [profile.release]
