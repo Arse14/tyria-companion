@@ -12,6 +12,9 @@ const T = (o) => (getLang() === 'en' ? o.en : o.fr);
 // Chemin absolu : une URL relative dans une variable CSS se résout par rapport à la feuille de style (css/), pas à la page
 const local = (key) => (EG_ASSETS.has(key) ? new URL(`assets/gw2/eg/${key}.webp`, document.baseURI).href : null);
 
+// v0.93 — logo officiel de chaque jeu sur son onglet d'âge
+const LOGOS = { gw3: 'assets/gw3/logo.webp', gw1: 'assets/games/gw1.webp', gw2: 'assets/games/gw2.webp' };
+
 const AGES = [
   {
     id: 'golden', game: 'gw3', tone: '#3f8a5a', recall: false,
@@ -68,7 +71,7 @@ export async function mount(root) {
       <p>${esc(T(L('Guild Wars 3 se joue à Orr plus de mille ans avant le premier Guild Wars. Cette page relie les trois jeux : ce qu’ArenaNet a confirmé pour l’Âge d’or, puis le rappel de ce que Guild Wars et Guild Wars 2 ont raconté du même lieu.', 'Guild Wars 3 takes place in Orr over a thousand years before the first Guild Wars. This page links the three games: what ArenaNet has confirmed for the Golden Age, then a recap of what Guild Wars and Guild Wars 2 told about the same place.')))}</p>
       <ol class="gw3a-marks">${MARKS.map((m) => `<li>${esc(T(m))}</li>`).join('')}</ol>
     </section>
-    <div class="gw3a-tabs" id="a-tabs">${AGES.map((a) => `<button class="gw3a-tab ${a.id === cur ? 'on' : ''}" data-age="${a.id}" style="--tone:${a.tone}"><span class="gw3a-game">${a.game.toUpperCase().replace('GW', 'Guild Wars ')}</span><b>${esc(T(a.title))}</b><small>${esc(T(a.when))}</small></button>`).join('')}</div>
+    <div class="gw3a-tabs" id="a-tabs">${AGES.map((a) => `<button class="gw3a-tab ${a.id === cur ? 'on' : ''}" data-age="${a.id}" style="--tone:${a.tone}"><img class="gw3a-logo ${a.game}" src="${LOGOS[a.game]}" alt=""><span class="gw3a-tt"><span class="gw3a-game">${a.game.toUpperCase().replace('GW', 'Guild Wars ')}</span><b>${esc(T(a.title))}</b><small>${esc(T(a.when))}</small></span></button>`).join('')}</div>
     <div id="a-body"></div>`;
   const render = () => {
     const a = AGES.find((x) => x.id === cur);
@@ -76,7 +79,7 @@ export async function mount(root) {
       <section class="card gw3a-age" style="--tone:${a.tone}">
         <div class="gw3a-img ${a.fit || ''}" style="${a.image ? `--img:url('${esc(a.image)}')` : ''}"><span class="gw3a-when">${esc(T(a.when))}</span></div>
         <div class="gw3a-txt">
-          <h2>${esc(T(a.title))} ${a.recall ? `<span class="gw1-status">${esc(t('gw3.recall'))}</span>` : `<span class="gw1-status great">${esc(t('gw3k.st.confirmed'))}</span>`}</h2>
+          <h2>${esc(T(a.title))} ${a.recall ? `<span class="gw1-status">${esc(t('gw3.recall'))}</span>` : `<span class="gw3k-st confirmed"><i class="gw3k-th confirmed" style="background-image:url('assets/gw3/status/confirmed.webp')" aria-hidden="true"></i><small>${esc(t('gw3k.st.confirmed'))}</small></span>`}</h2>
           <p class="gw3a-sub">${esc(T(a.sub))}</p>
           ${a.body.map((p) => `<p>${esc(T(p))}</p>`).join('')}
           <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">${a.links.map(([u, l]) => `<a class="btn" href="${esc(u)}" ${u.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${esc(T(l))}</a>`).join('')}</div>

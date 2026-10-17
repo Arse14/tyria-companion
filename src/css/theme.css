@@ -3260,9 +3260,16 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .gw3k-list li.tba { border-left-color: var(--muted); } .gw3k-list li.ruledout { border-left-color: var(--err); }
 .gw3k-row { display: flex; gap: 10px; align-items: flex-start; }
 .gw3k-row p { margin: 0; font-size: 14.5px; line-height: 1.45; }
-.gw3k-st { flex: none; margin-top: 2px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--muted); white-space: nowrap; font-weight: 700; }
-.gw3k-st.confirmed { color: #7ee06a; border-color: rgba(126, 224, 106, .5); } .gw3k-st.shown { color: #8fc3e8; border-color: rgba(143, 195, 232, .5); }
-.gw3k-st.said { color: var(--gold); border-color: rgba(242, 162, 74, .5); } .gw3k-st.ruledout { color: var(--err); border-color: rgba(230, 90, 90, .5); }
+/* v0.93 — badge d'état : vignette ronde d'art officiel GW3 cerclée de la couleur de l'état, mot dessous */
+.gw3k-st { --ring: var(--muted); flex: none; width: 64px; display: grid; justify-items: center; gap: 3px; margin-top: 1px; }
+.gw3k-st small { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--ring); text-align: center; line-height: 1.15; }
+.gw3k-th { --ring: var(--muted); display: inline-block; flex: none; width: 40px; height: 40px; border-radius: 50%; background: center / cover no-repeat; border: 2px solid var(--ring); box-shadow: 0 0 0 2px rgba(0, 0, 0, .3); vertical-align: middle; }
+.gw3k-st.confirmed, .gw3k-th.confirmed, .gw3k-lg.confirmed { --ring: #7ee06a; } .gw3k-st.shown, .gw3k-th.shown, .gw3k-lg.shown { --ring: #8fc3e8; }
+.gw3k-st.said, .gw3k-th.said, .gw3k-lg.said { --ring: var(--gold); } .gw3k-st.ruledout, .gw3k-th.ruledout, .gw3k-lg.ruledout { --ring: var(--err); }
+.gw3k-th.tba { filter: saturate(.4) brightness(.85); }
+.gw3k-lg { color: var(--ring, var(--muted)); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.gw3k-legend .gw3k-th { width: 28px; height: 28px; }
+#k-status .gw3k-th { width: 18px; height: 18px; border-width: 1px; box-shadow: none; margin-right: 6px; vertical-align: -4px; }
 .gw3k-srcs { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0 0; font-size: 12px; }
 .gw3k-src { color: var(--muted); text-decoration: none; } .gw3k-src:hover { color: var(--text); text-decoration: underline; }
 .gw3k-src.off { color: var(--gold-soft); }
@@ -3309,7 +3316,11 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 .gw3a-marks li + li::before { content: '→'; position: absolute; left: -7px; color: var(--border-strong); }
 .gw3a-marks li:first-child, .gw3a-marks li:last-child { color: var(--gold-soft); font-weight: 600; }
 .gw3a-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
-.gw3a-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; text-align: left; font: inherit; border-left: 4px solid var(--tone); }
+.gw3a-tab { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; text-align: left; font: inherit; border-left: 4px solid var(--tone); }
+.gw3a-tt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.gw3a-logo { flex: none; height: 46px; width: auto; max-width: 72px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .45)); }
+.gw3a-txt h2 .gw3k-st { width: auto; grid-auto-flow: column; align-items: center; gap: 6px; margin: 0; }
+.gw3a-txt h2 .gw3k-th { width: 26px; height: 26px; }
 .gw3a-tab.on { background: linear-gradient(135deg, color-mix(in srgb, var(--tone) 28%, transparent), var(--card) 70%); border-color: color-mix(in srgb, var(--tone) 60%, transparent); }
 .gw3a-game { font-size: 10.5px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
 .gw3a-tab b { font-family: var(--font-display); font-size: 20px; }

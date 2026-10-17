@@ -1,4 +1,4 @@
-// Guild Wars 3 — « Ce qu'on sait » : registre des faits annoncés et chronologie des annonces.
+// Guild Wars 3 — « Annonce officielle » (ex « Ce qu'on sait ») : registre des faits annoncés et chronologie des annonces.
 // Relevé le 04/10/2026. Chaque fait porte un statut et sa source datée :
 //   confirmed  écrit ou dit officiellement par ArenaNet (site, vidéo, interview citée)
 //   shown      montré dans la démo pré-alpha de la gamescom 2026 (rapporté par la presse)

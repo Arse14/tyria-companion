@@ -100,8 +100,8 @@ body[data-game="gw3"] .gw3-facts span { color: var(--gold); }
 body[data-game="gw3"] .gw3-tagline { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; font-size: 22px; }
 
 /* ---------- Registre / chronologie / héritage / âges : couleurs de la DA ---------- */
-body[data-game="gw3"] .gw3k-list li.confirmed, body[data-game="gw3"] .gw3k-st.confirmed { border-color: var(--orr-spirit); }
-body[data-game="gw3"] .gw3k-st.confirmed { color: var(--orr-spirit); }
+body[data-game="gw3"] .gw3k-list li.confirmed { border-color: var(--orr-spirit); }
+body[data-game="gw3"] .gw3k-st.confirmed, body[data-game="gw3"] .gw3k-th.confirmed, body[data-game="gw3"] .gw3k-lg.confirmed { --ring: var(--orr-spirit); }
 body[data-game="gw3"] .gw3k-ev.official::before, body[data-game="gw3"] .gw3k-dot.official { background: var(--orr-spirit); }
 body[data-game="gw3"] .gw3k-month { color: var(--gold); }
 body[data-game="gw3"] .gw3l-mon.hot { border-color: rgba(224, 183, 96, .5); background: linear-gradient(145deg, rgba(224, 183, 96, .14), var(--card) 65%); }
