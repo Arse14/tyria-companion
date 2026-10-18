@@ -436,6 +436,185 @@ export const CAMPAIGNS = [
   },
 ];
 
+// ---------------------------------------------------------------- hors-série (v0.95)
+// Sujets ciblés de l'univers Guild Wars, même présentation que les campagnes (ctxHead = titre du récit).
+const CTX = L('Le contexte', 'The background');
+const GW3 = L('Et Guild Wars 3 ?', 'And Guild Wars 3?');
+export const SPECIALS = [
+  {
+    id: 'mad-king', game: 'gw2', tab: L('Le Roi dément', 'The Mad King'), tone: '#c26a1f', released: 'GW1 · GW2', image: null, ctxHead: CTX, orrHead: GW3,
+    title: L('Le Roi dément', 'The Mad King'),
+    when: L('Vers 825 AE → chaque Halloween', 'Around 825 AE → every Halloween'),
+    where: L('La Kryte, l’Arche du Lion, le Royaume dément dans l’Outre-monde', 'Kryta, Lion’s Arch, the Mad Realm in the Underworld'),
+    tagline: L('Le roi Thorn, farceur mortel, de retour à chaque Halloween', 'King Thorn, a deadly prankster, back every Halloween'),
+    era_txt: [
+      L('Oswald Thorn règne sur la Kryte aux VIIIe et IXe siècles AE. Farceur cruel dès l’enfance, il prend le trône en assassinant son frère Ewan puis son père, épouse huit reines et fait exécuter, mutiler ou brûler ceux qui lui déplaisent. Son fils Edrick, après un coup d’État manqué, est enfermé dans une prison de folie. Sa devise : « Ne tuez jamais personne, sauf si ça fait partie de la blague. »', 'Oswald Thorn rules Kryta in the 8th and 9th centuries AE. A cruel prankster from childhood, he takes the throne by murdering his brother Ewan and then his father, marries eight queens and has those who displease him executed, maimed or burned. His son Edrick, after a failed coup, is locked away in a prison of madness. His motto: “Never kill people unless that’s part of the joke.”'),
+      L('Vers 825 AE, une foule prend d’assaut le château Thorn. Ses assassins dispersent les morceaux de son corps dans des coffres scellés par magie à travers toute la Tyrie, pour l’empêcher de revenir. Mais Thorn règne désormais sur le Royaume dément, un recoin de l’Outre-monde, et ne peut reparaître chez les vivants qu’à Halloween.', 'Around 825 AE a mob storms Castle Thorn. His killers scatter the pieces of his body in magically sealed boxes across Tyria to stop him from returning. But Thorn now rules the Mad Realm, a corner of the Underworld, and can only reappear among the living at Halloween.'),
+      L('Dans Guild Wars 2, en 1325 AE (Halloween 2012), il brise la Cour du Lion à l’Arche du Lion avant d’être repoussé ; depuis, il revient chaque année avec ses jeux et son Labyrinthe. Son fils Edrick lui déclare la guerre en 1326 AE, et en 1334 AE l’esprit de Palawa Joko, son vieux rival de farces, prend la place d’Edrick.', 'In Guild Wars 2, in 1325 AE (Halloween 2012), he shatters the Lion’s Court in Lion’s Arch before being driven back; since then he returns every year with his games and his Labyrinth. His son Edrick wages war on him in 1326 AE, and in 1334 AE the spirit of Palawa Joko, his old pranking rival, takes Edrick’s place.'),
+    ],
+    stakes: [
+      L('Survivre aux farces d’un roi mort qui trouve le meurtre amusant.', 'Survive the pranks of a dead king who finds murder amusing.'),
+      L('Un fil comique et macabre qui traverse les deux jeux, d’un Halloween à l’autre.', 'A comic, macabre thread running through both games, Halloween after Halloween.'),
+    ],
+    orr: L('Thorn règne vers 800 AE, bien après l’Âge d’or de Guild Wars 3. Son histoire montre surtout ce que devient l’Outre-monde, le royaume des morts de Grenth, l’un des dieux déjà vénérés à l’époque de Guild Wars 3.', 'Thorn reigns around 800 AE, long after Guild Wars 3’s Golden Age. His story mostly shows what becomes of the Underworld, the realm of the dead of Grenth, one of the gods already worshipped in Guild Wars 3’s time.'),
+    cards: [],
+    videos: [],
+  },
+  {
+    id: 'fissure', game: 'gw1', tab: L('La Fissure du malheur', 'The Fissure of Woe'), tone: '#b0402e', released: 'GW1', image: null, ctxHead: CTX,
+    title: L('La Fissure du malheur', 'The Fissure of Woe'),
+    when: L('Zone d’élite de Guild Wars', 'Guild Wars elite area'),
+    where: L('Les Brumes : le royaume de la Guerre de Balthazar', 'The Mists: Balthazar’s Realm of War'),
+    tagline: L('Le royaume de Balthazar, en guerre éternelle contre l’Armée de l’ombre', 'Balthazar’s realm, at eternal war with the Shadow Army'),
+    era_txt: [
+      L('La Fissure du malheur est une région des Brumes, aussi appelée le royaume de la Guerre : c’est le domaine de Balthazar, dieu de la guerre. Ses Éternels y combattent sans fin Menzies et son Armée de l’ombre. « La Fissure du malheur sera toujours en conflit », dit l’amiral Saidon l’Éternel.', 'The Fissure of Woe is a region of the Mists, also called the Realm of War: it is the domain of Balthazar, god of war. His Eternals fight Menzies and his Shadow Army there without end. “The Fissure of Woe will always be in conflict,” says Admiral Saidon the Eternal.'),
+      L('Le royaume compte neuf secteurs de champs de bataille, d’épaves et de terres en feu ; seule la forêt du Seigneur gémissant fait exception. Au cœur se dresse le Temple de la Guerre et la forge du Forgeron éternel, que les héros doivent défendre et restaurer.', 'The realm has nine sections of battlefields, wreckage and burning lands; only the Forest of the Wailing Lord is different. At its heart stand the Temple of War and the Eternal Forgemaster’s forge, which heroes must defend and restore.'),
+      L('Seuls les héros qui se sont élevés (l’Ascension de Prophecies, ou leur équivalent à Cantha et en Elona) peuvent y entrer, depuis une statue de Balthazar. Onze quêtes y attendent les groupes les plus aguerris.', 'Only heroes who have ascended (Prophecies’ Ascension, or its equivalent in Cantha and Elona) can enter, from a statue of Balthazar. Eleven quests await the most seasoned groups.'),
+    ],
+    stakes: [
+      L('Aider Balthazar à tenir son royaume face à l’Armée de l’ombre.', 'Help Balthazar hold his realm against the Shadow Army.'),
+      L('Comprendre que les dieux ont leurs propres guerres, loin des mortels.', 'Understand that the gods have their own wars, far from mortals.'),
+    ],
+    orr: L('Balthazar est l’un des Six Dieux qui ont élevé Arah, et il reviendra en Tyrie dans Path of Fire. Avec l’Outre-monde, la Fissure montre où vivent les dieux après l’Exode, quand ils ont quitté Orr.', 'Balthazar is one of the Six Gods who raised Arah, and he returns to Tyria in Path of Fire. Along with the Underworld, the Fissure shows where the gods live after the Exodus, once they have left Orr.'),
+    cards: ['balthazar', 'six-gods'],
+    videos: [],
+  },
+  {
+    id: 'underworld', game: 'gw1', tab: L('L’Outre-monde', 'The Underworld'), tone: '#4a5f8a', released: 'GW1', image: null, ctxHead: CTX,
+    title: L('L’Outre-monde', 'The Underworld'),
+    when: L('Zone d’élite de Guild Wars', 'Guild Wars elite area'),
+    where: L('Les Brumes : le royaume des morts de Grenth', 'The Mists: Grenth’s realm of the dead'),
+    tagline: L('Le royaume de Grenth et la menace de Dhuum', 'Grenth’s realm and the threat of Dhuum'),
+    era_txt: [
+      L('L’Outre-monde est le royaume de Grenth, dieu de la mort et de la glace. Il y juge les esprits des morts selon leurs actes et les envoie vers leur dernier repos. La plupart des âmes de Tyrie finissent là.', 'The Underworld is the realm of Grenth, god of death and ice. He judges the spirits of the dead by their deeds and sends them to their final rest. Most souls in Tyria end up there.'),
+      L('Il y a très longtemps, le royaume était gouverné par Dhuum, un dieu de la mort cruel et injuste. Grenth l’a renversé et emprisonné, mais les serviteurs de Dhuum ont envahi l’Outre-monde, tourmentent les âmes et les égarent.', 'Long ago the realm was ruled by Dhuum, a cruel and unjust god of death. Grenth overthrew and imprisoned him, but Dhuum’s servants have invaded the Underworld, tormenting souls and leading them astray.'),
+      L('Les héros élevés y entrent depuis une statue de Grenth. Ils aident les Sept Faucheurs, chacun gardien d’une région, à restaurer l’ordre ; au bout des dix quêtes, Dhuum lui-même attaque dans la salle du Jugement.', 'Ascended heroes enter from a statue of Grenth. They help the Seven Reapers, each guarding a region, to restore order; after the ten quests, Dhuum himself attacks in the Hall of Judgement.'),
+    ],
+    stakes: [
+      L('Empêcher le retour de Dhuum, qui ferait de la mort un châtiment sans justice.', 'Prevent Dhuum’s return, which would make death a punishment without justice.'),
+      L('Comprendre ce qui arrive aux âmes après la mort, en Tyrie.', 'Understand what happens to souls after death in Tyria.'),
+    ],
+    orr: L('Grenth fait partie des Six Dieux qui ont quitté la Tyrie depuis Arah. L’Outre-monde éclaire aussi Orr dans Guild Wars 2 : les morts que Zhaitan relève sont des âmes arrachées au cycle que Grenth est censé garder.', 'Grenth is one of the Six Gods who left Tyria from Arah. The Underworld also sheds light on Orr in Guild Wars 2: the dead Zhaitan raises are souls torn from the cycle Grenth is meant to keep.'),
+    cards: ['six-gods', 'zhaitan'],
+    videos: [],
+  },
+  {
+    id: 'kurzick-luxon', game: 'gw1', tab: L('Kurzicks et Luxons', 'Kurzicks and Luxons'), tone: '#3f7f5a', released: 'GW1 · GW2', image: 'orr-gw1-shiro', fit: 'contain', ctxHead: CTX,
+    title: L('L’histoire des Kurzicks et des Luxons', 'The story of the Kurzicks and Luxons'),
+    when: L('872 → 1127 AE, puis End of Dragons', '872 → 1127 AE, then End of Dragons'),
+    where: L('Cantha : la forêt d’Echovald et la mer de Jade', 'Cantha: the Echovald Forest and the Jade Sea'),
+    tagline: L('Deux peuples nés du Vent de jade', 'Two peoples born of the Jade Wind'),
+    era_txt: [
+      L('En 872 AE, Shiro Tagachi assassine l’empereur Angsiyan. À sa mort, son cri, le Vent de jade, pétrifie la forêt d’Echovald et change la mer en jade massif, tuant des centaines de nagas.', 'In 872 AE Shiro Tagachi murders Emperor Angsiyan. At his death his cry, the Jade Wind, petrifies the Echovald Forest and turns the sea into solid jade, killing hundreds of naga.'),
+      L('Les Kurzicks vivent dans la forêt de pierre, où ils bâtissent maisons et citadelles dans les arbres pétrifiés ; ils forment une théocratie gouvernée par un Conseil des nobles et vénèrent leurs saints, comme saint Viktor. Les Luxons sont des clans de marins nomades dont l’Armada s’est retrouvée prisonnière de la mer de Jade ; le jade devient pour eux une richesse. Les deux peuples se font la guerre pendant deux siècles.', 'The Kurzicks live in the stone forest, building homes and citadels in the petrified trees; they form a theocracy ruled by a Council of Nobles and revere their saints, such as Saint Viktor. The Luxons are nomadic seafaring clans whose Armada was trapped in the Jade Sea; jade becomes their wealth. The two peoples are at war for two centuries.'),
+      L('Dans Factions (1072 AE), ils doivent s’unir contre Shiro. Puis, en 1127 AE, l’empereur Usoku unifie Cantha : ses armées soumettent les Kurzicks et les Luxons, et le ministère de la Pureté purge les non-humains. Dans End of Dragons, la forêt d’Echovald a repris vie et il ne reste des Kurzicks que des ruines.', 'In Factions (1072 AE) they must unite against Shiro. Then, in 1127 AE, Emperor Usoku unifies Cantha: his armies subdue the Kurzicks and Luxons, and the Ministry of Purity purges non-humans. In End of Dragons the Echovald Forest has come back to life and only ruins remain of the Kurzicks.'),
+    ],
+    stakes: [
+      L('Une rivalité de deux siècles, que les joueurs prolongent en choisissant leur camp.', 'A two-century rivalry, which players carry on by choosing a side.'),
+      L('Ce que l’empire fait de ses peuples : l’unification de Cantha efface Kurzicks et Luxons.', 'What the empire does to its peoples: Cantha’s unification erases the Kurzicks and Luxons.'),
+    ],
+    orrHead: GW3,
+    orr: L('Cantha existe déjà à l’Âge d’or de Guild Wars 3, bien avant le Vent de jade. End of Dragons montre ce qu’il en reste deux siècles après Factions.', 'Cantha already exists in Guild Wars 3’s Golden Age, long before the Jade Wind. End of Dragons shows what is left two centuries after Factions.'),
+    cards: [],
+    videos: [],
+  },
+  {
+    id: 'legendaries', game: 'gw2', tab: L('Armes légendaires', 'Legendary weapons'), tone: '#b08a2e', released: 'GW2', image: 'orr-gw2-lions_arch', ctxHead: CTX, orrHead: GW3,
+    title: L('Le lore des armes légendaires', 'The lore of legendary weapons'),
+    when: L('Depuis 2012 (1325 AE)', 'Since 2012 (1325 AE)'),
+    where: L('La Forge mystique de l’Arche du Lion', 'The Mystic Forge of Lion’s Arch'),
+    tagline: L('Zommoros, djinn de la Forge mystique', 'Zommoros, the djinn of the Mystic Forge'),
+    era_txt: [
+      L('Les armes légendaires naissent dans la Forge mystique de l’Arche du Lion. Derrière elle se cache Zommoros, un djinn de l’eau venu d’Elona. Joueur invétéré, il a gagné un chaudron magique lors d’un pari dans une cité du désert et le garde depuis ; ses dettes lui valent la rancune du djinn de feu Qadim et l’exil hors d’Elona.', 'Legendary weapons are born in the Mystic Forge of Lion’s Arch. Behind it hides Zommoros, a water djinn from Elona. An inveterate gambler, he won a magic cauldron in a bet in a desert city and has guarded it ever since; his debts earn him the grudge of the fire djinn Qadim and exile from Elona.'),
+      L('Guidé par l’Élonienne Miyani, Zommoros traverse le désert de Cristal jusqu’à l’Arche du Lion. Il parle surtout par sa voix, embauche des skritts et forge des légendaires à partir de combinaisons précises d’objets : un précurseur, le don propre à l’arme et deux dons communs.', 'Guided by the Elonian Miyani, Zommoros crosses the Crystal Desert to Lion’s Arch. He mostly speaks through her, hires skritt and forges legendaries from precise item combinations: a precursor, the weapon’s own gift and two shared gifts.'),
+      L('Trois générations se succèdent : les premières au lancement (Aurore, Crépuscule, et Éternité qui les réunit), la deuxième pendant Heart of Thorns et Path of Fire, la troisième avec End of Dragons, aux apparences des Dragons anciens. En 1331 AE, le raid « Le pari du Mythwright » oppose les joueurs, champions malgré eux de Zommoros, à Qadim.', 'Three generations follow: the first at launch (Sunrise, Twilight, and Eternity which joins them), the second during Heart of Thorns and Path of Fire, the third with End of Dragons, styled after the Elder Dragons. In 1331 AE the “Mythwright Gambit” raid pits players, Zommoros’s unwilling champions, against Qadim.'),
+    ],
+    stakes: [
+      L('Un objet de prestige qui a sa propre histoire, liée aux djinns d’Elona.', 'A prestige item with its own story, tied to Elona’s djinn.'),
+      L('Chaque génération reflète son époque : la Tyrie, la jungle et le désert, puis les Dragons.', 'Each generation reflects its era: Tyria, the jungle and the desert, then the Dragons.'),
+    ],
+    orr: L('Les légendaires racontent surtout l’époque de Guild Wars 2. Les djinns d’Elona, eux, appartiennent à un monde où la magie est partout, un écho lointain de l’Âge d’or que raconte Guild Wars 3.', 'Legendaries mostly tell of Guild Wars 2’s era. Elona’s djinn belong to a world where magic is everywhere, a distant echo of the Golden Age Guild Wars 3 describes.'),
+    cards: [],
+    videos: [],
+  },
+  {
+    id: 'mallyx', game: 'gw1', tab: L('Mallyx l’Implacable', 'Mallyx the Unyielding'), tone: '#7a2f5a', released: 'GW1 · GW2', image: 'orr-gw1-abaddon_gate', fit: 'contain', ctxHead: CTX,
+    title: L('Mallyx l’Implacable', 'Mallyx the Unyielding'),
+    when: L('Après 1075 AE', 'After 1075 AE'),
+    where: L('Le Royaume des Tourments : le Domaine de l’angoisse', 'The Realm of Torment: the Domain of Anguish'),
+    tagline: L('Le dernier fidèle d’Abaddon', 'Abaddon’s last loyal servant'),
+    era_txt: [
+      L('Après la mort d’Abaddon à la fin de Nightfall (1075 AE), le Royaume des Tourments n’est pas soumis pour autant. Mallyx l’Implacable, seigneur margonite, rassemble les derniers serviteurs du dieu déchu dans le Domaine de l’angoisse, qu’il gouverne depuis sa Citadelle d’ébène.', 'After Abaddon’s death at the end of Nightfall (1075 AE), the Realm of Torment is not subdued. Mallyx the Unyielding, a Margonite overlord, gathers the fallen god’s last servants in the Domain of Anguish, which he rules from his Ebony Citadel.'),
+      L('Autour de lui se pressent les restes de l’armée margonite, des démons, des Titans, l’Armée de l’ombre et les troupes de Dhuum. Mallyx veut s’emparer du pouvoir des dieux et monter sur le trône de son maître, contre Kormir, la nouvelle déesse de la Vérité.', 'Around him gather the remains of the Margonite army, demons, Titans, the Shadow Army and Dhuum’s troops. Mallyx wants to seize the gods’ power and take his master’s throne, against Kormir, the new goddess of Truth.'),
+      L('C’est la seule mission d’élite de Nightfall : quatre secteurs à vaincre avant d’affronter Mallyx. Dans Guild Wars 2, son esprit sert de légende aux revenants depuis Heart of Thorns.', 'It is Nightfall’s only elite mission: four sections to clear before facing Mallyx. In Guild Wars 2 his spirit is a revenant legend since Heart of Thorns.'),
+    ],
+    stakes: [
+      L('Achever la victoire sur Abaddon en brisant sa dernière armée.', 'Complete the victory over Abaddon by breaking his last army.'),
+      L('Protéger Kormir, déesse toute jeune, d’une rébellion démoniaque.', 'Protect Kormir, a brand-new goddess, from a demonic rebellion.'),
+    ],
+    orr: L('Mallyx est l’héritier d’Abaddon, le dieu des secrets et de l’eau dont le temple a sombré près d’Orr lors de l’Exode. Avec lui s’achève le fil d’Abaddon ouvert à Orr.', 'Mallyx is the heir of Abaddon, the god of secrets and water whose temple sank near Orr at the Exodus. With him the Abaddon thread opened in Orr comes to an end.'),
+    cards: ['abaddon', 'kormir'],
+    videos: [],
+  },
+  {
+    id: 'wintersday', game: 'gw2', tab: L('Hivernel', 'Wintersday'), tone: '#4f8ab0', released: 'GW1 · GW2', image: 'orr-gw2-frostgorge', ctxHead: CTX, orrHead: GW3,
+    title: L('L’histoire d’Hivernel', 'The story of Wintersday'),
+    when: L('Chaque fin d’année', 'Every year’s end'),
+    where: L('Toute la Tyrie (sauf Cantha dans Guild Wars)', 'All of Tyria (except Cantha in Guild Wars)'),
+    tagline: L('Le Nouvel An tyrien, entre Dwayna et Grenth', 'The Tyrian New Year, between Dwayna and Grenth'),
+    era_txt: [
+      L('Hivernel célèbre le Nouvel An tyrien, selon le calendrier mouvelien. La fête marque la fin de la saison du Colosse et le début de la saison du Zéphyr, et ce passage se décide, dit la tradition, par une bataille entre Grenth, dieu de la glace et de la mort, et Dwayna, déesse de la vie.', 'Wintersday celebrates the Tyrian New Year in the Mouvelian calendar. It marks the end of the Season of the Colossus and the start of the Season of the Zephyr, and tradition says this passage is decided by a battle between Grenth, god of ice and death, and Dwayna, goddess of life.'),
+      L('Pendant la fête, la neige recouvre les villes, des bonshommes de neige distribuent des cadeaux et les Grentchs, créatures de Grenth, les détruisent. Dans Guild Wars, le 1er janvier, les avatars de Dwayna et de Grenth s’affrontent et les joueurs parient sur le vainqueur ; Cantha ne célèbre pas Hivernel.', 'During the festival snow covers the cities, snowmen hand out gifts and Grentches, Grenth’s creatures, destroy them. In Guild Wars, on January 1st, the avatars of Dwayna and Grenth clash and players bet on the winner; Cantha does not celebrate Wintersday.'),
+      L('Dans Guild Wars 2, Hivernel revient chaque année à l’Arche du Lion avec ses jouets, ses batailles de boules de neige et ses courses dans un pays des merveilles d’hiver.', 'In Guild Wars 2 Wintersday returns every year to Lion’s Arch with its toys, snowball fights and races through a winter wonderland.'),
+    ],
+    stakes: [
+      L('Une fête qui raconte, sous ses airs légers, l’équilibre entre la vie et la mort.', 'A festival that, beneath its light tone, tells of the balance between life and death.'),
+      L('Une tradition qui traverse les deux jeux et deux siècles et demi d’histoire.', 'A tradition spanning both games and two and a half centuries of history.'),
+    ],
+    orr: L('Dwayna et Grenth font partie des dieux humains. À l’Âge d’or de Guild Wars 3, Dwayna bénit déjà l’Ordre des vaels : la fête d’Hivernel puise dans une foi plus ancienne que les deux premiers jeux.', 'Dwayna and Grenth are among the human gods. In Guild Wars 3’s Golden Age Dwayna already blesses the Order of the Vael: Wintersday draws on a faith older than the first two games.'),
+    cards: ['six-gods'],
+    videos: [],
+  },
+  {
+    id: 'utopia', game: 'gw1', tab: L('Guild Wars Utopia', 'Guild Wars Utopia'), tone: '#8a7a3a', released: L('Annulée', 'Cancelled'), image: null, ctxHead: L('Le projet', 'The project'), orrHead: GW3,
+    title: L('Guild Wars Utopia, la campagne annulée', 'Guild Wars Utopia, the cancelled campaign'),
+    when: L('2006 → début 2007', '2006 → early 2007'),
+    where: L('Xotecha, une île de réalité dans les Brumes', 'Xotecha, an island of reality in the Mists'),
+    tagline: L('La quatrième campagne qui n’a jamais vu le jour', 'The fourth campaign that never came out'),
+    era_txt: [
+      L('Après Nightfall, ArenaNet préparait une quatrième campagne, Utopia. Le nom de domaine est déposé en juin 2006 et la production est « bien avancée » en octobre 2006. Le jeu devait se dérouler à Xotecha, une île de réalité dans les Brumes plutôt qu’un continent de Tyrie, présentée comme un terrain de jeu des dieux.', 'After Nightfall, ArenaNet was preparing a fourth campaign, Utopia. The domain name was registered in June 2006 and production was “well underway” in October 2006. The game was to take place in Xotecha, an island of reality in the Mists rather than a continent of Tyria, described as a playground of the gods.'),
+      L('L’esthétique s’inspirait de la Mésoamérique et de l’Amérique du Sud (Mitla, Chichén Itzá, têtes olmèques). Deux professions étaient à l’essai, l’Invocateur et le Chronomancien, et les quêtes accomplies par la communauté devaient faire évoluer l’histoire.', 'The look drew on Mesoamerica and South America (Mitla, Chichen Itza, Olmec heads). Two professions were being tried out, the Summoner and the Chronomancer, and quests completed by the community were to shape the story.'),
+      L('Utopia est annulée début 2007 ; en mai 2007, PC Gamer annonce qu’elle devient Eye of the North. Beaucoup d’idées survivent : la Côte ternie et ses pyramides, les golems, les Tanneks devenus Destructeurs, et le Chronomancien, revenu comme spécialisation de l’envoûteur dans Heart of Thorns.', 'Utopia was cancelled in early 2007; in May 2007 PC Gamer announced it would become Eye of the North. Many ideas survived: the Tarnished Coast and its pyramids, golems, the Tanneks who became the Destroyers, and the Chronomancer, back as a mesmer specialization in Heart of Thorns.'),
+    ],
+    stakes: [
+      L('Ce que Guild Wars aurait pu devenir : un monde façonné par les choix des joueurs.', 'What Guild Wars could have become: a world shaped by players’ choices.'),
+      L('Une source cachée d’Eye of the North et de Guild Wars 2.', 'A hidden source of Eye of the North and Guild Wars 2.'),
+    ],
+    orr: L('Utopia devait montrer les dieux chez eux, dans les Brumes. Guild Wars 3 reprend en partie cette ambition en racontant l’époque où les dieux vivaient encore en Tyrie, à Arah.', 'Utopia was to show the gods at home, in the Mists. Guild Wars 3 partly takes up that ambition by telling of the age when the gods still lived in Tyria, in Arah.'),
+    cards: ['six-gods'],
+    videos: [],
+  },
+  {
+    id: 'inquest', game: 'gw2', tab: L('L’Inquisition', 'The Inquest'), tone: '#7a4fa8', released: 'GW1 · GW2', image: 'orr-gw2-rata_sum', ctxHead: CTX, orrHead: GW3,
+    title: L('L’histoire de l’Inquisition', 'The story of the Inquest'),
+    when: L('Depuis la chute de Quora Sum → Visions of Eternity', 'Since the fall of Quora Sum → Visions of Eternity'),
+    where: L('Les laboratoires asuras de toute la Tyrie', 'Asura laboratories all over Tyria'),
+    tagline: L('La science sans conscience des Asuras', 'Asura science without conscience'),
+    era_txt: [
+      L('L’Inquisition est une organisation asura, une sorte de méga-krewe. On la rattache souvent à la destruction de Quora Sum lors de l’invasion de Primordus, vécue par ses fondateurs comme une perte de savoir catastrophique. Son but : maîtriser l’Alchimie éternelle pour établir la domination des Asuras sur les autres peuples.', 'The Inquest is an Asura organisation, a kind of mega-krewe. It is often tied to the destruction of Quora Sum during Primordus’s invasion, which its founders saw as a catastrophic loss of knowledge. Its goal: master the Eternal Alchemy to establish Asura dominance over the other peoples.'),
+      L('Sans aucune limite morale, elle étudie l’énergie des Dragons anciens pour créer des serviteurs draconiques qu’elle seule contrôlerait (la Spirale de l’infini, 1324 AE), provoque la catastrophe du réacteur Thaumanova, asservit des Revenants à Arah en 1325 AE et aide à former les Pirates de l’Éther en 1326 AE.', 'With no moral limits, it studies Elder Dragon energy to create draconic minions it alone would control (the Infinity Coil, 1324 AE), causes the Thaumanova Reactor disaster, enslaves Risen in Arah in 1325 AE and helps form the Aetherblades in 1326 AE.'),
+      L('Elle se vend à Balthazar, déguisé, pour tenir Draconis Mons (1330 AE), invente une peste qu’elle teste sur des humains et des Charrs, puis tombe en partie sous la coupe de Palawa Joko. Dans Visions of Eternity, elle part en secret percer les mystères de l’île de Castora.', 'It sells itself to a disguised Balthazar to hold Draconis Mons (1330 AE), invents a plague it tests on humans and Charr, then partly falls under Palawa Joko’s control. In Visions of Eternity it secretly sets out to unlock the mysteries of the island of Castora.'),
+    ],
+    stakes: [
+      L('Le progrès à tout prix : l’Inquisition est ce que devient la curiosité asura sans éthique.', 'Progress at any cost: the Inquest is what Asura curiosity becomes without ethics.'),
+      L('Un ennemi récurrent, présent de l’histoire personnelle jusqu’aux dernières extensions.', 'A recurring enemy, present from the personal story to the latest expansions.'),
+    ],
+    orr: L('À l’Âge d’or de Guild Wars 3, les Asuras ont déjà fondé Rata Pten en surface, alors que les jeux précédents les montraient sous terre jusqu’à Eye of the North. Leur histoire ancienne, et peut-être les racines de l’Inquisition, reste à découvrir.', 'In Guild Wars 3’s Golden Age the Asura have already founded Rata Pten on the surface, while the earlier games showed them underground until Eye of the North. Their ancient history, and perhaps the roots of the Inquest, remain to be discovered.'),
+    cards: [],
+    videos: [],
+  },
+];
+
 // ---------------------------------------------------------------- ce qui relie les jeux
 // n : nature de la case GW3 (confirmed) et du rapprochement (link : fait par la page, pas par ArenaNet)
 export const THREADS = [
