@@ -620,6 +620,13 @@ pub fn run() {
                 eprintln!("icône du mode en jeu indisponible : {e}");
             }
             Ok(())
+        })
+        // v0.95.1 — fermer la fenêtre principale quitte l'appli. Sans cela, la fenêtre cachée de l'icône en
+        // jeu (« pin ») gardait le programme en vie, invisible : exe verrouillé, raccourci Alt+G toujours pris.
+        .on_window_event(|window, event| {
+            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+                window.app_handle().exit(0);
+            }
         });
     builder
         .invoke_handler(tauri::generate_handler![
