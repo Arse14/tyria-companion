@@ -370,7 +370,7 @@ export const CAMPAIGNS = [
     orrHead: L('Et Guild Wars 3 ?', 'And Guild Wars 3?'),
     orr: L('Cantha existe déjà à l’Âge d’or de Guild Wars 3. End of Dragons referme le cycle des Dragons qui dormaient à cette époque, et ouvre une Tyrie sans Dragons, tournée vers la magie et les dieux.', 'Cantha already exists in Guild Wars 3’s Golden Age. End of Dragons closes the cycle of the Dragons who slept in that age, and opens a Tyria without Dragons, turned towards magic and the gods.'),
     cards: [],
-    videos: [],
+    videos: [V('H4NgpLIOmiY', 'CANTHA, de l’isolationnisme à l’ère du JADE — Histoire GUILD WARS #29')],
   },
   {
     id: 'soto', game: 'gw2', tab: L('Secrets of the Obscure', 'Secrets of the Obscure'), tone: '#6a4fa8', released: '2023', era: 'healing', image: null,
