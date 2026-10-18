@@ -32,6 +32,7 @@ const CATS = [
   { id: 'place', name: L('Lieux', 'Places') },
   { id: 'person', name: L('Personnages et groupes', 'Characters and groups') },
   { id: 'god', name: L('Dieux', 'Gods') },
+  { id: 'event', name: L('Événements', 'Events') },
 ];
 const SECTIONS = [
   ['a-eras', L('Les huit époques', 'The eight eras')], ['a-primers', L('L’essentiel avant GW3', 'Before GW3: the essentials')],
