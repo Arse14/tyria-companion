@@ -73,7 +73,7 @@ export const ERAS = [
   },
   {
     id: 'cataclysm', game: 'gw1', tone: '#a8431f', nature: 'recall',
-    short: L('Cataclysme', 'Cataclysm'),
+    short: L('Fournaise et Cataclysme', 'Searing and Cataclysm'),
     when: L('1070 → 1072 AE — Guild Wars Prophecies', '1070 → 1072 AE — Guild Wars Prophecies'),
     title: L('La Fournaise et le Cataclysme', 'The Searing and the Cataclysm'),
     sub: L('Guild Wars Prophecies — la fin d’Orr', 'Guild Wars Prophecies — the end of Orr'),
@@ -191,7 +191,7 @@ export const CAMPAIGNS = [
     tagline: L('La chute d’Ascalon et la prophétie des Chercheurs de flammes', 'The fall of Ascalon and the Flameseeker Prophecies'),
     era_txt: [
       L('Ascalon, royaume humain du nord, tient depuis des générations la frontière face aux Charrs derrière le Grand Mur du Nord. Le héros y fait ses premières armes, dans un pays encore verdoyant.', 'Ascalon, the northern human kingdom, has held the border against the Charr behind the Great Northern Wall for generations. The hero starts out there, in a land that is still green.'),
-      L('En 1070 AE, les chamans charrs, qui vénèrent les Titans, déclenchent la Fournaise : une pluie de cristaux de feu ravage Ascalon. La même année, le Cataclysme engloutit Orr. Deux ans plus tard, le prince Rurik conduit les réfugiés ascaloniens à travers les Cimefroides jusqu’en Kryte.', 'In 1070 AE the Charr shamans, who worship the Titans, unleash the Searing: a rain of fiery crystals ravages Ascalon. The same year, the Cataclysm sinks Orr. Two years later Prince Rurik leads the Ascalonian refugees across the Shiverpeaks to Kryta.'),
+      L('En 1070 AE, les chamans charrs, qui vénèrent les Titans, déclenchent la Fournaise : une pluie de cristaux de feu ravage Ascalon. L’année suivante, en 1071 AE, le Cataclysme engloutit Orr. Deux ans plus tard, le prince Rurik conduit les réfugiés ascaloniens à travers les Cimefroides jusqu’en Kryte.', 'In 1070 AE the Charr shamans, who worship the Titans, unleash the Searing: a rain of fiery crystals ravages Ascalon. The next year, in 1071 AE, the Cataclysm sinks Orr. Two years later Prince Rurik leads the Ascalonian refugees across the Shiverpeaks to Kryta.'),
       L('En Kryte, le Manteau blanc protège le pays mais livre des « Élus » en sacrifice aux Invisibles, qui sont en réalité les Mursaats. Le dragon Glint a écrit les Prophéties des Chercheurs de flammes ; le héros, guidé par le vizir Khilbron, s’élève dans le désert de Cristal et peut enfin voir les Mursaats.', 'In Kryta the White Mantle protects the land but hands “Chosen” over as sacrifices to the Unseen, who are in fact the Mursaat. The dragon Glint wrote the Flameseeker Prophecies; guided by Vizier Khilbron, the hero ascends in the Crystal Desert and can finally see the Mursaat.'),
       L('Khilbron se révèle : c’est la Liche, qui veut ouvrir la Porte de Komalie et commander aux Titans, serviteurs d’Abaddon. Le héros le poursuit jusqu’à l’Anneau de Feu et l’abat à la Bouche d’Abaddon en 1072 AE ; les Mursaats sont presque anéantis.', 'Khilbron reveals himself: he is the Lich, who wants to open the Door of Komalie and command the Titans, Abaddon’s servants. The hero chases him to the Ring of Fire and kills him at Abaddon’s Mouth in 1072 AE; the Mursaat are nearly wiped out.'),
     ],
