@@ -3378,6 +3378,7 @@ body[data-game="gw3"] #btn-gw3theme { display: block; }
 .gw3a-thanks-i { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #c4302b; color: #fff; font-size: 16px; }
 .gw3a-thanks p { margin: 4px 0 8px; }
 .gw3a-stakes { margin: 4px 0 8px; padding-left: 18px; } .gw3a-stakes li { margin: 3px 0; }
+.gw3a-tgroup { margin: 10px 0 6px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
 .gw3a-rel .muted { margin-right: 4px; }
 .gw3a-primers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .gw3a-primer { display: flex; flex-direction: column; gap: 8px; }

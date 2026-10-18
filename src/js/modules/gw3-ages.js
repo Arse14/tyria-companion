@@ -81,7 +81,12 @@ export async function mount(root) {
   let cur = 'golden';
   // v0.95 — deux volets à onglets (campagnes, hors-série) partagent le même rendu
   const PANELS = { camp: { list: CAMPAIGNS, cur: 'prophecies', box: '#a-camp', sec: '#a-camps' }, sp: { list: SPECIALS, cur: SPECIALS[0].id, box: '#a-sp', sec: '#a-specials' } };
-  const ctabs = (k) => `<div class="gw3a-tabs gw3a-ctabs" role="tablist">${PANELS[k].list.map((c) => `<button class="gw3a-tab ${c.id === PANELS[k].cur ? 'on' : ''}" data-camp="${c.id}" data-panel="${k}" role="tab" style="--tone:${c.tone}">${logo(c.game || 'gw1')}<span class="gw3a-tt"><span class="gw3a-game">${esc(typeof c.released === 'object' ? T(c.released) : c.released)}</span><b>${esc(c.tab ? T(c.tab) : T(c.title).replace('Guild Wars ', ''))}</b><small>${esc(T(c.when))}</small></span></button>`).join('')}</div>`;
+  // hors-série : onglets rangés par groupe (événements, Guild Wars, Guild Wars 2)
+  const SP_GROUPS = [['event', L('Événements', 'Events')], ['gw1', L('Guild Wars', 'Guild Wars')], ['gw2', L('Guild Wars 2', 'Guild Wars 2')]];
+  const ctabs = (k) => (k === 'sp'
+    ? SP_GROUPS.map(([g, n]) => `<h3 class="gw3a-h3 gw3a-tgroup">${esc(T(n))}</h3>${tabRow(k, PANELS[k].list.filter((c) => c.group === g))}`).join('')
+    : tabRow(k, PANELS[k].list));
+  const tabRow = (k, list) => `<div class="gw3a-tabs gw3a-ctabs" role="tablist">${list.map((c) => `<button class="gw3a-tab ${c.id === PANELS[k].cur ? 'on' : ''}" data-camp="${c.id}" data-panel="${k}" role="tab" style="--tone:${c.tone}">${logo(c.game || 'gw1')}<span class="gw3a-tt"><span class="gw3a-game">${esc(typeof c.released === 'object' ? T(c.released) : c.released)}</span><b>${esc(c.tab ? T(c.tab) : T(c.title).replace('Guild Wars ', ''))}</b><small>${esc(T(c.when))}</small></span></button>`).join('')}</div>`;
   root.innerHTML = `
     <section class="card gw3a-intro">
       <h2>${esc(T(L('Orr, de l’Âge d’or à aujourd’hui', 'Orr, from the Golden Age to today')))}</h2>
@@ -119,8 +124,8 @@ export async function mount(root) {
 
     <h2 class="gw3a-h" id="a-specials">${esc(T(SECTIONS[3][1]))}</h2>
     <p class="muted gw3a-lead">${esc(T(L('Des sujets plus ciblés de l’univers Guild Wars, racontés de la même façon, avec la vidéo d’Historien Atis qui leur est consacrée.', 'More focused topics from the Guild Wars universe, told the same way, with Historien Atis’s video on each.')))}</p>
-    ${ctabs('sp')}
-    <div id="a-sp"></div>
+    <div class="gw3a-spwrap">${ctabs('sp')}
+    <div id="a-sp"></div></div>
 
     <h2 class="gw3a-h" id="a-threads">${esc(T(SECTIONS[4][1]))}</h2>
     <p class="muted gw3a-lead">${esc(T(L('Chaque élément de Guild Wars 3 suivi à travers les deux premiers jeux.', 'Each Guild Wars 3 element followed through the first two games.')))}</p>
