@@ -106,6 +106,9 @@ const OFFICIAL_GW3 = {
   'gw3-home': 'assets/games/gw3.webp',
   'gw3-news': 'assets/gw3/nav/news.webp',
   'gw3-videos': 'assets/gw3/nav/videos.webp',
+  'gw3-known': 'assets/gw3/nav/known.webp', // le « 3 » du logo officiel
+  'gw3-ages': 'assets/gw3/nav/ages.webp', // Zhaitan (concept art), le dragon né d'Orr
+  'gw3-legacy': 'assets/gw3/nav/legacy.webp', // quaggan, l'héritage de GW2
   'gw3-species': 'assets/gw3/nav/species.webp',
   'gw3-lore': 'assets/gw3/nav/lore.webp',
   'gw3-gallery': 'assets/gw3/nav/gallery.webp',
