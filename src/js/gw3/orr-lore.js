@@ -116,6 +116,7 @@ export const ERAS = [
       L('Les morts d’Orr se relèvent : ce sont les Revenants, l’armée de Zhaitan. Pendant un siècle, ils ravagent les côtes de Kryte, tandis que des descendants d’Orriens vivent en minorité à la Promesse du Divin.', 'Orr’s dead rise again: these are the Risen, Zhaitan’s army. For a century they raid Kryta’s coasts, while descendants of Orrians live as a minority in Divinity’s Reach.'),
     ],
     cards: ['zhaitan', 'arah'],
+    videos: [{ id: 'qdaQbeAzmRc', by: 'atis', title: 'Zhaïtan et le Grand Tsunami — Histoire GUILD WARS #28' }],
     links: [[W2('Zhaitan'), L('Zhaitan sur le wiki Guild Wars 2', 'Zhaitan on the Guild Wars 2 wiki')]],
   },
   {
@@ -131,6 +132,7 @@ export const ERAS = [
       L('En 1326 AE, le Commandant du Pacte et Trahearne abattent Zhaitan dans le ciel d’Arah. Le Commandant est proclamé champion d’Orr.', 'In 1326 AE the Pact Commander and Trahearne bring Zhaitan down in the skies above Arah. The Commander is proclaimed Champion of Orr.'),
     ],
     cards: ['trahearne', 'zhaitan', 'cursed-shore', 'claw-island', 'arah'],
+    videos: [{ id: 'qdaQbeAzmRc', by: 'atis', title: 'Zhaïtan et le Grand Tsunami — Histoire GUILD WARS #28' }],
     links: [['#/map', L('Carte Guild Wars 2', 'Guild Wars 2 map')], [W2('Orr'), L('Orr sur le wiki Guild Wars 2', 'Orr on the Guild Wars 2 wiki')]],
   },
   {
@@ -374,7 +376,7 @@ export const CARDS = [
   { id: 'khilbron', cat: 'person', games: ['gw1'], eras: ['cataclysm'], image: 'orr-gw1-khilbron',
     title: L('Le vizir Khilbron, la Liche', 'Vizier Khilbron, the Lich'),
     body: [L('Vizir d’Orr, il lit en 1071 AE le parchemin interdit qui repousse les Charrs mais engloutit le royaume : c’est le Cataclysme. Maudit, il devient la Liche, qui manipule le héros de Prophecies pour ouvrir la Porte de Komalie avant d’être vaincue à la Bouche d’Abaddon.', 'Vizier of Orr, in 1071 AE he reads the forbidden scroll that drives the Charr back but sinks the kingdom: the Cataclysm. Cursed, he becomes the Lich, who manipulates the Prophecies hero to open the Door of Komalie before being defeated at Abaddon’s Mouth.')] },
-  { id: 'zhaitan', cat: 'person', games: ['gw2'], eras: ['dragons', 'pact'], image: 'orr-gw2-zhaitan',
+  { id: 'zhaitan', cat: 'person', games: ['gw2'], eras: ['dragons', 'pact'], image: 'orr-gw2-zhaitan', videos: [{ id: 'qdaQbeAzmRc', by: 'atis', title: 'Zhaïtan et le Grand Tsunami — Histoire GUILD WARS #28' }],
     title: L('Zhaitan', 'Zhaitan'),
     body: [L('Le Dragon ancien de la mort, endormi sous Orr depuis des millénaires. Éveillé en 1219 AE, il soulève Orr des flots et relève ses morts en Revenants. Le Pacte l’abat au-dessus d’Arah en 1326 AE.', 'The Elder Dragon of death, asleep beneath Orr for millennia. Awakened in 1219 AE, he raises Orr from the sea and turns its dead into the Risen. The Pact brings him down above Arah in 1326 AE.'),
       L('Dans Guild Wars 3, les Dragons dorment ; une illustration officielle du jeu porte pourtant son nom.', 'In Guild Wars 3 the Dragons sleep; one official artwork of the game is nonetheless named after him.')] },
