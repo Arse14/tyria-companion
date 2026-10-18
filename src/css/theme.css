@@ -3365,6 +3365,9 @@ body[data-game="gw3"] #btn-gw3theme { display: block; }
 .gw3a-logo.big { height: 110px; max-width: 70%; position: absolute; inset: 0; margin: auto; }
 .gw3a-img.nologo { background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 55%, #000), color-mix(in srgb, var(--tone) 18%, #000)); }
 .gw3a-rel { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 6px; }
+.gw3a-videos { display: grid; gap: 10px; margin: 10px 0; max-width: 560px; }
+.gw3a-video .eg2-vmeta a { white-space: nowrap; }
+.gw3a-vmention { margin: 8px 0; }
 .gw3a-rel .muted { margin-right: 4px; }
 .gw3a-primers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .gw3a-primer { display: flex; flex-direction: column; gap: 8px; }

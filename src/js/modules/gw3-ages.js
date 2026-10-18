@@ -7,7 +7,8 @@ import { t, getLang } from '../i18n.js';
 import { esc } from '../util.js';
 import { EG_ASSETS } from '../data/eg-assets.js';
 import { modal } from '../gw3/ui.js';
-import { ERAS, PRIMERS, THREADS, CARDS, PLACES, THEORIES } from '../gw3/orr-lore.js';
+import { inGame } from '../native.js';
+import { ERAS, PRIMERS, THREADS, CARDS, PLACES, THEORIES, CREATORS } from '../gw3/orr-lore.js';
 
 const L = (fr, en) => ({ fr, en });
 const T = (o) => (getLang() === 'en' ? o.en : o.fr);
@@ -37,6 +38,20 @@ const SECTIONS = [
   ['a-threads', L('Ce qui relie les jeux', 'What links the games')], ['a-cards', L('Fiches', 'Profiles')],
   ['a-places', L('La même carte, trois époques', 'One map, three eras')], ['a-theories', L('Questions ouvertes', 'Open questions')],
 ];
+// v0.95 — vidéos de lore : même lecteur que les guides GW2 (vignette, puis lecteur YouTube intégré au clic),
+// avec le nom de la chaîne et un lien vers la vidéo. En jeu, aucun lien ne quitte l'appli : simple mention.
+const videos = (list) => (list?.length ? `<div class="gw3a-videos">${list.map((v) => {
+  const c = CREATORS[v.by] || { name: v.by };
+  if (inGame) return `<p class="small muted gw3a-vmention">▶ ${esc(T(L('Vidéo', 'Video')))} · <b>${esc(c.name)}</b> — « ${esc(v.title)} » · ${esc(T(L('à regarder dans l’appli sur le bureau', 'watch it in the desktop app')))}</p>`;
+  return `<div class="eg2-video gw3a-video" data-vid="${esc(v.id)}"><button type="button" class="eg2-vthumb" title="${esc(T(L('Lire la vidéo', 'Play video')))}"><img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy"><span>▶</span></button>
+    <div class="eg2-vmeta"><small>${esc(v.title)} · ${esc(T(L('vidéo de', 'video by')))} <b>${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}</b></small><a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">${esc(T(L('Ouvrir sur YouTube', 'Open on YouTube')))} ↗</a></div></div>`;
+}).join('')}</div>` : '');
+const playVideo = (e) => {
+  const b = e.target.closest('.eg2-vthumb'); if (!b) return false;
+  const v = b.closest('.eg2-video');
+  b.outerHTML = `<div class="eg2-vframe"><iframe src="https://www.youtube-nocookie.com/embed/${esc(v.dataset.vid)}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+  return true;
+};
 const card = (id) => CARDS.find((c) => c.id === id);
 const era = (id) => ERAS.find((e) => e.id === id);
 
@@ -111,6 +126,7 @@ export async function mount(root) {
           <h2>${esc(T(a.title))} ${nature(a.nature)}</h2>
           <p class="gw3a-sub">${esc(T(a.sub))}</p>
           ${a.body.map((p) => `<p>${esc(T(p))}</p>`).join('')}
+          ${videos(a.videos)}
           ${a.cards?.length ? `<div class="gw3a-rel"><span class="small muted">${esc(T(L('Fiches', 'Profiles')))}</span>${a.cards.map((id) => `<button class="chip" data-card="${id}">${esc(T(card(id).title))}</button>`).join('')}</div>` : ''}
           <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">${a.links.map(([u, l]) => `<a class="btn" href="${esc(u)}" ${u.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${esc(T(l))}</a>`).join('')}</div>
         </div>
@@ -130,12 +146,14 @@ export async function mount(root) {
       <h2>${esc(T(c.title))}</h2>
       <div class="gw3a-cg">${c.games.map((g) => `${logo(g, 'xs')} <span class="small muted">${GAME[g]}</span>`).join(' ')}</div>
       ${c.body.map((p) => `<p>${esc(T(p))}</p>`).join('')}
+      ${videos(c.videos)}
       <div class="gw3a-rel"><span class="small muted">${esc(T(L('Époques', 'Eras')))}</span>${c.eras.map((e) => `<button class="chip" data-age-go="${e}" data-close>${esc(T(era(e).short))}</button>`).join('')}</div>
     </div>`, 'gw3a-m');
-    m.addEventListener('click', (e) => { const b = e.target.closest('[data-age-go]'); if (b) show(b.dataset.ageGo, true); });
+    m.addEventListener('click', (e) => { if (playVideo(e)) return; const b = e.target.closest('[data-age-go]'); if (b) show(b.dataset.ageGo, true); });
   };
 
   root.addEventListener('click', (e) => {
+    if (playVideo(e)) return;
     const tab = e.target.closest('[data-age]');
     if (tab) { show(tab.dataset.age); return; }
     const go = e.target.closest('[data-age-go]');

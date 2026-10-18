@@ -12,6 +12,14 @@ const L = (fr, en) => ({ fr, en });
 const W1 = (p) => `https://wiki-fr.guildwars.com/wiki/${p}`;
 const W2 = (p) => `https://wiki-fr.guildwars2.com/wiki/${p}`;
 
+// ---------------------------------------------------------------- vidéos de lore (v0.95)
+// Vidéos de créateurs qui ont donné leur accord, lues dans l'appli (bureau et Android ; en jeu, simple mention).
+// Pour en ajouter une : `videos: [{ id: '<identifiant YouTube>', by: '<clé de CREATORS>', title: '…' }]`
+// sur une époque (ERAS) ou une fiche (CARDS).
+export const CREATORS = {
+  atis: { name: 'Historien Atis', url: 'https://www.youtube.com/channel/UC5r2e4w4t33hZegluRdPvEw' }, // accord le 18/10/2026
+};
+
 // ---------------------------------------------------------------- les huit époques
 export const ERAS = [
   {
@@ -44,6 +52,7 @@ export const ERAS = [
       L('Point d’attention : ArenaNet place les premières colonies humaines de Guild Wars 3 700 ans après l’arrivée des humains, avant le don de la magie. Pourtant l’article « Discover Warden’s Watch » (15 octobre 2026) garde bien 205 av. E. pour l’arrivée de l’humanité à Orr : les « 700 ans » restent à expliquer.', 'Note: ArenaNet places Guild Wars 3’s first human settlements 700 years after humans arrived, before magic was given. Yet the “Discover Warden’s Watch” article (October 15, 2026) keeps 205 BE for humanity’s arrival in Orr: the “700 years” remain to be explained.'),
     ],
     cards: ['six-gods', 'abaddon', 'doric', 'arah'],
+    videos: [{ id: '5w2CWsG5PEU', by: 'atis', title: 'History of Tyria #5 : The Exodus' }],
     links: [[W1('Abaddon'), L('Abaddon sur le wiki Guild Wars', 'Abaddon on the Guild Wars wiki')]],
   },
   {
@@ -59,6 +68,7 @@ export const ERAS = [
       L('La troisième guerre des guildes commence en 1013 AE en Ascalon. Orr y envoie une grande partie de son armée hors de ses frontières, ce qui la laisse sans défense le jour où les Charrs attaquent.', 'The Third Guild War starts in 1013 AE in Ascalon. Orr sends much of its army abroad, which leaves it defenceless on the day the Charr strike.'),
     ],
     cards: ['arah', 'doric'],
+    videos: [{ id: 'sS_Ez5J6byA', by: 'atis', title: 'History of Tyria #12 : Ascalon, Orr & Kryta' }],
     links: [[W1('Orr'), L('Orr sur le wiki Guild Wars', 'Orr on the Guild Wars wiki')]],
   },
   {
