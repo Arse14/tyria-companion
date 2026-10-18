@@ -181,7 +181,7 @@ export async function mount(root) {
           ${c.era_txt.map((p) => `<p>${esc(T(p))}</p>`).join('')}
           <h3 class="gw3a-h3">${esc(T(L('Les enjeux', 'What is at stake')))}</h3>
           <ul class="gw3a-stakes">${c.stakes.map((p) => `<li>${esc(T(p))}</li>`).join('')}</ul>
-          <h3 class="gw3a-h3">${esc(T(L('Et Orr ?', 'And Orr?')))}</h3>
+          <h3 class="gw3a-h3">${esc(T(c.orrHead || L('Et Orr ?', 'And Orr?')))}</h3>
           <p>${esc(T(c.orr))}</p>
           <div class="gw3a-rel"><span class="small muted">${esc(T(L('Voir aussi', 'See also')))}</span><button class="chip" data-age-go="${c.era}">${esc(T(era(c.era).short))}</button>${c.cards.map((id) => `<button class="chip" data-card="${id}">${esc(T(card(id).title))}</button>`).join('')}</div>
         </div>
