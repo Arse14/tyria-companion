@@ -164,7 +164,7 @@ export const PRIMERS = [
   { game: 'gw1', title: L('Eye of the North', 'Eye of the North'), camp: 'eotn', when: L('2007 · vers 1078 AE', '2007 · around 1078 AE'), era: 'gw1',
     text: L('Les Destructeurs surgissent du sol et l’on découvre les Asuras, les Norns et le Grand Destructeur, champion de Primordus. Les Nains se sacrifient pour l’arrêter. La campagne présente les peuples jouables de Guild Wars 2 et annonce les Dragons anciens.',
       'The Destroyers burst from the ground and we meet the Asura, the Norn and the Great Destroyer, Primordus’ champion. The Dwarves sacrifice themselves to stop it. The campaign introduces Guild Wars 2’s playable peoples and heralds the Elder Dragons.') },
-  { game: 'gw2', title: L('Guild Wars 2 : l’histoire personnelle', 'Guild Wars 2: the personal story'), when: L('2012 · 1325 → 1326 AE', '2012 · 1325 → 1326 AE'), era: 'pact',
+  { game: 'gw2', title: L('Guild Wars 2 : l’histoire personnelle', 'Guild Wars 2: the personal story'), camp: 'gw2-story', when: L('2012 · 1325 → 1326 AE', '2012 · 1325 → 1326 AE'), era: 'pact',
     text: L('Le héros, devenu Commandant, rejoint le Pacte formé par Trahearne contre Zhaitan, qui a soulevé Orr un siècle plus tôt. L’histoire mène pas à pas à Orr puis à Arah, où le Dragon tombe. C’est la grande histoire d’Orr dans Guild Wars 2.',
       'The hero, now Commander, joins the Pact formed by Trahearne against Zhaitan, who raised Orr a century earlier. The story leads step by step to Orr and then Arah, where the Dragon falls. It is Guild Wars 2’s great Orr story.') },
   { game: 'gw2', title: L('Heart of Thorns', 'Heart of Thorns'), when: L('2015 · 1327 → 1328 AE', '2015 · 1327 → 1328 AE'), era: 'healing',
@@ -178,8 +178,8 @@ export const PRIMERS = [
       'The Icebrood Saga (Jormag and Primordus), End of Dragons (back to Cantha), Secrets of the Obscure and Janthir Wilds close the Dragon cycle and open one about gods and magic. The announced new Orr zone will bridge to Guild Wars 3.') },
 ];
 
-// ---------------------------------------------------------------- les campagnes de Guild Wars (v0.95)
-// Une présentation par campagne du premier jeu : l'époque, les enjeux, le lien avec Orr et Guild Wars 3,
+// ---------------------------------------------------------------- les campagnes, jeu par jeu (v0.95)
+// Une présentation par campagne de Guild Wars, puis par grande partie de Guild Wars 2 (`game`, `tab` = libellé court) : l'époque, les enjeux, le lien avec Orr et Guild Wars 3,
 // et les vidéos d'Historien Atis. Dates : chronologie du wiki officiel GW2 (relevée le 18/10/2026).
 const V = (id, title) => ({ id, by: 'atis', title });
 export const CAMPAIGNS = [
@@ -265,6 +265,27 @@ export const CAMPAIGNS = [
     orr: L('Eye of the North annonce les Dragons anciens. Le premier réveil, celui de Primordus, est contenu ; un siècle et demi plus tard, Zhaitan soulèvera Orr des flots et ouvrira l’histoire de Guild Wars 2.', 'Eye of the North heralds the Elder Dragons. The first stirring, Primordus’, is held back; a century and a half later Zhaitan will raise Orr from the sea and open Guild Wars 2’s story.'),
     cards: ['zhaitan'],
     videos: [V('8_J9YTVBt5E', 'L’histoire de Guild Wars Eye of the North — Contre les Destructeurs')],
+  },
+  {
+    id: 'gw2-story', game: 'gw2', tab: L('Histoire personnelle', 'Personal story'), tone: '#2f7f8a', released: '2012', era: 'pact', image: 'orr-gw2-zhaitan', fit: 'contain',
+    title: L('Guild Wars 2 : l’histoire personnelle', 'Guild Wars 2: the personal story'),
+    when: L('1325 → 1326 AE', '1325 → 1326 AE'),
+    where: L('La Kryte, l’Arche du Lion, l’île de la Griffe, le Fort Trinité, Orr et Arah', 'Kryta, Lion’s Arch, Claw Island, Fort Trinity, Orr and Arah'),
+    tagline: L('Le Pacte contre Zhaitan, le Dragon mort-vivant', 'The Pact against Zhaitan, the undead Dragon'),
+    era_txt: [
+      L('Deux siècles et demi ont passé depuis Guild Wars. Les Dragons anciens se réveillent l’un après l’autre : Primordus en 1120 AE, Jormag en 1165 AE, puis Zhaitan en 1219 AE. Son réveil fait surgir Orr des flots ; la vague engloutit l’Arche du Lion, et les morts-vivants d’Orr envahissent les côtes.', 'Two and a half centuries have passed since Guild Wars. The Elder Dragons wake one after another: Primordus in 1120 AE, Jormag in 1165 AE, then Zhaitan in 1219 AE. Its rising brings Orr up from the sea; the wave swallows Lion’s Arch and Orr’s undead overrun the coasts.'),
+      L('Cinq peuples vivent désormais en Tyrie : les humains de Kryte, derniers royaumes humains, les Charrs de la Citadelle noire, les Norns de Hoelbrak, les Asuras de Rata Sum et les Sylvaris, nés de l’Arbre pâle. Le groupe de héros Destiny’s Edge s’est brisé face au Dragon Kralkatorrik, réveillé en 1320 AE.', 'Five peoples now live in Tyria: the humans of Kryta, the last human kingdom, the Charr of the Black Citadel, the Norn of Hoelbrak, the Asura of Rata Sum and the Sylvari, born of the Pale Tree. The heroes of Destiny’s Edge broke apart against the Dragon Kralkatorrik, awakened in 1320 AE.'),
+      L('Le héros commence par l’histoire de son peuple, puis rejoint l’un des trois ordres : la Veille, le Prieuré de Durmand ou l’Ordre des Soupirs. En 1325 AE, la bataille de l’île de la Griffe coûte la vie à son mentor ; le sylvari Trahearne réunit les trois ordres dans le Pacte.', 'The hero first follows their people’s story, then joins one of the three orders: the Vigil, the Durmand Priory or the Order of Whispers. In 1325 AE the battle of Claw Island costs their mentor’s life; the sylvari Trahearne unites the three orders into the Pact.'),
+      L('Depuis le Fort Trinité, le Pacte reconquiert Orr pas à pas. En 1326 AE, le Commandant et Trahearne mènent l’assaut sur Arah et abattent Zhaitan dans le ciel de la cité des dieux.', 'From Fort Trinity the Pact retakes Orr step by step. In 1326 AE the Commander and Trahearne lead the assault on Arah and bring Zhaitan down in the skies over the city of the gods.'),
+    ],
+    stakes: [
+      L('Survivre aux Dragons : leurs serviteurs corrompent la terre, la mer et les morts.', 'Survive the Dragons: their minions corrupt the land, the sea and the dead.'),
+      L('Unir les peuples : cinq races et trois ordres doivent combattre ensemble pour la première fois.', 'Unite the peoples: five races and three orders must fight together for the first time.'),
+      L('Reprendre Orr : il faut percer jusqu’à Arah pour frapper Zhaitan au cœur de son domaine.', 'Retake Orr: the Pact must break through to Arah to strike Zhaitan at the heart of its domain.'),
+    ],
+    orr: L('C’est la grande histoire d’Orr dans Guild Wars 2 : le royaume englouti au Cataclysme ressort des flots, peuplé de ses propres morts, et Arah redevient le centre du monde. Guild Wars 3 montrera ces mêmes lieux plus de mille ans plus tôt, à leur Âge d’or.', 'This is Guild Wars 2’s great Orr story: the kingdom sunk in the Cataclysm rises from the sea, peopled by its own dead, and Arah becomes the centre of the world again. Guild Wars 3 will show the same places over a thousand years earlier, in their Golden Age.'),
+    cards: ['zhaitan', 'trahearne', 'claw-island', 'cursed-shore', 'arah'],
+    videos: [V('iiFdf9KX-Xg', 'L’HISTOIRE de GUILD WARS 2')],
   },
 ];
 

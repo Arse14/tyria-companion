@@ -35,7 +35,7 @@ const CATS = [
 ];
 const SECTIONS = [
   ['a-eras', L('Les huit époques', 'The eight eras')], ['a-primers', L('L’essentiel avant GW3', 'Before GW3: the essentials')],
-  ['a-camps', L('Les campagnes de Guild Wars', 'The Guild Wars campaigns')],
+  ['a-camps', L('Les campagnes, jeu par jeu', 'The campaigns, game by game')],
   ['a-threads', L('Ce qui relie les jeux', 'What links the games')], ['a-cards', L('Fiches', 'Profiles')],
   ['a-places', L('La même carte, trois époques', 'One map, three eras')], ['a-theories', L('Questions ouvertes', 'Open questions')],
 ];
@@ -84,8 +84,8 @@ export async function mount(root) {
       </article>`).join('')}</div>
 
     <h2 class="gw3a-h" id="a-camps">${esc(T(SECTIONS[2][1]))}</h2>
-    <p class="muted gw3a-lead">${esc(T(L('Les quatre campagnes du premier Guild Wars, chacune avec son époque, ses enjeux et ce qu’elle dit d’Orr, accompagnées des vidéos d’Historien Atis.', 'The first Guild Wars’ four campaigns, each with its era, its stakes and what it says about Orr, with videos by Historien Atis.')))}</p>
-    <div class="gw3a-tabs gw3a-ctabs" role="tablist">${CAMPAIGNS.map((c) => `<button class="gw3a-tab ${c.id === camp ? 'on' : ''}" data-camp="${c.id}" role="tab" style="--tone:${c.tone}">${logo('gw1')}<span class="gw3a-tt"><span class="gw3a-game">${c.released}</span><b>${esc(T(c.title).replace('Guild Wars ', ''))}</b><small>${esc(T(c.when))}</small></span></button>`).join('')}</div>
+    <p class="muted gw3a-lead">${esc(T(L('Les campagnes de Guild Wars et les grandes parties de Guild Wars 2, chacune avec son époque, ses enjeux et ce qu’elle dit d’Orr, accompagnées des vidéos d’Historien Atis.', 'The Guild Wars campaigns and the major parts of Guild Wars 2, each with its era, its stakes and what it says about Orr, with videos by Historien Atis.')))}</p>
+    <div class="gw3a-tabs gw3a-ctabs" role="tablist">${CAMPAIGNS.map((c) => `<button class="gw3a-tab ${c.id === camp ? 'on' : ''}" data-camp="${c.id}" role="tab" style="--tone:${c.tone}">${logo(c.game || 'gw1')}<span class="gw3a-tt"><span class="gw3a-game">${c.released}</span><b>${esc(c.tab ? T(c.tab) : T(c.title).replace('Guild Wars ', ''))}</b><small>${esc(T(c.when))}</small></span></button>`).join('')}</div>
     <div id="a-camp"></div>
 
     <h2 class="gw3a-h" id="a-threads">${esc(T(SECTIONS[3][1]))}</h2>
@@ -144,7 +144,7 @@ export async function mount(root) {
     const im = pic(c.image);
     root.querySelector('#a-camp').innerHTML = `
       <section class="card gw3a-age gw3a-camp" style="--tone:${c.tone}">
-        <div class="gw3a-img ${im ? c.fit || '' : 'nologo'}" style="${im ? `--img:url('${esc(im)}')` : ''}">${im ? '' : logo('gw1', 'big')}<span class="gw3a-when">${esc(T(c.when))}</span></div>
+        <div class="gw3a-img ${im ? c.fit || '' : 'nologo'}" style="${im ? `--img:url('${esc(im)}')` : ''}">${im ? '' : logo(c.game || 'gw1', 'big')}<span class="gw3a-when">${esc(T(c.when))}</span></div>
         <div class="gw3a-txt">
           <h2>${esc(T(c.title))} ${recall()}</h2>
           <p class="gw3a-sub">${esc(T(c.tagline))}</p>
