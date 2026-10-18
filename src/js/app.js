@@ -354,7 +354,7 @@ export function applyDisplay() {
 export async function setCompact(on) {
   state.set('compact', on);
   applyDisplay();
-  if (!state.get('overlay')) await native.setCompactWindow(on).catch(() => {}); // en jeu, la fenêtre garde sa taille
+  await native.setCompactWindow(on).catch(() => {});
 }
 
 function boot() {
@@ -440,10 +440,8 @@ function boot() {
   });
 
   // Réglages natifs ré-appliqués au démarrage
-  native.setAlwaysOnTop(!!state.get('onTop')).catch(() => {});
-  if (state.get('shortcut') && state.get('shortcut') !== 'Alt+G') native.setShortcut(state.get('shortcut')).catch(() => {});
-  if (state.get('compact') && !state.get('overlay')) native.setCompactWindow(true).catch(() => {});
-  initOverlay();
+  if (state.get('compact')) native.setCompactWindow(true).catch(() => {});
+  initOverlay(); // v0.95.2 : sortie de l'ancien mode en jeu (l'appli de bureau ne s'affiche plus dans le jeu)
   initFrame();
   initArc(); // v0.88 : lancer GW2 avec arcdps au démarrage (option)
 

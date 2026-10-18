@@ -9,7 +9,8 @@
 //!   - raccourci clavier global (Alt+G par défaut) — AFF-03 ;
 //!   - v0.86 « mode en jeu » : fenêtre sans bordure par-dessus Guild Wars 2, hors barre des tâches,
 //!     souris traversante (les clics vont au jeu) basculée par un second raccourci (Alt+Shift+G) ;
-//!   - v0.87 icône posée dans la fenêtre de GW2 (Windows) : un clic ouvre l'appli dans le jeu (gw2pin.rs) ;
+//!   - v0.87 icône posée dans la fenêtre de GW2, retirée en v0.95.2 avec le mode en jeu du bureau et le
+//!     raccourci global : seule l'extension Nexus s'affiche dans le jeu (gw2pin.rs ne repère plus que le jeu) ;
 //!   - v0.88 compteur DPS : installe, met à jour et lance arcdps avec Guild Wars 2 (arcdps.rs) ;
 //!   - ouverture des guides (wiki, Bus Magique) dans le navigateur par défaut.
 //!
@@ -394,21 +395,18 @@ fn start_resize(window: tauri::Window, dir: String) -> Result<(), String> {
     window.start_resize_dragging(d).map_err(|e| e.to_string())
 }
 
-// ---------------------------------------------------------------- icône dans le jeu (v0.87, Windows)
+// ---------------------------------------------------------------- icône dans le jeu (v0.87, retirée en v0.95.2)
+// L'appli de bureau ne s'affiche plus dans le jeu (seule l'extension Nexus le fait) : commandes gardées vides.
 #[cfg(windows)]
 #[tauri::command]
-fn pin_click(app: tauri::AppHandle) {
-    gw2pin::click(&app);
-}
+fn pin_click() {}
 #[cfg(windows)]
 #[tauri::command]
-fn pin_drag(app: tauri::AppHandle) {
-    gw2pin::drag(&app);
-}
+fn pin_drag() {}
 #[cfg(windows)]
 #[tauri::command]
-fn set_pin_config(app: tauri::AppHandle, enabled: bool, x: f64, y: f64) {
-    gw2pin::config(&app, enabled, x, y);
+fn set_pin_config(enabled: bool, x: f64, y: f64) {
+    let _ = (enabled, x, y);
 }
 /// Zone de jeu de GW2 (pixels physiques), si le jeu est lancé.
 #[cfg(windows)]
@@ -610,14 +608,10 @@ pub fn run() {
                 main: Mutex::new(DEFAULT_SHORTCUT.into()),
                 pass: Mutex::new(DEFAULT_PASS_SHORTCUT.into()),
             });
-            let _ = register_shortcuts(app.handle(), DEFAULT_SHORTCUT, DEFAULT_PASS_SHORTCUT);
+            // v0.95.2 — plus de raccourci global : il faisait surgir l'appli de bureau par-dessus le jeu.
             // v0.95.1 — 1280 × 800 au premier lancement : réduit si l'écran est plus petit
             if let Some(w) = app.get_webview_window("main") {
                 let _ = keep_on_screen(&w);
-            }
-            #[cfg(windows)]
-            if let Err(e) = gw2pin::start(app.handle()) {
-                eprintln!("icône du mode en jeu indisponible : {e}");
             }
             Ok(())
         })

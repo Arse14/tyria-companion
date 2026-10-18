@@ -78,29 +78,12 @@ export async function mount(root) {
             </select></label>
           <label class="row"><input type="checkbox" id="st-gw2fx" ${s.gw2Fx !== false ? 'checked' : ''}> ${esc(t('gw2theme.anim'))}</label>
           <label class="row"><input type="checkbox" id="st-snow" ${s.gw1Snow !== false ? 'checked' : ''}> ${esc(t('gw1theme.particles'))}</label>
-          <label class="row desk-only"><input type="checkbox" id="st-top" ${s.onTop ? 'checked' : ''} ${native.isDesktop ? '' : 'disabled'}> ${esc(t('settings.onTop'))}</label>
           <label class="row desk-only">${esc(t('settings.transparency'))}
             <input type="range" id="st-op" min="0.2" max="1" step="0.05" value="${s.opacity}" style="flex:1" ${native.isDesktop ? '' : ''}>
             <span class="mono small" id="st-op-v">${Math.round((1 - s.opacity) * 100)} %</span></label>
-          <label class="row desk-only">${esc(t('settings.shortcut'))}
-            <input class="input" id="st-sc" value="${esc(s.shortcut)}" style="width:140px" ${native.isDesktop ? '' : 'disabled'}>
-            <button class="btn" id="st-sc-save" ${native.isDesktop ? '' : 'disabled'}>${esc(t('common.apply'))}</button></label>
-          <p class="small muted desk-only">${esc(t('settings.shortcutHelp'))}</p>
+          <p class="small muted desk-only">${esc(t('overlay.winResetHelp'))} <button class="btn small" id="st-win-reset" ${native.isDesktop ? '' : 'disabled'}>${esc(t('overlay.winReset'))}</button></p>
           ${native.isDesktop ? '' : `<p class="small muted">${esc(t('settings.desktopOnly'))}</p>`}
         </div>
-
-        ${native.canOverlay ? `<div class="card stack">
-          <h2>${esc(t('overlay.settings'))}</h2>
-          <p class="small">${esc(t('overlay.about'))}</p>
-          <label class="row"><input type="checkbox" id="st-ov" ${s.overlay ? 'checked' : ''}> ${esc(t('overlay.enter'))}</label>
-          <label class="row"><input type="checkbox" id="st-pin" ${s.pinIcon === true ? 'checked' : ''}> ${esc(t('overlay.pin'))}</label>
-          <p class="small muted">${esc(t('overlay.pinHelp'))} <button class="btn small" id="st-pin-reset">${esc(t('overlay.pinReset'))}</button></p>
-          <p class="small muted">${esc(t('overlay.winResetHelp'))} <button class="btn small" id="st-win-reset">${esc(t('overlay.winReset'))}</button></p>
-          <label class="row">${esc(t('overlay.passShortcut'))}
-            <input class="input" id="st-psc" value="${esc(s.passShortcut || 'Alt+Shift+G')}" style="width:140px">
-            <button class="btn" id="st-psc-save">${esc(t('common.apply'))}</button></label>
-          <div class="ov-howto small"><b>${esc(t('overlay.howtoH'))}</b><ol>${['1', '2', '5', '3', '4'].map((n) => `<li>${t('overlay.howto' + n, { key: esc(s.shortcut), pass: esc(s.passShortcut || 'Alt+Shift+G') })}</li>`).join('')}</ol></div>
-        </div>` : ''}
 
         ${native.canOverlay ? ingameCardHtml() + arcCardHtml(s) : ''}
         ${native.inGame ? `<div class="card stack">
@@ -163,20 +146,8 @@ export async function mount(root) {
     $('#st-gw2fx').addEventListener('change', (e) => state.set('gw2Fx', e.target.checked));
     $('#st-snow').addEventListener('change', (e) => state.set('gw1Snow', e.target.checked));
     $('#st-compact').addEventListener('change', async (e) => { const { setCompact } = await import('../app.js'); setCompact(e.target.checked); });
-    $('#st-top').addEventListener('change', async (e) => { state.set('onTop', e.target.checked); await native.setAlwaysOnTop(e.target.checked).catch((err) => toast(esc(String(err)), 'error')); });
     $('#st-op').addEventListener('input', (e) => { state.set('opacity', Number(e.target.value)); $('#st-op-v').textContent = `${Math.round((1 - e.target.value) * 100)} %`; });
-    $('#st-sc-save').addEventListener('click', async () => {
-      const v = $('#st-sc').value.trim() || 'Alt+G';
-      try { await native.setShortcut(v); state.set('shortcut', v); toast(`${esc(t('settings.shortcutSaved'))} <b>${esc(v)}</b>`); } catch (err) { toast(`${esc(t('settings.shortcutError'))} (${esc(String(err))})`, 'error'); }
-    });
-    $('#st-ov')?.addEventListener('change', async (e) => { const { setOverlay } = await import('../overlay.js'); setOverlay(e.target.checked); });
-    $('#st-pin')?.addEventListener('change', async (e) => { state.set('pinIcon', e.target.checked); (await import('../overlay.js')).applyPin(); });
-    $('#st-pin-reset')?.addEventListener('click', async () => { state.set('pinOffset', [340, 4]); (await import('../overlay.js')).applyPin(); toast(esc(t('overlay.pinResetDone'))); });
     $('#st-win-reset')?.addEventListener('click', async () => { await (await import('../overlay.js')).resetWindow(); toast(esc(t('overlay.winResetDone'))); });
-    $('#st-psc-save')?.addEventListener('click', async () => {
-      const v = $('#st-psc').value.trim() || 'Alt+Shift+G';
-      try { await native.setPassShortcut(v); state.set('passShortcut', v); toast(`${esc(t('settings.shortcutSaved'))} <b>${esc(v)}</b>`); } catch (err) { toast(`${esc(t('settings.shortcutError'))} (${esc(String(err))})`, 'error'); }
-    });
     $('#st-chat')?.addEventListener('change', (e) => state.set('chatInsert', e.target.checked));
     $('#st-igop')?.addEventListener('input', (e) => { state.set('igOpacity', Number(e.target.value)); $('#st-igop-v').textContent = `${Math.round((1 - e.target.value) * 100)} %`; native.setIngameOpacity(e.target.value); });
     bindArcCard(root);

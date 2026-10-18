@@ -3,8 +3,7 @@
   "identifier": "default",
   "description": "Permissions de la fenêtre principale",
   "windows": [
-    "main",
-    "pin"
+    "main"
   ],
   "permissions": [
     "core:default",
