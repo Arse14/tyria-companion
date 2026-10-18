@@ -98,6 +98,7 @@ const DICT = {
     'key.missing': 'Permissions manquantes', 'key.needed': 'Cette section nécessite une clé API.',
     'key.goSettings': 'Ajouter / modifier la clé dans les Réglages',
 
+    'display.gw3Theme': 'Thème Guild Wars 3', 'gw3theme.title': 'Thème Guild Wars 3', 'gw3theme.hint': 'Deux palettes pour la section, au choix', 'gw3theme.orr': 'Âge d’or d’Orr', 'gw3theme.violet': 'Nuit violette', 'gw3theme.fx.orr': 'pierre blanche d’Arah, vert et or (depuis la v0.70)', 'gw3theme.fx.violet': 'la palette d’origine, nuit violette et bannière cramoisie',
     'display.gw2Theme': 'Fond Guild Wars 2', 'gw2theme.title': 'Fond Guild Wars 2', 'gw2theme.hint': 'Les fonds de l’écran de sélection des personnages du jeu, animés',
     'gw2theme.anim': 'Animer le fond (dérive, brume, lumière, oiseaux, particules) — coupé automatiquement si le système réduit les animations',
     'gw2theme.castora': 'Castora', 'gw2theme.janthir': 'Terres sauvages de Janthir', 'gw2theme.horn': 'Corne de Maguuma', 'gw2theme.cantha': 'Cantha', 'gw2theme.desert': 'Désert de Cristal',
@@ -566,6 +567,7 @@ const DICT = {
     'key.missing': 'Missing permissions', 'key.needed': 'This section requires an API key.',
     'key.goSettings': 'Add / change the key in Settings',
 
+    'display.gw3Theme': 'Guild Wars 3 theme', 'gw3theme.title': 'Guild Wars 3 theme', 'gw3theme.hint': 'Two palettes for the section, your pick', 'gw3theme.orr': 'Golden Age of Orr', 'gw3theme.violet': 'Violet night', 'gw3theme.fx.orr': 'white stone of Arah, green and gold (since v0.70)', 'gw3theme.fx.violet': 'the original palette, violet night and crimson banner',
     'display.gw2Theme': 'Guild Wars 2 background', 'gw2theme.title': 'Guild Wars 2 background', 'gw2theme.hint': 'The game’s character selection backgrounds, animated',
     'gw2theme.anim': 'Animate the background (drift, mist, light, birds, particles) — turned off automatically when the system reduces motion',
     'gw2theme.castora': 'Castora', 'gw2theme.janthir': 'Janthir Wilds', 'gw2theme.horn': 'Horn of Maguuma', 'gw2theme.cantha': 'Cantha', 'gw2theme.desert': 'Crystal Desert',

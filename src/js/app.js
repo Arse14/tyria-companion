@@ -13,6 +13,7 @@ import { news } from './news.js';
 import * as snow from './snow.js';
 import * as gw1Themes from './gw1-themes.js';
 import * as gw2Themes from './gw2-themes.js';
+import * as gw3Themes from './gw3-themes.js'; // v0.94 : palette GW3 au choix (Âge d'or d'Orr / nuit violette)
 import * as navBack from './nav-back.js';
 import { checkGameUpdate } from './patchcheck.js';
 import { installFeedback } from './feedback.js';
@@ -263,7 +264,7 @@ async function route() {
   updateFrame(); // v0.92 : contour « papier déchiré » (GW2 seulement)
   // v0.53 — le mode compact n'affiche que des timers GW2 : bouton masqué dans GW1 et GW3
   $('#btn-compact').hidden = currentGame !== 'gw2';
-  gw2Themes.renderButton(); snow.update(); gw1Themes.renderButton();
+  gw2Themes.renderButton(); snow.update(); gw1Themes.renderButton(); gw3Themes.renderButton();
   // v0.30 — direction « Aquarelle » (GW2) : illustration de l'écran de chargement propre à chaque section
   // v0.70 — direction « Âge d'or d'Orr » (GW3) : illustration officielle propre à chaque section
   document.body.style.setProperty('--hero', currentGame === 'gw2' ? `url("${heroThumb(HERO[mod.id] || HERO.default)}")`
@@ -337,6 +338,8 @@ export function applyDisplay() {
   gw1Themes.renderButton();
   // v0.43 — fond animé GW2 (écran de sélection des personnages du jeu)
   gw2Themes.renderButton();
+  // v0.94 — palette Guild Wars 3 : « Âge d'or d'Orr » (par défaut) ou nuit violette d'origine
+  gw3Themes.renderButton();
   // v0.92 — en jeu (extension Nexus) : fond immobile, le moteur ne redessine pas l'overlay en continu
   document.body.classList.toggle('gw2-still', state.get('gw2Fx') === false || !!state.get('compact')); // v0.92.1 : animé en jeu aussi (réglage « Animer le fond »)
   $('#compact-view').hidden = !state.get('compact');
@@ -429,7 +432,7 @@ function boot() {
   });
   state.onChange((k) => {
     if (k === 'lang' || k === '*') { setLang(state.get('lang')); relabelFeedback(); renderRail(); renderNav(); renderApiStatus(); route(); }
-    if (['theme', 'opacity', 'compact', 'fx', 'gw1Theme', 'gw1Snow', 'gw2Theme', 'gw2Fx', 'sobre', '*'].includes(k)) applyDisplay();
+    if (['theme', 'opacity', 'compact', 'fx', 'gw1Theme', 'gw1Snow', 'gw2Theme', 'gw2Fx', 'gw3Theme', 'sobre', '*'].includes(k)) applyDisplay();
     if (k === 'gw3Unread' || k === 'gw3Feed') renderBadges();
   });
 

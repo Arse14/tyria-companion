@@ -73,4 +73,4 @@ body.sobre[data-game="gw3"] .gw3-hero { background: #16251f !important; } /* tex
 body.sobre[data-game="gw2"] #topbar::before { background: var(--card) !important; }
 body.sobre[data-game="gw2"] #topbar::after { background: none !important; }
 /* Les sélecteurs de fond animé (GW1, GW2) n'ont plus d'effet : on les range */
-body.sobre #btn-gw1theme, body.sobre #btn-gw2theme { display: none !important; }
+body.sobre #btn-gw1theme, body.sobre #btn-gw2theme, body.sobre #btn-gw3theme { display: none !important; }

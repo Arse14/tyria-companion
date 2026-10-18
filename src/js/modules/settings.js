@@ -2,6 +2,7 @@
 
 import { current as gw1Current } from '../gw1-themes.js';
 import { choice as gw2Choice } from '../gw2-themes.js';
+import { current as gw3Current } from '../gw3-themes.js';
 import * as state from '../state.js';
 import * as api from '../api.js';
 import * as native from '../native.js';
@@ -70,6 +71,10 @@ export async function mount(root) {
           <label class="row">${esc(t('display.gw2Theme'))}
             <select class="input" id="st-gw2theme" style="flex:1">
               ${['castora', 'janthir', 'horn', 'cantha', 'desert', 'maguuma', 'arche', 'random', 'aquarelle'].map((v) => `<option value="${v}" ${gw2Choice() === v ? 'selected' : ''}>${esc(t('gw2theme.' + v))}</option>`).join('')}
+            </select></label>
+          <label class="row">${esc(t('display.gw3Theme'))}
+            <select class="input" id="st-gw3theme" style="flex:1">
+              ${['orr', 'violet'].map((v) => `<option value="${v}" ${gw3Current() === v ? 'selected' : ''}>${esc(t('gw3theme.' + v))} — ${esc(t('gw3theme.fx.' + v))}</option>`).join('')}
             </select></label>
           <label class="row"><input type="checkbox" id="st-gw2fx" ${s.gw2Fx !== false ? 'checked' : ''}> ${esc(t('gw2theme.anim'))}</label>
           <label class="row"><input type="checkbox" id="st-snow" ${s.gw1Snow !== false ? 'checked' : ''}> ${esc(t('gw1theme.particles'))}</label>
@@ -153,6 +158,7 @@ export async function mount(root) {
     $('#st-fx').addEventListener('change', (e) => state.set('fx', e.target.checked));
     $('#st-gw1theme').addEventListener('change', (e) => state.set('gw1Theme', e.target.value));
     $('#st-gw2theme').addEventListener('change', (e) => state.set('gw2Theme', e.target.value));
+    $('#st-gw3theme').addEventListener('change', (e) => state.set('gw3Theme', e.target.value));
     $('#st-gw2fx').addEventListener('change', (e) => state.set('gw2Fx', e.target.checked));
     $('#st-snow').addEventListener('change', (e) => state.set('gw1Snow', e.target.checked));
     $('#st-compact').addEventListener('change', async (e) => { const { setCompact } = await import('../app.js'); setCompact(e.target.checked); });

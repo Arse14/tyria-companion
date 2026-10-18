@@ -56,7 +56,7 @@ body.is-ingame .desk-only, body.is-ingame #btn-compact, body.is-ingame #btn-over
   #view :is(input.input, select.input) { max-width: 100%; }
   .map-box, .map-box.map-fixed { height: 62vh !important; }
   /* Sélecteur de thème GW1 : pleine largeur */
-  #gw1-theme-pop { left: 12px !important; right: 12px !important; width: auto !important; }
+  #gw1-theme-pop, #gw3-theme-pop { left: 12px !important; right: 12px !important; width: auto !important; }
 }
 
 /* ---------- Pliable ouvert / tablette (écran tactile) ---------- */

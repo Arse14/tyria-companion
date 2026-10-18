@@ -24,6 +24,7 @@ const DEFAULTS = {
   fx: true, // v0.30 : effets « aquarelle » (bords peints, lavis) de la section Guild Wars 2
   gw1Theme: 'eotn', // v0.33 : 'tyrie' | 'cantha' | 'elona' | 'eotn' (par défaut) — comme le lanceur ; 'ascalon' (v0.31–0.32) = 'tyrie'
   gw2Theme: 'castora', // v0.43 : fond animé GW2 = « Character Selection Background » du jeu (castora par défaut, comme le jeu) | 'random' | 'aquarelle'
+  gw3Theme: 'orr', // v0.94 : palette de la section GW3 = 'orr' (Âge d'or d'Orr, vert, par défaut depuis la v0.70) | 'violet' (nuit violette d'origine)
   gw2Fx: true, // v0.43 : animations du fond GW2 (dérive, brume, rayons, oiseaux, particules)
   sobre: false, // v0.92 : thème sobre pour PC peu puissants (couleurs unies, sans flou, image ni animation)
   gw1Snow: true, // v0.32 : particules d'ambiance GW1 (neige, pétales, sable… selon le thème)
