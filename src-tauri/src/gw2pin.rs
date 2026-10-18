@@ -14,8 +14,10 @@ use windows_sys::Win32::Foundation::{HWND, POINT, RECT};
 use windows_sys::Win32::Graphics::Gdi::ClientToScreen;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    FindWindowW, GetClientRect, GetForegroundWindow, GetWindowThreadProcessId, IsIconic, SetWindowPos, ShowWindow,
-    HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOSIZE, SW_HIDE, SW_SHOWNOACTIVATE,
+    FindWindowW, GetClientRect, GetForegroundWindow, GetWindowLongPtrW, GetWindowRect, GetWindowThreadProcessId, IsIconic,
+    SetWindowLongPtrW, SetWindowPos, ShowWindow, GWL_EXSTYLE, GWL_STYLE, HWND_TOPMOST, SWP_FRAMECHANGED, SWP_NOACTIVATE,
+    SWP_NOMOVE, SWP_NOZORDER, SW_HIDE, SW_SHOWNOACTIVATE, WS_CAPTION, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW, WS_MAXIMIZEBOX,
+    WS_MINIMIZEBOX, WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
 };
 
 /// Réglages de l'icône : active ou non, déplacement en cours, décalage (pixels logiques) depuis le coin
@@ -93,6 +95,33 @@ pub fn start(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+/// v0.95.1 — l'icône doit rester une simple pastille de 40 × 40. Une fenêtre Tauri « sans bordure » garde
+/// les styles de barre de titre de Windows : chez certains joueurs, Windows dessinait alors réduire / agrandir
+/// / fermer autour de l'icône, élargissait la fenêtre à sa taille minimale et Win+M pouvait la réduire en une
+/// barrette impossible à déplacer. On retire ces styles (fenêtre « popup » d'outil, hors Alt+Tab) et on
+/// remet la taille ; vérifié à chaque tour, au cas où Tauri les remettrait.
+fn plain(ph: HWND, sf: f64) {
+    const CHROME: isize = (WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_THICKFRAME) as isize;
+    let side = (40.0 * sf).round() as i32;
+    unsafe {
+        if IsIconic(ph) != 0 {
+            ShowWindow(ph, SW_SHOWNOACTIVATE);
+        }
+        let style = GetWindowLongPtrW(ph, GWL_STYLE);
+        let ex = GetWindowLongPtrW(ph, GWL_EXSTYLE);
+        let new_ex = (ex | WS_EX_TOOLWINDOW as isize) & !(WS_EX_APPWINDOW as isize);
+        let mut r = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+        GetWindowRect(ph, &mut r);
+        let sized = r.right - r.left == side && r.bottom - r.top == side;
+        if style & CHROME == 0 && ex == new_ex && sized {
+            return;
+        }
+        SetWindowLongPtrW(ph, GWL_STYLE, (style & !CHROME) | WS_POPUP as isize);
+        SetWindowLongPtrW(ph, GWL_EXSTYLE, new_ex);
+        SetWindowPos(ph, std::ptr::null_mut(), 0, 0, side, side, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+    }
+}
+
 fn follow(app: AppHandle) {
     let mut shown = false;
     let mut last = (i32::MIN, i32::MIN);
@@ -104,6 +133,7 @@ fn follow(app: AppHandle) {
         let st = app.state::<Pin>();
         let sf = pin.scale_factor().unwrap_or(1.0);
         let rect = gw2_rect();
+        plain(ph, sf);
         if st.dragging.load(Ordering::SeqCst) {
             // fin du glisser : bouton gauche relâché → nouveau décalage, retenu par l'interface
             if (unsafe { GetAsyncKeyState(VK_LBUTTON as i32) } as u16) & 0x8000 == 0 {
@@ -124,7 +154,8 @@ fn follow(app: AppHandle) {
             let off = *st.offset.lock().unwrap();
             let pos = (x + (off.0 * sf) as i32, y + (off.1 * sf) as i32);
             if pos != last || !shown {
-                unsafe { SetWindowPos(ph, HWND_TOPMOST, pos.0, pos.1, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE) };
+                let side = (40.0 * sf).round() as i32;
+                unsafe { SetWindowPos(ph, HWND_TOPMOST, pos.0, pos.1, side, side, SWP_NOACTIVATE) };
                 last = pos;
             }
             if !shown {
