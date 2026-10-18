@@ -58,6 +58,9 @@ h3 { font-size: 14px; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 16px; font-size: 16px; }
 .brand b { color: var(--gold); }
 #nav { display: flex; flex-direction: column; gap: 2px; padding: 6px; flex: 1; overflow: auto; }
+/* v0.95.3 — dans une fenêtre peu haute, la colonne se tassait : les intitulés de groupe (overflow: hidden) tombaient à
+   zéro de hauteur et disparaissaient. Aucun élément ne rétrécit plus : le menu défile à la place. */
+#nav > * { flex-shrink: 0; }
 #nav a {
   display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px;
   color: var(--muted); text-decoration: none;
