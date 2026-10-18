@@ -76,9 +76,8 @@ OK orr-gw2-straits (déjà là)
 OK orr-gw2-zhaitan (déjà là)
 OK orr-gw2-siren (déjà là)
 OK orr-gw1-khilbron (déjà là)
-  orr-gw1-cataclysm: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon's_Mouth_(mission)_map.jpg/800px-Abaddon's_Mouth_(mission)_map.jpg
-  orr-gw1-cataclysm: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon's_Mouth_(mission)_map.jpg
-FAIL orr-gw1-cataclysm https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon's_Mouth_(mission)_map.jpg
+  orr-gw1-cataclysm: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon's_Mouth_map.jpg/800px-Abaddon's_Mouth_map.jpg
+OK orr-gw1-cataclysm https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon's_Mouth_map.jpg
 OK arena-vale_guardian-1 (déjà là)
 OK arena-vale_guardian-2 (déjà là)
 OK arena-spirit_woods-1 (déjà là)
@@ -120,10 +119,8 @@ OK arena-qadim-2 (déjà là)
 OK arena-gate-1 (déjà là)
 OK arena-gate-2 (déjà là)
 OK arena-adina-1 (déjà là)
-  arena-adina-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Access_the_Basalt_Arena.jpg/800px-Access_the_Basalt_Arena.jpg
-OK arena-adina-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Access_the_Basalt_Arena.jpg
-  arena-sabir-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/SabirTornados.jpg/800px-SabirTornados.jpg
-OK arena-sabir-1 https://wiki.guildwars2.com/wiki/Special:FilePath/SabirTornados.jpg
+OK arena-adina-2 (déjà là)
+OK arena-sabir-1 (déjà là)
 OK arena-qadim_the_peerless-1 (déjà là)
 OK arena-qadim_the_peerless-2 (déjà là)
 OK arena-camp-1 (déjà là)
@@ -211,53 +208,31 @@ OK arena-sunqua_peak-2 (déjà là)
 OK arena-silent_surf-1 (déjà là)
 OK arena-silent_surf-2 (déjà là)
 OK arena-kinfall-1 (déjà là)
-  arena-kinfall-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Absolution_screenshot_14.jpg/800px-Absolution_screenshot_14.jpg
-OK arena-kinfall-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Absolution_screenshot_14.jpg
+OK arena-kinfall-2 (déjà là)
 OK arena-aetherblade_fractal-1 (déjà là)
 OK arena-aetherblade_fractal-2 (déjà là)
 OK arena-solitary_throne-1 (déjà là)
-  orr-gw1-abaddon: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon_mural_(Gandara).jpg/800px-Abaddon_mural_(Gandara).jpg
-OK orr-gw1-abaddon https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon_mural_(Gandara).jpg
-  orr-gw1-abaddon_gate: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon's_Gate_mission.jpg/800px-Abaddon's_Gate_mission.jpg
-OK orr-gw1-abaddon_gate https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon's_Gate_mission.jpg
-  orr-gw1-abaddon_early: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Early_Abaddon_Mural.jpg/800px-Early_Abaddon_Mural.jpg
-OK orr-gw1-abaddon_early https://wiki.guildwars.com/wiki/Special:FilePath/Early_Abaddon_Mural.jpg
-  orr-gw1-shiro: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/%22Shiro%22_wallpaper.jpg/800px-%22Shiro%22_wallpaper.jpg
-OK orr-gw1-shiro https://wiki.guildwars.com/wiki/Special:FilePath/%22Shiro%22_wallpaper.jpg
-  orr-gw1-kormir: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Kormir.jpg/800px-Kormir.jpg
-OK orr-gw1-kormir https://wiki.guildwars.com/wiki/Special:FilePath/Kormir.jpg
-  orr-gw1-destroyer: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Great_Destroyer.jpg/800px-Great_Destroyer.jpg
-  orr-gw1-destroyer: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Great_Destroyer.jpg
-FAIL orr-gw1-destroyer https://wiki.guildwars.com/wiki/Special:FilePath/Great_Destroyer.jpg
-  orr-gw1-lich: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/The_Lich.jpg/800px-The_Lich.jpg
-  orr-gw1-lich: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/The_Lich.jpg
-FAIL orr-gw1-lich https://wiki.guildwars.com/wiki/Special:FilePath/The_Lich.jpg
-  orr-gw1-searing: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/The_Searing.jpg/800px-The_Searing.jpg
-  orr-gw1-searing: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/The_Searing.jpg
-FAIL orr-gw1-searing https://wiki.guildwars.com/wiki/Special:FilePath/The_Searing.jpg
-  orr-gw1-doric: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/King_Doric.jpg/800px-King_Doric.jpg
-  orr-gw1-doric: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/King_Doric.jpg
-FAIL orr-gw1-doric https://wiki.guildwars.com/wiki/Special:FilePath/King_Doric.jpg
-  orr-gw2-lions_arch: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Lion's_Arch_loading_screen.jpg/800px-Lion's_Arch_loading_screen.jpg
-OK orr-gw2-lions_arch https://wiki.guildwars2.com/wiki/Special:FilePath/Lion's_Arch_loading_screen.jpg
-  orr-gw2-frostgorge: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Frostgorge_Sound_loading_screen.jpg/800px-Frostgorge_Sound_loading_screen.jpg
-OK orr-gw2-frostgorge https://wiki.guildwars2.com/wiki/Special:FilePath/Frostgorge_Sound_loading_screen.jpg
-  orr-gw2-rata_sum: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Rata_Sum_loading_screen.jpg/800px-Rata_Sum_loading_screen.jpg
-OK orr-gw2-rata_sum https://wiki.guildwars2.com/wiki/Special:FilePath/Rata_Sum_loading_screen.jpg
-  orr-gw2-divinity: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Divinity's_Reach_loading_screen.jpg/800px-Divinity's_Reach_loading_screen.jpg
-OK orr-gw2-divinity https://wiki.guildwars2.com/wiki/Special:FilePath/Divinity's_Reach_loading_screen.jpg
-  orr-gw2-verdant: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Verdant_Brink_loading_screen.jpg/800px-Verdant_Brink_loading_screen.jpg
-OK orr-gw2-verdant https://wiki.guildwars2.com/wiki/Special:FilePath/Verdant_Brink_loading_screen.jpg
-  orr-gw2-crystal: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Crystal_Oasis_loading_screen.jpg/800px-Crystal_Oasis_loading_screen.jpg
-OK orr-gw2-crystal https://wiki.guildwars2.com/wiki/Special:FilePath/Crystal_Oasis_loading_screen.jpg
-  orr-gw2-trahearne: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Trahearne.jpg/800px-Trahearne.jpg
-OK orr-gw2-trahearne https://wiki.guildwars2.com/wiki/Special:FilePath/Trahearne.jpg
-  orr-gw2-balthazar: 403 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Balthazar.jpg/800px-Balthazar.jpg
-  orr-gw2-balthazar: 403 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Balthazar.jpg
-FAIL orr-gw2-balthazar https://wiki.guildwars2.com/wiki/Special:FilePath/Balthazar.jpg
-  orr-gw2-arah: 403 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Arah_loading_screen.jpg/800px-Arah_loading_screen.jpg
-  orr-gw2-arah: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Arah_loading_screen.jpg
-FAIL orr-gw2-arah https://wiki.guildwars2.com/wiki/Special:FilePath/Arah_loading_screen.jpg
-  orr-gw2-claw: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Claw_Island_loading_screen.jpg/800px-Claw_Island_loading_screen.jpg
-  orr-gw2-claw: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Claw_Island_loading_screen.jpg
-FAIL orr-gw2-claw https://wiki.guildwars2.com/wiki/Special:FilePath/Claw_Island_loading_screen.jpg
+OK orr-gw1-abaddon (déjà là)
+OK orr-gw1-abaddon_gate (déjà là)
+OK orr-gw1-abaddon_early (déjà là)
+OK orr-gw1-shiro (déjà là)
+OK orr-gw1-kormir (déjà là)
+  orr-gw1-destroyer: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/The_Great_Destroyer.jpg/800px-The_Great_Destroyer.jpg
+OK orr-gw1-destroyer https://wiki.guildwars.com/wiki/Special:FilePath/The_Great_Destroyer.jpg
+  orr-gw1-lich: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Undead_Lich.jpg/800px-Undead_Lich.jpg
+OK orr-gw1-lich https://wiki.guildwars.com/wiki/Special:FilePath/Undead_Lich.jpg
+  orr-gw1-doric: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/%22King_and_Gods%22_concept_art.jpg/800px-%22King_and_Gods%22_concept_art.jpg
+OK orr-gw1-doric https://wiki.guildwars.com/wiki/Special:FilePath/%22King_and_Gods%22_concept_art.jpg
+OK orr-gw2-lions_arch (déjà là)
+OK orr-gw2-frostgorge (déjà là)
+OK orr-gw2-rata_sum (déjà là)
+OK orr-gw2-divinity (déjà là)
+OK orr-gw2-verdant (déjà là)
+OK orr-gw2-crystal (déjà là)
+OK orr-gw2-trahearne (déjà là)
+  orr-gw2-balthazar: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Balthazar.jpg/800px-Balthazar.jpg
+OK orr-gw2-balthazar https://wiki.guildwars2.com/wiki/Special:FilePath/Balthazar.jpg
+  orr-gw2-arah: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/The_Ruined_City_of_Arah_(explorable)_loading_screen.jpg/800px-The_Ruined_City_of_Arah_(explorable)_loading_screen.jpg
+OK orr-gw2-arah https://wiki.guildwars2.com/wiki/Special:FilePath/The_Ruined_City_of_Arah_(explorable)_loading_screen.jpg
+  orr-gw2-claw: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Retribution.jpg/800px-Retribution.jpg
+OK orr-gw2-claw https://wiki.guildwars2.com/wiki/Special:FilePath/Retribution.jpg
