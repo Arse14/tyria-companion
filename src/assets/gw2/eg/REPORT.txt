@@ -73,131 +73,77 @@ OK wv-banner-special (déjà là)
 OK orr-gw2-cursed_shore (déjà là)
 OK orr-gw2-malchors_leap (déjà là)
 OK orr-gw2-straits (déjà là)
-  orr-gw2-arah: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/The_Ruined_City_of_Arah_loading_screen.jpg/800px-The_Ruined_City_of_Arah_loading_screen.jpg
-  orr-gw2-arah: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/The_Ruined_City_of_Arah_loading_screen.jpg
-FAIL orr-gw2-arah https://wiki.guildwars2.com/wiki/Special:FilePath/The_Ruined_City_of_Arah_loading_screen.jpg
 OK orr-gw2-zhaitan (déjà là)
 OK orr-gw2-siren (déjà là)
 OK orr-gw1-khilbron (déjà là)
   orr-gw1-cataclysm: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon's_Mouth_(mission)_map.jpg/800px-Abaddon's_Mouth_(mission)_map.jpg
   orr-gw1-cataclysm: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon's_Mouth_(mission)_map.jpg
 FAIL orr-gw1-cataclysm https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon's_Mouth_(mission)_map.jpg
-  arena-vale_guardian-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/VG_Arena.jpg/800px-VG_Arena.jpg
-OK arena-vale_guardian-1 https://wiki.guildwars2.com/wiki/Special:FilePath/VG_Arena.jpg
-  arena-vale_guardian-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Spirit_Vale_map.jpg/800px-Spirit_Vale_map.jpg
-OK arena-vale_guardian-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Spirit_Vale_map.jpg
-  arena-spirit_woods-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Spirit_Woods.jpg/800px-Spirit_Woods.jpg
-OK arena-spirit_woods-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Spirit_Woods.jpg
-  arena-spirit_woods-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Spirit_Vale_spectral_rifts_locations.jpg/800px-Spirit_Vale_spectral_rifts_locations.jpg
-OK arena-spirit_woods-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Spirit_Vale_spectral_rifts_locations.jpg
-  arena-gorseval-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Gorseval%27s_Perch.jpg/800px-Gorseval%27s_Perch.jpg
-OK arena-gorseval-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Gorseval%27s_Perch.jpg
-  arena-gorseval-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Gorseval%27s_Perch_above.jpg/800px-Gorseval%27s_Perch_above.jpg
-OK arena-gorseval-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Gorseval%27s_Perch_above.jpg
-  arena-sabetha-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/The_Skillet.jpg/800px-The_Skillet.jpg
-OK arena-sabetha-1 https://wiki.guildwars2.com/wiki/Special:FilePath/The_Skillet.jpg
-  arena-slothasor-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Slothasor%27s_Den.jpg/800px-Slothasor%27s_Den.jpg
-OK arena-slothasor-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Slothasor%27s_Den.jpg
-  arena-slothasor-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Salvation_Pass_map.jpg/800px-Salvation_Pass_map.jpg
-OK arena-slothasor-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Salvation_Pass_map.jpg
-  arena-bandit_trio-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Prison_Camp.jpg/800px-Prison_Camp.jpg
-OK arena-bandit_trio-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Prison_Camp.jpg
-  arena-bandit_trio-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Fort_Flamethrower_2.jpg/800px-Fort_Flamethrower_2.jpg
-OK arena-bandit_trio-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Fort_Flamethrower_2.jpg
-  arena-matthias-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Temple_of_Salvation_interior.jpg/800px-Temple_of_Salvation_interior.jpg
-OK arena-matthias-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Temple_of_Salvation_interior.jpg
-  arena-matthias-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Temple_of_Salvation.jpg/800px-Temple_of_Salvation.jpg
-OK arena-matthias-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Temple_of_Salvation.jpg
-  arena-escort-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Tunnel_of_Respite.jpg/800px-Tunnel_of_Respite.jpg
-OK arena-escort-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Tunnel_of_Respite.jpg
-  arena-escort-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Stronghold_of_the_Faithful_map.jpg/800px-Stronghold_of_the_Faithful_map.jpg
-OK arena-escort-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Stronghold_of_the_Faithful_map.jpg
-  arena-keep_construct-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Zealot%27s_Bastion.jpg/800px-Zealot%27s_Bastion.jpg
-OK arena-keep_construct-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Zealot%27s_Bastion.jpg
-  arena-twisted_castle-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Twisted_Castle.jpg/800px-Twisted_Castle.jpg
-OK arena-twisted_castle-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Twisted_Castle.jpg
-  arena-xera-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Temple_of_Awakening.jpg/800px-Temple_of_Awakening.jpg
-OK arena-xera-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Temple_of_Awakening.jpg
-  arena-cairn-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Cairn_the_Indomitable_Arena.jpg/800px-Cairn_the_Indomitable_Arena.jpg
-OK arena-cairn-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Cairn_the_Indomitable_Arena.jpg
-  arena-cairn-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/W4CairnArena3.jpg/800px-W4CairnArena3.jpg
-OK arena-cairn-2 https://wiki.guildwars2.com/wiki/Special:FilePath/W4CairnArena3.jpg
-  arena-mursaat_overseer-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Mursaatoverseergallery.jpg/800px-Mursaatoverseergallery.jpg
-OK arena-mursaat_overseer-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Mursaatoverseergallery.jpg
-  arena-mursaat_overseer-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/MursaatStatueFullPattern.png/800px-MursaatStatueFullPattern.png
-OK arena-mursaat_overseer-2 https://wiki.guildwars2.com/wiki/Special:FilePath/MursaatStatueFullPattern.png
-  arena-samarog-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Chamber_of_the_Guilty.jpg/800px-Chamber_of_the_Guilty.jpg
-OK arena-samarog-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Chamber_of_the_Guilty.jpg
-  arena-samarog-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/SamarogSpearPattern.jpg/800px-SamarogSpearPattern.jpg
-OK arena-samarog-2 https://wiki.guildwars2.com/wiki/Special:FilePath/SamarogSpearPattern.jpg
-  arena-deimos-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Solitary_Confinement.jpg/800px-Solitary_Confinement.jpg
-OK arena-deimos-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Solitary_Confinement.jpg
-  arena-soulless_horror-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Hall_of_Chains_map.jpg/800px-Hall_of_Chains_map.jpg
-OK arena-soulless_horror-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Hall_of_Chains_map.jpg
-  arena-river_of_souls-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/River_of_Souls_Mechanics.jpg/800px-River_of_Souls_Mechanics.jpg
-OK arena-river_of_souls-1 https://wiki.guildwars2.com/wiki/Special:FilePath/River_of_Souls_Mechanics.jpg
+OK arena-vale_guardian-1 (déjà là)
+OK arena-vale_guardian-2 (déjà là)
+OK arena-spirit_woods-1 (déjà là)
+OK arena-spirit_woods-2 (déjà là)
+OK arena-gorseval-1 (déjà là)
+OK arena-gorseval-2 (déjà là)
+OK arena-sabetha-1 (déjà là)
+OK arena-slothasor-1 (déjà là)
+OK arena-slothasor-2 (déjà là)
+OK arena-bandit_trio-1 (déjà là)
+OK arena-bandit_trio-2 (déjà là)
+OK arena-matthias-1 (déjà là)
+OK arena-matthias-2 (déjà là)
+OK arena-escort-1 (déjà là)
+OK arena-escort-2 (déjà là)
+OK arena-keep_construct-1 (déjà là)
+OK arena-twisted_castle-1 (déjà là)
+OK arena-xera-1 (déjà là)
+OK arena-cairn-1 (déjà là)
+OK arena-cairn-2 (déjà là)
+OK arena-mursaat_overseer-1 (déjà là)
+OK arena-mursaat_overseer-2 (déjà là)
+OK arena-samarog-1 (déjà là)
+OK arena-samarog-2 (déjà là)
+OK arena-deimos-1 (déjà là)
+OK arena-soulless_horror-1 (déjà là)
+OK arena-river_of_souls-1 (déjà là)
   arena-statues_of_grenth-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Ice_Wastes.jpg/800px-Ice_Wastes.jpg
   arena-statues_of_grenth-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Ice_Wastes.jpg
 FAIL arena-statues_of_grenth-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Ice_Wastes.jpg
-  arena-statues_of_grenth-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Hall_of_Chains_map.jpg/800px-Hall_of_Chains_map.jpg
-OK arena-statues_of_grenth-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Hall_of_Chains_map.jpg
-  arena-voice_in_the_void-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Hall_of_Judgment_%28Hall_of_Chains%29.jpg/800px-Hall_of_Judgment_%28Hall_of_Chains%29.jpg
-OK arena-voice_in_the_void-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Hall_of_Judgment_%28Hall_of_Chains%29.jpg
-  arena-conjured_amalgamate-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Reliquary_Bridge.jpg/800px-Reliquary_Bridge.jpg
-OK arena-conjured_amalgamate-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Reliquary_Bridge.jpg
-  arena-conjured_amalgamate-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Mythwright_Gambit_map.jpg/800px-Mythwright_Gambit_map.jpg
-OK arena-conjured_amalgamate-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Mythwright_Gambit_map.jpg
-  arena-twin_largos-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Arcane_Springs.jpg/800px-Arcane_Springs.jpg
-OK arena-twin_largos-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Arcane_Springs.jpg
-  arena-twin_largos-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Mythwright_Gambit_map.jpg/800px-Mythwright_Gambit_map.jpg
-OK arena-twin_largos-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Mythwright_Gambit_map.jpg
-  arena-qadim-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Mythwright_Cauldron.jpg/800px-Mythwright_Cauldron.jpg
-OK arena-qadim-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Mythwright_Cauldron.jpg
-  arena-qadim-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Qadim_%28war_gavels%29.jpg/800px-Qadim_%28war_gavels%29.jpg
-OK arena-qadim-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Qadim_%28war_gavels%29.jpg
-  arena-gate-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/The_Key_of_Ahdashim_map.jpg/800px-The_Key_of_Ahdashim_map.jpg
-OK arena-gate-1 https://wiki.guildwars2.com/wiki/Special:FilePath/The_Key_of_Ahdashim_map.jpg
-  arena-gate-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Gates_of_Ahdashim.jpg/800px-Gates_of_Ahdashim.jpg
-OK arena-gate-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Gates_of_Ahdashim.jpg
-  arena-adina-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/AdinaArena.jpg/800px-AdinaArena.jpg
-OK arena-adina-1 https://wiki.guildwars2.com/wiki/Special:FilePath/AdinaArena.jpg
+OK arena-statues_of_grenth-2 (déjà là)
+OK arena-voice_in_the_void-1 (déjà là)
+OK arena-conjured_amalgamate-1 (déjà là)
+OK arena-conjured_amalgamate-2 (déjà là)
+OK arena-twin_largos-1 (déjà là)
+OK arena-twin_largos-2 (déjà là)
+OK arena-qadim-1 (déjà là)
+OK arena-qadim-2 (déjà là)
+OK arena-gate-1 (déjà là)
+OK arena-gate-2 (déjà là)
+OK arena-adina-1 (déjà là)
   arena-adina-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Access_the_Basalt_Arena.jpg/800px-Access_the_Basalt_Arena.jpg
-  arena-adina-2: 200000 image/jpeg https://wiki.guildwars2.com/wiki/Special:FilePath/Access_the_Basalt_Arena.jpg
-FAIL arena-adina-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Access_the_Basalt_Arena.jpg
+OK arena-adina-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Access_the_Basalt_Arena.jpg
   arena-sabir-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/SabirTornados.jpg/800px-SabirTornados.jpg
-  arena-sabir-1: 200000 image/jpeg https://wiki.guildwars2.com/wiki/Special:FilePath/SabirTornados.jpg
-FAIL arena-sabir-1 https://wiki.guildwars2.com/wiki/Special:FilePath/SabirTornados.jpg
-  arena-qadim_the_peerless-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/QadimDistortions.jpg/800px-QadimDistortions.jpg
-OK arena-qadim_the_peerless-1 https://wiki.guildwars2.com/wiki/Special:FilePath/QadimDistortions.jpg
-  arena-qadim_the_peerless-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Qadim_the_Peerless_powered_up.jpg/800px-Qadim_the_Peerless_powered_up.jpg
-OK arena-qadim_the_peerless-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Qadim_the_Peerless_powered_up.jpg
-  arena-camp-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Mount_Balrior_%28area%29.jpg/800px-Mount_Balrior_%28area%29.jpg
-OK arena-camp-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Mount_Balrior_%28area%29.jpg
-  arena-camp-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Mount_Balrior_loading_screen.png/800px-Mount_Balrior_loading_screen.png
-OK arena-camp-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Mount_Balrior_loading_screen.png
+OK arena-sabir-1 https://wiki.guildwars2.com/wiki/Special:FilePath/SabirTornados.jpg
+OK arena-qadim_the_peerless-1 (déjà là)
+OK arena-qadim_the_peerless-2 (déjà là)
+OK arena-camp-1 (déjà là)
+OK arena-camp-2 (déjà là)
   arena-greer-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Blightbringer%27s_Court.jpg/800px-Blightbringer%27s_Court.jpg
   arena-greer-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Blightbringer%27s_Court.jpg
 FAIL arena-greer-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Blightbringer%27s_Court.jpg
-  arena-decima-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Decima%27s_Stormfield.jpg/800px-Decima%27s_Stormfield.jpg
-OK arena-decima-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Decima%27s_Stormfield.jpg
-  arena-decima-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Stormsinger%27s_Court.jpg/800px-Stormsinger%27s_Court.jpg
-OK arena-decima-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Stormsinger%27s_Court.jpg
-  arena-ura-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Steamshrieker%27s_Court.jpg/800px-Steamshrieker%27s_Court.jpg
-OK arena-ura-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Steamshrieker%27s_Court.jpg
+OK arena-decima-1 (déjà là)
+OK arena-decima-2 (déjà là)
+OK arena-ura-1 (déjà là)
   arena-shiverpeaks-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission-_Shiverpeaks_Pass.jpg/800px-Strike_Mission-_Shiverpeaks_Pass.jpg
   arena-shiverpeaks-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission-_Shiverpeaks_Pass.jpg
 FAIL arena-shiverpeaks-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission-_Shiverpeaks_Pass.jpg
-  arena-shiverpeaks-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Shiverpeaks_Pass.jpg/800px-Shiverpeaks_Pass.jpg
-OK arena-shiverpeaks-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Shiverpeaks_Pass.jpg
-  arena-fraenir-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Weekly_Strike_Mission-_Fraenir_of_Jormag.jpg/800px-Weekly_Strike_Mission-_Fraenir_of_Jormag.jpg
-OK arena-fraenir-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Weekly_Strike_Mission-_Fraenir_of_Jormag.jpg
-  arena-voice_claw-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Weekly_Strike_Mission-_Voice_of_the_Fallen_and_Claw_of_the_Fallen.jpg/800px-Weekly_Strike_Mission-_Voice_of_the_Fallen_and_Claw_of_the_Fallen.jpg
-OK arena-voice_claw-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Weekly_Strike_Mission-_Voice_of_the_Fallen_and_Claw_of_the_Fallen.jpg
+OK arena-shiverpeaks-2 (déjà là)
+OK arena-fraenir-1 (déjà là)
+OK arena-voice_claw-1 (déjà là)
   arena-whisper-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission-_Whisper_of_Jormag.jpg/800px-Strike_Mission-_Whisper_of_Jormag.jpg
   arena-whisper-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission-_Whisper_of_Jormag.jpg
 FAIL arena-whisper-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission-_Whisper_of_Jormag.jpg
-  arena-boneskinner-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Weekly_Strike_Mission-_Boneskinner.jpg/800px-Weekly_Strike_Mission-_Boneskinner.jpg
-OK arena-boneskinner-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Weekly_Strike_Mission-_Boneskinner.jpg
+OK arena-boneskinner-1 (déjà là)
   arena-cold_war-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission-_Cold_War.jpg/800px-Strike_Mission-_Cold_War.jpg
   arena-cold_war-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission-_Cold_War.jpg
 FAIL arena-cold_war-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission-_Cold_War.jpg
@@ -207,119 +153,111 @@ FAIL arena-aetherblade-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Strik
   arena-xunlai-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission-_Xunlai_Jade_Junkyard.jpg/800px-Strike_Mission-_Xunlai_Jade_Junkyard.jpg
   arena-xunlai-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission-_Xunlai_Jade_Junkyard.jpg
 FAIL arena-xunlai-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission-_Xunlai_Jade_Junkyard.jpg
-  arena-kaineng-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission-_Kaineng_Overlook.jpg/800px-Strike_Mission-_Kaineng_Overlook.jpg
-OK arena-kaineng-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission-_Kaineng_Overlook.jpg
+OK arena-kaineng-1 (déjà là)
   arena-harvest_temple-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission-_Harvest_Temple.jpg/800px-Strike_Mission-_Harvest_Temple.jpg
   arena-harvest_temple-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission-_Harvest_Temple.jpg
 FAIL arena-harvest_temple-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission-_Harvest_Temple.jpg
-  arena-old_lions_court-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Old_Lion%27s_Court_map.jpg/800px-Old_Lion%27s_Court_map.jpg
-OK arena-old_lions_court-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Old_Lion%27s_Court_map.jpg
-  arena-old_lions_court-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Battle_for_Lion%27s_Arch_screenshot_2.jpg/800px-Battle_for_Lion%27s_Arch_screenshot_2.jpg
-OK arena-old_lions_court-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Battle_for_Lion%27s_Arch_screenshot_2.jpg
-  arena-cosmic_observatory-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Cosmic_Observatory_map.jpg/800px-Cosmic_Observatory_map.jpg
-OK arena-cosmic_observatory-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Cosmic_Observatory_map.jpg
+OK arena-old_lions_court-1 (déjà là)
+OK arena-old_lions_court-2 (déjà là)
+OK arena-cosmic_observatory-1 (déjà là)
   arena-temple_of_febe-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Temple_of_Febe_map.jpg/800px-Temple_of_Febe_map.jpg
   arena-temple_of_febe-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Temple_of_Febe_map.jpg
 FAIL arena-temple_of_febe-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Temple_of_Febe_map.jpg
   arena-temple_of_febe-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission_-_Temple_of_Febe.jpg/800px-Strike_Mission_-_Temple_of_Febe.jpg
   arena-temple_of_febe-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission_-_Temple_of_Febe.jpg
 FAIL arena-temple_of_febe-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Strike_Mission_-_Temple_of_Febe.jpg
-  arena-guardians_glade-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Kela%2C_Seneschal_of_Waves_in_combat.jpg/800px-Kela%2C_Seneschal_of_Waves_in_combat.jpg
-OK arena-guardians_glade-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Kela%2C_Seneschal_of_Waves_in_combat.jpg
-  arena-guardians_glade-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Kela%2C_Seneschal_of_Waves.jpg/800px-Kela%2C_Seneschal_of_Waves.jpg
-OK arena-guardians_glade-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Kela%2C_Seneschal_of_Waves.jpg
-  arena-aquatic_ruins-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Aquatic_Ruins_Fractal.jpg/800px-Aquatic_Ruins_Fractal.jpg
-OK arena-aquatic_ruins-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Aquatic_Ruins_Fractal.jpg
-  arena-aquatic_ruins-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Aquatic_Ruins_Fractal_map.jpg/800px-Aquatic_Ruins_Fractal_map.jpg
-OK arena-aquatic_ruins-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Aquatic_Ruins_Fractal_map.jpg
-  arena-mai_trin-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Captain_Mai_Trin_Boss_Instance.jpg/800px-Captain_Mai_Trin_Boss_Instance.jpg
-OK arena-mai_trin-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Captain_Mai_Trin_Boss_Instance.jpg
-  arena-mai_trin-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Aetherblade_Retreat_Fractal_map.jpg/800px-Aetherblade_Retreat_Fractal_map.jpg
-OK arena-mai_trin-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Aetherblade_Retreat_Fractal_map.jpg
-  arena-chaos-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Chaos_Fractal.jpg/800px-Chaos_Fractal.jpg
-OK arena-chaos-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Chaos_Fractal.jpg
-  arena-chaos-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Chaos_Fractal_map.jpg/800px-Chaos_Fractal_map.jpg
-OK arena-chaos-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Chaos_Fractal_map.jpg
-  arena-cliffside-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Cliffside_Fractal.jpg/800px-Cliffside_Fractal.jpg
-OK arena-cliffside-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Cliffside_Fractal.jpg
-  arena-cliffside-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Cliffside_Fractal_map.jpg/800px-Cliffside_Fractal_map.jpg
-OK arena-cliffside-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Cliffside_Fractal_map.jpg
-  arena-deepstone-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Deepstone_Fractal.jpg/800px-Deepstone_Fractal.jpg
-OK arena-deepstone-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Deepstone_Fractal.jpg
-  arena-deepstone-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Deepstone_Fractal_map.jpg/800px-Deepstone_Fractal_map.jpg
-OK arena-deepstone-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Deepstone_Fractal_map.jpg
-  arena-molten_boss-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Molten_Boss_Fractal.jpg/800px-Molten_Boss_Fractal.jpg
-OK arena-molten_boss-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Molten_Boss_Fractal.jpg
-  arena-molten_boss-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Molten_Facility_Fractal_map.jpg/800px-Molten_Facility_Fractal_map.jpg
-OK arena-molten_boss-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Molten_Facility_Fractal_map.jpg
-  arena-molten_furnace-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Molten_Furnace_Fractal.jpg/800px-Molten_Furnace_Fractal.jpg
-OK arena-molten_furnace-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Molten_Furnace_Fractal.jpg
-  arena-molten_furnace-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Molten_Facility_Fractal_map.jpg/800px-Molten_Facility_Fractal_map.jpg
-OK arena-molten_furnace-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Molten_Facility_Fractal_map.jpg
-  arena-nightmare-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Nightmare_Fractal.jpg/800px-Nightmare_Fractal.jpg
-OK arena-nightmare-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Nightmare_Fractal.jpg
-  arena-nightmare-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Nightmare_Fractal_map.jpg/800px-Nightmare_Fractal_map.jpg
-OK arena-nightmare-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Nightmare_Fractal_map.jpg
-  arena-shattered_observatory-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Shattered_Observatory_Fractal.jpg/800px-Shattered_Observatory_Fractal.jpg
-OK arena-shattered_observatory-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Shattered_Observatory_Fractal.jpg
-  arena-shattered_observatory-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Shattered_Observatory_Fractal_map.jpg/800px-Shattered_Observatory_Fractal_map.jpg
-OK arena-shattered_observatory-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Shattered_Observatory_Fractal_map.jpg
-  arena-sirens_reef-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Siren%27s_Reef_Fractal.jpg/800px-Siren%27s_Reef_Fractal.jpg
-OK arena-sirens_reef-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Siren%27s_Reef_Fractal.jpg
-  arena-sirens_reef-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Siren%27s_Reef_Fractal_map.jpg/800px-Siren%27s_Reef_Fractal_map.jpg
-OK arena-sirens_reef-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Siren%27s_Reef_Fractal_map.jpg
-  arena-snowblind-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Snowblind_Fractal.jpg/800px-Snowblind_Fractal.jpg
-OK arena-snowblind-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Snowblind_Fractal.jpg
-  arena-snowblind-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Snowblind_Fractal_map.jpg/800px-Snowblind_Fractal_map.jpg
-OK arena-snowblind-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Snowblind_Fractal_map.jpg
-  arena-solid_ocean-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Solid_Ocean_Fractal.jpg/800px-Solid_Ocean_Fractal.jpg
-OK arena-solid_ocean-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Solid_Ocean_Fractal.jpg
-  arena-solid_ocean-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Solid_Ocean_Fractal_map.jpg/800px-Solid_Ocean_Fractal_map.jpg
-OK arena-solid_ocean-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Solid_Ocean_Fractal_map.jpg
-  arena-swampland-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Swampland_Fractal.jpg/800px-Swampland_Fractal.jpg
-OK arena-swampland-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Swampland_Fractal.jpg
-  arena-swampland-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Swampland_Fractal_map.jpg/800px-Swampland_Fractal_map.jpg
-OK arena-swampland-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Swampland_Fractal_map.jpg
-  arena-thaumanova-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Thaumanova_Reactor_Fractal.jpg/800px-Thaumanova_Reactor_Fractal.jpg
-OK arena-thaumanova-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Thaumanova_Reactor_Fractal.jpg
-  arena-thaumanova-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Thaumanova_Reactor_Fractal_map.jpg/800px-Thaumanova_Reactor_Fractal_map.jpg
-OK arena-thaumanova-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Thaumanova_Reactor_Fractal_map.jpg
-  arena-twilight_oasis-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Twilight_Oasis_Fractal.jpg/800px-Twilight_Oasis_Fractal.jpg
-OK arena-twilight_oasis-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Twilight_Oasis_Fractal.jpg
-  arena-twilight_oasis-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Twilight_Oasis_Fractal_map.jpg/800px-Twilight_Oasis_Fractal_map.jpg
-OK arena-twilight_oasis-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Twilight_Oasis_Fractal_map.jpg
-  arena-uncategorized-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Uncategorized_Fractal.jpg/800px-Uncategorized_Fractal.jpg
-OK arena-uncategorized-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Uncategorized_Fractal.jpg
-  arena-uncategorized-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Uncategorized_Fractal_map.jpg/800px-Uncategorized_Fractal_map.jpg
-OK arena-uncategorized-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Uncategorized_Fractal_map.jpg
-  arena-underground_facility-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Underground_Facility_Fractal.jpg/800px-Underground_Facility_Fractal.jpg
-OK arena-underground_facility-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Underground_Facility_Fractal.jpg
-  arena-underground_facility-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Underground_Facility_Fractal_map.jpg/800px-Underground_Facility_Fractal_map.jpg
-OK arena-underground_facility-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Underground_Facility_Fractal_map.jpg
-  arena-urban_battleground-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Urban_Battleground_Fractal.jpg/800px-Urban_Battleground_Fractal.jpg
-OK arena-urban_battleground-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Urban_Battleground_Fractal.jpg
-  arena-urban_battleground-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Urban_Battleground_Fractal_map.jpg/800px-Urban_Battleground_Fractal_map.jpg
-OK arena-urban_battleground-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Urban_Battleground_Fractal_map.jpg
-  arena-volcanic-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Volcanic_Fractal.jpg/800px-Volcanic_Fractal.jpg
-OK arena-volcanic-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Volcanic_Fractal.jpg
-  arena-volcanic-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Volcanic_Fractal_map.jpg/800px-Volcanic_Fractal_map.jpg
-OK arena-volcanic-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Volcanic_Fractal_map.jpg
-  arena-sunqua_peak-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Sunqua_Peak_Fractal.jpg/800px-Sunqua_Peak_Fractal.jpg
-OK arena-sunqua_peak-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Sunqua_Peak_Fractal.jpg
-  arena-sunqua_peak-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Sunqua_Peak_Fractal_map.jpg/800px-Sunqua_Peak_Fractal_map.jpg
-OK arena-sunqua_peak-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Sunqua_Peak_Fractal_map.jpg
-  arena-silent_surf-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Silent_Surf_Fractal_map.jpg/800px-Silent_Surf_Fractal_map.jpg
-OK arena-silent_surf-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Silent_Surf_Fractal_map.jpg
-  arena-silent_surf-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Silent_Surf-Aspect-Tether.jpg/800px-Silent_Surf-Aspect-Tether.jpg
-OK arena-silent_surf-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Silent_Surf-Aspect-Tether.jpg
-  arena-kinfall-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Kinfall_Fractal_map.jpg/800px-Kinfall_Fractal_map.jpg
-OK arena-kinfall-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Kinfall_Fractal_map.jpg
+OK arena-guardians_glade-1 (déjà là)
+OK arena-guardians_glade-2 (déjà là)
+OK arena-aquatic_ruins-1 (déjà là)
+OK arena-aquatic_ruins-2 (déjà là)
+OK arena-mai_trin-1 (déjà là)
+OK arena-mai_trin-2 (déjà là)
+OK arena-chaos-1 (déjà là)
+OK arena-chaos-2 (déjà là)
+OK arena-cliffside-1 (déjà là)
+OK arena-cliffside-2 (déjà là)
+OK arena-deepstone-1 (déjà là)
+OK arena-deepstone-2 (déjà là)
+OK arena-molten_boss-1 (déjà là)
+OK arena-molten_boss-2 (déjà là)
+OK arena-molten_furnace-1 (déjà là)
+OK arena-molten_furnace-2 (déjà là)
+OK arena-nightmare-1 (déjà là)
+OK arena-nightmare-2 (déjà là)
+OK arena-shattered_observatory-1 (déjà là)
+OK arena-shattered_observatory-2 (déjà là)
+OK arena-sirens_reef-1 (déjà là)
+OK arena-sirens_reef-2 (déjà là)
+OK arena-snowblind-1 (déjà là)
+OK arena-snowblind-2 (déjà là)
+OK arena-solid_ocean-1 (déjà là)
+OK arena-solid_ocean-2 (déjà là)
+OK arena-swampland-1 (déjà là)
+OK arena-swampland-2 (déjà là)
+OK arena-thaumanova-1 (déjà là)
+OK arena-thaumanova-2 (déjà là)
+OK arena-twilight_oasis-1 (déjà là)
+OK arena-twilight_oasis-2 (déjà là)
+OK arena-uncategorized-1 (déjà là)
+OK arena-uncategorized-2 (déjà là)
+OK arena-underground_facility-1 (déjà là)
+OK arena-underground_facility-2 (déjà là)
+OK arena-urban_battleground-1 (déjà là)
+OK arena-urban_battleground-2 (déjà là)
+OK arena-volcanic-1 (déjà là)
+OK arena-volcanic-2 (déjà là)
+OK arena-sunqua_peak-1 (déjà là)
+OK arena-sunqua_peak-2 (déjà là)
+OK arena-silent_surf-1 (déjà là)
+OK arena-silent_surf-2 (déjà là)
+OK arena-kinfall-1 (déjà là)
   arena-kinfall-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Absolution_screenshot_14.jpg/800px-Absolution_screenshot_14.jpg
-  arena-kinfall-2: 200000 image/jpeg https://wiki.guildwars2.com/wiki/Special:FilePath/Absolution_screenshot_14.jpg
-FAIL arena-kinfall-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Absolution_screenshot_14.jpg
-  arena-aetherblade_fractal-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Aetherblade_Fractal.jpg/800px-Aetherblade_Fractal.jpg
-OK arena-aetherblade_fractal-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Aetherblade_Fractal.jpg
-  arena-aetherblade_fractal-2: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Aetherblade_Retreat_Fractal_map.jpg/800px-Aetherblade_Retreat_Fractal_map.jpg
-OK arena-aetherblade_fractal-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Aetherblade_Retreat_Fractal_map.jpg
-  arena-solitary_throne-1: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Isgarren_%28Arcane_Battlestaff%29.jpg/800px-Isgarren_%28Arcane_Battlestaff%29.jpg
-OK arena-solitary_throne-1 https://wiki.guildwars2.com/wiki/Special:FilePath/Isgarren_%28Arcane_Battlestaff%29.jpg
+OK arena-kinfall-2 https://wiki.guildwars2.com/wiki/Special:FilePath/Absolution_screenshot_14.jpg
+OK arena-aetherblade_fractal-1 (déjà là)
+OK arena-aetherblade_fractal-2 (déjà là)
+OK arena-solitary_throne-1 (déjà là)
+  orr-gw1-abaddon: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon_mural_(Gandara).jpg/800px-Abaddon_mural_(Gandara).jpg
+OK orr-gw1-abaddon https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon_mural_(Gandara).jpg
+  orr-gw1-abaddon_gate: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon's_Gate_mission.jpg/800px-Abaddon's_Gate_mission.jpg
+OK orr-gw1-abaddon_gate https://wiki.guildwars.com/wiki/Special:FilePath/Abaddon's_Gate_mission.jpg
+  orr-gw1-abaddon_early: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Early_Abaddon_Mural.jpg/800px-Early_Abaddon_Mural.jpg
+OK orr-gw1-abaddon_early https://wiki.guildwars.com/wiki/Special:FilePath/Early_Abaddon_Mural.jpg
+  orr-gw1-shiro: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/%22Shiro%22_wallpaper.jpg/800px-%22Shiro%22_wallpaper.jpg
+OK orr-gw1-shiro https://wiki.guildwars.com/wiki/Special:FilePath/%22Shiro%22_wallpaper.jpg
+  orr-gw1-kormir: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Kormir.jpg/800px-Kormir.jpg
+OK orr-gw1-kormir https://wiki.guildwars.com/wiki/Special:FilePath/Kormir.jpg
+  orr-gw1-destroyer: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Great_Destroyer.jpg/800px-Great_Destroyer.jpg
+  orr-gw1-destroyer: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/Great_Destroyer.jpg
+FAIL orr-gw1-destroyer https://wiki.guildwars.com/wiki/Special:FilePath/Great_Destroyer.jpg
+  orr-gw1-lich: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/The_Lich.jpg/800px-The_Lich.jpg
+  orr-gw1-lich: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/The_Lich.jpg
+FAIL orr-gw1-lich https://wiki.guildwars.com/wiki/Special:FilePath/The_Lich.jpg
+  orr-gw1-searing: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/The_Searing.jpg/800px-The_Searing.jpg
+  orr-gw1-searing: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/The_Searing.jpg
+FAIL orr-gw1-searing https://wiki.guildwars.com/wiki/Special:FilePath/The_Searing.jpg
+  orr-gw1-doric: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/King_Doric.jpg/800px-King_Doric.jpg
+  orr-gw1-doric: 404 text/html https://wiki.guildwars.com/wiki/Special:FilePath/King_Doric.jpg
+FAIL orr-gw1-doric https://wiki.guildwars.com/wiki/Special:FilePath/King_Doric.jpg
+  orr-gw2-lions_arch: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Lion's_Arch_loading_screen.jpg/800px-Lion's_Arch_loading_screen.jpg
+OK orr-gw2-lions_arch https://wiki.guildwars2.com/wiki/Special:FilePath/Lion's_Arch_loading_screen.jpg
+  orr-gw2-frostgorge: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Frostgorge_Sound_loading_screen.jpg/800px-Frostgorge_Sound_loading_screen.jpg
+OK orr-gw2-frostgorge https://wiki.guildwars2.com/wiki/Special:FilePath/Frostgorge_Sound_loading_screen.jpg
+  orr-gw2-rata_sum: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Rata_Sum_loading_screen.jpg/800px-Rata_Sum_loading_screen.jpg
+OK orr-gw2-rata_sum https://wiki.guildwars2.com/wiki/Special:FilePath/Rata_Sum_loading_screen.jpg
+  orr-gw2-divinity: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Divinity's_Reach_loading_screen.jpg/800px-Divinity's_Reach_loading_screen.jpg
+OK orr-gw2-divinity https://wiki.guildwars2.com/wiki/Special:FilePath/Divinity's_Reach_loading_screen.jpg
+  orr-gw2-verdant: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Verdant_Brink_loading_screen.jpg/800px-Verdant_Brink_loading_screen.jpg
+OK orr-gw2-verdant https://wiki.guildwars2.com/wiki/Special:FilePath/Verdant_Brink_loading_screen.jpg
+  orr-gw2-crystal: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Crystal_Oasis_loading_screen.jpg/800px-Crystal_Oasis_loading_screen.jpg
+OK orr-gw2-crystal https://wiki.guildwars2.com/wiki/Special:FilePath/Crystal_Oasis_loading_screen.jpg
+  orr-gw2-trahearne: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Trahearne.jpg/800px-Trahearne.jpg
+OK orr-gw2-trahearne https://wiki.guildwars2.com/wiki/Special:FilePath/Trahearne.jpg
+  orr-gw2-balthazar: 403 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Balthazar.jpg/800px-Balthazar.jpg
+  orr-gw2-balthazar: 403 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Balthazar.jpg
+FAIL orr-gw2-balthazar https://wiki.guildwars2.com/wiki/Special:FilePath/Balthazar.jpg
+  orr-gw2-arah: 403 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Arah_loading_screen.jpg/800px-Arah_loading_screen.jpg
+  orr-gw2-arah: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Arah_loading_screen.jpg
+FAIL orr-gw2-arah https://wiki.guildwars2.com/wiki/Special:FilePath/Arah_loading_screen.jpg
+  orr-gw2-claw: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Claw_Island_loading_screen.jpg/800px-Claw_Island_loading_screen.jpg
+  orr-gw2-claw: 404 text/html https://wiki.guildwars2.com/wiki/Special:FilePath/Claw_Island_loading_screen.jpg
+FAIL orr-gw2-claw https://wiki.guildwars2.com/wiki/Special:FilePath/Claw_Island_loading_screen.jpg
