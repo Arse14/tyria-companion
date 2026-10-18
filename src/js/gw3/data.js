@@ -181,6 +181,8 @@ export const VIDEOS_SEED = [
 // ---------------------------------------------------------------- illustrations officielles (GW3-03)
 const W = (id, fr, en, w, h) => ({ id, title: L(fr, en), w, h, full: `${IMG}${id}`, thumb: img(id) });
 export const WALLPAPERS = [
+  W('fs5zghsr8s4p6rzznkebvt1j-gw3-wardens-watch-blog-1920x1080.full.jpg', 'Warden’s Watch, premier grand lieu de rencontre', 'Warden’s Watch, the first social hub', 1920, 1080),
+  W('jbtdlzmbkba491wpw65iwcfn-gw3-wardens-watch-blog-inline-1920x1080.full.jpg', 'Warden’s Watch (article du 15 octobre 2026)', 'Warden’s Watch (October 15, 2026 article)', 1920, 1080),
   W('b4nxr3xgnqawjjsx1vbb3fj3-farmartboard.full.jpg', 'Ferme sous l’arche naturelle (concept art)', 'Farm under the natural arch (concept art)', 1920, 1080),
   W('a70s8q43cjxrww91bwi6bcmw-gw3vista.full.png', 'Aventuriers face à l’horizon', 'Adventurers facing the horizon', 1920, 1080),
   W('me3hzx3vl93winew9d3x193z-balth.full.jpg', 'Balthazar', 'Balthazar', 1920, 1153),

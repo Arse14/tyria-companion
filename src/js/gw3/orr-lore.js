@@ -27,7 +27,7 @@ export const ERAS = [
       L('L’Ordre des vaels, plus ancienne guilde d’Orr, protège les esprits avec l’aval de Melandru et de Dwayna, grâce aux signets, premier accès des mortels à la magie. Face à lui, les Maîtres-Bâtisseurs veulent capturer cette magie pour « le progrès ».', 'The Order of the Vael, Orr’s oldest guild, protects the spirits with Melandru’s and Dwayna’s blessing, using signets, mortals’ first access to magic. Against it, the Mavenwrights want to harness that magic for “progress”.'),
       L('Les Kodans se sont installés au nord-ouest d’Orr, les Asuras ont fondé Rata Pten en surface. ArenaNet annonce que le jeu éclairera l’Exode des dieux et d’autres mystères des jeux suivants.', 'The Kodan settled north-west Orr, the Asura founded Rata Pten on the surface. ArenaNet says the game will shed light on the Exodus of the gods and other mysteries of the later games.'),
     ],
-    cards: ['arah', 'vaelwardens', 'ricken', 'six-gods'],
+    cards: ['arah', 'wardens-watch', 'vaelwardens', 'ricken', 'six-gods'],
     links: [['https://www.guildwars3.com/en/news/guild-wars-3-stepping-into-ancient-orr', L('Stepping into Ancient Orr', 'Stepping into Ancient Orr')], ['#/gw3-lore', L('Lore officiel', 'Official lore')], ['#/gw3-known', L('Registre « Monde et histoire »', '“World & story” register')]],
   },
   {
@@ -41,7 +41,7 @@ export const ERAS = [
       L('Selon le calendrier des premiers jeux, les humains débarquent à Orr, à Istan et dans le sud d’Elona vers 205 av. E. Sous le roi Doric, ils bâtissent un empire autour d’Arah, la cité que les Six Dieux ont élevée au-dessus d’une rivière souterraine.', 'In the earlier games’ calendar, humans land in Orr, Istan and southern Elona around 205 BE. Under King Doric they build an empire around Arah, the city the Six Gods raised above an underground river.'),
       L('En 1 av. E., Abaddon, dieu des secrets et de l’eau, offre la magie à toutes les races de Tyrie. Les guerres qui suivent sont si violentes que les autres dieux reprennent cette magie et la scellent dans la Pierre de sang, avec le sang de Doric.', 'In 1 BE Abaddon, god of secrets and water, gives magic to all of Tyria’s races. The wars that follow are so violent that the other gods take the magic back and seal it in the Bloodstone, with Doric’s blood.'),
       L('Abaddon se rebelle ; vaincu, il est emprisonné dans le Royaume des Tourments et son temple sombre sous les flots. Puis les dieux quittent la Tyrie depuis Arah : c’est l’Exode, l’an 0 du calendrier (AE, « après l’Exode »).', 'Abaddon rebels; defeated, he is imprisoned in the Realm of Torment and his temple sinks beneath the waves. The gods then leave Tyria from Arah: this is the Exodus, year 0 of the calendar (AE, “after Exodus”).'),
-      L('Point d’attention : ArenaNet place les premières colonies humaines de Guild Wars 3 700 ans après l’arrivée des humains, avant le don de la magie. Ces deux repères ne collent pas avec 205 av. E. : Guild Wars 3 pourrait réviser cette date.', 'Note: ArenaNet places Guild Wars 3’s first human settlements 700 years after humans arrived, before magic was given. Those two markers do not fit with 205 BE: Guild Wars 3 may revise that date.'),
+      L('Point d’attention : ArenaNet place les premières colonies humaines de Guild Wars 3 700 ans après l’arrivée des humains, avant le don de la magie. Pourtant l’article « Discover Warden’s Watch » (15 octobre 2026) garde bien 205 av. E. pour l’arrivée de l’humanité à Orr : les « 700 ans » restent à expliquer.', 'Note: ArenaNet places Guild Wars 3’s first human settlements 700 years after humans arrived, before magic was given. Yet the “Discover Warden’s Watch” article (October 15, 2026) keeps 205 BE for humanity’s arrival in Orr: the “700 years” remain to be explained.'),
     ],
     cards: ['six-gods', 'abaddon', 'doric', 'arah'],
     links: [[W1('Abaddon'), L('Abaddon sur le wiki Guild Wars', 'Abaddon on the Guild Wars wiki')]],
@@ -202,10 +202,10 @@ export const THREADS = [
     gw2: L('Le Détroit de Givrecroc et leurs sanctuaires-icebergs.', 'Frostgorge Sound and their iceberg sanctuaries.'),
     link: L('Leur présence à Orr à l’Âge d’or est nouvelle.', 'Their presence in Orr during the Golden Age is new.') },
   { title: L('L’arrivée des humains', 'The arrival of humans'), card: 'doric',
-    gw3: L('Les humains sont arrivés 700 ans avant l’Âge d’or.', 'Humans arrived 700 years before the Golden Age.'),
+    gw3: L('Arrivés 700 ans avant l’Âge d’or ; l’article du 15 octobre 2026 situe la mort de l’esprit Orr Thulon en 205 av. E., « peu après l’arrivée de l’humanité à Orr ».', 'Arrived 700 years before the Golden Age; the October 15, 2026 article dates the death of the spirit Orr Thulon to 205 BE, “shortly after humanity’s arrival in Orr”.'),
     gw1: L('Ils débarquent à Orr vers 205 av. E., sous le roi Doric.', 'They land in Orr around 205 BE, under King Doric.'),
     gw2: L('Même date reprise par la chronologie officielle.', 'Same date kept by the official timeline.'),
-    link: L('Les deux dates ne collent pas : GW3 pourrait réviser la chronologie.', 'The two dates do not fit: GW3 may revise the timeline.') },
+    link: L('ArenaNet garde 205 av. E. ; les « 700 ans » restent à expliquer.', 'ArenaNet keeps 205 BE; the “700 years” remain to be explained.') },
 ];
 
 // ---------------------------------------------------------------- fiches
@@ -215,6 +215,10 @@ export const CARDS = [
     title: L('Arah', 'Arah'),
     body: [L('La cité des dieux, bâtie par les Six Dieux au-dessus d’une rivière souterraine, sur un site rituel bien plus ancien. C’est d’Arah que les dieux quittent la Tyrie lors de l’Exode.', 'The city of the gods, built by the Six Gods above an underground river, on a much older ritual site. It is from Arah that the gods leave Tyria at the Exodus.'),
       L('Capitale sacrée d’Orr pendant mille ans, elle sombre avec le royaume au Cataclysme. Dans Guild Wars 2, Zhaitan en fait son repaire, et la Cité en ruine d’Arah est le donjon final de l’histoire personnelle. Dans Guild Wars 3, elle domine une Orr encore sauvage.', 'Orr’s sacred capital for a thousand years, it sinks with the kingdom in the Cataclysm. In Guild Wars 2 Zhaitan makes it his lair, and the Ruined City of Arah is the personal story’s final dungeon. In Guild Wars 3 it overlooks a still-wild Orr.')] },
+  { id: 'wardens-watch', cat: 'place', games: ['gw3'], eras: ['golden'], image: img('jbtdlzmbkba491wpw65iwcfn-gw3-wardens-watch-blog-inline-1920x1080.full.jpg', 'two-thirds'),
+    title: L('Warden’s Watch', 'Warden’s Watch'),
+    body: [L('Le premier grand lieu de rencontre des joueurs de Guild Wars 3, et l’une des plus anciennes colonies d’Orr : le siège des Gardevaels dans le Bassin de Tughra, un arrière-pays rural loin du regard d’Arah. La ville est bâtie dans et autour des ossements d’une tour des Oubliés endormie, dont les bâtisseurs restent un mystère.', 'Guild Wars 3’s first major social hub and one of Orr’s oldest settlements: the Vaelwardens’ seat in Tughra Basin, a rural backwater far from Arah’s gaze. The town is built in and around the bones of a dormant Forgotten tower whose builders remain a mystery.'),
+      L('En 205 av. E., peu après l’arrivée de l’humanité à Orr, un affrontement cataclysmique tue Orr Thulon, l’esprit aérien colossal qui régnait sur la région depuis des millénaires : première grande blessure des vaels. L’Ordre naissant s’installe à l’ouest du lieu de sa chute. Autour de la tour : le quartier général, les ateliers d’artificiers, la taverne, un four des Maîtres-Bâtisseurs abandonné et un temple récent de l’Église des Six (article « Discover Warden’s Watch », 15 octobre 2026).', 'In 205 BE, shortly after humanity’s arrival in Orr, a cataclysmic clash kills Orr Thulon, the colossal aerial spirit that had held the region for millennia: the Vael’s first great wound. The fledgling Order settles just west of where the spirit fell. Around the tower: the headquarters, the artificing stations, the tavern, an abandoned Mavenwright kiln and a recent temple of the Church of the Six (“Discover Warden’s Watch” article, October 15, 2026).')] },
   { id: 'abaddons-mouth', cat: 'place', games: ['gw1'], eras: ['cataclysm'], image: 'orr-gw1-abaddon_early',
     title: L('La Bouche d’Abaddon', 'Abaddon’s Mouth'),
     body: [L('Le volcan de l’Anneau de Feu où les dieux ont caché la Pierre de sang. La Liche y attire le héros de Prophecies pour ouvrir la Porte de Komalie, qui mène au Royaume des Tourments ; c’est là qu’elle est vaincue.', 'The Ring of Fire volcano where the gods hid the Bloodstone. The Lich lures the Prophecies hero there to open the Door of Komalie, which leads to the Realm of Torment; it is defeated there.')] },
@@ -276,6 +280,10 @@ export const PLACES = [
     gw3: L('Pas encore montré.', 'Not shown yet.'),
     gw1: L('Englouti à l’Exode, après la défaite d’Abaddon.', 'Sunk at the Exodus, after Abaddon’s defeat.'),
     gw2: L('Ses ruines au Mouillage de la Sirène, avec les reliquaires des dieux.', 'Its ruins at Siren’s Landing, with the gods’ reliquaries.') },
+  { name: L('Le Bassin de Tughra', 'Tughra Basin'), card: 'wardens-watch',
+    gw3: L('Warden’s Watch, siège des Gardevaels, autour d’une tour des Oubliés.', 'Warden’s Watch, seat of the Vaelwardens, around a Forgotten tower.'),
+    gw1: L('Jamais nommé.', 'Never named.'),
+    gw2: L('Jamais nommé.', 'Never named.') },
   { name: L('Le nord-ouest d’Orr', 'North-west Orr'), card: null,
     gw3: L('Terres des Kodans.', 'Kodan lands.'),
     gw1: L('Royaume d’Orr, puis englouti.', 'Kingdom of Orr, then sunk.'),
@@ -289,6 +297,6 @@ export const THEORIES = [
   L('Les signets de Guild Wars 3 sont-ils l’origine des compétences « signet » de GW1 et GW2 ?', 'Are Guild Wars 3’s signets the origin of the “signet” skills in GW1 and GW2?'),
   L('Verra-t-on Abaddon et le don de la magie ? ArenaNet promet d’éclairer l’Exode des dieux.', 'Will we see Abaddon and the gift of magic? ArenaNet promises to shed light on the Exodus of the gods.'),
   L('Que montrent les illustrations officielles « Zhaitan » et « statue de Balthazar » ? Un Dragon endormi, un culte, ou un lieu ?', 'What do the official “Zhaitan” and “Balthazar statue” artworks show? A sleeping Dragon, a cult, or a place?'),
-  L('Comment concilier les 700 ans de présence humaine annoncés pour GW3 avec l’arrivée des humains en 205 av. E. ?', 'How to reconcile the 700 years of human presence announced for GW3 with humans arriving in 205 BE?'),
+  L('Comment concilier les 700 ans de présence humaine annoncés pour GW3 avec l’arrivée des humains en 205 av. E., date qu’ArenaNet vient de reprendre pour la mort d’Orr Thulon ?', 'How to reconcile the 700 years of human presence announced for GW3 with humans arriving in 205 BE, a date ArenaNet has just reused for the death of Orr Thulon?'),
 ];
 

@@ -30,6 +30,7 @@ export const SRC = {
   mop0912: { name: L('MassivelyOP — « meaningfully multiplayer »', 'MassivelyOP — “meaningfully multiplayer”'), date: '2026-09-12', url: 'https://massivelyop.com/2026/09/12/guild-wars-3-discusses-its-more-approachable-setting-and-being-meaningfully-multiplayer/' },
   maven: { name: L('Article « Meet the Mavenwrights »', 'Article “Meet the Mavenwrights”'), date: '2026-09-17', url: art('meet-the-mavenwrights'), official: true },
   market: { name: L('Vidéo « Welcome to Warden’s Watch Marketplace »', 'Video “Welcome to Warden’s Watch Marketplace”'), date: '2026-09-24', url: 'https://www.youtube.com/watch?v=z95vwutt_IQ', official: true },
+  wardens: { name: L('Article « Discover Warden’s Watch »', 'Article “Discover Warden’s Watch”'), date: '2026-10-15', url: art('discover-wardens-watch'), official: true },
 };
 
 // ---------------------------------------------------------------- thèmes du registre
@@ -62,6 +63,7 @@ export const REGISTER = [
   F('world', 'confirmed', 'Le Chercheur (Seeker) est à la fois la monture du personnage et son lien spirituel avec la magie vael ; la relation s’approfondit au fil du jeu.', 'The Seeker is both the character’s mount and their spiritual link to Vael magic; the bond deepens over the game.', 'announce', 'vael'),
   F('world', 'confirmed', 'Même histoire pour tous au lancement ; Guild Wars 3 éclairera des mystères des jeux précédents (Exode des dieux, Guerres des guildes, Grenth et Dhuum, arc d’Abaddon…).', 'Same story for everyone at launch; Guild Wars 3 will shed light on mysteries of the earlier games (Exodus of the gods, the Guild Wars, Grenth and Dhuum, the Abaddon arc…).', 'setting', 'species'),
   F('world', 'confirmed', 'Warden’s Watch Marketplace : un premier lieu présenté en vidéo.', 'Warden’s Watch Marketplace: a first location shown on video.', 'market'),
+  F('world', 'confirmed', 'Warden’s Watch : premier grand lieu de rencontre, siège des Gardevaels dans le Bassin de Tughra, bâti autour d’une tour des Oubliés ; l’esprit Orr Thulon y a été tué en 205 av. E., peu après l’arrivée des humains à Orr.', 'Warden’s Watch: the first major social hub, the Vaelwardens’ seat in Tughra Basin, built around a Forgotten tower; the spirit Orr Thulon was killed there in 205 BE, shortly after humans reached Orr.', 'wardens'),
   F('world', 'tba', 'Événements dynamiques de monde ouvert, rôle des montures en jeu, économie : réservés à de prochaines présentations.', 'Dynamic open-world events, mounts’ gameplay integration, economy: saved for later reveals.', 'wcc'),
 
   // Espèces
@@ -139,6 +141,7 @@ export const TIMELINE = [
   T('2026-09-12', 'press', 'Entretien PC Gamer / MassivelyOP', 'PC Gamer / MassivelyOP interview', 'mop0912', 'Groupes de 4, ~20 joueurs en monde ouvert, Tengu « souhaités ».', 'Four-player parties, ~20 players in the open world, Tengu “wished for”.'),
   T('2026-09-17', 'official', 'Article « Meet the Mavenwrights »', 'Article “Meet the Mavenwrights”', 'maven', 'La guilde antagoniste de Ricken « le Marteau » Oberon.', 'The antagonist guild of Ricken “the Hammer” Oberon.'),
   T('2026-09-24', 'official', 'Vidéo « Welcome to Warden’s Watch Marketplace »', 'Video “Welcome to Warden’s Watch Marketplace”', 'market'),
+  T('2026-10-15', 'official', 'Article « Discover Warden’s Watch »', 'Article “Discover Warden’s Watch”', 'wardens', 'Le premier grand lieu de rencontre, son histoire et ses quartiers.', 'The first social hub, its history and districts.'),
   T('2026-12', 'future', 'Révélation de la quatrième espèce (« plus tard dans l’année »)', 'Fourth species reveal (“later this year”)', 'species'),
   T('2027-09', 'future', 'Première bêta (automne 2027, inscrits à la newsletter)', 'First beta (fall 2027, newsletter subscribers)', 'announce'),
   T('', 'future', 'Date de sortie et prix', 'Release date and price', 'announce', 'Non annoncés.', 'Not announced.'),
