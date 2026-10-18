@@ -95,6 +95,7 @@ export async function mount(root) {
           <label class="row"><input type="checkbox" id="st-ov" ${s.overlay ? 'checked' : ''}> ${esc(t('overlay.enter'))}</label>
           <label class="row"><input type="checkbox" id="st-pin" ${s.pinIcon !== false ? 'checked' : ''}> ${esc(t('overlay.pin'))}</label>
           <p class="small muted">${esc(t('overlay.pinHelp'))} <button class="btn small" id="st-pin-reset">${esc(t('overlay.pinReset'))}</button></p>
+          <p class="small muted">${esc(t('overlay.winResetHelp'))} <button class="btn small" id="st-win-reset">${esc(t('overlay.winReset'))}</button></p>
           <label class="row">${esc(t('overlay.passShortcut'))}
             <input class="input" id="st-psc" value="${esc(s.passShortcut || 'Alt+Shift+G')}" style="width:140px">
             <button class="btn" id="st-psc-save">${esc(t('common.apply'))}</button></label>
@@ -171,6 +172,7 @@ export async function mount(root) {
     $('#st-ov')?.addEventListener('change', async (e) => { const { setOverlay } = await import('../overlay.js'); setOverlay(e.target.checked); });
     $('#st-pin')?.addEventListener('change', async (e) => { state.set('pinIcon', e.target.checked); (await import('../overlay.js')).applyPin(); });
     $('#st-pin-reset')?.addEventListener('click', async () => { state.set('pinOffset', [340, 4]); (await import('../overlay.js')).applyPin(); toast(esc(t('overlay.pinResetDone'))); });
+    $('#st-win-reset')?.addEventListener('click', async () => { await (await import('../overlay.js')).resetWindow(); toast(esc(t('overlay.winResetDone'))); });
     $('#st-psc-save')?.addEventListener('click', async () => {
       const v = $('#st-psc').value.trim() || 'Alt+Shift+G';
       try { await native.setPassShortcut(v); state.set('passShortcut', v); toast(`${esc(t('settings.shortcutSaved'))} <b>${esc(v)}</b>`); } catch (err) { toast(`${esc(t('settings.shortcutError'))} (${esc(String(err))})`, 'error'); }

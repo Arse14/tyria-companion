@@ -133,6 +133,17 @@ export async function setOverlay(on, { quiet = false } = {}) {
   if (on && !quiet) toast(esc(t('overlay.onToast', { key: state.get('shortcut'), pass: state.get('passShortcut') })));
 }
 
+/** v0.95.1 — « Remettre la fenêtre à sa place » : oublie la position retenue, taille et place par défaut,
+ *  transparence remise à zéro. */
+export async function resetWindow() {
+  state.set('overlayGeom', null);
+  state.set('normalGeom', null);
+  state.set('opacity', 1);
+  await native.setOverlay(!!state.get('overlay'), !!state.get('onTop'), null).catch(() => {});
+  if (state.get('overlay')) renderBar();
+  updateFrame();
+}
+
 export function applyPin() {
   const [x, y] = state.get('pinOffset') || [340, 4];
   native.setPinConfig(state.get('pinIcon') !== false, x, y).catch(() => {});

@@ -236,6 +236,44 @@ fn get_geometry(window: tauri::WebviewWindow) -> Result<(i32, i32, u32, u32), St
     Ok((p.x, p.y, s.width, s.height))
 }
 
+/// v0.95.1 — la fenêtre doit toujours s'ouvrir dans un écran, quel que soit le PC : une position retenue sur
+/// un autre écran, une autre résolution ou une autre mise à l'échelle la ramène dans l'écran le plus proche
+/// (écran principal si elle n'est plus sur aucun), et une taille plus grande que l'écran est réduite.
+#[cfg(desktop)]
+fn keep_on_screen(window: &tauri::WebviewWindow) -> tauri::Result<()> {
+    if window.is_maximized().unwrap_or(false) || window.is_minimized().unwrap_or(false) {
+        return Ok(());
+    }
+    let pos = window.outer_position()?;
+    let outer = window.outer_size()?;
+    let inner = window.inner_size()?;
+    let (cx, cy) = (pos.x + outer.width as i32 / 2, pos.y + outer.height as i32 / 2);
+    let monitors = window.available_monitors()?;
+    let found = monitors.iter().find(|m| {
+        let (p, s) = (m.position(), m.size());
+        cx >= p.x && cx < p.x + s.width as i32 && cy >= p.y && cy < p.y + s.height as i32
+    });
+    let lost = found.is_none();
+    let Some(m) = found.cloned().or(window.primary_monitor()?).or(monitors.into_iter().next()) else { return Ok(()) };
+    let (mp, ms, sf) = (*m.position(), *m.size(), m.scale_factor());
+    // marge pour la barre des tâches
+    let (max_w, max_h) = (ms.width, ms.height.saturating_sub((48.0 * sf) as u32));
+    let (fw, fh) = (outer.width.saturating_sub(inner.width), outer.height.saturating_sub(inner.height));
+    let (w, h) = (outer.width.min(max_w), outer.height.min(max_h));
+    if (w, h) != (outer.width, outer.height) {
+        window.set_size(Size::Physical(PhysicalSize::new(w.saturating_sub(fw).max(320), h.saturating_sub(fh).max(320))))?;
+    }
+    let (x, y) = if lost {
+        (mp.x + (ms.width as i32 - w as i32) / 2, mp.y + (max_h as i32 - h as i32) / 2)
+    } else {
+        (pos.x.clamp(mp.x, mp.x + (ms.width - w) as i32), pos.y.clamp(mp.y, mp.y + (max_h - h) as i32))
+    };
+    if (x, y) != (pos.x, pos.y) {
+        window.set_position(Position::Physical(PhysicalPosition::new(x, y)))?;
+    }
+    Ok(())
+}
+
 /// Passe la fenêtre en mode en jeu (sans bordure, au premier plan, hors barre des tâches) ou l'en sort.
 /// `geom` : position et taille à reprendre ; sans elle, en jeu = colonne de 460 × 760 px (logiques)
 /// contre le bord droit de l'écran.
@@ -265,6 +303,7 @@ fn set_overlay(window: tauri::WebviewWindow, on: bool, on_top: bool, geom: Optio
         window.set_size(Size::Logical(LogicalSize::new(1280.0, 800.0))).map_err(e)?;
         window.center().map_err(e)?;
     }
+    let _ = keep_on_screen(&window);
     let _ = window.show();
     Ok(())
 }
@@ -572,6 +611,10 @@ pub fn run() {
                 pass: Mutex::new(DEFAULT_PASS_SHORTCUT.into()),
             });
             let _ = register_shortcuts(app.handle(), DEFAULT_SHORTCUT, DEFAULT_PASS_SHORTCUT);
+            // v0.95.1 — 1280 × 800 au premier lancement : réduit si l'écran est plus petit
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = keep_on_screen(&w);
+            }
             #[cfg(windows)]
             if let Err(e) = gw2pin::start(app.handle()) {
                 eprintln!("icône du mode en jeu indisponible : {e}");

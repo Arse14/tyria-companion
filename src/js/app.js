@@ -332,7 +332,7 @@ function tickClock() {
 export function applyDisplay() {
   document.documentElement.dataset.theme = state.get('theme');
   document.documentElement.lang = state.get('lang');
-  document.documentElement.style.setProperty('--bg-alpha', String(state.get('opacity')));
+  document.documentElement.style.setProperty('--bg-alpha', String(Math.min(1, Math.max(0.2, Number(state.get('opacity')) || 1)))); // v0.95.1 : jamais invisible
   document.body.classList.toggle('compact', !!state.get('compact'));
   document.body.classList.toggle('no-fx', state.get('fx') === false);
   document.body.classList.toggle('sobre', !!state.get('sobre')); // v0.92 : thème sobre (css/sobre.css)
