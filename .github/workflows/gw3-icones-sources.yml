@@ -1,0 +1,23 @@
+# Branche de travail : récupère les illustrations officielles GW3 (guildwars3.com, © ArenaNet) pour y découper les vignettes du menu.
+name: GW3 sources des vignettes
+on:
+  push:
+    branches: [gw3-icones-sources]
+    paths: ['tools/gw3src/list.txt']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null
+      - run: |
+          B=https://d169gnos68toqd.cloudfront.net/moon-announce/attachments/
+          while read -r f; do
+            [ -z "$f" ] && continue
+            curl -sS -L -o /tmp/i "$B$f" && convert /tmp/i -resize '1600x1600>' -quality 90 "tools/gw3src/${f%%.*}.jpg" && echo "OK $f" || echo "FAIL $f"
+          done < tools/gw3src/list.txt
+      - run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add tools/gw3src; git commit -m "Sources GW3 [skip ci]" || true; git push
