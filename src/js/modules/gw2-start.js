@@ -20,6 +20,7 @@ import { QUIZ, WHY, quizResult, eliteFor, ownedExpRank, expAnswerFor } from '../
 import { session } from '../session.js';
 import { FAQ, FAQ_THEMES } from '../gw2/start/faq.js';
 import { glossary, GLOSSARY_CATS } from '../data/glossary.js';
+import { inGame } from '../native.js';
 
 const tx = (fr, en) => (getLang() === 'en' ? en : fr);
 const L = (a) => (Array.isArray(a) ? a[getLang() === 'en' ? 1 : 0] : (a?.[getLang() === 'en' ? 'en' : 'fr'] ?? a ?? ''));
@@ -67,6 +68,16 @@ export async function mount(root) {
   const B = {
     p: (b) => `<p>${inline(L(b))}</p>`,
     tip: (b) => `<div class="g2s-tip"><b>${esc(tx('Conseil', 'Tip'))}</b> ${inline(L(b))}</div>`,
+    // v0.95.3 — vidéo de démonstration : même lecteur que les vidéos d'Historien Atis (vignette, puis lecteur intégré
+    // au clic), crédit de la chaîne. En jeu, aucun lien ne quitte l'appli : simple mention du titre.
+    video: (b) => {
+      const head = `<div class="gw3a-feat-h"><span class="gw3a-feat-k">▶ ${esc(L(b.label || ['En vidéo', 'On video']))}</span><span class="small">${esc(tx('par', 'by'))} <b>${b.by.url && !inGame ? `<a href="${esc(b.by.url)}" target="_blank" rel="noopener">${esc(b.by.name)}</a>` : esc(b.by.name)}</b></span></div>`;
+      const intro = b.intro ? `<p class="small">${inline(L(b.intro))}</p>` : '';
+      if (inGame) return `<div class="gw3a-feat ingame" style="--tone:var(--cc)">${head}${intro}<p class="small muted">« ${esc(b.title)} » — ${esc(tx('à regarder dans l’appli sur le bureau', 'watch it in the desktop app'))}</p></div>`;
+      return `<div class="gw3a-feat" style="--tone:var(--cc)">${head}${intro}
+        <div class="eg2-video" data-vid="${esc(b.id)}"><button type="button" class="eg2-vthumb" title="${esc(tx('Lire la vidéo', 'Play video'))}"><img src="https://i.ytimg.com/vi/${esc(b.id)}/hqdefault.jpg" alt="" loading="lazy"><span>▶</span></button></div>
+        <div class="gw3a-feat-m"><small class="gw3a-feat-t">${esc(b.title)}</small><a class="gw3a-feat-yt" href="https://www.youtube.com/watch?v=${esc(b.id)}" target="_blank" rel="noopener">${esc(tx('Ouvrir sur YouTube', 'Open on YouTube'))} ↗</a></div></div>`;
+    },
     list: (b) => `${b.title ? `<h4>${esc(L(b.title))}</h4>` : ''}<ul class="g2s-list">${b.items.map((x) => `<li>${inline(L(x))}</li>`).join('')}</ul>`,
     table: (b) => `<div class="g2s-tablewrap"><table class="data g2s-table"><thead><tr>${b.head.map((h) => `<th>${esc(L(h))}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${inline(L(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
     dodge: () => `<div class="g2s-dodge"><div class="g2s-endu"><span></span><span></span></div><div><b>${esc(tx('Endurance : 2 esquives', 'Endurance: 2 dodges'))}</b><small class="muted">${esc(tx('Chaque segment se remplit en ~5 s ; la vigueur accélère.', 'Each segment refills in ~5 s; vigor speeds it up.'))}</small></div><div class="g2s-inv">${esc(tx('¾ s d’invulnérabilité', '¾ s of invulnerability'))}</div></div>`,
@@ -393,6 +404,7 @@ export async function mount(root) {
     const t = ev.target;
     const pg = t.closest('[data-page]'); if (pg) { ev.preventDefault(); if (pg.dataset.buildprof) { st.buildProf = pg.dataset.buildprof; } goPage(pg.dataset.page); return; }
     if (t.closest('[data-home]')) { ev.preventDefault(); goHome(); return; }
+    const vt = t.closest('.eg2-vthumb'); if (vt) { vt.outerHTML = `<div class="eg2-vframe"><iframe src="https://www.youtube-nocookie.com/embed/${esc(vt.closest('.eg2-video').dataset.vid)}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`; return; }
     const dn = t.closest('[data-done]'); if (dn) { const id = dn.dataset.done; const s = new Set(st.done); if (s.has(id)) s.delete(id); else s.add(id); st.done = [...s]; persist(); render(); return; }
     if (t.closest('#g2s-tocbtn')) { tocOpen = !tocOpen; root.querySelector('.g2s-toc')?.classList.toggle('open', tocOpen); const bt = root.querySelector('#g2s-tocbtn'); bt.setAttribute('aria-expanded', tocOpen); bt.textContent = `${tx('Sommaire', 'Contents')} ${tocOpen ? '▴' : '▾'}`; return; }
     if (t.closest('#g2s-hidepath')) { st.hidePath = true; persist(); render(); return; }
