@@ -3372,6 +3372,7 @@ body[data-game="gw3"] #btn-gw3theme { display: block; }
 .gw3a-feat .eg2-vthumb, .gw3a-feat .eg2-vframe { width: 100%; border-radius: 6px; overflow: hidden; }
 .gw3a-feat-m { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; font-size: 12px; }
 .gw3a-feat-yt { white-space: nowrap; }
+.g2s-article .gw3a-feat .eg2-video { max-width: 760px; width: 100%; justify-self: center; }
 .gw3a-parts { display: flex; gap: 6px; flex-wrap: wrap; }
 .gw3a-parts .chip.on { background: var(--tone, var(--accent)); color: #fff; border-color: transparent; }
 .gw3a-thanks { display: flex; gap: 14px; align-items: flex-start; margin: 10px 0; border-left: 3px solid #c4302b; }
