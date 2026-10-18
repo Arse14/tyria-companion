@@ -8,7 +8,7 @@ import { esc } from '../util.js';
 import { EG_ASSETS } from '../data/eg-assets.js';
 import { modal } from '../gw3/ui.js';
 import { inGame } from '../native.js';
-import { ERAS, PRIMERS, THREADS, CARDS, PLACES, THEORIES, CREATORS } from '../gw3/orr-lore.js';
+import { ERAS, PRIMERS, THREADS, CARDS, PLACES, THEORIES, CREATORS, CAMPAIGNS } from '../gw3/orr-lore.js';
 
 const L = (fr, en) => ({ fr, en });
 const T = (o) => (getLang() === 'en' ? o.en : o.fr);
@@ -35,6 +35,7 @@ const CATS = [
 ];
 const SECTIONS = [
   ['a-eras', L('Les huit époques', 'The eight eras')], ['a-primers', L('L’essentiel avant GW3', 'Before GW3: the essentials')],
+  ['a-camps', L('Les campagnes de Guild Wars', 'The Guild Wars campaigns')],
   ['a-threads', L('Ce qui relie les jeux', 'What links the games')], ['a-cards', L('Fiches', 'Profiles')],
   ['a-places', L('La même carte, trois époques', 'One map, three eras')], ['a-theories', L('Questions ouvertes', 'Open questions')],
 ];
@@ -57,6 +58,7 @@ const era = (id) => ERAS.find((e) => e.id === id);
 
 export async function mount(root) {
   let cur = 'golden';
+  let camp = 'prophecies';
   root.innerHTML = `
     <section class="card gw3a-intro">
       <h2>${esc(T(L('Orr, de l’Âge d’or à aujourd’hui', 'Orr, from the Golden Age to today')))}</h2>
@@ -78,10 +80,15 @@ export async function mount(root) {
     <div class="gw3a-primers">${PRIMERS.map((p) => `<article class="card gw3a-primer">
         <header>${logo(p.game, 'sm')}<div><b>${esc(T(p.title))}</b><small class="muted">${esc(T(p.when))}</small></div></header>
         <p>${esc(T(p.text))}</p>
-        <button class="btn small" data-age-go="${p.era}">${esc(T(L('Voir l’époque', 'See the era')))} · ${esc(T(era(p.era).short))}</button>
+        <div class="row" style="gap:6px;flex-wrap:wrap">${p.camp ? `<button class="btn small" data-camp-go="${p.camp}">${esc(T(L('Lire la campagne', 'Read the campaign')))}</button>` : ''}<button class="btn small" data-age-go="${p.era}">${esc(T(L('Voir l’époque', 'See the era')))} · ${esc(T(era(p.era).short))}</button></div>
       </article>`).join('')}</div>
 
-    <h2 class="gw3a-h" id="a-threads">${esc(T(SECTIONS[2][1]))}</h2>
+    <h2 class="gw3a-h" id="a-camps">${esc(T(SECTIONS[2][1]))}</h2>
+    <p class="muted gw3a-lead">${esc(T(L('Les quatre campagnes du premier Guild Wars, chacune avec son époque, ses enjeux et ce qu’elle dit d’Orr, accompagnées des vidéos d’Historien Atis.', 'The first Guild Wars’ four campaigns, each with its era, its stakes and what it says about Orr, with videos by Historien Atis.')))}</p>
+    <div class="gw3a-tabs gw3a-ctabs" role="tablist">${CAMPAIGNS.map((c) => `<button class="gw3a-tab ${c.id === camp ? 'on' : ''}" data-camp="${c.id}" role="tab" style="--tone:${c.tone}">${logo('gw1')}<span class="gw3a-tt"><span class="gw3a-game">${c.released}</span><b>${esc(T(c.title).replace('Guild Wars ', ''))}</b><small>${esc(T(c.when))}</small></span></button>`).join('')}</div>
+    <div id="a-camp"></div>
+
+    <h2 class="gw3a-h" id="a-threads">${esc(T(SECTIONS[3][1]))}</h2>
     <p class="muted gw3a-lead">${esc(T(L('Chaque élément de Guild Wars 3 suivi à travers les deux premiers jeux.', 'Each Guild Wars 3 element followed through the first two games.')))}</p>
     <div class="gw3a-grid gw3a-threads">
       <div class="gw3a-gh"><span></span><span>${logo('gw3', 'xs')} ${esc(T(L('Âge d’or', 'Golden Age')))}</span><span>${logo('gw1', 'xs')} Guild Wars</span><span>${logo('gw2', 'xs')} Guild Wars 2</span></div>
@@ -92,7 +99,7 @@ export async function mount(root) {
       </div>`).join('')}
     </div>
 
-    <h2 class="gw3a-h" id="a-cards">${esc(T(SECTIONS[3][1]))}</h2>
+    <h2 class="gw3a-h" id="a-cards">${esc(T(SECTIONS[4][1]))}</h2>
     ${CATS.map((c) => `<h3 class="gw3a-h3">${esc(T(c.name))}</h3>
       <div class="gw3a-cards">${CARDS.filter((x) => x.cat === c.id).map((x) => {
         const im = pic(x.image);
@@ -100,7 +107,7 @@ export async function mount(root) {
           <span class="gw3a-ct"><b>${esc(T(x.title))}</b><span class="gw3a-cg">${x.games.map((g) => logo(g, 'xs')).join('')}</span></span></button>`;
       }).join('')}</div>`).join('')}
 
-    <h2 class="gw3a-h" id="a-places">${esc(T(SECTIONS[4][1]))}</h2>
+    <h2 class="gw3a-h" id="a-places">${esc(T(SECTIONS[5][1]))}</h2>
     <p class="muted gw3a-lead">${esc(T(L('Les mêmes lieux d’Orr à l’Âge d’or, dans Guild Wars et dans Guild Wars 2.', 'The same places in Orr during the Golden Age, in Guild Wars and in Guild Wars 2.')))}</p>
     <div class="gw3a-grid">
       <div class="gw3a-gh"><span></span><span>${logo('gw3', 'xs')} ${esc(T(L('Âge d’or', 'Golden Age')))}</span><span>${logo('gw1', 'xs')} Guild Wars</span><span>${logo('gw2', 'xs')} Guild Wars 2</span></div>
@@ -110,7 +117,7 @@ export async function mount(root) {
       </div>`).join('')}
     </div>
 
-    <h2 class="gw3a-h" id="a-theories">${esc(T(SECTIONS[5][1]))}</h2>
+    <h2 class="gw3a-h" id="a-theories">${esc(T(SECTIONS[6][1]))}</h2>
     <p class="muted gw3a-lead">${esc(T(L('Ce que les joueurs se demandent. Rien ici n’est confirmé par ArenaNet.', 'What players are wondering. Nothing here is confirmed by ArenaNet.')))}</p>
     <ul class="gw3k-list gw3a-theories">${THEORIES.map((q) => `<li class="theory"><div class="gw3k-row">${theory()}<p>${esc(T(q))}</p></div></li>`).join('')}</ul>
 
@@ -131,6 +138,33 @@ export async function mount(root) {
           <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">${a.links.map(([u, l]) => `<a class="btn" href="${esc(u)}" ${u.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${esc(T(l))}</a>`).join('')}</div>
         </div>
       </section>`;
+  };
+  const renderCamp = () => {
+    const c = CAMPAIGNS.find((x) => x.id === camp);
+    const im = pic(c.image);
+    root.querySelector('#a-camp').innerHTML = `
+      <section class="card gw3a-age gw3a-camp" style="--tone:${c.tone}">
+        <div class="gw3a-img ${im ? c.fit || '' : 'nologo'}" style="${im ? `--img:url('${esc(im)}')` : ''}">${im ? '' : logo('gw1', 'big')}<span class="gw3a-when">${esc(T(c.when))}</span></div>
+        <div class="gw3a-txt">
+          <h2>${esc(T(c.title))} ${recall()}</h2>
+          <p class="gw3a-sub">${esc(T(c.tagline))}</p>
+          <p class="small muted">📍 ${esc(T(c.where))}</p>
+          <h3 class="gw3a-h3">${esc(T(L('L’époque', 'The era')))}</h3>
+          ${c.era_txt.map((p) => `<p>${esc(T(p))}</p>`).join('')}
+          <h3 class="gw3a-h3">${esc(T(L('Les enjeux', 'What is at stake')))}</h3>
+          <ul class="gw3a-stakes">${c.stakes.map((p) => `<li>${esc(T(p))}</li>`).join('')}</ul>
+          <h3 class="gw3a-h3">${esc(T(L('Et Orr ?', 'And Orr?')))}</h3>
+          <p>${esc(T(c.orr))}</p>
+          ${videos(c.videos)}
+          <div class="gw3a-rel"><span class="small muted">${esc(T(L('Voir aussi', 'See also')))}</span><button class="chip" data-age-go="${c.era}">${esc(T(era(c.era).short))}</button>${c.cards.map((id) => `<button class="chip" data-card="${id}">${esc(T(card(id).title))}</button>`).join('')}</div>
+        </div>
+      </section>`;
+  };
+  const showCamp = (id, scroll) => {
+    camp = id;
+    root.querySelectorAll('[data-camp]').forEach((x) => x.classList.toggle('on', x.dataset.camp === id));
+    renderCamp();
+    if (scroll) root.querySelector('#a-camps').scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const show = (id, scroll) => {
     cur = id;
@@ -154,6 +188,10 @@ export async function mount(root) {
 
   root.addEventListener('click', (e) => {
     if (playVideo(e)) return;
+    const ct = e.target.closest('[data-camp]');
+    if (ct) { showCamp(ct.dataset.camp); return; }
+    const cg = e.target.closest('[data-camp-go]');
+    if (cg) { showCamp(cg.dataset.campGo, true); return; }
     const tab = e.target.closest('[data-age]');
     if (tab) { show(tab.dataset.age); return; }
     const go = e.target.closest('[data-age-go]');
@@ -164,4 +202,5 @@ export async function mount(root) {
     if (toc) { e.preventDefault(); root.querySelector(`#${toc.dataset.go}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   });
   render();
+  renderCamp();
 }

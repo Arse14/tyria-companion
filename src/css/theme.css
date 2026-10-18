@@ -3368,6 +3368,10 @@ body[data-game="gw3"] #btn-gw3theme { display: block; }
 .gw3a-videos { display: grid; gap: 10px; margin: 10px 0; max-width: 560px; }
 .gw3a-video .eg2-vmeta a { white-space: nowrap; }
 .gw3a-vmention { margin: 8px 0; }
+.gw3a-camp .gw3a-videos { max-width: none; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.gw3a-camp .gw3a-h3 { margin: 12px 0 4px; }
+.gw3a-camp .eg2-vmeta { flex-direction: column; gap: 2px; }
+.gw3a-stakes { margin: 4px 0 8px; padding-left: 18px; } .gw3a-stakes li { margin: 3px 0; }
 .gw3a-rel .muted { margin-right: 4px; }
 .gw3a-primers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .gw3a-primer { display: flex; flex-direction: column; gap: 8px; }

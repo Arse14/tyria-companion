@@ -152,16 +152,16 @@ export const ERAS = [
 
 // ---------------------------------------------------------------- l'essentiel avant GW3
 export const PRIMERS = [
-  { game: 'gw1', title: L('Guild Wars Prophecies', 'Guild Wars Prophecies'), when: L('2005 · 1070 → 1072 AE', '2005 · 1070 → 1072 AE'), era: 'cataclysm',
+  { game: 'gw1', title: L('Guild Wars Prophecies', 'Guild Wars Prophecies'), camp: 'prophecies', when: L('2005 · 1070 → 1072 AE', '2005 · 1070 → 1072 AE'), era: 'cataclysm',
     text: L('Ascalon tombe sous la Fournaise des Charrs, et le héros fuit vers Kryte, où le Manteau blanc sert en secret les Mursaats. Devenu l’Élu des Chercheurs de Flammes, il est manipulé par la Liche, l’ancien vizir d’Orr. La campagne se termine dans l’Anneau de Feu, à la Bouche d’Abaddon, où la Liche est vaincue.',
       'Ascalon falls to the Charr’s Searing and the hero flees to Kryta, where the White Mantle secretly serves the Mursaat. Chosen by the Flameseekers, the hero is manipulated by the Lich, Orr’s former vizier. The campaign ends in the Ring of Fire, at Abaddon’s Mouth, where the Lich is defeated.') },
-  { game: 'gw1', title: L('Guild Wars Factions', 'Guild Wars Factions'), when: L('2006 · 1072 AE', '2006 · 1072 AE'), era: 'gw1',
+  { game: 'gw1', title: L('Guild Wars Factions', 'Guild Wars Factions'), camp: 'factions', when: L('2006 · 1072 AE', '2006 · 1072 AE'), era: 'gw1',
     text: L('À Cantha, l’assassin Shiro Tagachi revient d’entre les morts pour se venger de l’empire. Les Kurzicks et les Luxons, rivaux depuis que le Vent de jade a pétrifié forêt et mer, doivent s’entendre pour l’arrêter. Le lien avec Orr est faible, mais la campagne fixe l’histoire de Cantha que reprendra End of Dragons.',
       'In Cantha the assassin Shiro Tagachi returns from the dead to take revenge on the empire. The Kurzicks and Luxons, rivals since the Jade Wind petrified forest and sea, must work together to stop him. The link to Orr is slim, but the campaign sets the Canthan history that End of Dragons picks up.') },
-  { game: 'gw1', title: L('Guild Wars Nightfall', 'Guild Wars Nightfall'), when: L('2006 · 1075 AE', '2006 · 1075 AE'), era: 'gw1',
+  { game: 'gw1', title: L('Guild Wars Nightfall', 'Guild Wars Nightfall'), camp: 'nightfall', when: L('2006 · 1075 AE', '2006 · 1075 AE'), era: 'gw1',
     text: L('En Elona, les Lanciers du soleil affrontent Varesh Ossa, qui veut faire tomber la Nuit pour libérer Abaddon. Le héros entre dans le Royaume des Tourments ; Abaddon meurt et Kormir devient déesse. C’est la campagne qui explique le mieux les dieux humains, au cœur de Guild Wars 3.',
       'In Elona the Sunspears fight Varesh Ossa, who wants to bring about Nightfall and free Abaddon. The hero enters the Realm of Torment; Abaddon dies and Kormir becomes a goddess. It is the campaign that best explains the human gods, central to Guild Wars 3.') },
-  { game: 'gw1', title: L('Eye of the North', 'Eye of the North'), when: L('2007 · vers 1078 AE', '2007 · around 1078 AE'), era: 'gw1',
+  { game: 'gw1', title: L('Eye of the North', 'Eye of the North'), camp: 'eotn', when: L('2007 · vers 1078 AE', '2007 · around 1078 AE'), era: 'gw1',
     text: L('Les Destructeurs surgissent du sol et l’on découvre les Asuras, les Norns et le Grand Destructeur, champion de Primordus. Les Nains se sacrifient pour l’arrêter. La campagne présente les peuples jouables de Guild Wars 2 et annonce les Dragons anciens.',
       'The Destroyers burst from the ground and we meet the Asura, the Norn and the Great Destroyer, Primordus’ champion. The Dwarves sacrifice themselves to stop it. The campaign introduces Guild Wars 2’s playable peoples and heralds the Elder Dragons.') },
   { game: 'gw2', title: L('Guild Wars 2 : l’histoire personnelle', 'Guild Wars 2: the personal story'), when: L('2012 · 1325 → 1326 AE', '2012 · 1325 → 1326 AE'), era: 'pact',
@@ -176,6 +176,96 @@ export const PRIMERS = [
   { game: 'gw2', title: L('Après Path of Fire', 'After Path of Fire'), when: L('2019 → 2026', '2019 → 2026'), era: 'healing',
     text: L('La saga des Givrenfants (Jormag et Primordus), End of Dragons (retour à Cantha), Secrets of the Obscure et Janthir Wilds referment le cycle des Dragons et ouvrent celui des dieux et de la magie. La nouvelle zone d’Orr annoncée fera le lien avec Guild Wars 3.',
       'The Icebrood Saga (Jormag and Primordus), End of Dragons (back to Cantha), Secrets of the Obscure and Janthir Wilds close the Dragon cycle and open one about gods and magic. The announced new Orr zone will bridge to Guild Wars 3.') },
+];
+
+// ---------------------------------------------------------------- les campagnes de Guild Wars (v0.95)
+// Une présentation par campagne du premier jeu : l'époque, les enjeux, le lien avec Orr et Guild Wars 3,
+// et les vidéos d'Historien Atis. Dates : chronologie du wiki officiel GW2 (relevée le 18/10/2026).
+const V = (id, title) => ({ id, by: 'atis', title });
+export const CAMPAIGNS = [
+  {
+    id: 'prophecies', tone: '#a8431f', released: '2005', era: 'cataclysm', image: 'orr-gw1-lich', fit: 'contain',
+    title: L('Guild Wars Prophecies', 'Guild Wars Prophecies'),
+    when: L('1070 → 1072 AE', '1070 → 1072 AE'),
+    where: L('Ascalon, Kryte, les Cimefroides, le désert de Cristal, l’Anneau de Feu', 'Ascalon, Kryta, the Shiverpeaks, the Crystal Desert, the Ring of Fire'),
+    tagline: L('La chute d’Ascalon et la prophétie des Chercheurs de flammes', 'The fall of Ascalon and the Flameseeker Prophecies'),
+    era_txt: [
+      L('Ascalon, royaume humain du nord, tient depuis des générations la frontière face aux Charrs derrière le Grand Mur du Nord. Le héros y fait ses premières armes, dans un pays encore verdoyant.', 'Ascalon, the northern human kingdom, has held the border against the Charr behind the Great Northern Wall for generations. The hero starts out there, in a land that is still green.'),
+      L('En 1070 AE, les chamans charrs, qui vénèrent les Titans, déclenchent la Fournaise : une pluie de cristaux de feu ravage Ascalon. La même année, le Cataclysme engloutit Orr. Deux ans plus tard, le prince Rurik conduit les réfugiés ascaloniens à travers les Cimefroides jusqu’en Kryte.', 'In 1070 AE the Charr shamans, who worship the Titans, unleash the Searing: a rain of fiery crystals ravages Ascalon. The same year, the Cataclysm sinks Orr. Two years later Prince Rurik leads the Ascalonian refugees across the Shiverpeaks to Kryta.'),
+      L('En Kryte, le Manteau blanc protège le pays mais livre des « Élus » en sacrifice aux Invisibles, qui sont en réalité les Mursaats. Le dragon Glint a écrit les Prophéties des Chercheurs de flammes ; le héros, guidé par le vizir Khilbron, s’élève dans le désert de Cristal et peut enfin voir les Mursaats.', 'In Kryta the White Mantle protects the land but hands “Chosen” over as sacrifices to the Unseen, who are in fact the Mursaat. The dragon Glint wrote the Flameseeker Prophecies; guided by Vizier Khilbron, the hero ascends in the Crystal Desert and can finally see the Mursaat.'),
+      L('Khilbron se révèle : c’est la Liche, qui veut ouvrir la Porte de Komalie et commander aux Titans, serviteurs d’Abaddon. Le héros le poursuit jusqu’à l’Anneau de Feu et l’abat à la Bouche d’Abaddon en 1072 AE ; les Mursaats sont presque anéantis.', 'Khilbron reveals himself: he is the Lich, who wants to open the Door of Komalie and command the Titans, Abaddon’s servants. The hero chases him to the Ring of Fire and kills him at Abaddon’s Mouth in 1072 AE; the Mursaat are nearly wiped out.'),
+    ],
+    stakes: [
+      L('Survivre : Ascalon est en ruines et son peuple doit fuir ou résister aux Charrs.', 'Survival: Ascalon lies in ruins and its people must flee or hold out against the Charr.'),
+      L('La vérité : le Manteau blanc que la Kryte croit protecteur sert des maîtres cachés.', 'The truth: the White Mantle that Kryta trusts serves hidden masters.'),
+      L('La prophétie : qui se sert du héros ? La Liche l’utilise pour libérer les Titans.', 'The prophecy: who is using the hero? The Lich uses them to free the Titans.'),
+    ],
+    orr: L('La Liche est Khilbron, le vizir d’Orr dont le parchemin a provoqué le Cataclysme. Les Titans servent Abaddon, le dieu dont le temple a sombré sous les flots lors de l’Exode : la campagne relie directement les deux grandes tragédies d’Orr.', 'The Lich is Khilbron, the vizier of Orr whose scroll caused the Cataclysm. The Titans serve Abaddon, the god whose temple sank beneath the waves at the Exodus: the campaign ties Orr’s two great tragedies together.'),
+    cards: ['khilbron', 'abaddons-mouth', 'abaddon'],
+    videos: [V('cAw8h4v41AM', 'History of Tyria #17 : The refugees of Ascalon'), V('i2O0_cly9tU', 'History of Tyria #18 : The Flameseeker — part 1'), V('vbDY_mynv2s', 'History of Tyria #18 : The Flameseeker — part 2')],
+  },
+  {
+    id: 'factions', tone: '#2f7f6a', released: '2006', era: 'gw1', image: 'orr-gw1-shiro', fit: 'contain',
+    title: L('Guild Wars Factions', 'Guild Wars Factions'),
+    when: L('1072 AE', '1072 AE'),
+    where: L('Cantha : l’île de Shing Jea, la cité de Kaineng, la forêt d’Echovald, la mer de Jade', 'Cantha: Shing Jea Island, Kaineng City, the Echovald Forest, the Jade Sea'),
+    tagline: L('Le retour de Shiro et la guerre des Kurzicks et des Luxons', 'Shiro’s return and the Kurzick–Luxon war'),
+    era_txt: [
+      L('Cantha est l’empire du Dragon, au sud de la Tyrie, gouverné par l’empereur Kisu. En 872 AE, Shiro Tagachi, garde du corps de l’empereur Angsiyan, l’a assassiné au temple des Moissons. Tué à son tour par saint Viktor, Archemorus et Vizu, il a poussé un cri de mort, le Vent de jade.', 'Cantha is the Dragon Empire, south of Tyria, ruled by Emperor Kisu. In 872 AE Shiro Tagachi, Emperor Angsiyan’s bodyguard, murdered him at the Harvest Temple. Slain in turn by Saint Viktor, Archemorus and Vizu, he let out a death cry, the Jade Wind.'),
+      L('Le Vent de jade a changé la forêt d’Echovald en pierre et la mer en jade solide. Deux peuples en sont nés : les Kurzicks, maisons pieuses de la forêt pétrifiée, et les Luxons, clans fiers de la mer de Jade. Ils se font la guerre depuis deux siècles.', 'The Jade Wind turned the Echovald Forest to stone and the sea into solid jade. Two peoples came of it: the Kurzicks, devout houses of the petrified forest, and the Luxons, proud clans of the Jade Sea. They have been at war for two centuries.'),
+      L('En 1072 AE, une peste, l’Affliction, transforme les habitants de Kaineng en Affligés. Le héros, élève de maître Togo à Shing Jea, découvre que Shiro en est la source et qu’il a été trompé pour l’aider à revenir d’entre les morts.', 'In 1072 AE a plague, the Affliction, turns Kaineng’s people into the Afflicted. The hero, Master Togo’s pupil on Shing Jea, discovers that Shiro is behind it and that they were tricked into helping him return from the dead.'),
+      L('Pour l’arrêter, il faut gagner l’appui des Kurzicks et des Luxons, puis affronter Shiro dans le Sanctuaire impérial. Maître Togo tombe en chemin ; Shiro est vaincu.', 'To stop him, the hero must win over the Kurzicks and the Luxons, then face Shiro in the Imperial Sanctum. Master Togo falls along the way; Shiro is defeated.'),
+    ],
+    stakes: [
+      L('Sauver l’empire : l’Affliction et Shiro menacent l’empereur et tout Cantha.', 'Save the empire: the Affliction and Shiro threaten the emperor and all of Cantha.'),
+      L('Unir des ennemis : Kurzicks et Luxons doivent cesser de se battre assez longtemps pour aider.', 'Unite enemies: Kurzicks and Luxons must stop fighting long enough to help.'),
+      L('Choisir son camp : en jeu, la rivalité des deux factions continue en joueur contre joueur.', 'Pick a side: in game, the rivalry of the two factions goes on in player versus player.'),
+    ],
+    orr: L('Factions ne passe pas par Orr. Mais Cantha existe déjà à l’Âge d’or de Guild Wars 3, et End of Dragons revient à Cantha deux siècles plus tard, avec les traces du Vent de jade et de Shiro.', 'Factions does not go through Orr. But Cantha already exists in Guild Wars 3’s Golden Age, and End of Dragons returns to Cantha two centuries later, with traces of the Jade Wind and Shiro.'),
+    cards: [],
+    videos: [V('MFdw8YLYgyo', 'L’histoire de Guild Wars Factions — Le retour de Shiro — partie 1'), V('tzy6GxKglQQ', 'L’histoire de Guild Wars Factions — Le retour de Shiro — partie 2'), V('J6CmsPs16lQ', 'L’histoire de Guild Wars Factions — Le retour de Shiro — partie 3')],
+  },
+  {
+    id: 'nightfall', tone: '#b07a2e', released: '2006', era: 'gw1', image: 'orr-gw1-kormir', fit: 'contain',
+    title: L('Guild Wars Nightfall', 'Guild Wars Nightfall'),
+    when: L('1072 → 1075 AE', '1072 → 1075 AE'),
+    where: L('Elona : Istan, Kourna, Vabbi, la Désolation, le Royaume des Tourments', 'Elona: Istan, Kourna, Vabbi, the Desolation, the Realm of Torment'),
+    tagline: L('Le Crépuscule : Abaddon tente de s’échapper', 'Nightfall: Abaddon tries to break free'),
+    era_txt: [
+      L('Elona s’étend au sud, au-delà du désert de Cristal. Les Lanciers du soleil y protègent la province d’Istan. Le pays garde le souvenir de Palawa Joko, liche qui conquit Vabbi en 860 AE avant d’être vaincu par Turai Ossa en 862 AE et scellé.', 'Elona lies to the south, beyond the Crystal Desert. The Sunspears protect the province of Istan there. The land remembers Palawa Joko, the lich who conquered Vabbi in 860 AE before Turai Ossa defeated him in 862 AE and he was sealed away.'),
+      L('Varesh Ossa, maréchale de Kourna et descendante de Turai, est la servante d’Abaddon. Elle veut provoquer le Crépuscule : une ombre qui unirait le Royaume des Tourments à la Tyrie et libérerait le dieu déchu.', 'Varesh Ossa, Warmarshal of Kourna and Turai’s descendant, serves Abaddon. She wants to bring about Nightfall: a darkness that would merge the Realm of Torment with Tyria and free the fallen god.'),
+      L('Avec Kormir, commandante des Lanciers du soleil, le héros traverse l’Elona. Pour franchir la Désolation, il doit libérer Palawa Joko. En 1075 AE, Varesh déclenche le Crépuscule malgré tout.', 'With Kormir, Spearmarshal of the Sunspears, the hero crosses Elona. To cross the Desolation they must free Palawa Joko. In 1075 AE Varesh brings about Nightfall all the same.'),
+      L('Le héros descend dans le Royaume des Tourments et affronte Abaddon. Le dieu meurt ; Kormir absorbe son pouvoir pour contenir la magie libérée et devient la déesse de la Vérité.', 'The hero descends into the Realm of Torment and faces Abaddon. The god dies; Kormir absorbs his power to contain the released magic and becomes the goddess of Truth.'),
+    ],
+    stakes: [
+      L('Empêcher le Crépuscule : la Tyrie risque de tomber sous l’ombre du Royaume des Tourments.', 'Stop Nightfall: Tyria risks falling under the shadow of the Realm of Torment.'),
+      L('Le prix de la victoire : Palawa Joko libéré, un tyran pour les siècles suivants.', 'The price of victory: Palawa Joko set free, a tyrant for the centuries to come.'),
+      L('Un nouveau panthéon : la mort d’Abaddon et l’ascension de Kormir changent les Six Dieux.', 'A new pantheon: Abaddon’s death and Kormir’s ascension change the Six Gods.'),
+    ],
+    orr: L('Nightfall ferme le fil ouvert à l’Exode : Abaddon, qui avait offert la magie et dont le temple a sombré près d’Orr, meurt enfin. Les dieux humains sont au cœur de Guild Wars 3, et Path of Fire reprendra Joko et l’héritage de Kormir.', 'Nightfall closes the thread opened at the Exodus: Abaddon, who gave magic away and whose temple sank near Orr, finally dies. The human gods are central to Guild Wars 3, and Path of Fire picks up Joko and Kormir’s legacy.'),
+    cards: ['abaddon', 'kormir', 'six-gods'],
+    videos: [V('mJUitEbSunk', 'L’histoire de Guild Wars Nightfall — Le Crépuscule — partie 1'), V('aZz4eaqSqb4', 'L’histoire de Guild Wars Nightfall — Le Crépuscule — partie 2'), V('XorTNXfxeRQ', 'L’histoire de Guild Wars Nightfall — Le Crépuscule — partie 3')],
+  },
+  {
+    id: 'eotn', tone: '#3e6a8a', released: '2007', era: 'gw1', image: 'orr-gw1-destroyer', fit: 'contain',
+    title: L('Guild Wars Eye of the North', 'Guild Wars Eye of the North'),
+    when: L('1077 → 1078 AE', '1077 → 1078 AE'),
+    where: L('Les Lointaines Cimefroides, les terres des Charrs, la Côte ternie, les Profondeurs de Tyrie', 'The Far Shiverpeaks, the Charr Homelands, the Tarnished Coast, the Depths of Tyria'),
+    tagline: L('Contre les Destructeurs, à l’aube de Guild Wars 2', 'Against the Destroyers, on the eve of Guild Wars 2'),
+    era_txt: [
+      L('Des séismes secouent la Tyrie : les Destructeurs, créatures de lave et de pierre, remontent des profondeurs. Depuis l’Œil du Nord, une tour des Lointaines Cimefroides, le héros rassemble des alliés de tous les peuples.', 'Earthquakes shake Tyria: the Destroyers, creatures of lava and stone, rise from the depths. From the Eye of the North, a tower in the Far Shiverpeaks, the hero gathers allies from every people.'),
+      L('Les Asuras, chassés de leurs cités souterraines, arrivent en surface. Les Norns chassent dans les montagnes, des Charrs dissidents défient leurs chamans, l’Avant-garde d’ébène d’Ascalon tient bon, et les Nains d’Ogden cherchent à arrêter le Grand Destructeur.', 'The Asura, driven from their underground cities, reach the surface. The Norn hunt in the mountains, dissident Charr defy their shamans, Ascalon’s Ebon Vanguard holds on, and Ogden Stonehealer’s Dwarves seek to stop the Great Destroyer.'),
+      L('En 1078 AE, les Nains accomplissent le Rite du Grand Nain : changés en pierre, ils descendent dans les profondeurs et, avec le héros, abattent le Grand Destructeur. Primordus s’agite sans se réveiller.', 'In 1078 AE the Dwarves perform the Rite of the Great Dwarf: turned to stone, they go down into the depths and, with the hero, bring down the Great Destroyer. Primordus stirs without waking.'),
+    ],
+    stakes: [
+      L('Contenir les Destructeurs avant qu’ils n’atteignent la surface.', 'Hold back the Destroyers before they reach the surface.'),
+      L('Unir des peuples qui se méfient : Asuras, Norns, Charrs, Nains et humains.', 'Unite peoples who distrust each other: Asura, Norn, Charr, Dwarves and humans.'),
+      L('Préparer l’avenir : le Hall des Monuments laisse un héritage pour Guild Wars 2.', 'Prepare the future: the Hall of Monuments leaves a legacy for Guild Wars 2.'),
+    ],
+    orr: L('Eye of the North annonce les Dragons anciens. Le premier réveil, celui de Primordus, est contenu ; un siècle et demi plus tard, Zhaitan soulèvera Orr des flots et ouvrira l’histoire de Guild Wars 2.', 'Eye of the North heralds the Elder Dragons. The first stirring, Primordus’, is held back; a century and a half later Zhaitan will raise Orr from the sea and open Guild Wars 2’s story.'),
+    cards: ['zhaitan'],
+    videos: [V('8_J9YTVBt5E', 'L’histoire de Guild Wars Eye of the North — Contre les Destructeurs')],
+  },
 ];
 
 // ---------------------------------------------------------------- ce qui relie les jeux
