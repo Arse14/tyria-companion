@@ -1243,7 +1243,7 @@ dependencies = [
 
 [[package]]
 name = "tc_ipc"
-version = "0.95.2"
+version = "0.95.3"
 dependencies = [
  "windows-sys 0.59.0",
 ]
@@ -1373,7 +1373,7 @@ checksum = "06bdbd8cfc056b8d2e2e85f29b56a3bdbecb527cef81eb39e3e7b98af4652770"
 
 [[package]]
 name = "tyria-companion-ingame"
-version = "0.95.2"
+version = "0.95.3"
 dependencies = [
  "cef",
  "embed-resource",
@@ -1387,7 +1387,7 @@ dependencies = [
 
 [[package]]
 name = "tyria_companion_nexus"
-version = "0.95.2"
+version = "0.95.3"
 dependencies = [
  "log",
  "nexus",
