@@ -146,7 +146,7 @@ export async function resetWindow() {
 
 export function applyPin() {
   const [x, y] = state.get('pinOffset') || [340, 4];
-  native.setPinConfig(state.get('pinIcon') !== false, x, y).catch(() => {});
+  native.setPinConfig(state.get('pinIcon') === true, x, y).catch(() => {});
 }
 
 export function initOverlay() {

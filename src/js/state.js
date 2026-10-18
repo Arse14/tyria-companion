@@ -36,7 +36,8 @@ const DEFAULTS = {
   overlayGeom: null,     // [x, y, largeur, hauteur] en pixels physiques, retenus d'une fois sur l'autre
   normalGeom: null,
   passShortcut: 'Alt+Shift+G',
-  pinIcon: true,          // v0.87 : icône dans la fenêtre de GW2 (Windows)
+  pinIcon: false,         // v0.87 : icône dans la fenêtre de GW2 (Windows) ; v0.95.2 : désactivée par défaut, l'entrée en jeu est l'extension Nexus
+  pinOff0952: false,      // v0.95.2 : icône désactivée une fois pour tous (voir plus bas)
   pinOffset: [340, 4],   // décalage (pixels logiques) depuis le coin haut-gauche de la zone de jeu
   // v0.88 — compteur DPS (arcdps, Windows)
   arcDir: '',             // dossier de Guild Wars 2 (trouvé automatiquement ou choisi)
@@ -56,6 +57,13 @@ const DEFAULTS = {
 };
 
 let settings = load();
+// v0.95.2 — l'appli de bureau reste une appli de bureau : son icône posée dans le jeu doublait celle de l'extension
+// Nexus. Coupée une fois chez tout le monde ; on peut la rallumer dans Réglages → Mode en jeu.
+if (!settings.pinOff0952) {
+  settings.pinIcon = false;
+  settings.pinOff0952 = true;
+  try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* stockage indisponible */ }
+}
 const listeners = new Set();
 
 function load() {
@@ -93,7 +101,7 @@ export function set(k, v) {
 // (%LOCALAPPDATA%\TyriaCompanion\shared\settings.json : { at, s }) est écrit après chaque réglage et relu au
 // lancement, au retour au premier plan et toutes les 20 s : la version la plus récente l'emporte.
 // Les réglages propres à une fenêtre ou à un PC (géométrie, raccourcis, dossier du jeu…) restent locaux.
-const SHARED_SKIP = new Set(['compact', 'overlay', 'overlayGeom', 'normalGeom', 'onTop', 'opacity', 'shortcut', 'passShortcut', 'pinIcon', 'pinOffset', 'arcDir', 'arcLaunchOnStart', 'arcAutoUpdate', 'arcArgs', 'legOpenCard']);
+const SHARED_SKIP = new Set(['compact', 'overlay', 'overlayGeom', 'normalGeom', 'onTop', 'opacity', 'shortcut', 'passShortcut', 'pinIcon', 'pinOff0952', 'pinOffset', 'arcDir', 'arcLaunchOnStart', 'arcAutoUpdate', 'arcArgs', 'legOpenCard']);
 const SHARED_AT = 'tc.settings.sharedAt';
 let sharedAt = 0;
 try { sharedAt = Number(localStorage.getItem(SHARED_AT)) || 0; } catch { /* ignore */ }

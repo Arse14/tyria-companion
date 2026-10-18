@@ -31,7 +31,7 @@ pub struct Pin {
 impl Default for Pin {
     fn default() -> Self {
         // à droite des icônes du menu du jeu (en haut à gauche), comme les modules de Blish HUD
-        Pin { enabled: AtomicBool::new(true), dragging: AtomicBool::new(false), offset: Mutex::new((340.0, 4.0)) }
+        Pin { enabled: AtomicBool::new(false), dragging: AtomicBool::new(false), offset: Mutex::new((340.0, 4.0)) }
     }
 }
 

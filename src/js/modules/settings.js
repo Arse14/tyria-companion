@@ -93,7 +93,7 @@ export async function mount(root) {
           <h2>${esc(t('overlay.settings'))}</h2>
           <p class="small">${esc(t('overlay.about'))}</p>
           <label class="row"><input type="checkbox" id="st-ov" ${s.overlay ? 'checked' : ''}> ${esc(t('overlay.enter'))}</label>
-          <label class="row"><input type="checkbox" id="st-pin" ${s.pinIcon !== false ? 'checked' : ''}> ${esc(t('overlay.pin'))}</label>
+          <label class="row"><input type="checkbox" id="st-pin" ${s.pinIcon === true ? 'checked' : ''}> ${esc(t('overlay.pin'))}</label>
           <p class="small muted">${esc(t('overlay.pinHelp'))} <button class="btn small" id="st-pin-reset">${esc(t('overlay.pinReset'))}</button></p>
           <p class="small muted">${esc(t('overlay.winResetHelp'))} <button class="btn small" id="st-win-reset">${esc(t('overlay.winReset'))}</button></p>
           <label class="row">${esc(t('overlay.passShortcut'))}
