@@ -39,18 +39,38 @@ const SECTIONS = [
   ['a-threads', L('Ce qui relie les jeux', 'What links the games')], ['a-cards', L('Fiches', 'Profiles')],
   ['a-places', L('La même carte, trois époques', 'One map, three eras')], ['a-theories', L('Questions ouvertes', 'Open questions')],
 ];
-// v0.95 — vidéos de lore : même lecteur que les guides GW2 (vignette, puis lecteur YouTube intégré au clic),
-// avec le nom de la chaîne et un lien vers la vidéo. En jeu, aucun lien ne quitte l'appli : simple mention.
-const videos = (list) => (list?.length ? `<div class="gw3a-videos">${list.map((v) => {
-  const c = CREATORS[v.by] || { name: v.by };
-  if (inGame) return `<p class="small muted gw3a-vmention">▶ ${esc(T(L('Vidéo', 'Video')))} · <b>${esc(c.name)}</b> — « ${esc(v.title)} » · ${esc(T(L('à regarder dans l’appli sur le bureau', 'watch it in the desktop app')))}</p>`;
-  return `<div class="eg2-video gw3a-video" data-vid="${esc(v.id)}"><button type="button" class="eg2-vthumb" title="${esc(T(L('Lire la vidéo', 'Play video')))}"><img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy"><span>▶</span></button>
-    <div class="eg2-vmeta"><small>${esc(v.title)} · ${esc(T(L('vidéo de', 'video by')))} <b>${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}</b></small><a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">${esc(T(L('Ouvrir sur YouTube', 'Open on YouTube')))} ↗</a></div></div>`;
-}).join('')}</div>` : '');
+// v0.95 — vidéos de lore, mises en avant en tête de chaque époque, campagne ou fiche : même lecteur que les
+// guides GW2 (vignette, puis lecteur YouTube intégré au clic), le nom de la chaîne et un lien vers la vidéo ;
+// une vidéo en plusieurs parties a un bouton par partie. En jeu, aucun lien ne quitte l'appli : simple mention.
+const creator = (v) => CREATORS[v.by] || { name: v.by };
+const chan = (c) => (c.url && !inGame ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name));
+const ytUrl = (id) => `https://www.youtube.com/watch?v=${id}`;
+const ytFrame = (id) => `<div class="eg2-vframe"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+const ytThumb = (id) => `<button type="button" class="eg2-vthumb" title="${esc(T(L('Lire la vidéo', 'Play video')))}"><img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy"><span>▶</span></button>`;
+const videos = (list) => {
+  if (!list?.length) return '';
+  const v = list[0], c = creator(v);
+  const head = `<div class="gw3a-feat-h"><span class="gw3a-feat-k">▶ ${esc(T(L('Le récit en vidéo', 'The story on video')))}</span><span class="small">${esc(T(L('par', 'by')))} <b>${chan(c)}</b></span></div>`;
+  if (inGame) return `<div class="gw3a-feat ingame">${head}<p class="small muted">${list.map((x) => `« ${esc(x.title)} »`).join(' · ')} — ${esc(T(L('à regarder dans l’appli sur le bureau', 'watch it in the desktop app')))}</p></div>`;
+  return `<div class="gw3a-feat" data-videos='${esc(JSON.stringify(list.map((x) => [x.id, x.title])))}'>${head}
+    <div class="eg2-video" data-vid="${esc(v.id)}">${ytThumb(v.id)}</div>
+    <div class="gw3a-feat-m"><small class="gw3a-feat-t">${esc(v.title)}</small><a class="gw3a-feat-yt" href="${esc(ytUrl(v.id))}" target="_blank" rel="noopener">${esc(T(L('Ouvrir sur YouTube', 'Open on YouTube')))} ↗</a></div>
+    ${list.length > 1 ? `<div class="gw3a-parts">${list.map((x, i) => `<button type="button" class="chip ${i ? '' : 'on'}" data-part="${i}" title="${esc(x.title)}">${esc(T(L('Partie', 'Part')))} ${i + 1}</button>`).join('')}</div>` : ''}
+  </div>`;
+};
 const playVideo = (e) => {
+  const part = e.target.closest('[data-part]');
+  if (part) {
+    const f = part.closest('.gw3a-feat');
+    const [id, title] = JSON.parse(f.dataset.videos)[+part.dataset.part];
+    f.querySelectorAll('[data-part]').forEach((x) => x.classList.toggle('on', x === part));
+    const v = f.querySelector('.eg2-video'); v.dataset.vid = id; v.innerHTML = ytFrame(id);
+    f.querySelector('.gw3a-feat-t').textContent = title;
+    f.querySelector('.gw3a-feat-yt').href = ytUrl(id);
+    return true;
+  }
   const b = e.target.closest('.eg2-vthumb'); if (!b) return false;
-  const v = b.closest('.eg2-video');
-  b.outerHTML = `<div class="eg2-vframe"><iframe src="https://www.youtube-nocookie.com/embed/${esc(v.dataset.vid)}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+  b.outerHTML = ytFrame(b.closest('.eg2-video').dataset.vid);
   return true;
 };
 const card = (id) => CARDS.find((c) => c.id === id);
@@ -68,6 +88,12 @@ export async function mount(root) {
         <span>${recall()} ${esc(T(L('histoire de Guild Wars et Guild Wars 2', 'story of Guild Wars and Guild Wars 2')))}</span>
         <span>${theory()} ${esc(T(L('question ouverte, pas un fait', 'open question, not a fact')))}</span>
       </div>
+    </section>
+    <section class="card gw3a-thanks">
+      <span class="gw3a-thanks-i" aria-hidden="true">▶</span>
+      <div><b>${esc(T(L('Merci à Historien Atis', 'Thanks to Historien Atis')))}</b>
+      <p>${esc(T(L('Les vidéos de cette page sont celles d’Historien Atis, qui raconte en vidéo toute l’histoire de la Tyrie. Merci pour ce travail passionné et pour avoir accepté qu’on les intègre ici. Allez soutenir sa chaîne !', 'The videos on this page are by Historien Atis, who tells the whole history of Tyria on video. Thank you for this passionate work and for letting us include it here. Go and support the channel!')))}</p>
+      ${inGame ? '' : `<a class="btn small" href="${esc(CREATORS.atis.url)}" target="_blank" rel="noopener">${esc(T(L('La chaîne YouTube', 'The YouTube channel')))} ↗</a>`}</div>
     </section>
     <nav class="chips gw3-toc" id="a-toc">${SECTIONS.map(([id, n]) => `<a class="chip" href="#" data-go="${id}">${esc(T(n))}</a>`).join('')}</nav>
 
@@ -132,8 +158,8 @@ export async function mount(root) {
         <div class="gw3a-txt">
           <h2>${esc(T(a.title))} ${nature(a.nature)}</h2>
           <p class="gw3a-sub">${esc(T(a.sub))}</p>
-          ${a.body.map((p) => `<p>${esc(T(p))}</p>`).join('')}
           ${videos(a.videos)}
+          ${a.body.map((p) => `<p>${esc(T(p))}</p>`).join('')}
           ${a.cards?.length ? `<div class="gw3a-rel"><span class="small muted">${esc(T(L('Fiches', 'Profiles')))}</span>${a.cards.map((id) => `<button class="chip" data-card="${id}">${esc(T(card(id).title))}</button>`).join('')}</div>` : ''}
           <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">${a.links.map(([u, l]) => `<a class="btn" href="${esc(u)}" ${u.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${esc(T(l))}</a>`).join('')}</div>
         </div>
@@ -149,13 +175,13 @@ export async function mount(root) {
           <h2>${esc(T(c.title))} ${recall()}</h2>
           <p class="gw3a-sub">${esc(T(c.tagline))}</p>
           <p class="small muted">📍 ${esc(T(c.where))}</p>
+          ${videos(c.videos)}
           <h3 class="gw3a-h3">${esc(T(L('L’époque', 'The era')))}</h3>
           ${c.era_txt.map((p) => `<p>${esc(T(p))}</p>`).join('')}
           <h3 class="gw3a-h3">${esc(T(L('Les enjeux', 'What is at stake')))}</h3>
           <ul class="gw3a-stakes">${c.stakes.map((p) => `<li>${esc(T(p))}</li>`).join('')}</ul>
           <h3 class="gw3a-h3">${esc(T(L('Et Orr ?', 'And Orr?')))}</h3>
           <p>${esc(T(c.orr))}</p>
-          ${videos(c.videos)}
           <div class="gw3a-rel"><span class="small muted">${esc(T(L('Voir aussi', 'See also')))}</span><button class="chip" data-age-go="${c.era}">${esc(T(era(c.era).short))}</button>${c.cards.map((id) => `<button class="chip" data-card="${id}">${esc(T(card(id).title))}</button>`).join('')}</div>
         </div>
       </section>`;
@@ -179,8 +205,8 @@ export async function mount(root) {
       ${im ? `<div class="gw3a-mimg" style="--img:url('${esc(im)}')"></div>` : ''}
       <h2>${esc(T(c.title))}</h2>
       <div class="gw3a-cg">${c.games.map((g) => `${logo(g, 'xs')} <span class="small muted">${GAME[g]}</span>`).join(' ')}</div>
-      ${c.body.map((p) => `<p>${esc(T(p))}</p>`).join('')}
       ${videos(c.videos)}
+      ${c.body.map((p) => `<p>${esc(T(p))}</p>`).join('')}
       <div class="gw3a-rel"><span class="small muted">${esc(T(L('Époques', 'Eras')))}</span>${c.eras.map((e) => `<button class="chip" data-age-go="${e}" data-close>${esc(T(era(e).short))}</button>`).join('')}</div>
     </div>`, 'gw3a-m');
     m.addEventListener('click', (e) => { if (playVideo(e)) return; const b = e.target.closest('[data-age-go]'); if (b) show(b.dataset.ageGo, true); });
