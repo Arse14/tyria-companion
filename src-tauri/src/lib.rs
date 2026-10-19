@@ -23,6 +23,8 @@ use tauri::Manager;
 mod arcdps;
 #[cfg(windows)]
 mod gw2pin;
+#[cfg(windows)]
+mod instance;
 #[cfg(desktop)]
 use tauri::{LogicalSize, Size};
 #[cfg(desktop)]
@@ -579,6 +581,11 @@ fn toggle_main_window(app: &tauri::AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // v0.95.3 — une seule appli de bureau à la fois (les anciennes copies ouvertes sont fermées)
+    #[cfg(windows)]
+    if !instance::acquire() {
+        return;
+    }
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())

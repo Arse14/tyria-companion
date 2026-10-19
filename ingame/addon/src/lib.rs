@@ -104,6 +104,9 @@ struct State {
     /// v0.92 — barre de titre de la page saisie : la fenêtre suit la souris tant que le bouton gauche est enfoncé
     drag_seq: u32,
     dragging: bool,
+    /// v0.95.3 — moteur arrêté à cet instant (relance après un délai) et relances récentes
+    died_at: Option<Instant>,
+    restarts: Vec<Instant>,
 }
 
 fn load() {
@@ -136,6 +139,8 @@ fn load() {
         close_seq: 0,
         drag_seq: 0,
         dragging: false,
+        died_at: None,
+        restarts: Vec::new(),
     };
     st.chat_seq = st.shm.header().chat_seq.load(Ordering::Acquire);
     st.close_seq = st.shm.header().close_seq.load(Ordering::Acquire);
@@ -459,13 +464,28 @@ fn draw(ui: &Ui) {
         open = false;
     }
 
-    // Moteur arrêté (plantage) : relance automatique
+    // Moteur arrêté (plantage) : relance automatique, espacée (v0.95.3 : un moteur qui s'arrête aussitôt
+    // était relancé à chaque image du jeu) et abandonnée après quelques essais rapprochés
     if let Some(child) = st.host.as_mut() {
         if matches!(child.try_wait(), Ok(Some(_))) {
             st.host = None;
             st.frame = None;
             st.last_seq = 0;
-            spawn_host(st);
+            st.died_at = Some(Instant::now());
+        }
+    }
+    if st.host.is_none() && st.host_error.is_none() {
+        if let Some(t) = st.died_at {
+            if t.elapsed() >= Duration::from_secs(3) {
+                st.died_at = None;
+                st.restarts.retain(|r| r.elapsed() < Duration::from_secs(120));
+                if st.restarts.len() >= 3 {
+                    st.host_error = Some("Il s'est arrêté plusieurs fois : relancez le jeu.".to_string());
+                } else {
+                    st.restarts.push(Instant::now());
+                    spawn_host(st);
+                }
+            }
         }
     }
 

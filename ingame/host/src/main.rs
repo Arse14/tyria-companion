@@ -42,6 +42,18 @@ wrap_app! {
             }
             cl.append_switch_with_value(Some(&"force-device-scale-factor".into()), Some(&"1".into()));
             cl.append_switch_with_value(Some(&"autoplay-policy".into()), Some(&"no-user-gesture-required".into()));
+            // v0.95.3 — moins de processus (chacun apparaissait avec l'icône de l'appli dans le Gestionnaire des
+            // tâches) : calcul graphique, son et réseau dans le processus principal, un seul processus de page.
+            cl.append_switch(Some(&"in-process-gpu".into()));
+            cl.append_switch_with_value(Some(&"renderer-process-limit".into()), Some(&"1".into()));
+            let merge = |name: &str, add: &str| {
+                let key: CefString = name.into();
+                let cur = CefString::from(&cl.switch_value(Some(&key))).to_string();
+                let v = if cur.is_empty() { add.to_string() } else { format!("{cur},{add}") };
+                cl.append_switch_with_value(Some(&key), Some(&v.as_str().into()));
+            };
+            merge("disable-features", "AudioServiceOutOfProcess,SpareRendererForSitePerProcess");
+            merge("enable-features", "NetworkServiceInProcess");
         }
     }
 }
@@ -329,6 +341,37 @@ fn parent_alive(pid: u32) -> impl Fn() -> bool {
     move || h == 0 || unsafe { WaitForSingleObject(h as _, 0) } == WAIT_TIMEOUT
 }
 
+/// v0.95.3 — un seul moteur à la fois : un moteur resté d'une partie précédente (jeu planté, extension
+/// déchargée sans le prévenir) est arrêté avant de démarrer, ses processus annexes s'arrêtent avec lui.
+/// Le numéro du moteur en cours est noté dans `host.pid` (dossier des données de l'appli dans le jeu).
+fn retire_previous(data: &std::path::Path) {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{
+        OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE,
+        QueryFullProcessImageNameW, TerminateProcess, WaitForSingleObject,
+    };
+    let file = data.join("host.pid");
+    let me = std::process::id();
+    if let Some(pid) = std::fs::read_to_string(&file).ok().and_then(|s| s.trim().parse::<u32>().ok()).filter(|p| *p != me) {
+        let h = unsafe { OpenProcess(PROCESS_TERMINATE | PROCESS_SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
+        if !h.is_null() {
+            // le numéro a pu être repris par un autre programme : on vérifie que c'est bien notre exécutable
+            let mut buf = [0u16; 1024];
+            let mut len = buf.len() as u32;
+            let ours = unsafe { QueryFullProcessImageNameW(h, PROCESS_NAME_WIN32, buf.as_mut_ptr(), &mut len) } != 0
+                && String::from_utf16_lossy(&buf[..len as usize]).to_lowercase().ends_with("tyria-companion-ingame.exe");
+            if ours {
+                unsafe {
+                    TerminateProcess(h, 0);
+                    WaitForSingleObject(h, 3000);
+                }
+            }
+            unsafe { CloseHandle(h) };
+        }
+    }
+    let _ = std::fs::write(&file, me.to_string());
+}
+
 fn exe_dir() -> PathBuf {
     std::env::current_exe().ok().and_then(|p| p.parent().map(|p| p.to_path_buf())).unwrap_or_default()
 }
@@ -352,13 +395,15 @@ fn main() {
     let alive = parent_alive(parent);
     let dir = exe_dir();
 
+    let data = std::env::var("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(|_| dir.clone()).join("TyriaCompanion").join("ingame");
+    let _ = std::fs::create_dir_all(&data);
+    retire_previous(&data);
+
     let Some(port) = server::start(dir.join("web"), shm.clone()) else {
         shm.header().host_state.store(2, Ordering::Release);
         return;
     };
 
-    let data = std::env::var("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(|_| dir.clone()).join("TyriaCompanion").join("ingame");
-    let _ = std::fs::create_dir_all(&data);
     let settings = Settings {
         no_sandbox: 1,
         windowless_rendering_enabled: 1,
