@@ -72,7 +72,7 @@ export const REGISTER = [
   F('species', 'confirmed', 'Kodans : jouables pour la première fois, installés au nord-ouest d’Orr depuis plus d’un siècle, alliés les plus fidèles de l’Ordre.', 'Kodan: playable for the first time, settled in north-west Orr for over a century, the Order’s most loyal allies.', 'kodan'),
   F('species', 'confirmed', 'Asuras : plus grands et plus velus que leurs descendants, venus en surface à Rata Pten ; certains ont rejoint l’Ordre.', 'Asura: taller and furrier than their descendants, surfaced at Rata Pten; some joined the Order.', 'asura'),
   F('species', 'confirmed', 'L’espèce est un choix d’identité : statistiques et mécaniques identiques, jamais un avantage. Le jeu est conçu pour en ajouter d’autres plus tard.', 'Species is an identity choice: identical stats and mechanics, never an advantage. Built to add more later.', 'species'),
-  F('species', 'tba', 'La quatrième espèce sera présentée plus tard dans l’année 2026.', 'The fourth species will be presented later in 2026.', 'species'),
+  F('species', 'tba', 'La quatrième espèce sera présentée en décembre 2026.', 'The fourth species will be presented in December 2026.', 'species', 'wardens'),
   F('species', 'said', 'Les Tengu : les développeurs disent les « souhaiter » à l’avenir, sans rien confirmer.', 'Tengu: developers say they would “like” to add them in the future, nothing confirmed.', 'mop0912'),
 
   // Professions
@@ -142,7 +142,7 @@ export const TIMELINE = [
   T('2026-09-17', 'official', 'Article « Meet the Mavenwrights »', 'Article “Meet the Mavenwrights”', 'maven', 'La guilde antagoniste de Ricken « le Marteau » Oberon.', 'The antagonist guild of Ricken “the Hammer” Oberon.'),
   T('2026-09-24', 'official', 'Vidéo « Welcome to Warden’s Watch Marketplace »', 'Video “Welcome to Warden’s Watch Marketplace”', 'market'),
   T('2026-10-15', 'official', 'Article « Discover Warden’s Watch »', 'Article “Discover Warden’s Watch”', 'wardens', 'Le premier grand lieu de rencontre, son histoire et ses quartiers.', 'The first social hub, its history and districts.'),
-  T('2026-12', 'future', 'Révélation de la quatrième espèce (« plus tard dans l’année »)', 'Fourth species reveal (“later this year”)', 'species'),
+  T('2026-12', 'future', 'Révélation de la quatrième espèce (décembre, annoncée le 15 octobre)', 'Fourth species reveal (December, announced on October 15)', 'wardens'),
   T('2027-09', 'future', 'Première bêta (automne 2027, inscrits à la newsletter)', 'First beta (fall 2027, newsletter subscribers)', 'announce'),
   T('', 'future', 'Date de sortie et prix', 'Release date and price', 'announce', 'Non annoncés.', 'Not announced.'),
 ];

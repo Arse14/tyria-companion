@@ -16,6 +16,31 @@ const W2 = (p) => `https://wiki-fr.guildwars2.com/wiki/${p}`;
 // Vidéos de créateurs qui ont donné leur accord, lues dans l'appli (bureau et Android ; en jeu, simple mention).
 // Pour en ajouter une : `videos: [{ id: '<identifiant YouTube>', by: '<clé de CREATORS>', title: '…' }]`
 // sur une époque (ERAS) ou une fiche (CARDS).
+// `tag` (facultatif) : libellé court du bouton quand une époque réunit plusieurs vidéos distinctes (sinon « Partie n »).
+const V = (id, title, tag) => ({ id, by: 'atis', title, ...(tag ? { tag } : {}) });
+// v0.96 — vidéos d'Atis réutilisées à plusieurs endroits
+const A = {
+  origins: V('SXmfC6jzo44', 'Les origines de la TYRIE — Histoire GUILD WARS #1'),
+  gods: V('CCruIpjHc1Y', 'L’arrivée des Dieux — Histoire GUILD WARS #2', L('Les dieux', 'The gods')),
+  humans: V('I05igRbDqYs', 'L’expansion humaine — Histoire GUILD WARS #3', L('Les humains', 'Humans')),
+  exodus: { id: '5w2CWsG5PEU', by: 'atis', title: 'History of Tyria #5 : The Exodus' },
+  elona: V('sXXeEnSOCWQ', 'La chute des rois éloniens — Histoire GUILD WARS #6'),
+  tengu: V('_veHgana8Ps', 'Les guerres tengu — Histoire GUILD WARS #11'),
+  kingdom: V('sS_Ez5J6byA', 'Ascalon, Orr et la Kryte — Histoire GUILD WARS #12', L('Les trois royaumes', 'The three kingdoms')),
+  guildwars: V('8J3SV5luxKU', 'Les guerres des guildes — Histoire GUILD WARS #13', L('Les guerres des guildes', 'The Guild Wars')),
+  dwarves: V('vcJEC3mP2X0', 'La guerre civile naine — Histoire GUILD WARS #14'),
+  refugees: V('cAw8h4v41AM', 'L’histoire de Guild Wars Prophecies — Les réfugiés d’Ascalon — Histoire GUILD WARS #17'),
+  flame1: V('i2O0_cly9tU', 'History of Tyria #18 : The Flameseeker — part 1'),
+  flame2: V('vbDY_mynv2s', 'History of Tyria #18 : The Flameseeker — part 2'),
+  kryta: V('rRlG1PqLPMU', 'La Guerre en Kryte (Guild Wars Beyond) — Histoire GUILD WARS #22', L('Guerre en Kryte', 'War in Kryta')),
+  winds: V('hnZrdr-SJE0', 'Les Vents du Changement (Guild Wars Beyond) — Histoire GUILD WARS #23', L('Vents du changement', 'Winds of Change')),
+  joko: V('lz1baIh9Qh8', 'L’invasion de Palawa Joko — Histoire GUILD WARS #25', L('Palawa Joko', 'Palawa Joko')),
+  primordus: V('n3rycJ8a_34', 'L’éveil de Primordius — Histoire GUILD WARS #26', L('Primordus', 'Primordus')),
+  jormag: V('08Ij2oAnRn8', 'JORMAG et l’exode NORN — Histoire GUILD WARS #27', L('Jormag', 'Jormag')),
+  zhaitan: V('qdaQbeAzmRc', 'Zhaïtan et le Grand Tsunami — Histoire GUILD WARS #28', L('Zhaïtan', 'Zhaitan')),
+  sylvari: V('bhZT-tQTfJ4', 'Les origines des SYLVARIS'),
+};
+
 export const CREATORS = {
   atis: { name: 'Historien Atis', url: 'https://www.youtube.com/channel/UC5r2e4w4t33hZegluRdPvEw' }, // accord le 18/10/2026
 };
@@ -35,7 +60,8 @@ export const ERAS = [
       L('L’Ordre des vaels, plus ancienne guilde d’Orr, protège les esprits avec l’aval de Melandru et de Dwayna, grâce aux signets, premier accès des mortels à la magie. Face à lui, les Maîtres-Bâtisseurs veulent capturer cette magie pour « le progrès ».', 'The Order of the Vael, Orr’s oldest guild, protects the spirits with Melandru’s and Dwayna’s blessing, using signets, mortals’ first access to magic. Against it, the Mavenwrights want to harness that magic for “progress”.'),
       L('Les Kodans se sont installés au nord-ouest d’Orr, les Asuras ont fondé Rata Pten en surface. ArenaNet annonce que le jeu éclairera l’Exode des dieux et d’autres mystères des jeux suivants.', 'The Kodan settled north-west Orr, the Asura founded Rata Pten on the surface. ArenaNet says the game will shed light on the Exodus of the gods and other mysteries of the later games.'),
     ],
-    cards: ['arah', 'wardens-watch', 'vaelwardens', 'ricken', 'six-gods'],
+    videos: [A.gods, A.humans],
+    cards: ['arah', 'wardens-watch', 'orr-thulon', 'vaelwardens', 'mavenwrights', 'ricken', 'six-gods'],
     links: [['https://www.guildwars3.com/en/news/guild-wars-3-stepping-into-ancient-orr', L('Stepping into Ancient Orr', 'Stepping into Ancient Orr')], ['#/gw3-lore', L('Lore officiel', 'Official lore')], ['#/gw3-known', L('Registre « Monde et histoire »', '“World & story” register')]],
   },
   {
@@ -68,7 +94,7 @@ export const ERAS = [
       L('La troisième guerre des guildes commence en 1013 AE en Ascalon. Orr y envoie une grande partie de son armée hors de ses frontières, ce qui la laisse sans défense le jour où les Charrs attaquent.', 'The Third Guild War starts in 1013 AE in Ascalon. Orr sends much of its army abroad, which leaves it defenceless on the day the Charr strike.'),
     ],
     cards: ['arah', 'doric'],
-    videos: [{ id: 'sS_Ez5J6byA', by: 'atis', title: 'History of Tyria #12 : Ascalon, Orr & Kryta' }],
+    videos: [A.kingdom, A.guildwars],
     links: [[W1('Orr'), L('Orr sur le wiki Guild Wars', 'Orr on the Guild Wars wiki')]],
   },
   {
@@ -85,6 +111,7 @@ export const ERAS = [
       L('Khilbron, maudit, revient sous la forme de la Liche. Il se sert du héros de Prophecies et de la prophétie des Chercheurs de Flammes pour tenter d’ouvrir la Porte de Komalie, à la Bouche d’Abaddon, en 1072 AE ; le héros finit par le vaincre.', 'Khilbron, cursed, returns as the Lich. He uses the Prophecies hero and the Flameseekers’ prophecy to try to open the Door of Komalie at Abaddon’s Mouth in 1072 AE; the hero eventually defeats him.'),
       L('Dans Guild Wars, Orr n’est jamais explorable : on ne la connaît que par ses ruines englouties, ses survivants dispersés et l’ombre de la Liche.', 'In Guild Wars, Orr is never explorable: it is known only through its sunken ruins, scattered survivors and the Lich’s shadow.'),
     ],
+    videos: [{ ...A.refugees, tag: L('La Fournaise', 'The Searing') }, { ...A.flame1, tag: L('Le Chercheur de flammes 1', 'The Flameseeker 1') }, { ...A.flame2, tag: L('Le Chercheur de flammes 2', 'The Flameseeker 2') }],
     cards: ['searing', 'khilbron', 'abaddons-mouth', 'arah'],
     links: [['#/gw1-map', L('Carte Guild Wars', 'Guild Wars map')], [W1('Orr'), L('Orr sur le wiki Guild Wars', 'Orr on the Guild Wars wiki')]],
   },
@@ -99,7 +126,9 @@ export const ERAS = [
       L('Factions (1072 AE) se passe à Cantha, l’empire du Dragon, face à Shiro Tagachi, le garde du corps qui avait assassiné son empereur. Nightfall (1075 AE) mène en Elona, où Abaddon tente de s’échapper du Royaume des Tourments.', 'Factions (1072 AE) is set in Cantha, the Dragon Empire, against Shiro Tagachi, the bodyguard who had murdered his emperor. Nightfall (1075 AE) leads to Elona, where Abaddon tries to escape the Realm of Torment.'),
       L('À la fin de Nightfall, Abaddon meurt et l’Elonienne Kormir prend sa place parmi les dieux : elle devient la déesse de la Vérité, sixième des Six Dieux humains.', 'At the end of Nightfall Abaddon dies and the Elonian Kormir takes his place among the gods: she becomes the goddess of Truth, the sixth of the Six Human Gods.'),
       L('Eye of the North (vers 1078 AE) annonce Guild Wars 2 : les Destructeurs, créatures de Primordus, remontent des profondeurs. Les Asuras sont chassés vers la surface et s’allient aux Norns, aux Charrs et aux Nains contre le Grand Destructeur.', 'Eye of the North (around 1078 AE) sets up Guild Wars 2: the Destroyers, Primordus’ creatures, rise from the depths. The Asura are driven to the surface and ally with the Norn, the Charr and the Dwarves against the Great Destroyer.'),
+      L('Après les campagnes, Guild Wars Beyond prolonge l’histoire : la guerre en Kryte oppose la Garde de Shining Blade au Manteau blanc, et les Vents du changement bouleversent Cantha après la peste de l’Affliction. En Elona, la liche Palawa Joko, libérée pendant Nightfall, lance son invasion et finira par régner sur le pays pendant des siècles.', 'After the campaigns, Guild Wars Beyond carries the story on: the war in Kryta pits the Shining Blade against the White Mantle, and the Winds of Change shake Cantha after the Affliction plague. In Elona the lich Palawa Joko, freed during Nightfall, launches his invasion and will go on to rule the land for centuries.'),
     ],
+    videos: [A.kryta, A.winds, A.joko],
     cards: ['abaddon', 'kormir', 'six-gods'],
     links: [['#/gw1-start', L('Bien débuter sur Guild Wars', 'Getting started in Guild Wars')], ['#/gw1-grimoire', L('Grimoire Guild Wars', 'Guild Wars skill book')]],
   },
@@ -116,7 +145,7 @@ export const ERAS = [
       L('Les morts d’Orr se relèvent : ce sont les Revenants, l’armée de Zhaitan. Pendant un siècle, ils ravagent les côtes de Kryte, tandis que des descendants d’Orriens vivent en minorité à la Promesse du Divin.', 'Orr’s dead rise again: these are the Risen, Zhaitan’s army. For a century they raid Kryta’s coasts, while descendants of Orrians live as a minority in Divinity’s Reach.'),
     ],
     cards: ['zhaitan', 'arah'],
-    videos: [{ id: 'qdaQbeAzmRc', by: 'atis', title: 'Zhaïtan et le Grand Tsunami — Histoire GUILD WARS #28' }],
+    videos: [A.zhaitan, A.primordus, A.jormag],
     links: [[W2('Zhaitan'), L('Zhaitan sur le wiki Guild Wars 2', 'Zhaitan on the Guild Wars 2 wiki')]],
   },
   {
@@ -132,7 +161,7 @@ export const ERAS = [
       L('En 1326 AE, le Commandant du Pacte et Trahearne abattent Zhaitan dans le ciel d’Arah. Le Commandant est proclamé champion d’Orr.', 'In 1326 AE the Pact Commander and Trahearne bring Zhaitan down in the skies above Arah. The Commander is proclaimed Champion of Orr.'),
     ],
     cards: ['trahearne', 'zhaitan', 'cursed-shore', 'claw-island', 'arah'],
-    videos: [{ id: 'qdaQbeAzmRc', by: 'atis', title: 'Zhaïtan et le Grand Tsunami — Histoire GUILD WARS #28' }],
+    videos: [A.zhaitan],
     links: [['#/map', L('Carte Guild Wars 2', 'Guild Wars 2 map')], [W2('Orr'), L('Orr sur le wiki Guild Wars 2', 'Orr on the Guild Wars 2 wiki')]],
   },
   {
@@ -184,7 +213,6 @@ export const PRIMERS = [
 // ---------------------------------------------------------------- les campagnes, jeu par jeu (v0.95)
 // Une présentation par campagne de Guild Wars, puis par grande partie de Guild Wars 2 (`game`, `tab` = libellé court) : l'époque, les enjeux, le lien avec Orr et Guild Wars 3,
 // et les vidéos d'Historien Atis. Dates : chronologie du wiki officiel GW2 (relevée le 18/10/2026).
-const V = (id, title) => ({ id, by: 'atis', title });
 export const CAMPAIGNS = [
   {
     id: 'prophecies', tone: '#a8431f', released: '2005', era: 'cataclysm', image: 'orr-gw1-lich', fit: 'contain',
@@ -205,7 +233,7 @@ export const CAMPAIGNS = [
     ],
     orr: L('La Liche est Khilbron, le vizir d’Orr dont le parchemin a provoqué le Cataclysme. Les Titans servent Abaddon, le dieu dont le temple a sombré sous les flots lors de l’Exode : la campagne relie directement les deux grandes tragédies d’Orr.', 'The Lich is Khilbron, the vizier of Orr whose scroll caused the Cataclysm. The Titans serve Abaddon, the god whose temple sank beneath the waves at the Exodus: the campaign ties Orr’s two great tragedies together.'),
     cards: ['searing', 'khilbron', 'abaddons-mouth', 'abaddon'],
-    videos: [V('cAw8h4v41AM', 'History of Tyria #17 : The refugees of Ascalon'), V('i2O0_cly9tU', 'History of Tyria #18 : The Flameseeker — part 1'), V('vbDY_mynv2s', 'History of Tyria #18 : The Flameseeker — part 2')],
+    videos: [V('cAw8h4v41AM', 'L’histoire de Guild Wars Prophecies — Les réfugiés d’Ascalon — Histoire GUILD WARS #17'), V('i2O0_cly9tU', 'History of Tyria #18 : The Flameseeker — part 1'), V('vbDY_mynv2s', 'History of Tyria #18 : The Flameseeker — part 2')],
   },
   {
     id: 'factions', tone: '#2f7f6a', released: '2006', era: 'gw1', image: 'orr-gw1-shiro', fit: 'contain',
@@ -247,7 +275,7 @@ export const CAMPAIGNS = [
     ],
     orr: L('Nightfall ferme le fil ouvert à l’Exode : Abaddon, qui avait offert la magie et dont le temple a sombré près d’Orr, meurt enfin. Les dieux humains sont au cœur de Guild Wars 3, et Path of Fire reprendra Joko et l’héritage de Kormir.', 'Nightfall closes the thread opened at the Exodus: Abaddon, who gave magic away and whose temple sank near Orr, finally dies. The human gods are central to Guild Wars 3, and Path of Fire picks up Joko and Kormir’s legacy.'),
     cards: ['abaddon', 'kormir', 'six-gods'],
-    videos: [V('mJUitEbSunk', 'L’histoire de Guild Wars Nightfall — Le Crépuscule — partie 1'), V('aZz4eaqSqb4', 'L’histoire de Guild Wars Nightfall — Le Crépuscule — partie 2'), V('XorTNXfxeRQ', 'L’histoire de Guild Wars Nightfall — Le Crépuscule — partie 3')],
+    videos: [V('mJUitEbSunk', 'L’histoire de Guild Wars Nightfall — Le Crépuscule — partie 1'), V('aZz4eaqSqb4', 'L’histoire de Guild Wars Nightfall — Le Crépuscule — partie 2'), V('XorTNXfxeRQ', 'L’histoire de Guild Wars Nightfall — Le Crépuscule — partie 3'), { ...A.elona, tag: L('Avant : les rois éloniens', 'Before: the Elonian kings') }],
   },
   {
     id: 'eotn', tone: '#3e6a8a', released: '2007', era: 'gw1', image: 'orr-gw1-destroyer', fit: 'contain',
@@ -267,7 +295,7 @@ export const CAMPAIGNS = [
     ],
     orr: L('Eye of the North annonce les Dragons anciens. Le premier réveil, celui de Primordus, est contenu ; un siècle et demi plus tard, Zhaitan soulèvera Orr des flots et ouvrira l’histoire de Guild Wars 2.', 'Eye of the North heralds the Elder Dragons. The first stirring, Primordus’, is held back; a century and a half later Zhaitan will raise Orr from the sea and open Guild Wars 2’s story.'),
     cards: ['zhaitan'],
-    videos: [V('8_J9YTVBt5E', 'L’histoire de Guild Wars Eye of the North — Contre les Destructeurs')],
+    videos: [V('8_J9YTVBt5E', 'L’histoire de Guild Wars Eye of the North — Contre les Destructeurs', L('Contre les Destructeurs', 'Against the Destroyers')), { ...A.dwarves, tag: L('Avant : la guerre civile naine', 'Before: the dwarven civil war') }],
   },
   {
     id: 'gw2-story', game: 'gw2', tab: L('Histoire personnelle', 'Personal story'), tone: '#2f7f8a', released: '2012', era: 'pact', image: 'orr-gw2-zhaitan', fit: 'contain',
@@ -308,7 +336,7 @@ export const CAMPAIGNS = [
     ],
     orr: L('Orr reste en arrière-plan : le Pacte en sort à peine. Mais Trahearne, le sylvari qui avait conduit la reconquête d’Orr et d’Arah, trouve la mort ici : la page de la guerre contre Zhaitan se tourne.', 'Orr stays in the background: the Pact has barely left it. But Trahearne, the sylvari who led the reconquest of Orr and Arah, dies here: the chapter of the war against Zhaitan closes.'),
     cards: ['trahearne'],
-    videos: [],
+    videos: [A.sylvari],
   },
   {
     id: 'pof', game: 'gw2', tab: L('Path of Fire', 'Path of Fire'), tone: '#b0702e', released: '2017', era: 'healing', image: 'orr-gw2-balthazar', fit: 'contain',
@@ -655,6 +683,38 @@ export const THREADS = [
     link: L('ArenaNet garde 205 av. E. ; les « 700 ans » restent à expliquer.', 'ArenaNet keeps 205 BE; the “700 years” remain to be explained.') },
 ];
 
+// ---------------------------------------------------------------- tout le lore en vidéo, dans l'ordre (v0.96)
+// La série « L'histoire complète de GUILD WARS » d'Historien Atis rangée dans l'ordre de l'histoire de la Tyrie.
+// `go` : [type, id] de l'endroit de la page où la vidéo est présentée (era | camp | sp | card), ou null.
+const P = (v, go, part) => ({ ...v, go, part });
+const camp = (id) => CAMPAIGNS.find((c) => c.id === id).videos;
+export const WATCH = [
+  P(A.origins, null),
+  P(A.gods, ['era', 'golden']),
+  P(A.humans, ['era', 'golden']),
+  P(A.exodus, ['era', 'exodus']),
+  P(A.elona, ['camp', 'nightfall']),
+  P(A.tengu, null),
+  P(A.kingdom, ['era', 'kingdom']),
+  P(A.guildwars, ['era', 'kingdom']),
+  P(A.dwarves, ['camp', 'eotn']),
+  P(A.refugees, ['era', 'cataclysm']),
+  P(A.flame1, ['era', 'cataclysm']),
+  P(A.flame2, ['era', 'cataclysm']),
+  ...camp('factions').map((v) => P(v, ['camp', 'factions'])),
+  ...camp('nightfall').filter((v) => v.id !== A.elona.id).map((v) => P(v, ['camp', 'nightfall'])),
+  P(camp('eotn')[0], ['camp', 'eotn']),
+  P(A.kryta, ['era', 'gw1']),
+  P(A.winds, ['era', 'gw1']),
+  P(A.joko, ['era', 'gw1']),
+  P(A.primordus, ['era', 'dragons']),
+  P(A.jormag, ['era', 'dragons']),
+  P(A.zhaitan, ['era', 'dragons']),
+  P(camp('eod')[0], ['camp', 'eod']),
+  P(camp('gw2-story')[0], ['camp', 'gw2-story']),
+  P(A.sylvari, ['camp', 'hot']),
+];
+
 // ---------------------------------------------------------------- fiches
 // cat : place | person | god ; games : jeux où l'élément apparaît ; eras : époques liées
 export const CARDS = [
@@ -666,7 +726,7 @@ export const CARDS = [
     title: L('Warden’s Watch', 'Warden’s Watch'),
     body: [L('Le premier grand lieu de rencontre des joueurs de Guild Wars 3, et l’une des plus anciennes colonies d’Orr : le siège des Gardevaels dans le Bassin de Tughra, un arrière-pays rural loin du regard d’Arah. La ville est bâtie dans et autour des ossements d’une tour des Oubliés endormie, dont les bâtisseurs restent un mystère.', 'Guild Wars 3’s first major social hub and one of Orr’s oldest settlements: the Vaelwardens’ seat in Tughra Basin, a rural backwater far from Arah’s gaze. The town is built in and around the bones of a dormant Forgotten tower whose builders remain a mystery.'),
       L('En 205 av. E., peu après l’arrivée de l’humanité à Orr, un affrontement cataclysmique tue Orr Thulon, l’esprit aérien colossal qui régnait sur la région depuis des millénaires : première grande blessure des vaels. L’Ordre naissant s’installe à l’ouest du lieu de sa chute. Autour de la tour : le quartier général, les ateliers d’artificiers, la taverne, un four des Maîtres-Bâtisseurs abandonné et un temple récent de l’Église des Six (article « Discover Warden’s Watch », 15 octobre 2026).', 'In 205 BE, shortly after humanity’s arrival in Orr, a cataclysmic clash kills Orr Thulon, the colossal aerial spirit that had held the region for millennia: the Vael’s first great wound. The fledgling Order settles just west of where the spirit fell. Around the tower: the headquarters, the artificing stations, the tavern, an abandoned Mavenwright kiln and a recent temple of the Church of the Six (“Discover Warden’s Watch” article, October 15, 2026).')] },
-  { id: 'searing', cat: 'event', games: ['gw1', 'gw2'], eras: ['cataclysm'], image: null,
+  { id: 'searing', cat: 'event', games: ['gw1', 'gw2'], eras: ['cataclysm'], image: null, videos: [A.refugees],
     title: L('La Fournaise', 'The Searing'),
     body: [
       L('La Fournaise (en anglais « The Searing ») est la catastrophe qui détruit le royaume humain d’Ascalon en 1070 AE. Depuis des générations, Ascalon tenait les Charrs à distance derrière le Grand Mur du Nord, sous le règne du roi Adelbern ; le prince Rurik venait encore de repousser une attaque.', 'The Searing is the catastrophe that destroys the human kingdom of Ascalon in 1070 AE. For generations Ascalon had held the Charr back behind the Great Northern Wall, under King Adelbern; Prince Rurik had just driven back yet another attack.'),
@@ -687,26 +747,38 @@ export const CARDS = [
   { id: 'sirens-landing', cat: 'place', games: ['gw2'], eras: ['healing'], image: 'orr-gw2-siren',
     title: L('Le Mouillage de la Sirène', 'Siren’s Landing'),
     body: [L('Une côte d’Orr ouverte à la fin de la saison 3 du Monde vivant. Fantômes orriens, sylvaris et autres y restaurent les reliquaires des Six Dieux pour aider Orr à guérir. Balthazar y passe à la recherche de son reliquaire et de celui d’Abaddon.', 'A stretch of Orr’s coast opened at the end of Living World Season 3. Orrian ghosts, sylvari and others restore the Six Gods’ reliquaries there to help Orr heal. Balthazar comes looking for his reliquary and Abaddon’s.')] },
-  { id: 'vaelwardens', cat: 'person', games: ['gw3'], eras: ['golden'], image: null,
+  { id: 'vaelwardens', cat: 'person', games: ['gw3'], eras: ['golden'], image: img('xrg6ryo86mg7p9jllb34c0ol-gw3-vaelwardens-blog-1920x1080.full.jpg'),
     title: L('Les Gardevaels', 'The Vaelwardens'),
     body: [L('Chaque joueur de Guild Wars 3 est un Gardevael, membre de l’Ordre des vaels, la plus ancienne guilde d’Orr, créée avec l’aval de Melandru et de Dwayna pour protéger les esprits vaels et les terres magiques. Après plus de 150 ans de veille, l’Ordre décline. Ses membres utilisent des signets, gemmes qui enferment une expression magique fixe.', 'Every Guild Wars 3 player is a Vaelwarden, a member of the Order of the Vael, Orr’s oldest guild, founded with Melandru’s and Dwayna’s blessing to protect the Vael spirits and the magical wilds. After over 150 years of vigil, the Order is in decline. Its members use signets, gems holding a fixed magical expression.')] },
   { id: 'ricken', cat: 'person', games: ['gw3'], eras: ['golden'], image: null,
     title: L('Ricken « le Marteau » Oberon', 'Ricken “the Hammer” Oberon'),
     body: [L('Fondateur des Maîtres-Bâtisseurs, une guilde humaine de bâtisseurs et d’industriels créée vingt ans avant le jeu. Ils capturent des vaels pour alimenter leurs armes, comme des lance-flammes, et ne savent fabriquer que des armes à signet unique.', 'Founder of the Mavenwrights, a human guild of builders and industrialists formed twenty years before the game. They capture Vael to power their weapons, such as flamethrowers, and can only make single-signet weapons.')] },
+  // v0.96 — d'après « Meet the Mavenwrights » (17/09/2026) et « Discover Warden’s Watch » (15/10/2026)
+  { id: 'mavenwrights', cat: 'person', games: ['gw3'], eras: ['golden'], image: img('eoioguwj8s6owlzuv9od33ft-gw3-mavenwrights-blog-1920x1080.full.jpg'),
+    title: L('Les Maîtres-Bâtisseurs', 'The Mavenwrights'),
+    body: [L('Une guilde humaine de bâtisseurs et d’industriels fondée un peu plus de vingt ans avant le jeu par Ricken « le Marteau » Oberon, venu du Passage de Callen. Pour eux, la magie d’Orr doit servir le progrès.', 'A human guild of builders and industrialists founded just over twenty years before the game by Ricken “the Hammer” Oberon, from Callen’s Way. To them, Orr’s magic must serve progress.'),
+      L('D’abord reconnus comme guilde d’artisans, ils perdent leur charte, retirée par le Haut-conseil d’Arah, et avec elle le droit de fabriquer des signets. Ils montent alors un réseau de contrebande et des lance-flammes alimentés par un esprit vael capturé ; leurs armes ne portent qu’un seul signet.', 'First chartered as a crafters’ guild, they lose their charter, revoked by Arah’s High Council, and with it the right to make signets. They turn to a smuggling network and flamethrowers powered by a captured Vael sprite; their weapons hold only one signet.'),
+      L('À Warden’s Watch, leur ancien four est abandonné et ils n’ont plus le droit d’entrer. Leurs raids contre l’Ordre se multiplient.', 'In Warden’s Watch their former kiln stands abandoned and they are no longer allowed inside. Their raids on the Order are growing.')] },
+  { id: 'orr-thulon', cat: 'person', games: ['gw3'], eras: ['golden'], image: null,
+    title: L('Orr Thulon', 'Orr Thulon'),
+    body: [L('Un esprit aérien colossal qui a dominé la région du Bassin de Tughra pendant des millénaires.', 'A colossal aerial spirit that dominated the Tughra Basin region for millennia.'),
+      L('En 205 av. E., peu après l’arrivée de l’humanité à Orr, il est abattu dans un affrontement cataclysmique. Sa chute laisse le Bassin calciné et sans vie, et le désert n’a toujours pas guéri à l’époque de Guild Wars 3.', 'In 205 BE, shortly after humanity reached Orr, he was struck down in a cataclysmic clash. His fall left the Basin charred and lifeless, and the desert has still not healed by the time of Guild Wars 3.'),
+      L('Melandru offre ensuite à l’Ordre naissant une vieille tour des Oubliés, juste à l’ouest du lieu de sa chute : elle deviendra Warden’s Watch.', 'Melandru then offered the fledgling Order an old Forgotten tower just west of where he fell: it would become Warden’s Watch.'),
+      L('Qui l’a abattu, et pourquoi ? ArenaNet ne l’a pas dit.', 'Who struck him down, and why? ArenaNet has not said.')] },
   { id: 'doric', cat: 'person', games: ['gw1'], eras: ['exodus', 'kingdom'], image: 'orr-gw1-doric',
     title: L('Le roi Doric', 'King Doric'),
     body: [L('Le roi qui mène les humains à Orr et fonde leur premier empire. Son sang sert à sceller la magie dans la Pierre de sang. Après lui, l’empire se divise en Ascalon, Kryte et Orr.', 'The king who leads humans to Orr and founds their first empire. His blood is used to seal magic into the Bloodstone. After him, the empire splits into Ascalon, Kryta and Orr.')] },
-  { id: 'khilbron', cat: 'person', games: ['gw1'], eras: ['cataclysm'], image: 'orr-gw1-khilbron',
+  { id: 'khilbron', cat: 'person', games: ['gw1'], eras: ['cataclysm'], image: 'orr-gw1-khilbron', videos: [A.flame1, A.flame2],
     title: L('Le vizir Khilbron, la Liche', 'Vizier Khilbron, the Lich'),
     body: [L('Vizir d’Orr, il lit en 1071 AE le parchemin interdit qui repousse les Charrs mais engloutit le royaume : c’est le Cataclysme. Maudit, il devient la Liche, qui manipule le héros de Prophecies pour ouvrir la Porte de Komalie avant d’être vaincue à la Bouche d’Abaddon.', 'Vizier of Orr, in 1071 AE he reads the forbidden scroll that drives the Charr back but sinks the kingdom: the Cataclysm. Cursed, he becomes the Lich, who manipulates the Prophecies hero to open the Door of Komalie before being defeated at Abaddon’s Mouth.')] },
   { id: 'zhaitan', cat: 'person', games: ['gw2'], eras: ['dragons', 'pact'], image: 'orr-gw2-zhaitan', videos: [{ id: 'qdaQbeAzmRc', by: 'atis', title: 'Zhaïtan et le Grand Tsunami — Histoire GUILD WARS #28' }],
     title: L('Zhaitan', 'Zhaitan'),
     body: [L('Le Dragon ancien de la mort, endormi sous Orr depuis des millénaires. Éveillé en 1219 AE, il soulève Orr des flots et relève ses morts en Revenants. Le Pacte l’abat au-dessus d’Arah en 1326 AE.', 'The Elder Dragon of death, asleep beneath Orr for millennia. Awakened in 1219 AE, he raises Orr from the sea and turns its dead into the Risen. The Pact brings him down above Arah in 1326 AE.'),
       L('Dans Guild Wars 3, les Dragons dorment ; une illustration officielle du jeu porte pourtant son nom.', 'In Guild Wars 3 the Dragons sleep; one official artwork of the game is nonetheless named after him.')] },
-  { id: 'trahearne', cat: 'person', games: ['gw2'], eras: ['pact', 'healing'], image: 'orr-gw2-trahearne',
+  { id: 'trahearne', cat: 'person', games: ['gw2'], eras: ['pact', 'healing'], image: 'orr-gw2-trahearne', videos: [A.sylvari],
     title: L('Trahearne', 'Trahearne'),
     body: [L('Sylvari de la Première Floraison, nécromant et savant, dont la quête est de purifier Orr. Il fonde le Pacte et mène la guerre contre Zhaitan aux côtés du Commandant. Corrompu par Mordremoth, il meurt dans Heart of Thorns ; la purification d’Orr se poursuit en son honneur.', 'A Firstborn sylvari, necromancer and scholar whose quest is to cleanse Orr. He founds the Pact and leads the war against Zhaitan alongside the Commander. Corrupted by Mordremoth, he dies in Heart of Thorns; Orr’s cleansing goes on in his honour.')] },
-  { id: 'six-gods', cat: 'god', games: ['gw3', 'gw1', 'gw2'], eras: ['golden', 'exodus', 'gw1'], image: null,
+  { id: 'six-gods', cat: 'god', games: ['gw3', 'gw1', 'gw2'], eras: ['golden', 'exodus', 'gw1'], image: null, videos: [A.gods],
     title: L('Les Six Dieux', 'The Six Gods'),
     body: [L('Les dieux des humains : Balthazar (guerre), Dwayna (vie), Grenth (mort), Lyssa (beauté et illusion), Melandru (nature) et, à l’origine, Abaddon (secrets et eau), remplacé par Kormir (vérité) après Nightfall. Ils bâtissent Arah et quittent la Tyrie lors de l’Exode.', 'The humans’ gods: Balthazar (war), Dwayna (life), Grenth (death), Lyssa (beauty and illusion), Melandru (nature) and, originally, Abaddon (secrets and water), replaced by Kormir (truth) after Nightfall. They build Arah and leave Tyria at the Exodus.'),
       L('Dans Guild Wars 3, Melandru et Dwayna ont béni l’Ordre des vaels : les dieux sont encore là.', 'In Guild Wars 3 Melandru and Dwayna blessed the Order of the Vael: the gods are still present.')] },
@@ -749,7 +821,7 @@ export const PLACES = [
 // ---------------------------------------------------------------- questions ouvertes (théories)
 export const THEORIES = [
   L('Les Gardevaels sont-ils les ancêtres d’un ordre connu des jeux suivants ? ArenaNet n’a fait aucun lien.', 'Are the Vaelwardens the forerunners of an order known from the later games? ArenaNet has made no such link.'),
-  L('Qui est la quatrième espèce jouable ? ArenaNet a seulement dit qu’elle est nouvelle et liée au passé oublié d’Orr.', 'Who is the fourth playable species? ArenaNet only said it is new and tied to Orr’s forgotten past.'),
+  L('Qui est la quatrième espèce jouable ? ArenaNet a seulement dit qu’elle est nouvelle et liée au passé oublié d’Orr ; elle sera dévoilée en décembre 2026.', 'Who is the fourth playable species? ArenaNet only said it is new and tied to Orr’s forgotten past; it will be revealed in December 2026.'),
   L('Les signets de Guild Wars 3 sont-ils l’origine des compétences « signet » de GW1 et GW2 ?', 'Are Guild Wars 3’s signets the origin of the “signet” skills in GW1 and GW2?'),
   L('Verra-t-on Abaddon et le don de la magie ? ArenaNet promet d’éclairer l’Exode des dieux.', 'Will we see Abaddon and the gift of magic? ArenaNet promises to shed light on the Exodus of the gods.'),
   L('Que montrent les illustrations officielles « Zhaitan » et « statue de Balthazar » ? Un Dragon endormi, un culte, ou un lieu ?', 'What do the official “Zhaitan” and “Balthazar statue” artworks show? A sleeping Dragon, a cult, or a place?'),
