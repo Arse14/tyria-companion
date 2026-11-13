@@ -3603,3 +3603,31 @@ body[data-game="gw3"] #btn-gw3theme { display: block; }
 .gw3-modal.gw3a-m .gw3-modal-box { width: min(680px, 100%); padding: 20px 22px; }
 .gw3a-intro .gw3k-legend .gw3k-st { width: auto; grid-auto-flow: column; align-items: center; gap: 6px; margin: 0; }
 .gw3a-intro .gw3k-legend .gw3k-th { width: 24px; height: 24px; }
+
+/* Guild Wars 1 : onglet « Afterlife » (extension du 13 janvier 2027) */
+.gw1a-hero { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; min-height: 200px; padding: 22px 24px; margin-bottom: 14px; border-radius: var(--radius); overflow: hidden; background: linear-gradient(90deg, rgba(6, 10, 22, .92) 0%, rgba(6, 10, 22, .55) 55%, rgba(6, 10, 22, .25) 100%), var(--art) center 35% / cover no-repeat, var(--card-2); box-shadow: inset 0 0 0 1px var(--border); }
+.gw1a-hero-txt { max-width: 640px; }
+.gw1a-hero-txt small { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+.gw1a-hero-txt h2 { margin: 4px 0 6px; font-size: 32px; font-family: var(--font-title, inherit); color: #fff; }
+.gw1a-hero-txt p { margin: 0; color: #e8e4da; font-size: 14.5px; line-height: 1.5; }
+.gw1a-count { flex: none; display: grid; justify-items: center; gap: 2px; padding: 12px 18px; border-radius: var(--radius-sm); background: rgba(0, 0, 0, .45); border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); text-align: center; }
+.gw1a-count b { font-size: 40px; line-height: 1; color: var(--gold); font-family: var(--font-title, inherit); }
+.gw1a-count span { font-size: 12px; color: #e8e4da; } .gw1a-count small { font-size: 11px; color: var(--muted); }
+.gw1a-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 14px; }
+.gw1a-facts > div { padding: 10px 12px; background: var(--card-2); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--border); }
+.gw1a-facts dt { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.gw1a-facts dd { margin: 3px 0 0; font-size: 13.5px; font-weight: 600; }
+.gw1a-cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.gw1a-h { margin: 6px 0 8px; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; color: var(--gold); }
+.gw1a-list { display: grid; gap: 8px; margin-bottom: 12px; }
+.gw1a-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; background: var(--card-2); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--border); }
+.gw1a-item b { display: block; margin-bottom: 2px; } .gw1a-item p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-2); }
+.gw1a-intro { margin: 0 0 12px; color: var(--text-2); max-width: 900px; line-height: 1.5; }
+.gw1a-lore { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.gw1a-card { display: flex; flex-direction: column; background: var(--card-2); border-radius: var(--radius-sm); overflow: hidden; box-shadow: inset 0 0 0 1px var(--border); }
+.gw1a-card-img { width: 100%; height: 120px; object-fit: cover; }
+.gw1a-card-b { padding: 12px 14px; } .gw1a-card-b header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.gw1a-card-b h3 { margin: 0 0 6px; font-size: 16px; } .gw1a-card-b p { margin: 0 0 6px; font-size: 13.5px; line-height: 1.55; color: var(--text-2); }
+.gw1a-src { margin-top: 14px; }
+@media (max-width: 1100px) { .gw1a-cols { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .gw1a-hero { flex-direction: column; align-items: flex-start; } .gw1a-hero-txt h2 { font-size: 26px; } .gw1a-lore { grid-template-columns: 1fr; } }

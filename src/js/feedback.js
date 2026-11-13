@@ -29,7 +29,7 @@ const S = (fr, en) => (getLang() === 'en' ? en : fr);
 // les signalements d'un coup d'œil (et poser des filtres Gmail). Présélection d'après la page ouverte.
 const TOPICS = [
   { game: 'Guild Wars 2', items: [['gw2-start', 'GW2-DEBUT'], ['gw2-news', 'GW2-NEWS'], ['timers', 'GW2-TIMERS'], ['account', 'GW2-COMPTE'], ['builds', 'GW2-BUILDS'], ['gw2-grimoire', 'GW2-GRIMOIRE'], ['map', 'GW2-CARTE'], ['endgame', 'GW2-ENDGAME'], ['achievements', 'GW2-SUCCES'], ['masteries', 'GW2-MAITRISE'], ['mounts', 'GW2-MONTURES'], ['armory', 'GW2-ARMURERIE'], ['wizards-vault', 'GW2-SORCIERS'], ['trading', 'GW2-HDV'], ['crafting', 'GW2-ARTISANAT']] },
-  { game: 'Guild Wars', items: [['gw1-news', 'GW1-NEWS'], ['gw1-start', 'GW1-DEBUT'], ['gw1-skills', 'GW1-GRIMOIRE'], ['gw1-builds', 'GW1-BUILDS'], ['gw1-heroes', 'GW1-HEROS'], ['gw1-map', 'GW1-CARTE'], ['gw1-endgame', 'GW1-ENDGAME'], ['gw1-titles', 'GW1-TITRES'], ['gw1-hom', 'GW1-PANTHEON'], ['gw1-trade', 'GW1-COMMERCE']] },
+  { game: 'Guild Wars', items: [['gw1-news', 'GW1-NEWS'], ['gw1-start', 'GW1-DEBUT'], ['gw1-afterlife', 'GW1-AFTERLIFE'], ['gw1-skills', 'GW1-GRIMOIRE'], ['gw1-builds', 'GW1-BUILDS'], ['gw1-heroes', 'GW1-HEROS'], ['gw1-map', 'GW1-CARTE'], ['gw1-endgame', 'GW1-ENDGAME'], ['gw1-titles', 'GW1-TITRES'], ['gw1-hom', 'GW1-PANTHEON'], ['gw1-trade', 'GW1-COMMERCE']] },
   { game: 'Guild Wars 3', items: [['gw3-home', 'GW3-NOUVELLES'], ['gw3-news', 'GW3-NEWS'], ['gw3-videos', 'GW3-VIDEOS'], ['gw3-known', 'GW3-SAVOIR'], ['gw3-species', 'GW3-ESPECES'], ['gw3-lore', 'GW3-LORE'], ['gw3-ages', 'GW3-ORR'], ['gw3-gallery', 'GW3-GALERIE'], ['gw3-legacy', 'GW3-HERITAGE'], ['gw3-sites', 'GW3-SITES']] },
   { game: null, items: [['settings', 'APP-REGLAGES'], ['@api', 'APP-CLE-API'], ['@app', 'APP-GENERAL']] },
 ];
