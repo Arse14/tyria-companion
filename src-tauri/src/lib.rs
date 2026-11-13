@@ -21,6 +21,8 @@
 use tauri::Manager;
 
 mod arcdps;
+#[cfg(desktop)]
+mod memory;
 #[cfg(windows)]
 mod gw2pin;
 #[cfg(windows)]
@@ -322,7 +324,9 @@ fn set_click_through(window: tauri::WebviewWindow, on: bool) -> Result<(), Strin
 #[cfg(desktop)]
 #[tauri::command]
 fn hide_window(window: tauri::WebviewWindow) -> Result<(), String> {
-    window.hide().map_err(|e| e.to_string())
+    window.hide().map_err(|e| e.to_string())?;
+    memory::set_low(&window, true);
+    Ok(())
 }
 
 /// Déplacer la fenêtre sans bordure (barre du mode en jeu).
@@ -579,6 +583,10 @@ fn toggle_main_window(app: &tauri::AppHandle) {
     }
 }
 
+/// v0.96 — vrai quand WebView2 a été mis en mémoire réduite (fenêtre réduite ou cachée)
+#[cfg(desktop)]
+struct MemoryState(Mutex<bool>);
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // v0.95.3 — une seule appli de bureau à la fois (les anciennes copies ouvertes sont fermées)
@@ -611,6 +619,7 @@ pub fn run() {
         )
         .setup(|app| {
             // Le raccourci choisi par l'utilisateur est ré-appliqué par l'interface au démarrage.
+            app.manage(MemoryState(Mutex::new(false)));
             app.manage(Shortcuts {
                 main: Mutex::new(DEFAULT_SHORTCUT.into()),
                 pass: Mutex::new(DEFAULT_PASS_SHORTCUT.into()),
@@ -625,8 +634,24 @@ pub fn run() {
         // v0.95.1 — fermer la fenêtre principale quitte l'appli. Sans cela, la fenêtre cachée de l'icône en
         // jeu (« pin ») gardait le programme en vie, invisible : exe verrouillé, raccourci Alt+G toujours pris.
         .on_window_event(|window, event| {
-            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
-                window.app_handle().exit(0);
+            if window.label() != "main" {
+                return;
+            }
+            match event {
+                tauri::WindowEvent::Destroyed => window.app_handle().exit(0),
+                // v0.96 — fenêtre réduite : WebView2 libère sa mémoire ; rendue à l'écran : retour à la normale
+                tauri::WindowEvent::Resized(_) | tauri::WindowEvent::Focused(_) => {
+                    if let Some(w) = window.app_handle().get_webview_window("main") {
+                        let hidden = w.is_minimized().unwrap_or(false) || !w.is_visible().unwrap_or(true);
+                        let Some(state) = window.app_handle().try_state::<MemoryState>() else { return };
+                        let mut cur = state.0.lock().unwrap();
+                        if *cur != hidden {
+                            *cur = hidden;
+                            memory::set_low(&w, hidden);
+                        }
+                    }
+                }
+                _ => {}
             }
         });
     builder

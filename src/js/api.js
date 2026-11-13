@@ -124,22 +124,24 @@ async function rawFetchOnce(url) {
  * @param {object} opt   { params, auth, ttl, lang, force }
  */
 export async function get(path, opt = {}) {
-  const { params = {}, auth = false, ttl = TTL.STATIC, lang = true, force = false } = opt;
+  // v0.96 — memo: false pour les très grosses réponses (étages de la carte) : pas de copie gardée en mémoire
+  const { params = {}, auth = false, ttl = TTL.STATIC, lang = true, force = false, memo = true } = opt;
+  const mo = { memo };
   if (auth && !apiKey) throw new ApiError(401, 'no-key');
   const { url, cacheKey } = buildUrl(path, params, { auth, lang });
-  const cached = await cache.getEntry(cacheKey);
+  const cached = await cache.getEntry(cacheKey, mo);
   if (cached && !force && fresh(cached, cacheKey, ttl)) {
     syncInfo.set(cacheKey, { t: cached.t, stale: false });
     return cached.d;
   }
   if (cached && !force && swr(ttl)) {
     syncInfo.set(cacheKey, { t: cached.t, stale: true });
-    rawFetch(url).then((data) => { cache.put(cacheKey, data); syncInfo.set(cacheKey, { t: Date.now(), stale: false }); }).catch(() => {});
+    rawFetch(url).then((data) => { cache.put(cacheKey, data, mo); syncInfo.set(cacheKey, { t: Date.now(), stale: false }); }).catch(() => {});
     return cached.d;
   }
   try {
     const data = await rawFetch(url);
-    await cache.put(cacheKey, data);
+    await cache.put(cacheKey, data, mo);
     syncInfo.set(cacheKey, { t: Date.now(), stale: false });
     return data;
   } catch (e) {

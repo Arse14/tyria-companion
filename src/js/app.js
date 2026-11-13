@@ -273,6 +273,7 @@ async function route() {
   document.body.style.setProperty('--hero', currentGame === 'gw2' ? `url("${heroThumb(HERO[mod.id] || HERO.default)}")`
     : currentGame === 'gw3' ? `url("${GW3_IMG}${(HERO_GW3[mod.id] || HERO_GW3.default).replace('.full.', '.two-thirds.')}")` : 'none');
   document.body.dataset.module = mod.id;
+  snow.update(); // v0.96 : particules coupées sur les cartes
   if (current.cleanup) { try { current.cleanup(); } catch (e) { console.error(e); } }
   // En quittant Actualités ou Vidéos (GW3), leurs nouveautés sont considérées comme vues
   if ((current.id === 'gw3-news' || current.id === 'gw3-videos') && current.id !== mod.id) {

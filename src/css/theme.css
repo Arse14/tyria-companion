@@ -3545,6 +3545,10 @@ body[data-game="gw3"] #btn-gw3theme { display: block; }
 /* v0.82 — carte : points sur canevas, fiche et repère de recherche dans une couche au-dessus */
 .map-zoom .map-canvas { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
 .map-zoom .map-over { z-index: 3; pointer-events: none; }
+/* v0.96 — point survolé, agrandi au-dessus du canevas */
+.map-zoom .mk-hov { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.85)); }
+.map-zoom .mk-hov.got { opacity: .45; filter: grayscale(.6) drop-shadow(0 1px 1.5px rgba(0,0,0,.85)); }
+.map-zoom .map-canvas { will-change: transform; }
 .map-zoom .map-over .map-pop { pointer-events: auto; }
 .mk-pulse { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; animation: mkpulse 1.2s ease-out infinite; pointer-events: none; }
 .map-zoom .map-ctrl, .map-zoom .map-zoomlvl, .map-zoom .compass, .map-zoom .mk-tip { z-index: 6; }

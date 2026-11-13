@@ -48,9 +48,7 @@ export async function mount(root) {
     return;
   }
 
-  const [W0, H0] = fl.texture_dims || info.continent_dims;
-  // Zone réellement dessinée de la Tyrie (sans les marges vides) ; repli sur la texture entière
-  const VIEW = fl.clamped_view || [[0, 0], [W0, H0]];
+  // Zone réellement dessinée de la Tyrie (sans les marges vides) ; repli sur la texture entière : voir plus bas (VIEW)
 
   // ---------------- extraction des marqueurs
   const points = [];
@@ -89,6 +87,10 @@ export async function mount(root) {
     }
   });
   regions.sort((a, b) => a.name.localeCompare(b.name));
+  // v0.96 — la réponse brute de l'API (plusieurs Mo) n'est plus utile une fois les points extraits
+  const [W0, H0] = fl.texture_dims || info.continent_dims;
+  const VIEW = fl.clamped_view || [[0, 0], [W0, H0]];
+  fl = null; types = null; info = null;
   const counts = Object.fromEntries(LAYERS.map((l) => [l, points.filter((p) => p.type === l).length]));
   const masteryCounts = MASTERY_REGIONS.map((r) => ({ r, n: points.filter((p) => p.type === 'mastery' && p.region === r.id).length })).filter((x) => x.n);
   // Points de maîtrise déjà obtenus par le compte (clé API avec la permission « progression »)
@@ -126,6 +128,7 @@ export async function mount(root) {
       </div>
       <div class="map-box map-zoom" id="mp-box" tabindex="0" aria-label="${esc(t('nav.map'))}">
         <div class="map-stage" id="mp-stage">
+          <div class="map-layer" id="mp-tiles-back"></div>
           <div class="map-layer" id="mp-tiles"></div>
           <div class="map-layer" id="mp-hl"></div>
           <div class="map-layer" id="mp-labels"></div>
@@ -149,12 +152,14 @@ export async function mount(root) {
   const box = root.querySelector('#mp-box');
   const stage = root.querySelector('#mp-stage');
   const tilesEl = root.querySelector('#mp-tiles');
+  const backEl = root.querySelector('#mp-tiles-back');
   const hlEl = root.querySelector('#mp-hl');
   const labelsEl = root.querySelector('#mp-labels');
   const marksEl = root.querySelector('#mp-marks');
   const cvs = root.querySelector('#mp-canvas');
   const over = root.querySelector('#mp-over');
   const ctx = cvs.getContext('2d');
+  [labelsEl, hlEl, marksEl].forEach((el) => { el.style.transformOrigin = '0 0'; });
 
   // ---------------- géométrie
   // Les positions des points ne changent pas : toStage(x, y) = (coord − origine de la vue) × échelle.
@@ -187,15 +192,16 @@ export async function mount(root) {
   // v0.34 (EVO-06) — bulle de survol fiable : suit l'élément réellement sous la souris,
   // disparaît en quittant la carte, au zoom, au déplacement et quand les points sont redessinés (pas de bulle « fantôme »).
   let tip = null, tipEl = null;
-  function hideTip() { tipEl = null; if (tip) tip.hidden = true; if (hover !== -1) { hover = -1; box.style.cursor = ''; queuePaint(); } }
-  function zoomAt(factor, px = W / 2, py = H / 2) {
+  function hideTip() { tipEl = null; if (tip) tip.hidden = true; if (hover !== -1) { hover = -1; box.style.cursor = ''; hovEl.hidden = true; } }
+  function zoomAt(factor, px = W / 2, py = H / 2, live = false) {
     const old = s;
     s = Math.min(S_MAX, Math.max(sMin(), s * factor));
     if (s === old) return;
     // garde le point sous le curseur immobile
     tx = px - (px - tx) * (s / old);
     ty = py - (py - ty) * (s / old);
-    clampView(); scheduleFull();
+    clampView();
+    if (live) scheduleLive(); else scheduleFull();
   }
   function fitRect(rect, pad = 0.15) {
     const rw = (rect[1][0] - rect[0][0]) * (1 + pad), rh = (rect[1][1] - rect[0][1]) * (1 + pad);
@@ -210,20 +216,70 @@ export async function mount(root) {
   }
 
   // ---------------- rendu
-  let rafFull = 0, rafPan = 0;
-  function scheduleFull() { cancelAnimationFrame(rafFull); rafFull = requestAnimationFrame(() => { applyTransform(); drawTiles(); draw(); stageS = s; }); }
+  let rafFull = 0, rafPan = 0, rafLive = 0;
+  function scheduleFull() { cancelAnimationFrame(rafFull); cancelAnimationFrame(rafLive); liveEnd.cancel?.(); rafFull = requestAnimationFrame(() => { applyTransform(); drawTiles(); draw(); stageS = s; }); }
+  // v0.96 — zoom à la molette ou au doigt : les tuiles suivent tout de suite ; les points, les noms et les repères
+  // déjà dessinés sont simplement agrandis par le compositeur, puis redessinés nets quand le zoom marque une pause.
+  let lblS = 1;
+  const liveEnd = debounce(() => scheduleFull(), 140);
+  function scheduleLive() {
+    hideTip();
+    cancelAnimationFrame(rafLive);
+    rafLive = requestAnimationFrame(() => {
+      applyTransform(); drawTiles(); stageS = s;
+      const k = s / lblS;
+      labelsEl.style.transform = hlEl.style.transform = marksEl.style.transform = `scale(${k})`;
+      placeCanvas();
+      liveEnd();
+    });
+  }
   // Glisser : la scène se déplace, le canevas des points est redessiné ; les noms (placement anti-chevauchement) sont
   // recalculés seulement quand le mouvement marque une pause.
   const labelsLater = debounce(() => redrawLabels(), 90);
-  function schedulePan() { cancelAnimationFrame(rafPan); rafPan = requestAnimationFrame(() => { hideTip(); applyTransform(); drawTiles(); paint(); labelsLater(); }); }
+  // v0.96 — glisser : le canevas des points (plus grand que le cadre d'une marge) suit la scène par une simple
+  // translation ; il n'est redessiné que lorsque le déplacement dépasse la marge.
+  function schedulePan() {
+    cancelAnimationFrame(rafPan);
+    rafPan = requestAnimationFrame(() => {
+      hideTip(); applyTransform(); drawTiles();
+      if (pS !== s || Math.abs(tx - ptx) > MARGIN * 0.75 || Math.abs(ty - pty) > MARGIN * 0.75) paint(); else placeCanvas();
+      labelsLater();
+    });
+  }
 
   // Tuiles visibles seulement, au palier juste au-dessus de l'échelle (net), conservées d'un rendu à l'autre.
   const tileEls = new Map();
   let tileZ = -1;
+  // v0.96 — au changement de palier, les tuiles précédentes restent dessous (plus d'écran noir le temps du
+  // chargement) et partent dès que les nouvelles visibles sont là (au plus 2 s).
+  let backTiles = new Map(), backZ = -1, backTimer = 0;
+  function dropBack() { clearTimeout(backTimer); backTimer = 0; backTiles.forEach((img) => { img.onload = img.onerror = null; img.src = ''; img.remove(); }); backTiles.clear(); backZ = -1; }
+  function backCheck() {
+    if (!backTiles.size) return;
+    for (const img of tileEls.values()) if (!img.complete) return;
+    dropBack();
+  }
+  function placeBack() {
+    if (!backTiles.size) return;
+    const u = TILE * 2 ** (NATIVE_ZOOM - backZ), px = u * s;
+    backTiles.forEach((img, key) => {
+      const [, x, y] = key.split('/').map(Number);
+      const [sx, sy] = toStage(x * u, y * u);
+      img.style.cssText = `left:${sx}px;top:${sy}px;width:${px + 1}px;height:${px + 1}px`;
+    });
+  }
   function drawTiles() {
     const zNeeded = NATIVE_ZOOM + Math.log2(s * (window.devicePixelRatio || 1));
     const z = Math.max(0, Math.min(MAX_TILE_ZOOM, Math.ceil(zNeeded)));
-    if (z !== tileZ) { tileEls.forEach((img) => img.remove()); tileEls.clear(); tileZ = z; }
+    if (z !== tileZ) {
+      dropBack();
+      if (tileZ >= 0) {
+        tileEls.forEach((img, key) => { if (img.complete && !img.dataset.failed) { backEl.appendChild(img); backTiles.set(key, img); } else { img.src = ''; img.remove(); } });
+        backZ = tileZ; backTimer = setTimeout(dropBack, 2000);
+      }
+      tileEls.clear(); tileZ = z;
+    }
+    placeBack();
     const unitsPerTile = TILE * 2 ** (NATIVE_ZOOM - z);
     const px = unitsPerTile * s;
     const ux0 = VIEW[0][0] + -tx / s, uy0 = VIEW[0][1] + -ty / s;
@@ -238,7 +294,9 @@ export async function mount(root) {
         const fresh = !img;
         if (!img) {
           img = new Image(); img.className = 'tile'; img.alt = ''; img.draggable = false;
-          img.onerror = () => { img.dataset.failed = '1'; img.style.visibility = 'hidden'; };
+          img.decoding = 'async';
+          img.onerror = () => { img.dataset.failed = '1'; img.style.visibility = 'hidden'; backCheck(); };
+          img.onload = backCheck;
           img.src = `https://tiles.guildwars2.com/${CONTINENT}/${FLOOR}/${z}/${x}/${y}.jpg`;
           tilesEl.appendChild(img); tileEls.set(key, img);
         }
@@ -249,7 +307,8 @@ export async function mount(root) {
         }
       }
     }
-    tileEls.forEach((img, key) => { if (!needed.has(key)) { img.remove(); tileEls.delete(key); } });
+    tileEls.forEach((img, key) => { if (!needed.has(key)) { img.onload = img.onerror = null; img.src = ''; img.remove(); tileEls.delete(key); } });
+    backCheck();
     root.querySelector('#mp-zoomlvl').textContent = `×${(s / sMin()).toFixed(1)}`;
     root.querySelector('#mp-in').disabled = s >= S_MAX - 1e-9;
     root.querySelector('#mp-out').disabled = s <= sMin() + 1e-9;
@@ -272,6 +331,7 @@ export async function mount(root) {
     if (pulse !== null && points[pulse]) { const [x, y] = toStage(points[pulse].x, points[pulse].y); extra += `<div class="mk-pulse" style="left:${x}px;top:${y}px"></div>`; }
     drops.forEach((dp, k) => { const [x, y] = toStage(dp.x, dp.y); extra += `<div class="mk-drop" style="left:${x}px;top:${y}px" title="${esc(dp.label)}"><span>${k + 1}</span></div>`; });
     marksEl.innerHTML = extra + (popup !== null ? popupHtml() : '');
+    lblS = s; labelsEl.style.transform = hlEl.style.transform = marksEl.style.transform = '';
     paint();
   }
 
@@ -281,6 +341,20 @@ export async function mount(root) {
   const ORDER = ['landmark', 'vista', 'skill', 'task', 'waypoint', 'mastery']; // les maîtrises par-dessus, comme avant
   const SCALE = { landmark: 0.8, mastery: 1.15 };
   let mkSize = 14, hover = -1, hits = new Float32Array(0), hitIdx = new Int32Array(0), hitN = 0;
+  // v0.96 — canevas plus grand que le cadre d'une marge de chaque côté : il suit la scène pendant un glisser.
+  // (ptx, pty, pS) = déplacement et échelle au moment du dernier dessin.
+  const MARGIN = 160;
+  let ptx = 0, pty = 0, pS = 0;
+  cvs.style.left = cvs.style.top = `${-MARGIN}px`;
+  cvs.style.transformOrigin = `${MARGIN}px ${MARGIN}px`;
+  function placeCanvas() {
+    const k = pS ? s / pS : 1;
+    cvs.style.transform = `translate3d(${tx - ptx * k}px, ${ty - pty * k}px, 0)${k !== 1 ? ` scale(${k})` : ''}`;
+  }
+  // Point survolé : une seule image agrandie posée au-dessus du canevas (plus de redessin complet au survol)
+  const hovEl = document.createElement('img');
+  hovEl.className = 'mk-hov'; hovEl.alt = ''; hovEl.hidden = true; hovEl.draggable = false;
+  box.appendChild(hovEl);
   const imgs = new Map(), sprites = new Map();
   let paintQueued = false;
   const queuePaint = () => { if (!paintQueued) { paintQueued = true; requestAnimationFrame(() => { paintQueued = false; paint(); }); } };
@@ -308,8 +382,9 @@ export async function mount(root) {
   }
   function sizeCanvas() {
     const dpr = window.devicePixelRatio || 1;
-    const w = Math.round(W * dpr), h = Math.round(H * dpr);
-    if (cvs.width !== w || cvs.height !== h) { cvs.width = w; cvs.height = h; cvs.style.width = `${W}px`; cvs.style.height = `${H}px`; }
+    const CW = W + 2 * MARGIN, CH = H + 2 * MARGIN;
+    const w = Math.round(CW * dpr), h = Math.round(CH * dpr);
+    if (cvs.width !== w || cvs.height !== h) { cvs.width = w; cvs.height = h; cvs.style.width = `${CW}px`; cvs.style.height = `${CH}px`; }
   }
   function paint() {
     if (!W || !H) return;
@@ -318,14 +393,16 @@ export async function mount(root) {
   function paintInner() {
     sizeCanvas();
     const dpr = window.devicePixelRatio || 1;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
+    ptx = tx; pty = ty; pS = s;
+    placeCanvas();
+    // repère du canevas : (0, 0) du cadre = (MARGIN, MARGIN) du canevas
+    ctx.setTransform(dpr, 0, 0, dpr, MARGIN * dpr, MARGIN * dpr);
+    ctx.clearRect(-MARGIN, -MARGIN, W + 2 * MARGIN, H + 2 * MARGIN);
     const on = layersOn();
-    const m = 20 / s; // marge (unités) pour ne pas couper les icônes au bord
+    const m = (MARGIN + 20) / s; // marge (unités) : toute la zone du canevas, sans couper les icônes au bord
     const ux0 = VIEW[0][0] - tx / s - m, uy0 = VIEW[0][1] - ty / s - m, ux1 = ux0 + W / s + 2 * m, uy1 = uy0 + H / s + 2 * m;
     if (hits.length < points.length * 3) { hits = new Float32Array(points.length * 3); hitIdx = new Int32Array(points.length); }
     hitN = 0;
-    let hov = null;
     for (const type of ORDER) {
       if (!on[type]) continue;
       const list = byType[type];
@@ -335,19 +412,25 @@ export async function mount(root) {
         if (p.x < ux0 || p.x > ux1 || p.y < uy0 || p.y > uy1) continue;
         const x = (p.x - VIEW[0][0]) * s + tx, y = (p.y - VIEW[0][1]) * s + ty;
         hits[hitN * 3] = x; hits[hitN * 3 + 1] = y; hits[hitN * 3 + 2] = px / 2 + 1; hitIdx[hitN] = i; hitN++;
-        if (i === hover) { hov = { p, x, y, px }; continue; }
         const sp = sprite(iconFor(p), px, type === 'mastery' && gotMastery.has(p.mid), dpr);
         if (sp) ctx.drawImage(sp.c, x - sp.half, y - sp.half, sp.half * 2, sp.half * 2);
       }
     }
-    if (hov) { // point survolé : agrandi et dessiné en dernier (comme le :hover scale(1.6) d'avant)
-      const big = Math.round(hov.px * 1.6);
-      const sp = sprite(iconFor(hov.p), big, hov.p.type === 'mastery' && gotMastery.has(hov.p.mid), dpr);
-      if (sp) ctx.drawImage(sp.c, hov.x - sp.half, hov.y - sp.half, sp.half * 2, sp.half * 2);
-    }
+  }
+  /** Point survolé : agrandi (×1.6, comme avant) au-dessus du canevas, sans le redessiner. */
+  function showHover(i, x, y, r) {
+    const p = points[i];
+    const d = Math.round(r * 2 * 1.6);
+    hovEl.src = iconFor(p);
+    hovEl.classList.toggle('got', p.type === 'mastery' && gotMastery.has(p.mid));
+    hovEl.style.cssText = `width:${d}px;height:${d}px;transform:translate(${Math.round(x - d / 2)}px,${Math.round(y - d / 2)}px)`;
+    hovEl.hidden = false;
   }
   /** Point sous la position (coordonnées du cadre), le plus haut dessiné d'abord. */
   function hitAt(x, y) {
+    // les positions retenues sont celles du dernier dessin : on compense le glisser fait depuis
+    if (pS !== s) return -1;
+    x -= tx - ptx; y -= ty - pty;
     for (let k = hitN - 1; k >= 0; k--) {
       const dx = hits[k * 3] - x, dy = hits[k * 3 + 1] - y, r = hits[k * 3 + 2];
       if (dx * dx + dy * dy <= r * r) return hitIdx[k];
@@ -439,7 +522,8 @@ export async function mount(root) {
       if (i !== hover) {
         hover = i; box.style.cursor = 'pointer';
         let k = hitN - 1; while (k > 0 && hitIdx[k] !== i) k--;
-        tipEl = i; showTip(i, hits[k * 3], hits[k * 3 + 1], hits[k * 3 + 2] * 1.6); paint();
+        const hx = hits[k * 3] + tx - ptx, hy = hits[k * 3 + 1] + ty - pty, hr = hits[k * 3 + 2] - 1;
+        tipEl = i; showTip(i, hx, hy, (hr + 1) * 1.6); showHover(i, hx, hy, hr);
       }
     } else if (hover !== -1 || tipEl !== null) hideTip();
   }
@@ -495,7 +579,7 @@ export async function mount(root) {
     ev.stopPropagation();
     const r = box.getBoundingClientRect();
     const steps = Math.max(-3, Math.min(3, -ev.deltaY / 100));
-    zoomAt(1.25 ** steps, ev.clientX - r.left, ev.clientY - r.top);
+    zoomAt(1.25 ** steps, ev.clientX - r.left, ev.clientY - r.top, true);
   }, { passive: false });
   // Glisser-déplacer (le clic simple reste disponible pour les points)
   let drag = null;
@@ -531,7 +615,7 @@ export async function mount(root) {
     touchPts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (touchPts.size !== 2 || !pinchD) return;
     const [a, c] = pinchPts(); const dd = Math.hypot(a.x - c.x, a.y - c.y); const r = box.getBoundingClientRect();
-    if (dd > 0 && Math.abs(dd / pinchD - 1) > 0.02) { zoomAt(dd / pinchD, (a.x + c.x) / 2 - r.left, (a.y + c.y) / 2 - r.top); pinchD = dd; }
+    if (dd > 0 && Math.abs(dd / pinchD - 1) > 0.02) { zoomAt(dd / pinchD, (a.x + c.x) / 2 - r.left, (a.y + c.y) / 2 - r.top, true); pinchD = dd; }
   });
   const endTouch = (ev) => { touchPts.delete(ev.pointerId); if (touchPts.size < 2) pinchD = null; };
   box.addEventListener('pointerup', endTouch); box.addEventListener('pointercancel', endTouch);
@@ -671,5 +755,11 @@ export async function mount(root) {
   });
   ro.observe(box);
 
-  return () => { ro.disconnect(); cancelAnimationFrame(rafFull); cancelAnimationFrame(rafPan); unguard(); };
+  return () => {
+    ro.disconnect(); cancelAnimationFrame(rafFull); cancelAnimationFrame(rafPan); cancelAnimationFrame(rafLive); unguard();
+    // v0.96 — mémoire rendue tout de suite : canevas, icônes pré-rendues, tuiles
+    dropBack(); tileEls.forEach((img) => { img.src = ''; }); tileEls.clear();
+    sprites.forEach((sp) => { sp.c.width = sp.c.height = 0; }); sprites.clear(); imgs.clear();
+    cvs.width = cvs.height = 0;
+  };
 }
