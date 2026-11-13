@@ -25,6 +25,7 @@ import { has } from './session.js';
 import * as cache from './cache.js';
 import { guidesFor, guidesByTitle, loadIndex, loadPage } from './bus-guides.js';
 import { tcTree, tcGuideHtml } from './data/voe-code-of-creation.js';
+import { Lru } from './util.js';
 
 export const BUS_BASE = 'https://www.lebusmagique.fr';
 export const WIKI_FR = 'https://wiki-fr.guildwars2.com';
@@ -153,7 +154,7 @@ export function rewardKinds(def) {
 }
 
 // ---------------------------------------------------------------- explications (SUC-02) et vidéos (SUC-08)
-const pageCache = new Map();
+const pageCache = new Lru(40); // v0.96 : borné
 async function busDoc(path) {
   if (!pageCache.has(path)) {
     const p = fetchText(BUS_BASE + path).then((html) => new DOMParser().parseFromString(html, 'text/html'));
@@ -426,7 +427,7 @@ async function guideLive(def, busNodes, opts, lang, tc = null) {
 }
 
 /** Auteur d'une vidéo (oEmbed). */
-const authorCache = new Map();
+const authorCache = new Lru(200);
 export function videoAuthor(v) {
   if (!authorCache.has(v)) {
     const [kind, id] = v.split(':');

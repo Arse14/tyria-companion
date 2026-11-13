@@ -2,10 +2,14 @@
 // Chaque entrée : { k, t (timestamp d'écriture), d (données) }.
 // Repli en mémoire si IndexedDB est indisponible.
 
+import { Lru } from './util.js';
+
 const DB_NAME = 'tyria-companion';
 const STORE = 'cache';
 let dbPromise = null;
-const mem = new Map();
+// v0.96 — copie en mémoire bornée : elle gardait toutes les entrées lues pendant la session (fiches d'objets,
+// succès, carte du monde de plusieurs Mo…) alors qu'IndexedDB les sert déjà rapidement.
+const mem = new Lru(2500);
 
 function open() {
   if (dbPromise) return dbPromise;
@@ -22,13 +26,14 @@ function open() {
   return dbPromise;
 }
 
-export async function getEntry(k) {
+/** opt.memo === false : grosse entrée lue une fois (carte du monde), pas gardée en mémoire. */
+export async function getEntry(k, opt = {}) {
   if (mem.has(k)) return mem.get(k);
   const db = await open();
   if (!db) return null;
   return new Promise((resolve) => {
     const req = db.transaction(STORE).objectStore(STORE).get(k);
-    req.onsuccess = () => { if (req.result) mem.set(k, req.result); resolve(req.result || null); };
+    req.onsuccess = () => { if (req.result && opt.memo !== false) mem.set(k, req.result); resolve(req.result || null); };
     req.onerror = () => resolve(null);
   });
 }
@@ -52,9 +57,9 @@ export async function getMany(keys) {
   return out;
 }
 
-export async function put(k, d) {
+export async function put(k, d, opt = {}) {
   const e = { k, t: Date.now(), d };
-  mem.set(k, e);
+  if (opt.memo !== false) mem.set(k, e); else mem.delete(k);
   const db = await open();
   if (!db) return;
   db.transaction(STORE, 'readwrite').objectStore(STORE).put(e);

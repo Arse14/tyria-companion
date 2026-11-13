@@ -8,6 +8,7 @@
 
 import * as api from './api.js';
 import * as cache from './cache.js';
+import { Lru } from './util.js';
 
 const DW2 = 'https://api.datawars2.ie/gw2';
 const FIELDS = 'id,name,name_fr,type,rarity,level,img,buy_price,sell_price,buy_quantity,sell_quantity,7d_sell_price_avg,7d_buy_price_avg,1d_sell_sold,1d_buy_sold,chat_link,weaponType';
@@ -66,7 +67,7 @@ export const indexAge = () => indexAt;
 export const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 /** Historique quotidien sur `days` jours (TP-03). */
-const histCache = new Map();
+const histCache = new Lru(60); // v0.96 : borné
 export async function history(id, days = 30) {
   const k = `${id}:${days}`;
   const c = histCache.get(k);

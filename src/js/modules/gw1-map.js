@@ -142,7 +142,12 @@ export async function mount(root) {
   const sMin = () => Math.max(W / W0, H / H0);
   const toStage = (x, y) => [x * s, y * s];
   function clampView() { s = Math.min(S_MAX, Math.max(sMin(), s)); tx = Math.min(0, Math.max(W - W0 * s, tx)); ty = Math.min(0, Math.max(H - H0 * s, ty)); }
-  function applyTransform() { stage.style.width = `${W0 * s}px`; stage.style.height = `${H0 * s}px`; stage.style.transform = `translate(${tx}px, ${ty}px)`; }
+  // v0.96 — la taille de la scène ne change qu'au zoom : pendant un glisser, seule la translation bouge (pas de mise en page)
+  let stageS = -1;
+  function applyTransform() {
+    if (s !== stageS) { stage.style.width = `${W0 * s}px`; stage.style.height = `${H0 * s}px`; stageS = s; }
+    stage.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+  }
   function home() { s = sMin(); tx = (W - W0 * s) / 2; ty = (H - H0 * s) / 2; clampView(); }
   // v0.34 (EVO-06) — bulle de survol fiable : suit l'élément réellement sous la souris,
   // disparaît en quittant la carte, au zoom, au déplacement et quand les points sont redessinés (pas de bulle « fantôme »).
@@ -156,7 +161,9 @@ export async function mount(root) {
 
   let rafF = 0, rafP = 0;
   function scheduleFull() { cancelAnimationFrame(rafF); rafF = requestAnimationFrame(() => { applyTransform(); drawTiles(); draw(); }); }
-  function schedulePan() { cancelAnimationFrame(rafP); rafP = requestAnimationFrame(() => { hideTip(); applyTransform(); drawTiles(); drawLabels(); }); }
+  // v0.96 — glisser : les noms (placement anti-chevauchement) sont recalculés quand le mouvement marque une pause
+  const labelsLater = debounce(() => drawLabels(), 90);
+  function schedulePan() { cancelAnimationFrame(rafP); rafP = requestAnimationFrame(() => { hideTip(); applyTransform(); drawTiles(); labelsLater(); }); }
 
   const tileEls = new Map(); let tileZ = -1;
   function drawTiles() {
@@ -172,11 +179,15 @@ export async function mount(root) {
         let img = tileEls.get(k);
         if (!img) {
           img = new Image(); img.className = 'tile'; img.alt = ''; img.draggable = false;
+          img.decoding = 'async';
           img.onerror = () => { img.dataset.failed = '1'; img.style.visibility = 'hidden'; };
           img.src = `${BASE}tiles/${C.id}/${z}/${x}/${y}.jpg`;
           tilesEl.appendChild(img); tileEls.set(k, img);
         }
-        img.style.cssText = `left:${x * px}px;top:${y * px}px;width:${px + 1}px;height:${px + 1}px${img.dataset.failed ? ';visibility:hidden' : ''}`;
+        if (img._s !== s) { // la position d'une tuile ne dépend que de l'échelle
+          img.style.cssText = `left:${x * px}px;top:${y * px}px;width:${px + 1}px;height:${px + 1}px${img.dataset.failed ? ';visibility:hidden' : ''}`;
+          img._s = s;
+        }
       }
     }
     tileEls.forEach((img, k) => { if (!need.has(k)) { img.remove(); tileEls.delete(k); } });
@@ -478,7 +489,7 @@ export async function mount(root) {
   function switchContinent() {
     buildContinent();
     [W0, H0] = C.dims;
-    tileEls.forEach((i) => i.remove()); tileEls.clear(); tileZ = -1;
+    tileEls.forEach((i) => { i.src = ''; i.remove(); }); tileEls.clear(); tileZ = -1; stageS = -1;
     popup = null; pulse = null;
     renderSide();
     if (W && H) { home(); scheduleFull(); }

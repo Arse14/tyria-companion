@@ -9,12 +9,13 @@ import { fetchText, notify } from './native.js';
 import { getLang, t } from './i18n.js';
 import { loadUpdates } from './gw1/updates.js';
 import { illustrateNotes } from './gw2/notes-art.js';
+import { Lru } from './util.js';
 
 const EVERY = 30 * 60 * 1000;
 const YT_CHANNEL = 'https://www.youtube.com/feeds/videos.xml?channel_id=UCP_FgMqOxp_VsM0UfrL-DxA';
 
 // Même page lue par plusieurs fils (actualités ArenaNet, YouTube) : une seule requête par minute
-const pageCache = new Map();
+const pageCache = new Lru(20); // v0.96 : borné
 function getText(url) {
   const c = pageCache.get(url);
   if (c && Date.now() - c.t < 60e3) return c.p;

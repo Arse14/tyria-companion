@@ -19,8 +19,8 @@ import { fetchText } from './native.js';
 import { sanitize, wikiParse, WIKI_FR, WIKI_EN, GUIDE_TTL, BUS_BASE, loadBus, guideFor } from './achievements.js';
 import { ACH_GUIDE } from './data/legendary.js';
 import { guidesByTitle } from './bus-guides.js';
-import { worldData, CONTINENT, FLOOR, PATCH_FLOORS } from './mapdata.js';
-import { poiIdFromChatLink } from './util.js';
+import { worldData, bigFloor, FLOOR, PATCH_FLOORS } from './mapdata.js';
+import { poiIdFromChatLink, Lru } from './util.js';
 
 export const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
 const lang = () => (getLang() === 'en' ? 'en' : 'fr');
@@ -35,7 +35,7 @@ async function cached(key, live, { ttl = GUIDE_TTL, ok = (v) => !!v } = {}) {
 }
 
 // ---------------------------------------------------------------- guide du Bus Magique d'un succès
-const achGuides = new Map();
+const achGuides = new Lru(60); // v0.96 : borné
 /** Guide complet d'un succès (collection) : Bus Magique, sinon wiki FR / EN. */
 export function achGuide(def) {
   if (!achGuides.has(def.id)) {
@@ -253,7 +253,7 @@ function geo() {
     geoP = (async () => {
       const [loc, ...en] = await Promise.all([
         worldData().then((w) => w.floor),
-        ...[FLOOR, ...PATCH_FLOORS].map((f) => api.get(`/v2/continents/${CONTINENT}/floors/${f}`, { params: { lang: 'en' }, lang: false, ttl: api.TTL.STATIC }).catch(() => null)),
+        ...[FLOOR, ...PATCH_FLOORS].map((f) => bigFloor(f, { params: { lang: 'en' }, lang: false }).catch(() => null)),
       ]);
       const maps = new Map();
       const add = (fl, isEn) => Object.values(fl?.regions || {}).forEach((r) => Object.values(r.maps || {}).forEach((m) => {

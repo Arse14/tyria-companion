@@ -5,8 +5,10 @@
 // Pour un succès, on en tire : sa case (ou son passage, si une case en traite plusieurs), les explications
 // de sa rangée (cases sans succès : cartes, étapes, astuces) et l'introduction de la page.
 
+import { Lru } from './util.js';
+
 let indexP = null;
-const pageCache = new Map();
+const pageCache = new Lru(30); // v0.96 : borné (pages du Bus lues pendant la session)
 
 export function loadIndex() {
   indexP ||= fetch('assets/gw2/bus-guides/index.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);

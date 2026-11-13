@@ -5,7 +5,7 @@
 
 import { fetchText } from '../native.js';
 import { getLang, t } from '../i18n.js';
-import { esc } from '../util.js';
+import { esc, Lru } from '../util.js';
 import { modal } from '../gw3/ui.js';
 
 const WIKI = 'https://wiki.guildwars.com';
@@ -127,7 +127,7 @@ export async function loadUpdates(prevItems = []) {
 
 // ---------------------------------------------------------------- lecture dans l'application
 
-const cache = new Map();
+const cache = new Lru(30);
 
 /** HTML du wiki nettoyé : pas de script, liens absolus ouverts dans le navigateur. */
 function clean(html) {

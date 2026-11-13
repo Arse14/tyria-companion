@@ -5,12 +5,13 @@
 // écrit à côté de l'objet cherché, avec le bon sens (vente / achat).
 
 import { search, PAGE_SIZE, extractPrices } from './trade.js';
+import { Lru } from '../util.js';
 
 export const WEEKS = 9;
 const DAY = 86400000;
 const MAX = 5000;          // messages analysés au plus
 const PARALLEL = 8;        // pages demandées en même temps
-const cache = new Map();   // requête → { at, data }
+const cache = new Lru(50);   // requête → { at, data }
 
 /** Récupère les messages des WEEKS dernières semaines pour la requête. onProgress({ n, oldest }) */
 export async function fetchHistory(query, onProgress) {
