@@ -1,0 +1,36 @@
+# Instantané pour la revue des succès : API officielle (succès, catégories, groupes, titres, FR et EN)
+# et pages du Bus Magique (menu actuel + référentiel), rangés sur la branche succes-raw.
+# Lancé à la main, ou quand tools/succes-snapshot.trigger change.
+name: Snapshot succes
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tools/succes-snapshot.trigger']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: succes-raw
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Relevé
+        run: node tools/snapshot-succes.mjs out
+      - name: Commit sur succes-raw
+        run: |
+          cd out
+          git init -q -b succes-raw
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "Instantané des succès ($(date -u +%F))"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" succes-raw
