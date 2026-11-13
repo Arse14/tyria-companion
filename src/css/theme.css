@@ -3453,6 +3453,17 @@ body[data-game="gw3"] #btn-gw3theme { display: block; }
 .g2s-article .gw3a-feat .eg2-video { max-width: 760px; width: 100%; justify-self: center; }
 .gw3a-parts { display: flex; gap: 6px; flex-wrap: wrap; }
 .gw3a-parts .chip.on { background: var(--tone, var(--accent)); color: #fff; border-color: transparent; }
+/* v0.96 — parcours « Tout le lore en vidéo » */
+.gw3a-w-count { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+.gw3a-w-bar { flex: 1; max-width: 320px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text, #fff) 12%, transparent); overflow: hidden; }
+.gw3a-w-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.gw3a-watch { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.gw3a-w-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--text, #fff) 4%, transparent); }
+.gw3a-w-row.seen .gw3a-w-t { opacity: .6; }
+.gw3a-w-ck { display: inline-flex; align-items: center; gap: 6px; min-width: 52px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.gw3a-w-t { flex: 1; min-width: 0; }
+.gw3a-w-a { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 700px) { .gw3a-w-row { flex-wrap: wrap; } .gw3a-w-a { width: 100%; } }
 .gw3a-thanks { display: flex; gap: 14px; align-items: flex-start; margin: 10px 0; border-left: 3px solid #c4302b; }
 .gw3a-thanks-i { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #c4302b; color: #fff; font-size: 16px; }
 .gw3a-thanks p { margin: 4px 0 8px; }
