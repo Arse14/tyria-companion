@@ -1,7 +1,11 @@
 # Données Guild Wars 1 — sources
 
 - `skills.json`, `skills-en.json`, icônes `skills/*.webp` : dérivés de
-  [gw1tools/gw1builds](https://github.com/gw1tools/gw1builds) (licence MIT, données Guild Wars Reforged, juillet 2026).
+  [gw1tools/gw1builds](https://github.com/gw1tools/gw1builds) (licence MIT, données Guild Wars Reforged, juillet 2026),
+  puis remis à jour le 13/11/2026 depuis [build-wars/gw-skilldata](https://github.com/build-wars/gw-skilldata)
+  (données du jeu au 30/09/2026 : équilibrage du 26 août, 32 versions JcP séparées, Soul Ignition).
+  Les versions JcP reprennent l'icône de la compétence d'origine ; Soul Ignition (3446) affiche provisoirement
+  l'icône de l'élémentaliste, faute d'icône récupérable.
 - `skills-fr.json`, référentiels de `js/gw1/constants.js` : dérivés de
   [build-wars/gw-skilldata](https://github.com/build-wars/gw-skilldata) (licence MIT).
 - `professions/*.webp` : [haliphax/gwskillbar](https://github.com/haliphax/gwskillbar) (licence MIT).
