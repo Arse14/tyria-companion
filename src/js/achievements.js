@@ -5,7 +5,8 @@
 //  - Progression : /v2/account/achievements (permission « progression »).
 //  - Référentiel du Bus Magique (SUC-01) : `assets/gw2/bus-achievements.json` = arborescence du menu
 //    « Succès » du site, chaque page avec les identifiants des succès qu'elle traite (balises
-//    `achievement_<id>` de ses pages) et ses vidéos. Relevé le 28/09/2026.
+//    `achievement_<id>` de ses pages) et ses vidéos. Relevé le 28/09/2026, complété le 14/11/2026 (pages parues
+//    depuis, succès traités sous leur nom).
 //  - Explications (SUC-02) : 1. section de la page du Bus Magique consacrée au succès (lue en direct),
 //    2. wiki officiel français (page du même nom), 3. wiki officiel anglais (retrouvé par identifiant),
 //    4. description et objectif de l'API. La source affichée est toujours indiquée.
@@ -23,7 +24,7 @@ import { getLang } from './i18n.js';
 import { fetchText } from './native.js';
 import { has } from './session.js';
 import * as cache from './cache.js';
-import { guidesFor, guidesByTitle, loadIndex, loadPage } from './bus-guides.js';
+import { guidesFor, guidesByTitle, loadIndex, loadPage, pageRelated } from './bus-guides.js';
 import { tcTree, tcGuideHtml } from './data/voe-code-of-creation.js';
 import { Lru } from './util.js';
 
@@ -105,6 +106,9 @@ export function nodeAchievements(node) {
 }
 
 // ---------------------------------------------------------------- arborescence du jeu (repli)
+let gameTreeP = null;
+/** v0.95.4 — arborescence du jeu, lue une seule fois (catégorie d'un succès pour départager les homonymes). */
+export const gameTree = () => (gameTreeP ||= loadGameTree().catch((e) => { gameTreeP = null; throw e; }));
 export async function loadGameTree() {
   const [groups, cats] = await Promise.all([
     api.get('/v2/achievements/groups', { params: { ids: 'all' } }),
@@ -114,7 +118,9 @@ export async function loadGameTree() {
   const groupsSorted = [...groups].sort((a, b) => a.order - b.order);
   const achCat = new Map();
   catById.forEach((c) => c.achievements.forEach((id) => { if (!achCat.has(id)) achCat.set(id, c); }));
-  return { groups: groupsSorted, catById, achCat };
+  const catGroup = new Map();
+  groupsSorted.forEach((g) => (g.categories || []).forEach((cid) => { if (!catGroup.has(cid)) catGroup.set(cid, g); }));
+  return { groups: groupsSorted, catById, achCat, catGroup };
 }
 
 // ---------------------------------------------------------------- définitions & progression
@@ -323,11 +329,19 @@ async function guideForEn(def, busNodes, opts) {
 
 async function guideForFr(def, busNodes, opts, lang) {
   const bundled = await bundledGuide(def.id, opts.busPath).catch(() => null);
+  // v0.95.4 — le succès n'est repéré que dans une liste (points de maîtrise, succès d'exploration…) : une page
+  // du Bus qui le traite sous son nom, entière ou bien plus complète, passe devant
+  if (bundled?.summary && !opts.busPath) {
+    const named = await titleGuide(def, lang, { min: 60 }).catch(() => null);
+    // page entière à son nom, section à son nom sur une page de sa catégorie (page des succès d'un raid), ou bien plus complète
+    if (named && named.url !== bundled.url && (named.whole || named.rank >= 1 || named.len > 1.5 * bundled.len)) return { ...named, others: [{ title: bundled.title, url: bundled.url }, ...named.others.filter((o) => o.url !== bundled.url)] };
+  }
   if (bundled) return bundled;
   const tc = tcGuide(def.id, lang, busNodes);
   // v0.92 — page du Bus intégrée sans repère de ce succès, mais qui le traite sous un titre à son nom
-  // (pas pour les succès de Code of Creation, plus récents que le relevé : un homonyme n'en parlerait pas)
-  const named = tc ? null : await titleGuide(def, lang).catch(() => null);
+  // (pas pour les succès de Code of Creation que le Bus ne range nulle part : un homonyme n'en parlerait pas ;
+  // v0.95.4 — ceux que le référentiel range sous la page « Code de la création » du Bus la reprennent)
+  const named = tc && !busNodes?.some((n) => n.p) ? null : await titleGuide(def, lang).catch(() => null);
   if (named) return named;
   // Pas de page du Bus à lire en direct : le guide de l'appli suffit
   if (tc && !opts.busPath && !busNodes?.some((n) => n.p)) return tc;
@@ -367,11 +381,13 @@ export async function bundledGuide(id, preferPath = null) {
 const thumbs = (h) => h.replace(/<span data-ach="\d+"><\/span>/g, '').replace(/<div data-video="([^"]+)"><\/div>/g, (m, v) => `<button type="button" class="ach-video bm-video" data-video="${v}">${videoThumb(v) ? `<img src="${videoThumb(v)}" alt="" loading="lazy">` : '<span class="ach-video-ph">▶</span>'}<span class="gw3-play" aria-hidden="true"></span></button>`);
 /** Guide « Bus Magique » à partir d'un passage de page intégrée. */
 function busOut({ page, sec }, others = [], extra = {}) {
+  const len = sec.length || 0;
   const html = thumbs(`<div class="bm-part">${sec.part}</div>${sec.context ? `<div class="bm-context">${sec.contextTitle ? `<h4>${sec.contextTitle.replace(/</g, '&lt;')}</h4>` : ''}${sec.context}</div>` : ''}`);
   return {
     source: 'bus', bundled: true, html, intro: sec.intro ? thumbs(sec.intro) : '', videos: [], pageVideos: [],
     url: BUS_BASE + page.p, title: page.t, busUrl: BUS_BASE + page.p,
     others: others.filter((p) => p.p !== page.p).map((p) => ({ title: p.t, url: BUS_BASE + p.p })),
+    len, summary: !!sec.summary, whole: !!sec.whole,
     ...extra,
   };
 }
@@ -389,13 +405,31 @@ async function wholePage(path) {
 
 /** v0.92 — Guide du Bus retrouvé par le nom français du succès dans les titres des pages intégrées
  *  (titles.json), quand aucune page ne porte son repère. */
-export async function titleGuide(def, lang = getLang() === 'en' ? 'en' : 'fr') {
+export async function titleGuide(def, lang = getLang() === 'en' ? 'en' : 'fr', { min = 120 } = {}) {
   let name = lang === 'fr' ? def.name : null;
   if (!name) name = (await api.getMany('/v2/achievements', [def.id], { langCode: 'fr' }).catch(() => null))?.get?.(def.id)?.name;
   if (!name) return null;
-  const list = await guidesByTitle(name);
+  const list = await guidesByTitle(name, { ...(await homonymRule(def, name)), min });
   if (!list.length) return null;
-  return busOut(list[0], list.slice(1).map((x) => x.page), { byTitle: true });
+  return busOut(list[0], list.slice(1).map((x) => x.page), { byTitle: true, rank: list[0].rank || 0 });
+}
+
+/** v0.95.4 — Départage des homonymes : les pages qui parlent de la catégorie du succès passent devant ; pour un
+ *  nom court (trois mots ou moins), une page sans rapport est écartée (« Pieds agiles » de la Clairière du
+ *  Gardien n'est pas celui du Désert de cristal). Les pages de la rubrique « Succès » du Bus comptent comme liées
+ *  (et, pour les succès d'historique, celles des mises à jour passées). */
+const STOP = new Set(['avec', 'dans', 'pour', 'sans', 'sous', 'vers', 'chez', 'entre', 'une', 'des', 'les', 'aux', 'est']);
+async function homonymRule(def, name) {
+  const tree = await gameTree().catch(() => null);
+  const cat = tree?.achCat.get(def.id);
+  if (!cat) return {};
+  const group = tree.catGroup?.get(cat.id);
+  const legacy = /historique|legacy|vergangen|historial|histórico/i.test(group?.name || '');
+  const words = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !STOP.has(w)).length;
+  const c = { name: cat.name, ids: cat.achievements, self: def.id };
+  // pages de la rubrique « Succès » du site (et, pour l'historique, des mises à jour passées) : rarement des homonymes
+  const home = legacy ? /^\/pages\/(succes|mises-a-jour-passees)\// : /^\/pages\/succes\//;
+  return { related: (page) => pageRelated(page, c) || home.test(page.p || ''), strict: words <= 3 };
 }
 
 /** v0.92 — Guide rédigé pour l'appli (succès de Code of Creation), ou null. */

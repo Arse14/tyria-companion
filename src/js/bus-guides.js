@@ -115,7 +115,10 @@ export async function guidesFor(id, opts = {}) {
   const idx = await loadIndex();
   const ns = idx?.a?.[id] || [];
   const pages = (await Promise.all(ns.map(loadPage))).filter(Boolean);
-  return pages.map((page) => ({ page, sec: sectionFor(page, id, opts) })).filter((x) => x.sec);
+  const out = pages.map((page) => ({ page, sec: sectionFor(page, id, opts) })).filter((x) => x.sec);
+  // v0.95.4 — une section détaillée (une autre page qui consacre une case au succès) passe avant un passage de
+  // liste qui en cite plusieurs (listes des points de maîtrise, « succès d'exploration », Tyrie centrale…)
+  return out.filter((x) => !x.sec.summary).concat(out.filter((x) => x.sec.summary));
 }
 
 // ---------------------------------------------------------------- v0.92 — recherche par nom
@@ -236,17 +239,34 @@ export function sectionByTitle(page, name) {
   return { part: box.innerHTML, context: '', contextTitle: '', intro: '', videos, length, whole: !!whole };
 }
 
-/** Pages intégrées dont un titre porte ce nom, avec leur passage, le plus complet d'abord. min : longueur minimale. */
-export async function guidesByTitle(name, { min = 120 } = {}) {
+/** Pages intégrées dont un titre porte ce nom, avec leur passage, le plus complet d'abord. min : longueur minimale.
+ *  v0.95.4 — related(page) : vrai si la page parle de la catégorie du succès ; ces pages passent devant les
+ *  homonymes (« Promenons-nous dans les bois » : la page des succès de la Vallée des esprits avant la Fractale
+ *  du chaos), et strict écarte les pages sans rapport (sauf une page entière à son nom). */
+export async function guidesByTitle(name, { min = 120, related = null, strict = false } = {}) {
   const keys = queryKeys(name);
   if (!keys.length) return [];
   const m = await loadTitles();
   if (!m) return [];
   const ns = [...new Set(keys.flatMap((k) => m.get(titleHash(k)) || []))].slice(0, 8);
   const pages = (await Promise.all(ns.map(loadPage))).filter(Boolean);
-  return pages.map((page) => ({ page, sec: sectionByTitle(page, name) }))
-    .filter((x) => x.sec && x.sec.length >= min)
-    .sort((a, b) => (b.sec.whole - a.sec.whole) || b.sec.length - a.sec.length);
+  const out = pages.map((page) => ({ page, sec: sectionByTitle(page, name) }))
+    .filter((x) => x.sec && x.sec.length >= min);
+  if (!related) return out.sort((a, b) => (b.sec.whole - a.sec.whole) || b.sec.length - a.sec.length);
+  // une page entière à son nom (titre de la page) n'est pas un homonyme : elle passe en premier
+  out.forEach((x) => { x.rel = related(x.page) ? 1 : 0; x.rank = (x.sec.whole ? 2 : 0) + x.rel; });
+  return out.filter((x) => x.rank || !strict)
+    .sort((a, b) => (b.rank - a.rank) || b.sec.length - a.sec.length);
+}
+
+/** v0.95.4 — la page parle-t-elle de cette catégorie de succès ? Elle porte le repère d'un autre succès de la
+ *  catégorie, ou le nom de la catégorie figure dans son titre ou son texte. */
+export function pageRelated(page, cat) {
+  if (!page || !cat) return false;
+  if (cat.ids?.length && page.h && cat.ids.some((x) => x !== cat.self && page.h.includes(`data-ach="${x}"`))) return true;
+  const n = fold(cat.name).replace(/^(succes|collection)\s*:?\s*/, '');
+  if (n.length < 4) return false;
+  return fold(page.t).includes(n) || fold(page.h.replace(/<[^>]+>/g, ' ')).includes(n);
 }
 
 /** Pages intégrées d'après leurs chemins (/pages/…), dans l'ordre, sans les absentes. */
