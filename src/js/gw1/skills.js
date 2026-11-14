@@ -1,4 +1,4 @@
-// Guild Wars 1 — base de compétences (1 484 compétences, données de Guild Wars Reforged).
+// Guild Wars 1 — base de compétences (1 516 compétences, données de Guild Wars Reforged, équilibrage du 26 août 2026 inclus).
 // Sources (licence MIT) : gw1tools/gw1builds (caractéristiques et textes anglais à jour, icônes)
 // et build-wars/gw-skilldata (noms et descriptions françaises du jeu).
 // Fichiers : assets/gw1/skills.json (mécanique), assets/gw1/skills-<fr|en>.json (textes).
