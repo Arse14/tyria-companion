@@ -3326,6 +3326,50 @@ body[data-game="gw3"] #btn-gw3theme { display: block; }
 .gw3l-mon b { font-family: var(--font-display); font-size: 26px; font-weight: 600; line-height: 1.1; margin-top: 2px; }
 .gw3l-mon small { color: var(--muted); font-size: 12px; margin-top: 3px; line-height: 1.35; }
 .gw3l-recall { margin-top: 16px; }
+/* Panthéon étendu (8 décembre 2026) */
+.gw3p-count { display: inline-block; vertical-align: middle; margin-left: 10px; font-family: var(--font-body, inherit); font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(242, 162, 74, .5); color: #f2a24a; background: rgba(242, 162, 74, .1); }
+.gw3p-fan { margin: 12px 0 0 !important; font-size: 12px; }
+.gw3p-block { margin-top: 16px; }
+.gw3p-block h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; flex-wrap: wrap; }
+.gw3p-block > p.small { margin: -4px 0 12px; }
+.gw3p-lvl { flex: none; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--muted); white-space: nowrap; font-weight: 600; }
+.gw3p-lvl.official { color: #7ee06a; border-color: rgba(126, 224, 106, .5); }
+.gw3p-lvl.reported { color: #8fc3e8; border-color: rgba(143, 195, 232, .5); }
+.gw3p-lvl.unknown { color: #c9b27a; border-color: rgba(201, 178, 122, .5); }
+.gw3p-lvl.theory { color: #e08ad0; border-color: rgba(224, 138, 208, .5); }
+.gw3p-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.gw3p-facts li { display: flex; gap: 12px; align-items: flex-start; }
+.gw3p-facts li .gw3p-lvl { min-width: 104px; text-align: center; margin-top: 2px; }
+.gw3p-facts p, .gw3p-cal p { margin: 0; line-height: 1.5; color: var(--text-2); }
+.gw3p-src { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+.gw3p-src a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.gw3p-sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.gw3p-set { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); opacity: .72; }
+.gw3p-set b { font-size: 14px; }
+.gw3p-set small { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+.gw3p-set.open { opacity: 1; border-color: rgba(126, 224, 106, .55); background: linear-gradient(145deg, rgba(126, 224, 106, .12), var(--card) 70%); }
+.gw3p-set.next { opacity: 1; border-color: rgba(242, 162, 74, .5); }
+.gw3p-set.later::before { content: '🔒'; font-size: 11px; margin-bottom: 2px; }
+.gw3p-obj { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
+.gw3p-obj article { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); }
+.gw3p-obj article p { margin: 4px 0 0; color: var(--text-2); font-size: 13px; line-height: 1.45; }
+.gw3p-st { flex: none; font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--muted); white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.gw3p-st.ok { color: #7ee06a; border-color: rgba(126, 224, 106, .5); }
+.gw3p-st.no { color: #f2a24a; border-color: rgba(242, 162, 74, .5); }
+.gw3p-cal { list-style: none; margin: 0; padding: 0 0 0 4px; display: grid; gap: 10px; border-left: 2px solid var(--border); }
+.gw3p-cal li { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding-left: 14px; position: relative; }
+.gw3p-cal li::before { content: ''; position: absolute; left: -7px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
+.gw3p-cal li.hot::before { background: #7ee06a; box-shadow: 0 0 0 4px rgba(126, 224, 106, .2); }
+.gw3p-cal li.hot .gw3p-date { color: #7ee06a; }
+.gw3p-date { font-weight: 600; font-size: 13px; color: var(--text-2); }
+.gw3p-cal .gw3p-lvl { margin-right: 6px; }
+.gw3p-theo ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; color: var(--text-2); line-height: 1.5; }
+@media (max-width: 900px) {
+  .gw3p-cal li { grid-template-columns: 1fr; gap: 2px; }
+  .gw3p-obj { grid-template-columns: 1fr; }
+  .gw3p-facts li { flex-direction: column; gap: 4px; }
+  .gw3p-facts li .gw3p-lvl { width: auto; }
+}
 .gw3l-recall h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
 .gw3l-recall p { margin: 0 0 12px; color: var(--text-2); line-height: 1.5; }
 
