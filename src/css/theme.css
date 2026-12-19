@@ -3328,7 +3328,6 @@ body[data-game="gw3"] #btn-gw3theme { display: block; }
 .gw3l-recall { margin-top: 16px; }
 /* Panthéon étendu (8 décembre 2026) */
 .gw3p-count { display: inline-block; vertical-align: middle; margin-left: 10px; font-family: var(--font-body, inherit); font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(242, 162, 74, .5); color: #f2a24a; background: rgba(242, 162, 74, .1); }
-.gw3p-fan { margin: 12px 0 0 !important; font-size: 12px; }
 .gw3p-block { margin-top: 16px; }
 .gw3p-block h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; flex-wrap: wrap; }
 .gw3p-block > p.small { margin: -4px 0 12px; }
@@ -3731,8 +3730,6 @@ body[data-game="gw3"] #btn-gw3theme { display: block; }
 .gw3t-mini .gw3t-bar { flex: 1; height: 5px; }
 .gw3t-mini small, .gw3t-rw { font-size: 11px; color: var(--muted); }
 .gw3t-rw { display: block; margin-top: 4px; }
-.gw3p-before { margin-top: 16px; }
-.gw3p-before > summary { cursor: pointer; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; font-weight: 600; color: var(--text-2); }
 @media (max-width: 1100px) {
   .gw3t-sum { grid-template-columns: auto 1fr; }
   .gw3t-cmd { grid-column: 1 / -1; }
