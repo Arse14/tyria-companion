@@ -16,6 +16,7 @@ import * as gw2Themes from './gw2-themes.js';
 import * as gw3Themes from './gw3-themes.js'; // v0.94 : palette GW3 au choix (Âge d'or d'Orr / nuit violette)
 import * as navBack from './nav-back.js';
 import { checkGameUpdate } from './patchcheck.js';
+import { checkOnLaunch as checkAppUpdate } from './updater.js';
 import { installFeedback } from './feedback.js';
 import { initOverlay } from './overlay.js';
 import { initFrame, updateFrame } from './frame.js';
@@ -457,6 +458,7 @@ function boot() {
   initSession();
   route();
   setTimeout(() => checkGameUpdate(), 2000); // patch du jeu et base des modificateurs
+  setTimeout(() => checkAppUpdate(), 2500); // v0.97 — nouvelle version de l'appli (releases GitHub)
   setTimeout(prefetchModules, 6000);
 }
 

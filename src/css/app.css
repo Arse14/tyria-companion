@@ -407,3 +407,27 @@ body.overlay #topbar h1 { font-size: 22px; }
 .tc-item-dl .linkish { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; font: inherit; }
 .tc-item-foot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
 .tc-item-foot .small:first-child { flex: 1; }
+
+/* v0.97 — mise à jour automatique (updater.js) */
+.upd-modal { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: 20px; background: rgba(6, 5, 4, .72); backdrop-filter: blur(4px); animation: fade .2s; }
+.upd-box { width: min(560px, 100%); max-height: calc(100vh - 40px); overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 22px 24px 18px;
+  border-radius: 16px; background: linear-gradient(180deg, rgba(40, 34, 24, .97), rgba(22, 20, 17, .98)); border: 1px solid rgba(212, 175, 55, .45);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 236, 170, .08); color: var(--text); }
+[data-theme="light"] .upd-box { background: linear-gradient(180deg, #fbf7ec, #f1ead8); }
+.upd-head { display: flex; gap: 14px; align-items: center; }
+.upd-head h2 { margin: 0; font-size: 20px; }
+.upd-logo { width: 52px; height: 52px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0, 0, 0, .45); }
+.upd-kicker { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.upd-vers { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.upd-v { font-family: var(--mono, monospace); font-size: 15px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+.upd-v.new { border-color: var(--gold); color: var(--gold); background: rgba(212, 175, 55, .1); font-weight: 600; }
+.upd-v.old { opacity: .7; text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, .35); }
+.upd-arrow { color: var(--gold); }
+.upd-notes { margin: 0; padding: 12px 14px 12px 30px; border-radius: 10px; background: rgba(0, 0, 0, .22); border: 1px solid var(--border); display: grid; gap: 6px; font-size: 14px; }
+[data-theme="light"] .upd-notes { background: rgba(255, 255, 255, .6); }
+.upd-notes li::marker { color: var(--gold); }
+.upd-prog { display: grid; gap: 6px; }
+.upd-prog .progress { height: 10px; border-radius: 5px; }
+.upd-prog .progress > div { transition: width .25s; background: linear-gradient(90deg, #b8901f, var(--gold), #f1d77a); }
+.upd-btns { justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.upd-autolbl { color: var(--muted); }

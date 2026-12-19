@@ -30,6 +30,10 @@ tauri-plugin-global-shortcut = "2"
 keyring = { version = "3", features = ["windows-native", "apple-native", "linux-native"] }
 # v0.88 : choisir le dossier de Guild Wars 2 (arcdps)
 tauri-plugin-dialog = "2"
+# v0.97 : mise à jour automatique depuis les releases GitHub (signatures minisign, comme le module de Tauri)
+tauri-plugin-updater = "2"
+minisign-verify = "0.2"
+base64 = "0.22"
 
 # Windows : repérer la fenêtre de Guild Wars 2 pour y poser l'icône du mode en jeu (v0.87)
 [target.'cfg(windows)'.dependencies]

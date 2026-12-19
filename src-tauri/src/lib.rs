@@ -23,6 +23,11 @@ use tauri::Manager;
 mod arcdps;
 #[cfg(desktop)]
 mod memory;
+// v0.97 — mise à jour automatique (releases GitHub)
+#[cfg(desktop)]
+mod updater;
+#[cfg(desktop)]
+use updater::{app_update_check, app_update_install};
 #[cfg(windows)]
 mod gw2pin;
 #[cfg(windows)]
@@ -551,7 +556,7 @@ async fn hom_lookup(name: String) -> Result<String, String> {
 async fn fetch_text(url: String) -> Result<String, String> {
     use tauri_plugin_http::reqwest;
     // v0.92 — veille GW3 élargie (src/js/gw3/data.js, SOURCES) : MassivelyOP, PC Gamer, Guild Wars 3 Blog, Reddit
-    const ALLOWED: [&str; 16] = ["wiki.guildwars.com", "www.guildwars3.com", "www.guildwars2.com", "www.youtube.com", "gw2crafts.net", "snowcrows.com", "api.steampowered.com", "en-forum.guildwars2.com", "www.lebusmagique.fr", "lebusmagique.fr", "wiki-fr.guildwars2.com", "wiki.guildwars2.com", "massivelyop.com", "www.pcgamer.com", "guildwars3.blog", "www.reddit.com"];
+    const ALLOWED: [&str; 17] = ["github.com", "wiki.guildwars.com", "www.guildwars3.com", "www.guildwars2.com", "www.youtube.com", "gw2crafts.net", "snowcrows.com", "api.steampowered.com", "en-forum.guildwars2.com", "www.lebusmagique.fr", "lebusmagique.fr", "wiki-fr.guildwars2.com", "wiki.guildwars2.com", "massivelyop.com", "www.pcgamer.com", "guildwars3.blog", "www.reddit.com"];
     let u = reqwest::Url::parse(&url).map_err(|e| e.to_string())?;
     if u.scheme() != "https" || !ALLOWED.contains(&u.host_str().unwrap_or("")) {
         return Err("adresse non autorisée".into());
@@ -587,6 +592,18 @@ fn toggle_main_window(app: &tauri::AppHandle) {
 #[cfg(desktop)]
 struct MemoryState(Mutex<bool>);
 
+// v0.97 — Android : la nouvelle version est proposée par l'interface (latest-android.json), rien à faire ici
+#[cfg(mobile)]
+#[tauri::command]
+fn app_update_check() -> Result<Option<()>, String> {
+    Ok(None)
+}
+#[cfg(mobile)]
+#[tauri::command]
+fn app_update_install() -> Result<(), String> {
+    Err("non disponible sur téléphone".into())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // v0.95.3 — une seule appli de bureau à la fois (les anciennes copies ouvertes sont fermées)
@@ -601,6 +618,7 @@ pub fn run() {
     #[cfg(desktop)]
     let builder = builder
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, shortcut, event| {
@@ -620,6 +638,8 @@ pub fn run() {
         .setup(|app| {
             // Le raccourci choisi par l'utilisateur est ré-appliqué par l'interface au démarrage.
             app.manage(MemoryState(Mutex::new(false)));
+            app.manage(updater::Pending::default());
+            updater::cleanup();
             app.manage(Shortcuts {
                 main: Mutex::new(DEFAULT_SHORTCUT.into()),
                 pass: Mutex::new(DEFAULT_PASS_SHORTCUT.into()),
@@ -688,7 +708,9 @@ pub fn run() {
             hom_lookup,
             fetch_text,
             shared_settings_read,
-            shared_settings_write
+            shared_settings_write,
+            app_update_check,
+            app_update_install
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de Tyria Companion");

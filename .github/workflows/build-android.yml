@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ['tools/**', '.github/workflows/**', 'src/assets/gw2/eg/**', 'src/assets/gw2/sc-videos.json', 'src/assets/gw2/grimoire/**']
+    paths-ignore: ['tools/**', 'notes/**', '.github/workflows/**', 'src/assets/gw2/eg/**', 'src/assets/gw2/sc-videos.json', 'src/assets/gw2/grimoire/**']
 
 permissions:
   contents: write
@@ -43,6 +43,8 @@ jobs:
         with:
           workspaces: src-tauri
       - run: npm install
+      # v0.97 — les fichiers signés de mise à jour ne concernent que Windows (le téléphone lit latest-android.json)
+      - run: node -e "const f='src-tauri/tauri.conf.json',fs=require('fs'),c=JSON.parse(fs.readFileSync(f));c.bundle.createUpdaterArtifacts=false;fs.writeFileSync(f,JSON.stringify(c,null,2))"
       - name: Projet Android (généré) + icônes
         run: |
           set -o pipefail
@@ -80,6 +82,9 @@ jobs:
           TAG="v${{ steps.sign.outputs.v }}"
           for i in $(seq 1 60); do gh release view "$TAG" >/dev/null 2>&1 && break; echo "release $TAG pas encore créée…"; sleep 30; done
           gh release upload "$TAG" "${{ steps.sign.outputs.apk }}" --clobber
+          # v0.97 — mise à jour proposée au lancement de l'appli Android (src/js/updater.js)
+          node tools/release-manifest.mjs android
+          gh release upload "$TAG" latest-android.json --clobber
       # En cas d'échec : la fin du journal est publiée comme annotation (lisible sans télécharger les journaux).
       - name: Résumé de l'erreur
         if: failure()

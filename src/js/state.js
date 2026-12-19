@@ -29,6 +29,8 @@ const DEFAULTS = {
   sobre: false, // v0.92 : thème sobre pour PC peu puissants (couleurs unies, sans flou, image ni animation)
   gw1Snow: true, // v0.32 : particules d'ambiance GW1 (neige, pétales, sable… selon le thème)
   onTop: false,
+  updateMode: 'auto',     // v0.97 — mise à jour au lancement : 'auto' | 'ask' | 'off' (updater.js)
+  updateSkip: '',         // v0.97 — version ignorée (« Ignorer cette version »)
   opacity: 1,
   shortcut: 'Alt+G',
   // v0.86 — mode en jeu (fenêtre par-dessus GW2)
@@ -101,7 +103,7 @@ export function set(k, v) {
 // (%LOCALAPPDATA%\TyriaCompanion\shared\settings.json : { at, s }) est écrit après chaque réglage et relu au
 // lancement, au retour au premier plan et toutes les 20 s : la version la plus récente l'emporte.
 // Les réglages propres à une fenêtre ou à un PC (géométrie, raccourcis, dossier du jeu…) restent locaux.
-const SHARED_SKIP = new Set(['compact', 'overlay', 'overlayGeom', 'normalGeom', 'onTop', 'opacity', 'shortcut', 'passShortcut', 'pinIcon', 'pinOff0952', 'pinOffset', 'arcDir', 'arcLaunchOnStart', 'arcAutoUpdate', 'arcArgs', 'legOpenCard']);
+const SHARED_SKIP = new Set(['compact', 'overlay', 'overlayGeom', 'normalGeom', 'onTop', 'opacity', 'shortcut', 'passShortcut', 'pinIcon', 'pinOff0952', 'pinOffset', 'arcDir', 'arcLaunchOnStart', 'arcAutoUpdate', 'arcArgs', 'legOpenCard', 'updateMode', 'updateSkip']);
 const SHARED_AT = 'tc.settings.sharedAt';
 let sharedAt = 0;
 try { sharedAt = Number(localStorage.getItem(SHARED_AT)) || 0; } catch { /* ignore */ }

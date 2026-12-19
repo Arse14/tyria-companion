@@ -22,7 +22,20 @@ fn wide(s: &str) -> Vec<u16> {
 pub fn acquire() -> bool {
     let name = wide(MUTEX);
     // le verrou reste pris jusqu'à la fin du programme (jamais refermé)
-    let h = unsafe { CreateMutexW(std::ptr::null(), 0, name.as_ptr()) };
+    let mut h = unsafe { CreateMutexW(std::ptr::null(), 0, name.as_ptr()) };
+    // v0.97 — relancée par une mise à jour : l'ancienne copie est en train de se fermer, on l'attend (5 s au plus)
+    if crate::updater::relaunched() {
+        for _ in 0..25 {
+            if h.is_null() || unsafe { GetLastError() } != ERROR_ALREADY_EXISTS {
+                break;
+            }
+            unsafe { CloseHandle(h) };
+            std::thread::sleep(std::time::Duration::from_millis(200));
+            h = unsafe { CreateMutexW(std::ptr::null(), 0, name.as_ptr()) };
+        }
+        close_older_copies();
+        return true;
+    }
     if !h.is_null() && unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
         let t = wide(TITLE);
         let w = unsafe { FindWindowW(std::ptr::null(), t.as_ptr()) };

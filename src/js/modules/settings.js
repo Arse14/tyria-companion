@@ -12,6 +12,7 @@ import { toast } from '../ui.js';
 import { arcCardHtml, bindArcCard, ingameCardHtml } from '../arcdps.js';
 import { session, activate, remove, onSession } from '../session.js';
 import { APP_VERSION } from '../version.js';
+import * as updater from '../updater.js';
 
 export async function mount(root) {
   const render = () => {
@@ -97,6 +98,8 @@ export async function mount(root) {
           <p class="small muted">${esc(t('ig.escHelp'))}</p>
         </div>` : ''}
 
+        ${updater.settingsCardHtml()}
+
         <div class="card stack">
           <h2>${esc(t('settings.data'))}</h2>
           <p class="small muted">${esc(t('settings.cacheHelp'))}</p>
@@ -151,6 +154,7 @@ export async function mount(root) {
     $('#st-chat')?.addEventListener('change', (e) => state.set('chatInsert', e.target.checked));
     $('#st-igop')?.addEventListener('input', (e) => { state.set('igOpacity', Number(e.target.value)); $('#st-igop-v').textContent = `${Math.round((1 - e.target.value) * 100)} %`; native.setIngameOpacity(e.target.value); });
     bindArcCard(root);
+    updater.bindSettingsCard(root);
     $('#st-clear').addEventListener('click', async () => { await api.clearCache(); toast(esc(t('settings.cacheCleared'))); });
     $('#st-reset').addEventListener('click', async () => {
       if (!window.confirm(t('settings.resetConfirm'))) return;
@@ -159,5 +163,6 @@ export async function mount(root) {
   };
   render();
   const off = onSession(render);
-  return off;
+  const offUpd = updater.onStatus(() => { if (root.isConnected) render(); });
+  return () => { off?.(); offUpd(); };
 }
