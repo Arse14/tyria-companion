@@ -121,5 +121,6 @@ body[data-game="gw3"][data-gw3theme="orr"] .gw3-site.wiki .gw3-site-ico { backgr
 [data-theme="light"] body[data-game="gw3"][data-gw3theme="orr"] #topbar::before { background: var(--hero, none) center 40% / cover no-repeat, linear-gradient(135deg, #e6dcc4, #cfd9cf); }
 body[data-game="gw3"][data-gw3theme="orr"] #sidebar { background: linear-gradient(180deg, rgba(20, 34, 31, .96), rgba(12, 21, 19, .97)); box-shadow: inset -1px 0 0 rgba(224, 183, 96, .35), inset -3px 0 0 rgba(196, 38, 94, .5), inset -4px 0 0 rgba(0, 0, 0, .8); }
 body[data-game="gw3"][data-gw3theme="orr"] .gw3-sp-img { background: var(--nw-thumb); }
+body[data-game="gw3"][data-gw3theme="orr"] .gw3s-hero, body[data-game="gw3"][data-gw3theme="orr"] .gw3s-ico { background: var(--nw-thumb); }
 body[data-game="gw3"][data-gw3theme="orr"] .gw3-lore-img { background-color: #16251f; }
 body[data-game="gw3"][data-gw3theme="orr"] .gw3-wall { background: var(--nw-thumb); }

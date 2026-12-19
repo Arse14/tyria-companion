@@ -749,7 +749,7 @@ export const PLACES = [
 // ---------------------------------------------------------------- questions ouvertes (théories)
 export const THEORIES = [
   L('Les Gardevaels sont-ils les ancêtres d’un ordre connu des jeux suivants ? ArenaNet n’a fait aucun lien.', 'Are the Vaelwardens the forerunners of an order known from the later games? ArenaNet has made no such link.'),
-  L('Qui est la quatrième espèce jouable ? ArenaNet a seulement dit qu’elle est nouvelle et liée au passé oublié d’Orr.', 'Who is the fourth playable species? ArenaNet only said it is new and tied to Orr’s forgotten past.'),
+  L('Que sont devenus les Vahtis ? Dévoilés le 17 décembre 2026, ils n’apparaissent ni dans Guild Wars ni dans Guild Wars 2 : ArenaNet dit seulement que leur destin est resté inconnu des générations suivantes.', 'What became of the Vahti? Revealed on December 17, 2026, they appear in neither Guild Wars nor Guild Wars 2: ArenaNet only says their fate remained unknown to later generations.'),
   L('Les signets de Guild Wars 3 sont-ils l’origine des compétences « signet » de GW1 et GW2 ?', 'Are Guild Wars 3’s signets the origin of the “signet” skills in GW1 and GW2?'),
   L('Verra-t-on Abaddon et le don de la magie ? ArenaNet promet d’éclairer l’Exode des dieux.', 'Will we see Abaddon and the gift of magic? ArenaNet promises to shed light on the Exodus of the gods.'),
   L('Que montrent les illustrations officielles « Zhaitan » et « statue de Balthazar » ? Un Dragon endormi, un culte, ou un lieu ?', 'What do the official “Zhaitan” and “Balthazar statue” artworks show? A sleeping Dragon, a cult, or a place?'),

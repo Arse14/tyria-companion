@@ -34,6 +34,7 @@ export const SRC = {
   roadmap: { name: L('Feuille de route GW2 « Code of Creation »', 'GW2 “Code of Creation” roadmap'), date: '2026-09-08', url: 'https://www.guildwars2.com/en/news/code-of-creation-concludes-visions-of-eternity-on-september-15/', official: true },
   homdate: { name: L('Comptes officiels GW2 : date du Panthéon (relayé par GW3info)', 'Official GW2 accounts: Hall of Monuments date (relayed by GW3info)'), date: '2026-11-25', url: 'https://gw3info.com/hall-of-monuments/', official: true },
   pcgames: { name: L('PC Games — premiers succès qualifiants du Panthéon', 'PC Games — first qualifying Hall achievements'), date: '2026-11-26', url: 'https://www.pcgames.de/Guild-Wars-3-Spiel-78202/News/Guild-Wars-3-rewards-your-hard-work-in-GW2-first-qualifying-achievements-revealed-1561169/' },
+  vahti: { name: L('Espèce jouable : Vahtis (article et vidéo)', 'Playable species: Vahti (article and video)'), date: '2026-12-17', url: art('playable-species-spotlight-vahti'), official: true },
   wardens: { name: L('Article « Discover Warden’s Watch »', 'Article “Discover Warden’s Watch”'), date: '2026-10-15', url: art('discover-wardens-watch'), official: true },
 };
 
@@ -71,12 +72,12 @@ export const REGISTER = [
   F('world', 'tba', 'Événements dynamiques de monde ouvert, rôle des montures en jeu, économie : réservés à de prochaines présentations.', 'Dynamic open-world events, mounts’ gameplay integration, economy: saved for later reveals.', 'wcc'),
 
   // Espèces
-  F('species', 'confirmed', 'Quatre espèces au lancement : Humains, Asuras, Kodans et une quatrième, nouvelle, liée au passé oublié d’Orr.', 'Four species at launch: Humans, Asura, Kodan and a fourth, new one tied to Orr’s forgotten past.', 'species'),
+  F('species', 'confirmed', 'Quatre espèces au lancement : Humains, Asuras, Kodans et Vahtis, la nouvelle espèce liée au passé oublié d’Orr.', 'Four species at launch: Humans, Asura, Kodan and Vahti, the new species tied to Orr’s forgotten past.', 'species', 'vahti'),
   F('species', 'confirmed', 'Humains : arrivés en Tyrie 700 ans plus tôt ; Cantha, Elona et Ascalon existent déjà, Orr est leur frontière.', 'Humans: arrived in Tyria 700 years earlier; Cantha, Elona and Ascalon already exist, Orr is their frontier.', 'humans'),
   F('species', 'confirmed', 'Kodans : jouables pour la première fois, installés au nord-ouest d’Orr depuis plus d’un siècle, alliés les plus fidèles de l’Ordre.', 'Kodan: playable for the first time, settled in north-west Orr for over a century, the Order’s most loyal allies.', 'kodan'),
   F('species', 'confirmed', 'Asuras : plus grands et plus velus que leurs descendants, venus en surface à Rata Pten ; certains ont rejoint l’Ordre.', 'Asura: taller and furrier than their descendants, surfaced at Rata Pten; some joined the Order.', 'asura'),
   F('species', 'confirmed', 'L’espèce est un choix d’identité : statistiques et mécaniques identiques, jamais un avantage. Le jeu est conçu pour en ajouter d’autres plus tard.', 'Species is an identity choice: identical stats and mechanics, never an advantage. Built to add more later.', 'species'),
-  F('species', 'tba', 'La quatrième espèce sera présentée plus tard dans l’année 2026.', 'The fourth species will be presented later in 2026.', 'species'),
+  F('species', 'confirmed', 'Vahtis : peuple nomade né des vaels, descendant d’esprits d’Orr devenus mortels ; ce sont eux qui ont fondé les Gardevaels avec l’accord de Melandru et Dwayna. Quatrième et dernière espèce du lancement.', 'Vahti: a nomadic people born of the Vael, descended from Orrian spirits who became mortal; they founded the Vaelwardens with Melandru and Dwayna’s blessing. Fourth and final launch species.', 'vahti'),
   F('species', 'said', 'Les Tengu : les développeurs disent les « souhaiter » à l’avenir, sans rien confirmer.', 'Tengu: developers say they would “like” to add them in the future, nothing confirmed.', 'mop0912'),
 
   // Professions
@@ -154,7 +155,7 @@ export const TIMELINE = [
   T('2026-11-26', 'press', 'PC Games : premiers succès qualifiants', 'PC Games: first qualifying achievements', 'pcgames', 'Niveau 80, carte, points de succès, armes légendaires, Incursions fractales ; concepts d’armures.', 'Level 80, map, achievement points, legendary weapons, Fractal Incursions; armour concepts.'),
   T('2026-12-08', 'future', 'Ouverture du Panthéon dans Guild Wars 2', 'Hall of Monuments opens in Guild Wars 2', 'homdate', 'Ensemble « Fondamentaux ». Détail dans « Mon héritage ».', '“Fundamentals” set. Details in “My legacy”.'),
   T('2027-02', 'future', 'Panthéon : ensemble « Tyrie centrale » (rapporté)', 'Hall of Monuments: “Central Tyria” set (reported)', 'homdate'),
-  T('2026-12', 'future', 'Révélation de la quatrième espèce (« plus tard dans l’année »)', 'Fourth species reveal (“later this year”)', 'species'),
+  T('2026-12-17', 'official', 'Espèce jouable : Vahtis', 'Playable species: Vahti', 'vahti', 'La quatrième espèce dévoilée en vidéo par Aaron Linde et Lexxy Douglass : un peuple nomade né des vaels.', 'The fourth species revealed on video by Aaron Linde and Lexxy Douglass: a nomadic people born of the Vael.'),
   T('2027-09', 'future', 'Première bêta (automne 2027, inscrits à la newsletter)', 'First beta (fall 2027, newsletter subscribers)', 'announce'),
   T('', 'future', 'Date de sortie et prix', 'Release date and price', 'announce', 'Non annoncés.', 'Not announced.'),
 ];
