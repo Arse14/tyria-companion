@@ -83,7 +83,7 @@ function notesHtml(notes) {
   const lines = String(notes || '').split('\n').map((l) => l.trim()).filter((l) => /^[-*•]\s+/.test(l)).map((l) => l.replace(/^[-*•]\s+/, ''));
   if (!lines.length) return '';
   const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-  const more = lines.length > 6 ? `<li class="muted">${esc(L(`… et ${lines.length - 6} autres nouveautés`, `… and ${lines.length - 6} more`))}</li>` : '';
+  const more = lines.length > 6 ? `<li class="muted">${esc(L(lines.length === 7 ? '… et une autre nouveauté' : `… et ${lines.length - 6} autres nouveautés`, lines.length === 7 ? '… and one more' : `… and ${lines.length - 6} more`))}</li>` : '';
   return `<ul class="upd-notes">${lines.slice(0, 6).map((l) => `<li>${md(l)}</li>`).join('')}${more}</ul>`;
 }
 
@@ -202,7 +202,7 @@ export function settingsCardHtml() {
         ${platform === 'android' ? '' : opt('ask', 'Me demander avant d’installer', 'Ask me before installing')}
         ${opt('off', 'Ne pas vérifier', 'Don’t check')}
       </select></label>
-    <div class="row small"><span class="dot ${dot}" style="margin-right:6px;flex:none"></span>${esc(line)}</div>
+    <div class="row small"><span class="upd-st ${dot}"></span>${esc(line)}</div>
     <div class="row">
       <button class="btn" id="st-updcheck" ${s.phase === 'checking' || s.phase === 'downloading' ? 'disabled' : ''}>${esc(L('Rechercher une mise à jour', 'Check for updates'))}</button>
       ${s.phase === 'available' ? `<button class="btn primary" id="st-updgo">${esc(platform === 'android' ? L('Télécharger', 'Download') : L('Mettre à jour maintenant', 'Update now'))}</button>` : ''}

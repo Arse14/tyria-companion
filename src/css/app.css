@@ -431,3 +431,5 @@ body.overlay #topbar h1 { font-size: 22px; }
 .upd-prog .progress > div { transition: width .25s; background: linear-gradient(90deg, #b8901f, var(--gold), #f1d77a); }
 .upd-btns { justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .upd-autolbl { color: var(--muted); }
+.upd-st { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; margin-right: 4px; }
+.upd-st.ok { background: var(--ok); } .upd-st.warn { background: var(--gold); } .upd-st.err { background: var(--err); }
