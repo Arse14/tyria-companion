@@ -30,6 +30,10 @@ export const SRC = {
   mop0912: { name: L('MassivelyOP — « meaningfully multiplayer »', 'MassivelyOP — “meaningfully multiplayer”'), date: '2026-09-12', url: 'https://massivelyop.com/2026/09/12/guild-wars-3-discusses-its-more-approachable-setting-and-being-meaningfully-multiplayer/' },
   maven: { name: L('Article « Meet the Mavenwrights »', 'Article “Meet the Mavenwrights”'), date: '2026-09-17', url: art('meet-the-mavenwrights'), official: true },
   market: { name: L('Vidéo « Welcome to Warden’s Watch Marketplace »', 'Video “Welcome to Warden’s Watch Marketplace”'), date: '2026-09-24', url: 'https://www.youtube.com/watch?v=z95vwutt_IQ', official: true },
+  gw2future: { name: L('Article GW2 « The Future of the Guild Wars Franchise »', 'GW2 article “The Future of the Guild Wars Franchise”'), date: '2026-06-06', url: 'https://www.guildwars2.com/en/news/future-of-the-guild-wars-franchise/', official: true },
+  roadmap: { name: L('Feuille de route GW2 « Code of Creation »', 'GW2 “Code of Creation” roadmap'), date: '2026-09-08', url: 'https://www.guildwars2.com/en/news/code-of-creation-concludes-visions-of-eternity-on-september-15/', official: true },
+  homdate: { name: L('Comptes officiels GW2 : date du Panthéon (relayé par GW3info)', 'Official GW2 accounts: Hall of Monuments date (relayed by GW3info)'), date: '2026-11-25', url: 'https://gw3info.com/hall-of-monuments/', official: true },
+  pcgames: { name: L('PC Games — premiers succès qualifiants du Panthéon', 'PC Games — first qualifying Hall achievements'), date: '2026-11-26', url: 'https://www.pcgames.de/Guild-Wars-3-Spiel-78202/News/Guild-Wars-3-rewards-your-hard-work-in-GW2-first-qualifying-achievements-revealed-1561169/' },
   wardens: { name: L('Article « Discover Warden’s Watch »', 'Article “Discover Warden’s Watch”'), date: '2026-10-15', url: art('discover-wardens-watch'), official: true },
 };
 
@@ -112,7 +116,10 @@ export const REGISTER = [
 
   // Héritage GW1 / GW2
   F('legacy', 'confirmed', 'Panthéon (Hall of Monuments) : un système reliera les comptes Guild Wars 2 à Guild Wars 3 et récompensera l’investissement passé dans la franchise.', 'Hall of Monuments: a legacy system will connect Guild Wars 2 accounts to Guild Wars 3 and reward prior investment in the franchise.', 'philo', 'pcg'),
-  F('legacy', 'tba', 'Les succès pris en compte et les récompenses du Panthéon ne sont pas annoncés.', 'The achievements counted and the Hall of Monuments rewards are not announced.', 'philo'),
+  F('legacy', 'confirmed', 'Le Panthéon étendu ouvre dans Guild Wars 2 le 8 décembre 2026 et permet de « commencer à gagner des récompenses pour Guild Wars 3 ». Les progrès déjà faits comptent.', 'The expanded Hall of Monuments opens in Guild Wars 2 on December 8, 2026 and lets players “start earning rewards for Guild Wars 3”. Existing progress counts.', 'roadmap', 'homdate'),
+  F('legacy', 'shown', 'Premier ensemble « Fondamentaux » : niveau 80, carte de la Tyrie centrale, 100 panoramas, 5 000 points de succès, trois armes légendaires, Incursions fractales, garde-robe. Une récompense tous les 7 objectifs.', 'First “Fundamentals” set: level 80, core Tyria map, 100 vistas, 5,000 achievement points, three legendary weapons, Fractal Incursions, wardrobe. One reward every 7 objectives.', 'homdate', 'pcgames'),
+  F('legacy', 'said', 'Le Panthéon grandira pendant près d’un an, époque par époque ; « Tyrie centrale » est annoncée pour février 2027.', 'The Hall will grow for nearly a year, era by era; “Central Tyria” is slated for February 2027.', 'gw2future', 'homdate'),
+  F('legacy', 'tba', 'Les récompenses de Guild Wars 3, leur nombre et la liaison des comptes ne sont pas annoncés ; rien n’indique que le Panthéon de GW1 compte.', 'The Guild Wars 3 rewards, their number and account linking are not announced; nothing says the GW1 Hall counts.', 'homdate', 'pcgames'),
   F('legacy', 'confirmed', 'Guild Wars 2 et Guild Wars Reforged continuent d’être développés ; « nous ne remplaçons pas vos jeux préférés ».', 'Guild Wars 2 and Guild Wars Reforged remain in development; “we are not replacing your favorite games”.', 'announce', 'mop0606'),
   F('legacy', 'confirmed', 'Guild Wars 2 : pause des extensions au profit de mises à jour de confort, une nouvelle carte de Monde contre Monde et une nouvelle zone d’Orr faisant le pont vers Guild Wars 3.', 'Guild Wars 2: expansions paused in favour of quality-of-life updates, a new World versus World map and a new Orr zone bridging to Guild Wars 3.', 'future', 'pcg'),
 
@@ -142,6 +149,11 @@ export const TIMELINE = [
   T('2026-09-17', 'official', 'Article « Meet the Mavenwrights »', 'Article “Meet the Mavenwrights”', 'maven', 'La guilde antagoniste de Ricken « le Marteau » Oberon.', 'The antagonist guild of Ricken “the Hammer” Oberon.'),
   T('2026-09-24', 'official', 'Vidéo « Welcome to Warden’s Watch Marketplace »', 'Video “Welcome to Warden’s Watch Marketplace”', 'market'),
   T('2026-10-15', 'official', 'Article « Discover Warden’s Watch »', 'Article “Discover Warden’s Watch”', 'wardens', 'Le premier grand lieu de rencontre, son histoire et ses quartiers.', 'The first social hub, its history and districts.'),
+  T('2026-09-08', 'official', 'Feuille de route GW2 : le Panthéon commence en décembre', 'GW2 roadmap: the Hall of Monuments begins in December', 'roadmap', '« Permettre aux joueurs de commencer à gagner des récompenses pour Guild Wars 3. »', '“Allowing players to start earning rewards for Guild Wars 3.”'),
+  T('2026-11-25', 'official', 'Le Panthéon étendu ouvrira le 8 décembre', 'The expanded Hall of Monuments opens on December 8', 'homdate', 'Les progrès déjà faits dans GW2 comptent.', 'Progress already made in GW2 counts.'),
+  T('2026-11-26', 'press', 'PC Games : premiers succès qualifiants', 'PC Games: first qualifying achievements', 'pcgames', 'Niveau 80, carte, points de succès, armes légendaires, Incursions fractales ; concepts d’armures.', 'Level 80, map, achievement points, legendary weapons, Fractal Incursions; armour concepts.'),
+  T('2026-12-08', 'future', 'Ouverture du Panthéon dans Guild Wars 2', 'Hall of Monuments opens in Guild Wars 2', 'homdate', 'Ensemble « Fondamentaux ». Détail dans « Mon héritage ».', '“Fundamentals” set. Details in “My legacy”.'),
+  T('2027-02', 'future', 'Panthéon : ensemble « Tyrie centrale » (rapporté)', 'Hall of Monuments: “Central Tyria” set (reported)', 'homdate'),
   T('2026-12', 'future', 'Révélation de la quatrième espèce (« plus tard dans l’année »)', 'Fourth species reveal (“later this year”)', 'species'),
   T('2027-09', 'future', 'Première bêta (automne 2027, inscrits à la newsletter)', 'First beta (fall 2027, newsletter subscribers)', 'announce'),
   T('', 'future', 'Date de sortie et prix', 'Release date and price', 'announce', 'Non annoncés.', 'Not announced.'),
