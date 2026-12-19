@@ -11,6 +11,7 @@ import { has, onSession } from '../session.js';
 import { inGame } from '../native.js';
 import { HOM_ACHIEVEMENTS, GWAMM_ACHIEVEMENT } from '../gw1/hom.js';
 import { OPENS, PSRC, KEY_FACTS, SETS, OBJECTIVES, CALENDAR, THEORIES } from '../gw3/pantheon.js';
+import { loadHom, homHtml } from '../gw3/pantheon-track.js';
 
 const tx = (fr, en) => (getLang() === 'en' ? en : fr);
 const T = (o) => (o ? (getLang() === 'en' ? o.en : o.fr) : '');
@@ -32,6 +33,8 @@ const srcName = (k) => {
   return s.url && !inGame ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${name}</a>` : name;
 };
 const srcLine = (keys) => `<small class="gw3p-src">${esc(keys.length > 1 ? tx('Sources :', 'Sources:') : tx('Source :', 'Source:'))} ${keys.map(srcName).join(' · ')}</small>`;
+
+const opened = () => Date.now() >= new Date(`${OPENS}T00:00:00`).getTime();
 
 function countdown() {
   const d = Math.ceil((new Date(`${OPENS}T00:00:00`) - Date.now()) / 86400000);
@@ -91,7 +94,7 @@ export async function mount(root) {
       <section class="card gw3l-hero">
         <div class="gw3l-hero-txt">
           <span class="eyebrow">${esc(tx('Panthéon · de Guild Wars 2 à Guild Wars 3', 'Hall of Monuments · from Guild Wars 2 to Guild Wars 3'))}</span>
-          <h2>${esc(tx('Le Panthéon ouvre le 8 décembre', 'The Hall of Monuments opens on December 8'))} <span class="gw3p-count">${esc(countdown())}</span></h2>
+          <h2>${esc(opened() ? tx('Le Panthéon est ouvert', 'The Hall of Monuments is open') : tx('Le Panthéon ouvre le 8 décembre', 'The Hall of Monuments opens on December 8'))} <span class="gw3p-count">${esc(countdown())}</span></h2>
           <p>${esc(tx('Avec la mise à jour du 8 décembre 2026, Guild Wars 2 ouvre un Panthéon étendu : en remplissant des objectifs dans GW2, tu commences à gagner des récompenses pour Guild Wars 3. ArenaNet l’enrichira époque par époque pendant près d’un an. Ci-dessous : ce qui est officiel, ce qui est rapporté, ce qui reste inconnu, et où en est ton compte.',
     'With the December 8, 2026 update, Guild Wars 2 opens an expanded Hall of Monuments: by completing objectives in GW2 you start earning rewards for Guild Wars 3. ArenaNet will extend it era by era for nearly a year. Below: what is official, what is reported, what is still unknown, and where your account stands.'))}</p>
           <div class="row" style="gap:10px;flex-wrap:wrap">
@@ -101,7 +104,8 @@ export async function mount(root) {
           <p class="small muted gw3p-fan">${esc(tx('Appli de fan, non affiliée à ArenaNet ou NCSOFT. Relevé du 1er décembre 2026.', 'Fan app, not affiliated with ArenaNet or NCSOFT. Checked on December 1, 2026.'))}</p>
         </div>
       </section>
-      <div id="l-pan">${pantheon}</div>
+      <section class="card gw3t" id="l-track">${loading(tx('Chargement du Panthéon…', 'Loading the Hall of Monuments…'))}</section>
+      <details class="gw3p-before" ${opened() ? '' : 'open'}><summary>${esc(tx('Annonces, calendrier et théories', 'Announcements, timeline and theories'))}</summary><div id="l-pan">${pantheon}</div></details>
       <div id="l-body">${inner}</div>
       <section class="card gw3l-recall">
         <h3>${esc(tx('Le précédent : Guild Wars → Guild Wars 2', 'The precedent: Guild Wars → Guild Wars 2'))} <span class="gw1-status">${esc(t('gw3.recall'))}</span></h3>
@@ -194,7 +198,18 @@ export async function mount(root) {
       <p class="small muted" style="margin-top:12px">${esc(tx('Chiffres lus sur ton compte via l’API officielle. Les récompenses de Guild Wars 3 ne sont pas encore nommées : cette page ne fait aucune estimation.', 'Figures read from your account via the official API. The Guild Wars 3 rewards are not named yet: this page makes no estimate.'))}</p>`;
   }
 
-  const off = onSession(() => render());
-  render();
+  const ui = { cat: null, filter: 'all' };
+  let hom = null;
+  const drawTrack = () => { const el = $('#l-track'); if (el && hom) el.innerHTML = homHtml(hom, ui); };
+  async function track() {
+    try { hom = await loadHom(); if (!ui.cat) ui.cat = hom.cats.find((c) => c.id === 499)?.id || hom.cats[0]?.id; } catch (e) { const el = $('#l-track'); if (el && alive) el.innerHTML = `<div class="notice warn">${esc(e.message)}</div>`; return; }
+    if (alive) drawTrack();
+  }
+  root.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-cat]'); if (c) { ui.cat = Number(c.dataset.cat); drawTrack(); return; }
+    const f = e.target.closest('[data-filter]'); if (f) { ui.filter = f.dataset.filter; drawTrack(); }
+  });
+  const off = onSession(() => { hom = null; render().then(track); });
+  render().then(track);
   return () => { alive = false; off(); };
 }
