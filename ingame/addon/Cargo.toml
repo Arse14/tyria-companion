@@ -10,6 +10,11 @@ crate-type = ["cdylib"]
 [dependencies]
 tc_ipc = { path = "../ipc" }
 log = "0.4"
+# v0.97 — téléchargement du moteur (release GitHub, HTTPS) et vérification de son empreinte
+ureq = { version = "2", default-features = false, features = ["native-tls"] }
+native-tls = "0.2" # HTTPS par Windows (Schannel) : rien de plus à embarquer
+sha2 = "0.10"
+zip = { version = "2", default-features = false, features = ["deflate"] }
 nexus = { git = "https://github.com/zerthox/nexus-rs", rev = "51bff5ab38ad11332316448b452ece1b773018cd", features = ["log", "mumble"] }
 windows = { version = "0.62.2", features = [
     "Win32_Foundation",
@@ -19,4 +24,5 @@ windows = { version = "0.62.2", features = [
     "Win32_UI_WindowsAndMessaging",
     "Win32_UI_Input_KeyboardAndMouse",
     "Win32_System_Threading",
+    "Win32_Globalization",
 ] }

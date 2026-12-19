@@ -58,11 +58,6 @@ export async function setShortcut(accelerator) { if (isDesktop) return invoke('s
 // v0.90 — appli affichée dans le jeu par l'extension Nexus (pont fourni par le programme compagnon) :
 // pas de fenêtre à gérer, le jeu dessine l'appli lui-même.
 export const inGame = !!window.__TC_INGAME__;
-/** v0.90.2 — dans le jeu : place un code de discussion ([&…]) dans la barre de discussion, sans l'envoyer. */
-export async function chatInsert(text) {
-  if (!inGame) return false;
-  try { return !!(await invoke('chat_insert', { text })); } catch { return false; }
-}
 /** v0.92 — dans le jeu : opacité de la fenêtre de l'appli (0,2 à 1). */
 export async function setIngameOpacity(value) {
   if (inGame) { try { await invoke('ingame_opacity', { percent: Math.round(Math.min(1, Math.max(0.2, Number(value) || 1)) * 100) }); } catch { /* ancien compagnon */ } }

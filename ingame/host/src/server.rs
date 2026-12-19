@@ -151,18 +151,6 @@ fn invoke(body: &str) -> serde_json::Value {
                 get(&format!("https://hom.guildwars2.com/character/{}", percent_encode(&name))).map(Value::from)
             }
         }
-        // v0.90.2 — code de discussion copié ([&…]) : l'extension le place dans le chat du jeu, sans l'envoyer
-        "chat_insert" => {
-            let text = args["text"].as_str().unwrap_or("").trim();
-            let ok = text.starts_with("[&") && text.ends_with(']') && text.len() <= tc_ipc::CHAT_MAX && !text.contains(['\n', '\r']);
-            match (ok, SHM.get()) {
-                (true, Some(shm)) => {
-                    shm.send_chat(text);
-                    Ok(Value::Bool(true))
-                }
-                _ => Ok(Value::Bool(false)),
-            }
-        }
         // v0.92 — opacité de la fenêtre dans le jeu (Réglages) et fermeture par Échap
         "ingame_opacity" => {
             if let Some(shm) = SHM.get() {

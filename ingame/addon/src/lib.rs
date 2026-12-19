@@ -8,9 +8,10 @@
 //!
 //! Icône dans la barre d'accès rapide de Nexus et raccourci (ALT+SHIFT+Y par défaut, modifiable dans Nexus).
 //!
-//! v0.90.2 — un code de discussion copié dans l'appli (point de passage, objet, build…) est placé dans la barre
-//! de discussion du jeu : l'extension rend la main au jeu, ouvre la discussion (Entrée) si elle ne l'est pas
-//! déjà, puis tape le code. Rien n'est envoyé : c'est le joueur qui appuie sur Entrée.
+//! v0.97 — bibliothèque de Nexus : seule cette DLL est installée par Nexus, qui la met aussi à jour depuis les
+//! releases GitHub. Le moteur (programme compagnon + Chromium) est téléchargé à part, avec l'accord du joueur
+//! (voir `runtime.rs`). Plus aucune saisie simulée : un code de discussion copié dans l'appli va dans le
+//! presse-papiers et le joueur le colle lui-même (Ctrl+V).
 //!
 //! v0.92 — l'habillage (couleurs, arrondis) ne s'applique qu'à la fenêtre de l'appli : il est retiré dès la fenêtre
 //! ouverte et le style d'ImGui (partagé avec Nexus et les autres extensions) est remis tel quel après le dessin.
@@ -19,17 +20,18 @@
 
 use nexus::{
     AddonFlags, UpdateProvider,
+    alert::send_alert,
     gui::{RenderType, register_render, render},
     imgui::{Condition, MouseButton, MouseCursor, StyleColor, StyleVar, TextureId, Ui, Window, WindowFlags},
     keybind::{keybind_handler, register_keybind_with_string},
     paths::get_addon_dir,
     quick_access::add_quick_access,
-    texture::load_texture_from_file,
+    texture::load_texture_from_memory,
     wnd_proc::register_wnd_proc,
 };
 use std::path::PathBuf;
 use std::process::Child;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::time::{Duration, Instant};
 use tc_ipc::{Event, Shared, kind, modifiers};
@@ -44,17 +46,23 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::Interface;
 
+mod runtime;
+
 nexus::export! {
     name: "Tyria Companion",
-    signature: -0x5443_4F4D, // signature négative = extension hors bibliothèque Raidcore
+    // signature négative tant que l'extension n'a pas de numéro dans la bibliothèque Raidcore :
+    // à remplacer par ce numéro une fois la fiche acceptée
+    signature: -0x5443_4F4D,
     load,
     unload,
     flags: AddonFlags::None,
-    provider: UpdateProvider::None,
+    // Nexus vérifie les releases GitHub (tag vX.Y.Z + fichier .dll) et propose la mise à jour au joueur
+    provider: UpdateProvider::GitHub,
+    update_link: "https://github.com/Arse14/tyria-companion",
 }
 
 const ADDON_DIR: &str = "TyriaCompanion";
-const HOST_EXE: &str = "tyria-companion-ingame.exe";
+pub(crate) const HOST_EXE: &str = "tyria-companion-ingame.exe";
 const WINDOW: &str = "Tyria Companion";
 const KEYBIND: &str = "KB_TYRIA_COMPANION_TOGGLE";
 
@@ -64,21 +72,6 @@ static FOCUSED: AtomicBool = AtomicBool::new(false);
 static STATE: Mutex<Option<State>> = Mutex::new(None);
 /// Fenêtre du jeu (vue par la procédure de fenêtre).
 static GAME_HWND: AtomicIsize = AtomicIsize::new(0);
-
-/// Code à placer dans la discussion du jeu.
-struct ChatJob {
-    text: String,
-    stage: ChatStage,
-    since: Instant,
-}
-
-#[derive(PartialEq)]
-enum ChatStage {
-    /// Le focus vient d'être rendu au jeu
-    Release,
-    /// Entrée envoyée : on attend que la barre de discussion soit ouverte
-    Opening,
-}
 
 struct Frame {
     tex: ID3D11Texture2D,
@@ -98,8 +91,6 @@ struct State {
     hovered: bool,
     pressed: [bool; 3],
     last_mouse: (i32, i32),
-    chat_seq: u32,
-    chat: Option<ChatJob>,
     close_seq: u32,
     /// v0.92 — barre de titre de la page saisie : la fenêtre suit la souris tant que le bouton gauche est enfoncé
     drag_seq: u32,
@@ -107,6 +98,8 @@ struct State {
     /// v0.95.3 — moteur arrêté à cet instant (relance après un délai) et relances récentes
     died_at: Option<Instant>,
     restarts: Vec<Instant>,
+    /// v0.97 — moteur absent ou d'une autre version : téléchargement proposé au joueur
+    runtime: Option<Arc<runtime::Job>>,
 }
 
 fn load() {
@@ -134,22 +127,26 @@ fn load() {
         hovered: false,
         pressed: [false; 3],
         last_mouse: (-1, -1),
-        chat_seq: 0,
-        chat: None,
         close_seq: 0,
         drag_seq: 0,
         dragging: false,
         died_at: None,
         restarts: Vec::new(),
+        runtime: None,
     };
-    st.chat_seq = st.shm.header().chat_seq.load(Ordering::Acquire);
     st.close_seq = st.shm.header().close_seq.load(Ordering::Acquire);
     st.drag_seq = st.shm.header().drag_seq.load(Ordering::Acquire);
-    spawn_host(&mut st);
+    let ready = runtime::is_ready(&dir);
+    if ready {
+        spawn_host(&mut st);
+    } else {
+        st.runtime = Some(runtime::Job::new());
+    }
     *STATE.lock().unwrap() = Some(st);
 
-    load_texture_from_file("TEX_TYRIA_COMPANION", dir.join("icon.png"), None);
-    load_texture_from_file("TEX_TYRIA_COMPANION_HOVER", dir.join("icon_hover.png"), None);
+    // icônes intégrées à la DLL : visibles avant même que le moteur soit téléchargé
+    load_texture_from_memory("TEX_TYRIA_COMPANION", include_bytes!("../../assets/icon.png"), None);
+    load_texture_from_memory("TEX_TYRIA_COMPANION_HOVER", include_bytes!("../../assets/icon_hover.png"), None);
     register_keybind_with_string(
         KEYBIND,
         keybind_handler!(|_id, is_release| {
@@ -170,6 +167,26 @@ fn load() {
     .revert_on_unload();
     register_render(RenderType::Render, render!(|ui| draw(ui))).revert_on_unload();
     register_wnd_proc(wnd_proc).revert_on_unload();
+
+    // Moteur à installer : la fenêtre s'ouvre une fois d'elle-même pour le proposer (rien n'est téléchargé sans clic)
+    if !ready {
+        send_alert(tr("Tyria Companion : moteur à installer (cliquez sur l'icône)", "Tyria Companion: engine to install (click the icon)"));
+        set_visible(true);
+    }
+}
+
+/// Langue de Windows : français ou anglais.
+fn french() -> bool {
+    use std::sync::OnceLock;
+    static FR: OnceLock<bool> = OnceLock::new();
+    *FR.get_or_init(|| {
+        use windows::Win32::Globalization::GetUserDefaultUILanguage;
+        (unsafe { GetUserDefaultUILanguage() } & 0x3FF) == 0x0C
+    })
+}
+
+fn tr<'a>(fr: &'a str, en: &'a str) -> &'a str {
+    if french() { fr } else { en }
 }
 
 fn unload() {
@@ -297,6 +314,14 @@ fn draw(ui: &Ui) {
     }
     let mut guard = STATE.lock().unwrap();
     let Some(st) = guard.as_mut() else { return };
+    if st.runtime.is_some() {
+        let open = draw_setup(ui, st);
+        drop(guard);
+        if !open {
+            set_visible(false);
+        }
+        return;
+    }
     upload(st);
 
     // Habillage de la fenêtre aux couleurs de l'appli (fond sombre, liseré et titre dorés), opacité choisie dans
@@ -489,27 +514,117 @@ fn draw(ui: &Ui) {
         }
     }
 
-    // Code de discussion demandé par l'appli : le clavier revient au jeu, puis on tape le code
-    if let Some((seq, text)) = st.shm.take_chat(st.chat_seq) {
-        st.chat_seq = seq;
-        if !text.is_empty() {
-            unsafe { nexus::imgui::sys::igSetWindowFocus_Str(std::ptr::null()) };
-            focused = false;
-            st.chat = Some(ChatJob { text, stage: ChatStage::Release, since: Instant::now() });
-        }
-    }
     if FOCUSED.swap(focused, Ordering::Relaxed) != focused {
         st.shm.push(Event { kind: kind::FOCUS, a: focused as i32, ..Default::default() });
-    }
-    if let Some(job) = st.chat.as_mut() {
-        if !chat_step(job) {
-            st.chat = None;
-        }
     }
     drop(guard);
     if !open {
         set_visible(false);
     }
+}
+
+/// v0.97 — fenêtre « moteur à installer » : explique ce qui va être téléchargé et attend l'accord du joueur.
+/// Renvoie `false` quand le joueur ferme la fenêtre.
+fn draw_setup(ui: &Ui, st: &mut State) -> bool {
+    let Some(job) = st.runtime.clone() else { return true };
+    let phase = job.phase();
+    if phase == runtime::Phase::Done {
+        st.runtime = None;
+        st.host_error = None;
+        spawn_host(st);
+        return true;
+    }
+    let gold = [0.898, 0.706, 0.353, 1.0];
+    let text = [0.93, 0.89, 0.80, 1.0];
+    let muted = [0.70, 0.65, 0.56, 1.0];
+    let _c = [
+        ui.push_style_color(StyleColor::WindowBg, [0.055, 0.047, 0.035, 0.97]),
+        ui.push_style_color(StyleColor::TitleBg, [0.078, 0.067, 0.047, 0.96]),
+        ui.push_style_color(StyleColor::TitleBgActive, [0.118, 0.094, 0.059, 0.98]),
+        ui.push_style_color(StyleColor::Border, [0.898, 0.706, 0.353, 0.45]),
+        ui.push_style_color(StyleColor::Text, text),
+        ui.push_style_color(StyleColor::Button, [0.42, 0.31, 0.12, 1.0]),
+        ui.push_style_color(StyleColor::ButtonHovered, [0.56, 0.42, 0.17, 1.0]),
+        ui.push_style_color(StyleColor::ButtonActive, [0.66, 0.50, 0.21, 1.0]),
+        ui.push_style_color(StyleColor::PlotHistogram, gold),
+        ui.push_style_color(StyleColor::FrameBg, [0.16, 0.13, 0.09, 1.0]),
+    ];
+    let _v = [
+        ui.push_style_var(StyleVar::WindowPadding([18.0, 14.0])),
+        ui.push_style_var(StyleVar::WindowRounding(6.0)),
+        ui.push_style_var(StyleVar::FrameRounding(4.0)),
+        ui.push_style_var(StyleVar::ItemSpacing([8.0, 9.0])),
+    ];
+    let mut open = true;
+    let mut later = false;
+    let updating = runtime::installed_version(&st.dir).is_some();
+    let dir = st.dir.clone();
+    Window::new(tr("Tyria Companion — installation du moteur", "Tyria Companion — engine setup"))
+        .size([520.0, 0.0], Condition::Always)
+        .position([140.0, 110.0], Condition::FirstUseEver)
+        .flags(WindowFlags::NO_COLLAPSE | WindowFlags::NO_RESIZE)
+        .opened(&mut open)
+        .build(ui, || {
+            let w = ui.content_region_avail()[0];
+            let wrap = ui.push_text_wrap_pos_with_pos(ui.cursor_pos()[0] + w);
+            ui.text_colored(gold, if updating {
+                tr("Tyria Companion a été mis à jour.", "Tyria Companion has been updated.")
+            } else {
+                tr("Bienvenue dans Tyria Companion !", "Welcome to Tyria Companion!")
+            });
+            ui.text(if updating {
+                tr("Cette nouvelle version a besoin de la mise à jour de son moteur, le programme qui fait tourner l'appli dans le jeu.",
+                   "This new version needs an update of its engine, the program that runs the app inside the game.")
+            } else {
+                tr("Pour s'afficher dans le jeu, l'appli a besoin de son moteur : un petit navigateur invisible (Chromium) qui fait tourner l'interface. Il n'est téléchargé qu'une fois.",
+                   "To show inside the game, the app needs its engine: a small invisible browser (Chromium) that runs the interface. It is downloaded only once.")
+            });
+            let size = option_env!("TC_RUNTIME_SIZE").and_then(|v| v.parse::<u64>().ok());
+            let size_txt = match size {
+                Some(b) => format!("{:.0} Mo", b as f64 / 1_048_576.0),
+                None => tr("environ 150 Mo", "about 150 MB").to_string(),
+            };
+            ui.text_colored(muted, format!("{} {size_txt}", tr("Téléchargement :", "Download:")));
+            ui.text_colored(muted, tr("Source : release officielle du projet sur GitHub (Arse14/tyria-companion). Le fichier est vérifié (SHA-256) avant d'être installé dans addons\\TyriaCompanion.",
+                "Source: the project's official GitHub release (Arse14/tyria-companion). The file is checked (SHA-256) before being installed in addons\\TyriaCompanion."));
+            drop(wrap);
+            ui.spacing();
+            match &phase {
+                runtime::Phase::Ask | runtime::Phase::Failed(_) => {
+                    if let runtime::Phase::Failed(e) = &phase {
+                        let wrap = ui.push_text_wrap_pos_with_pos(ui.cursor_pos()[0] + w);
+                        ui.text_colored([0.95, 0.45, 0.35, 1.0], format!("{} {e}", tr("Échec :", "Failed:")));
+                        drop(wrap);
+                    }
+                    let label = match (&phase, updating) {
+                        (runtime::Phase::Failed(_), _) => tr("Réessayer", "Try again"),
+                        (_, true) => tr("Mettre à jour le moteur", "Update the engine"),
+                        _ => tr("Télécharger et installer", "Download and install"),
+                    };
+                    if ui.button_with_size(label, [w * 0.62, 32.0]) {
+                        job.start(dir.clone());
+                    }
+                    ui.same_line();
+                    if ui.button_with_size(tr("Plus tard", "Later"), [w * 0.38 - 8.0, 32.0]) {
+                        later = true;
+                    }
+                }
+                _ => {
+                    let done = job.done.load(Ordering::Relaxed);
+                    let total = job.total.load(Ordering::Relaxed);
+                    let frac = if total > 0 { (done as f32 / total as f32).min(1.0) } else { 0.0 };
+                    let label = match phase {
+                        runtime::Phase::Checking => tr("Vérification…", "Checking…").to_string(),
+                        runtime::Phase::Extracting => tr("Installation…", "Installing…").to_string(),
+                        _ if total > 0 => format!("{:.0} / {:.0} Mo", done as f64 / 1_048_576.0, total as f64 / 1_048_576.0),
+                        _ => format!("{:.0} Mo", done as f64 / 1_048_576.0),
+                    };
+                    nexus::imgui::ProgressBar::new(frac).size([w, 26.0]).overlay_text(label).build(ui);
+                    ui.text_colored(muted, tr("Vous pouvez continuer à jouer pendant le téléchargement.", "You can keep playing during the download."));
+                }
+            }
+        });
+    open && !later
 }
 
 /// Clavier : tant que la fenêtre de l'appli est active, les touches lui sont envoyées et pas au jeu.
@@ -527,89 +642,6 @@ extern "C-unwind" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPAR
         }
     }
     0
-}
-
-/// Avance la saisie d'un code dans la discussion ; renvoie `false` quand c'est fini (ou abandonné).
-fn chat_step(job: &mut ChatJob) -> bool {
-    use nexus::data_link::{get_mumble_link, mumble::UiState};
-    use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
-    // jeu au premier plan uniquement (la saisie simulée va à la fenêtre active)
-    let game = GAME_HWND.load(Ordering::Relaxed);
-    if game == 0 || unsafe { GetForegroundWindow() }.0 as isize != game {
-        return false;
-    }
-    let Some(link) = get_mumble_link() else { return false };
-    let typing = link.read_context().ui_state.contains(UiState::TEXTBOX_HAS_FOCUS);
-    match job.stage {
-        // une image après avoir rendu le focus : la discussion est déjà ouverte, ou on l'ouvre avec Entrée
-        ChatStage::Release => {
-            if job.since.elapsed() < Duration::from_millis(50) {
-                return true;
-            }
-            if typing {
-                type_text(&job.text);
-                return false;
-            }
-            send_keys(&[key(VK_RETURN_CODE, false), key(VK_RETURN_CODE, true)]);
-            job.stage = ChatStage::Opening;
-            job.since = Instant::now();
-            true
-        }
-        // jamais d'Entrée de plus : si la discussion ne s'ouvre pas (touche changée…), on abandonne
-        ChatStage::Opening => {
-            if typing {
-                type_text(&job.text);
-                return false;
-            }
-            job.since.elapsed() < Duration::from_millis(800)
-        }
-    }
-}
-
-const VK_RETURN_CODE: u16 = 0x0D;
-
-fn key(vk: u16, up: bool) -> windows::Win32::UI::Input::KeyboardAndMouse::INPUT {
-    use windows::Win32::UI::Input::KeyboardAndMouse::*;
-    INPUT {
-        r#type: INPUT_KEYBOARD,
-        Anonymous: INPUT_0 {
-            ki: KEYBDINPUT {
-                wVk: VIRTUAL_KEY(vk),
-                wScan: if vk == VK_RETURN_CODE { 0x1C } else { 0 },
-                dwFlags: if up { KEYEVENTF_KEYUP } else { KEYBD_EVENT_FLAGS(0) },
-                time: 0,
-                dwExtraInfo: 0,
-            },
-        },
-    }
-}
-
-/// Tape `text` (caractères Unicode, sans touche Entrée).
-fn type_text(text: &str) {
-    use windows::Win32::UI::Input::KeyboardAndMouse::*;
-    let mut inputs = Vec::new();
-    for u in text.encode_utf16() {
-        for up in [false, true] {
-            inputs.push(INPUT {
-                r#type: INPUT_KEYBOARD,
-                Anonymous: INPUT_0 {
-                    ki: KEYBDINPUT {
-                        wVk: VIRTUAL_KEY(0),
-                        wScan: u,
-                        dwFlags: if up { KEYEVENTF_UNICODE | KEYEVENTF_KEYUP } else { KEYEVENTF_UNICODE },
-                        time: 0,
-                        dwExtraInfo: 0,
-                    },
-                },
-            });
-        }
-    }
-    send_keys(&inputs);
-}
-
-fn send_keys(inputs: &[windows::Win32::UI::Input::KeyboardAndMouse::INPUT]) {
-    use windows::Win32::UI::Input::KeyboardAndMouse::{INPUT, SendInput};
-    unsafe { SendInput(inputs, std::mem::size_of::<INPUT>() as i32) };
 }
 
 fn key_mods() -> i32 {

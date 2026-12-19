@@ -51,9 +51,9 @@ export function syncNote(path) {
 
 export async function copyWithToast(text, extra = '') {
   const ok = await native.copyText(text);
-  // v0.90.2 — appli dans le jeu : le code de discussion copié va aussi dans la barre de discussion du jeu
+  // Appli dans le jeu : le code de discussion copié se colle dans la discussion avec Ctrl+V (aucune saisie simulée)
   const code = String(text).trim();
-  if (native.inGame && state.get('chatInsert') !== false && /^\[&[A-Za-z0-9+/=]+\]$/.test(code) && await native.chatInsert(code)) {
+  if (ok && native.inGame && /^\[&[A-Za-z0-9+/=]+\]$/.test(code)) {
     toast(`${esc(t('common.copiedChat'))} <b>${esc(code)}</b>${extra ? `<div class="small muted">${esc(extra)}</div>` : ''}`);
     return;
   }

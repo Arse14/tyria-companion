@@ -89,7 +89,6 @@ export async function mount(root) {
         ${native.canOverlay ? ingameCardHtml() + arcCardHtml(s) : ''}
         ${native.inGame ? `<div class="card stack">
           <h2>${esc(t('ig.title'))}</h2>
-          <label class="row"><input type="checkbox" id="st-chat" ${s.chatInsert !== false ? 'checked' : ''}> ${esc(t('ig.chat'))}</label>
           <p class="small muted">${esc(t('ig.chatHelp'))}</p>
           <label class="row">${esc(t('ig.opacity'))}
             <input type="range" id="st-igop" min="0.2" max="1" step="0.05" value="${s.igOpacity ?? 1}" style="flex:1">
@@ -151,7 +150,6 @@ export async function mount(root) {
     $('#st-compact').addEventListener('change', async (e) => { const { setCompact } = await import('../app.js'); setCompact(e.target.checked); });
     $('#st-op').addEventListener('input', (e) => { state.set('opacity', Number(e.target.value)); $('#st-op-v').textContent = `${Math.round((1 - e.target.value) * 100)} %`; });
     $('#st-win-reset')?.addEventListener('click', async () => { await (await import('../overlay.js')).resetWindow(); toast(esc(t('overlay.winResetDone'))); });
-    $('#st-chat')?.addEventListener('change', (e) => state.set('chatInsert', e.target.checked));
     $('#st-igop')?.addEventListener('input', (e) => { state.set('igOpacity', Number(e.target.value)); $('#st-igop-v').textContent = `${Math.round((1 - e.target.value) * 100)} %`; native.setIngameOpacity(e.target.value); });
     bindArcCard(root);
     updater.bindSettingsCard(root);
