@@ -1,6 +1,6 @@
 //! v0.97.2 — banc d'essai du moteur en jeu, sans le jeu : crée la mémoire partagée comme l'extension, lance le
 //! compagnon, fait défiler la page sans arrêt et compte les images reçues par seconde.
-//!   cargo run --release -p tc_ipc --example banc -- <tyria-companion-ingame.exe> [largeur] [hauteur] [image.bgra]
+//!   cargo run --release -p tc_ipc --example banc -- <tyria-companion-ingame.exe> [largeur] [hauteur] [image.bgra] [page]
 #[cfg(windows)]
 fn main() {
     use std::sync::atomic::Ordering;
@@ -9,6 +9,7 @@ fn main() {
     let a: Vec<String> = std::env::args().collect();
     let num = |i: usize, d: u32| a.get(i).and_then(|v| v.parse().ok()).unwrap_or(d);
     let (w, h) = (num(2, 2560), num(3, 1400));
+    let page = a.get(5).map(String::as_str).unwrap_or("timers");
     let pid = std::process::id();
     let name = format!("Local\\TyriaCompanionBanc_{pid}");
     let shm = Shared::create(&name).expect("mémoire partagée");
@@ -18,7 +19,7 @@ fn main() {
     hd.visible.store(1, Ordering::Release);
     let mut child = std::process::Command::new(&a[1]).arg(format!("--tc-shm={name}")).arg(format!("--tc-parent={pid}"))
         // les machines de compilation demandent « moins d'animations » : on mesure avec les particules, comme chez un joueur
-        .args(["--tc-page=timers", "--force-prefers-no-reduced-motion"])
+        .arg(format!("--tc-page={page}")).arg("--force-prefers-no-reduced-motion")
         .spawn().expect("compagnon");
     std::thread::sleep(Duration::from_secs(15));
     let measure = |label: &str, scroll: bool| {
@@ -34,7 +35,7 @@ fn main() {
             std::thread::sleep(Duration::from_millis(16));
         }
         let ips = hd.seq.load(Ordering::Acquire).wrapping_sub(s0) as f64 / t0.elapsed().as_secs_f64();
-        println!("{label} : {ips:.1} images/s en {w}x{h}, {:.0} passages/s", (hd.heartbeat.load(Ordering::Relaxed) - b0) as f64 / t0.elapsed().as_secs_f64());
+        println!("{page}, {label} : {ips:.1} images/s en {w}x{h}, {:.0} passages/s", (hd.heartbeat.load(Ordering::Relaxed) - b0) as f64 / t0.elapsed().as_secs_f64());
     };
     measure("repos", false);
     measure("defilement", true);

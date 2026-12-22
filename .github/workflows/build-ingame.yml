@@ -92,14 +92,16 @@ jobs:
           cargo build --release -p tc_ipc --example banc
           Pop-Location
           $exe = "${{ steps.engine.outputs.dist }}\TyriaCompanion\tyria-companion-ingame.exe"
-          $out = & ingame\target\release\examples\banc.exe $exe 2560 1400 banc.bgra 2>&1 | Out-String
+          # v0.98 — une page GW2, puis la page Afterlife et la carte GW1
+          $out = & ingame\target\release\examples\banc.exe $exe 2560 1400 banc.bgra timers 2>&1 | Out-String
+          foreach ($p in 'gw1-afterlife', 'gw1-map') { $out += & ingame\target\release\examples\banc.exe $exe 2560 1400 "banc-$p.bgra" $p 2>&1 | Out-String }
           Write-Host $out
           Write-Host ("::notice title=banc::" + ($out.Trim() -replace "\r?\n", " | "))
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
           name: banc
-          path: banc.bgra
+          path: banc*.bgra
           retention-days: 3
       - name: Compilation de l'extension
         shell: bash
@@ -134,7 +136,8 @@ jobs:
             dist/TyriaCompanion.dll
       # La release est créée par la compilation Windows : on l'attend, puis on y ajoute l'installeur.
       - name: Ajout à la release
-        if: github.ref_name != 'fluidite-en-jeu' # branche d'essai : rien n'est publié
+        # v0.98 — un simple envoi compile et mesure ; seul un lancement à la main publie (après Build Windows)
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
