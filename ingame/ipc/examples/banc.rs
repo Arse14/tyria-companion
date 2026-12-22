@@ -16,10 +16,15 @@ fn main() {
     hd.req_w.store(w, Ordering::Relaxed);
     hd.req_h.store(h, Ordering::Relaxed);
     hd.visible.store(1, Ordering::Release);
-    let mut child = std::process::Command::new(&a[1]).arg(format!("--tc-shm={name}")).arg(format!("--tc-parent={pid}")).spawn().expect("compagnon");
+    let mut child = std::process::Command::new(&a[1]).arg(format!("--tc-shm={name}")).arg(format!("--tc-parent={pid}"))
+        // les machines de compilation demandent « moins d'animations » : on mesure avec les particules, comme chez un joueur
+        .args(["--tc-page=timers", "--force-prefers-no-reduced-motion"])
+        .spawn().expect("compagnon");
     std::thread::sleep(Duration::from_secs(15));
     let measure = |label: &str, scroll: bool| {
+        shm.push(Event { kind: kind::MOVE, x: w as i32 / 2, y: h as i32 / 2, ..Default::default() });
         let (t0, s0) = (Instant::now(), hd.seq.load(Ordering::Acquire));
+        let b0 = hd.heartbeat.load(Ordering::Relaxed);
         let mut n = 0;
         while t0.elapsed() < Duration::from_secs(6) {
             if scroll {
@@ -29,13 +34,15 @@ fn main() {
             std::thread::sleep(Duration::from_millis(16));
         }
         let ips = hd.seq.load(Ordering::Acquire).wrapping_sub(s0) as f64 / t0.elapsed().as_secs_f64();
-        println!("{label} : {ips:.1} images/s en {w}x{h}");
+        println!("{label} : {ips:.1} images/s en {w}x{h}, {:.0} passages/s", (hd.heartbeat.load(Ordering::Relaxed) - b0) as f64 / t0.elapsed().as_secs_f64());
     };
     measure("repos", false);
     measure("defilement", true);
     if let (Some(path), Some(p)) = (a.get(4), shm.latest(0)) {
-        println!("image {}x{} contour {}", p.w, p.h, shm.framed());
-        std::fs::write(path, unsafe { std::slice::from_raw_parts(p.pixels, (p.w * p.h * 4) as usize) }).expect("image");
+        let px = unsafe { std::slice::from_raw_parts(p.pixels, (p.w * p.h * 4) as usize) };
+        let at = |x: u32, y: u32| &px[((y * p.w + x) * 4) as usize..][..4];
+        println!("image {}x{} contour {} coin {:?} centre {:?}", p.w, p.h, shm.framed(), at(0, 0), at(p.w / 2, p.h / 2));
+        std::fs::write(path, px).expect("image");
     }
     hd.quit.store(1, Ordering::Release);
     std::thread::sleep(Duration::from_secs(2));

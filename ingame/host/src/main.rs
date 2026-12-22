@@ -519,7 +519,9 @@ fn main() {
     let mut client = ClientBuilder::new(RenderHandlerBuilder::new(paint), DisplayHandlerBuilder::new(Cursor { shm: shm.clone() }), LocalOnlyBuilder::new(format!("http://127.0.0.1:{port}/")));
     let window_info = WindowInfo { windowless_rendering_enabled: 1, ..Default::default() };
     let browser_settings = BrowserSettings { windowless_frame_rate: FPS, background_color: 0x00000000, ..Default::default() };
-    let url: CefString = format!("http://127.0.0.1:{port}/index.html").as_str().into();
+    // `--tc-page=timers` : page ouverte au démarrage (banc d'essai, ipc/examples/banc.rs)
+    let page = arg(&cmd, "tc-page").map(|p| format!("#/{p}")).unwrap_or_default();
+    let url: CefString = format!("http://127.0.0.1:{port}/index.html{page}").as_str().into();
     let Some(browser) = browser_host_create_browser_sync(Some(&window_info), Some(&mut client), Some(&url), Some(&browser_settings), None, None) else {
         h.host_state.store(2, Ordering::Release);
         shutdown();
