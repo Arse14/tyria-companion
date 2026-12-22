@@ -437,3 +437,13 @@ body.overlay #topbar h1 { font-size: 22px; }
 /* v0.97 — Réglages : carte « Soutenir l'appli » (don volontaire) */
 .don-card h2 { display: flex; align-items: center; gap: 8px; }
 .don-card h2 svg { color: var(--gold); flex: none; }
+
+/* v0.97.2 — fenêtre « Quoi de neuf » après une mise à jour (whatsnew.js) */
+.wn-box { width: min(620px, 100%); }
+.wn-v { color: var(--gold); font-family: ui-monospace, Consolas, monospace; font-variant-numeric: lining-nums; font-size: .85em; letter-spacing: 0; }
+.wn-notes { max-height: min(56vh, 520px); overflow: auto; padding: 4px 16px 10px; border-radius: 10px; background: rgba(0, 0, 0, .22); border: 1px solid var(--border); font-size: 14px; line-height: 1.5; }
+[data-theme="light"] .wn-notes { background: rgba(255, 255, 255, .6); }
+.wn-notes h3 { margin: 14px 0 6px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.wn-notes ul { margin: 0 0 6px; padding-left: 20px; display: grid; gap: 6px; }
+.wn-notes li::marker { color: var(--gold); }
+.wn-notes p { margin: 8px 0; color: var(--muted); font-size: 13px; }

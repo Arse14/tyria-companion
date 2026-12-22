@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ['tools/**', 'notes/**', '.github/workflows/**', 'src/assets/gw2/eg/**', 'src/assets/gw2/sc-videos.json', 'src/assets/gw2/grimoire/**']
+    paths-ignore: ['tools/**', '.github/workflows/**', 'src/assets/gw2/eg/**', 'src/assets/gw2/sc-videos.json', 'src/assets/gw2/grimoire/**']
 
 permissions:
   contents: write

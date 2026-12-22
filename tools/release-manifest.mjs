@@ -1,14 +1,14 @@
 // v0.97 — fichiers de mise à jour automatique ajoutés à chaque release (lus par src/js/updater.js et src-tauri/src/updater.rs).
 //   node tools/release-manifest.mjs windows   → latest.json (installeur + portable, signatures minisign) et release-body.md
 //   node tools/release-manifest.mjs android   → latest-android.json
-// Notes de version : notes/v<version>.md dans le dépôt (lignes « - … »), sinon un texte par défaut.
+// Notes de version : src/notes/v<version>.md dans le dépôt (lignes « - … »), aussi affichées par l'appli après une mise à jour (whatsnew.js).
 import fs from 'node:fs';
 
 const REPO = 'Arse14/tyria-companion';
 const kind = process.argv[2];
 const v = JSON.parse(fs.readFileSync('src-tauri/tauri.conf.json', 'utf8')).version;
 const dl = (name) => `https://github.com/${REPO}/releases/download/v${v}/${name.replace(/ /g, '.')}`; // GitHub remplace les espaces par des points
-const notesFile = `notes/v${v}.md`;
+const notesFile = `src/notes/v${v}.md`;
 const notes = fs.existsSync(notesFile) ? fs.readFileSync(notesFile, 'utf8').trim() : '';
 const date = new Date().toISOString();
 const sig = (f) => fs.readFileSync(`${f}.sig`, 'utf8').trim();

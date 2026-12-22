@@ -17,6 +17,7 @@ import * as gw3Themes from './gw3-themes.js'; // v0.94 : palette GW3 au choix (�
 import * as navBack from './nav-back.js';
 import { checkGameUpdate } from './patchcheck.js';
 import { checkOnLaunch as checkAppUpdate } from './updater.js';
+import { showIfUpdated as showWhatsNew } from './whatsnew.js';
 import { installFeedback } from './feedback.js';
 import { initOverlay } from './overlay.js';
 import { initFrame, updateFrame } from './frame.js';
@@ -460,6 +461,7 @@ function boot() {
   initSession();
   route();
   setTimeout(() => checkGameUpdate(), 2000); // patch du jeu et base des modificateurs
+  setTimeout(() => showWhatsNew(), 1200); // v0.97.2 — « Quoi de neuf » une fois après une mise à jour
   setTimeout(() => checkAppUpdate(), 2500); // v0.97 — nouvelle version de l'appli (releases GitHub)
   setTimeout(prefetchModules, 6000);
 }

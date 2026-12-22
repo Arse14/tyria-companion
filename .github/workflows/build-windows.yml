@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ['tools/**', 'notes/**', '.github/workflows/**', 'src/assets/gw2/eg/**', 'src/assets/gw2/sc-videos.json', 'src/assets/gw2/grimoire/**']
+    paths-ignore: ['tools/**', '.github/workflows/**', 'src/assets/gw2/eg/**', 'src/assets/gw2/sc-videos.json', 'src/assets/gw2/grimoire/**']
 
 permissions:
   contents: write
@@ -69,7 +69,7 @@ jobs:
         with:
           tag_name: v${{ steps.ver.outputs.v }}
           name: Tyria Companion ${{ steps.ver.outputs.v }}
-          # v0.97 — notes de version lues dans notes/v<version>.md (voir tools/release-manifest.mjs)
+          # v0.97 — notes de version lues dans src/notes/v<version>.md (voir tools/release-manifest.mjs)
           body_path: release-body.md
           make_latest: true
           fail_on_unmatched_files: false
