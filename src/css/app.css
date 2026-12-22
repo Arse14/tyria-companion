@@ -433,3 +433,7 @@ body.overlay #topbar h1 { font-size: 22px; }
 .upd-autolbl { color: var(--muted); }
 .upd-st { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; margin-right: 4px; }
 .upd-st.ok { background: var(--ok); } .upd-st.warn { background: var(--gold); } .upd-st.err { background: var(--err); }
+
+/* v0.97 — Réglages : carte « Soutenir l'appli » (don volontaire) */
+.don-card h2 { display: flex; align-items: center; gap: 8px; }
+.don-card h2 svg { color: var(--gold); flex: none; }
