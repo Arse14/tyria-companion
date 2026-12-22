@@ -203,7 +203,9 @@ const GAMES = [
 // Illustrations d'en-tête de la section Guild Wars 2 : écrans de chargement officiels (© ArenaNet, via le GW2 Wiki)
 const WIKI_IMG = 'https://wiki.guildwars2.com/images/';
 // v0.92 — bandeau d'en-tête : vignette 1280 px du wiki (les écrans de chargement d'origine pèsent plusieurs Mo)
-const heroThumb = (p) => `${WIKI_IMG}thumb/${p}/1280px-${p.split('/').pop()}`;
+// v0.97 — le wiki refuse une vignette plus large que l'original (erreur 400, bandeau vide) : les .jpg font 1024 px de
+// large, on prend l'original ; seuls les .png, bien plus grands, passent par la vignette.
+const heroThumb = (p) => (/\.jpg$/i.test(p) ? `${WIKI_IMG}${p}` : `${WIKI_IMG}thumb/${p}/1280px-${p.split('/').pop()}`);
 const GW3_IMG = 'https://d169gnos68toqd.cloudfront.net/moon-announce/attachments/';
 const HERO_GW3 = {
   'gw3-home': 'b4nxr3xgnqawjjsx1vbb3fj3-farmartboard.full.jpg', 'gw3-news': 'a70s8q43cjxrww91bwi6bcmw-gw3vista.full.png', 'gw3-videos': 'cgofcxdyznm4o9b412e6e7au-gw3-behind-the-music-textless-with-logo-1920x1080.full.jpg',
