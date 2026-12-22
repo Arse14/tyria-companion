@@ -52,7 +52,6 @@ const videos = (list) => {
   if (!list?.length) return '';
   const v = list[0], c = creator(v);
   const head = `<div class="gw3a-feat-h"><span class="gw3a-feat-k">▶ ${esc(T(L('Le récit en vidéo', 'The story on video')))}</span><span class="small">${esc(T(L('par', 'by')))} <b>${chan(c)}</b></span></div>`;
-  if (inGame) return `<div class="gw3a-feat ingame">${head}<p class="small muted">${list.map((x) => `« ${esc(x.title)} »`).join(' · ')} — ${esc(T(L('à regarder dans l’appli sur le bureau', 'watch it in the desktop app')))}</p></div>`;
   return `<div class="gw3a-feat" data-videos='${esc(JSON.stringify(list.map((x) => [x.id, x.title])))}'>${head}
     <div class="eg2-video" data-vid="${esc(v.id)}">${ytThumb(v.id)}</div>
     <div class="gw3a-feat-m"><small class="gw3a-feat-t">${esc(v.title)}</small><a class="gw3a-feat-yt" href="${esc(ytUrl(v.id))}" target="_blank" rel="noopener">${esc(T(L('Ouvrir sur YouTube', 'Open on YouTube')))} ↗</a></div>

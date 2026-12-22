@@ -237,15 +237,28 @@ wrap_display_handler! {
 // depuis un guide du Bus Magique, par exemple) remplaçait l'appli par le site, sans moyen de revenir. L'appli
 // traite ces liens elle-même (fiche d'objet, adresse copiée) ; ici, filet de sécurité : toute navigation hors
 // du serveur local est refusée, ainsi que les ouvertures dans un nouvel onglet.
+/// Lecteurs vidéo autorisés dans un sous-cadre (vidéos d'Atis, bandes-annonces, guides).
+const EMBED_PLAYERS: [&str; 4] = [
+    "https://www.youtube-nocookie.com/embed/",
+    "https://www.youtube.com/embed/",
+    "https://player.vimeo.com/video/",
+    "about:blank",
+];
+
 wrap_request_handler! {
     struct LocalOnlyBuilder {
         origin: String,
     }
 
     impl RequestHandler {
-        fn on_before_browse(&self, _browser: Option<&mut Browser>, _frame: Option<&mut Frame>, request: Option<&mut Request>, _user_gesture: ::std::os::raw::c_int, _is_redirect: ::std::os::raw::c_int) -> ::std::os::raw::c_int {
+        fn on_before_browse(&self, _browser: Option<&mut Browser>, frame: Option<&mut Frame>, request: Option<&mut Request>, _user_gesture: ::std::os::raw::c_int, _is_redirect: ::std::os::raw::c_int) -> ::std::os::raw::c_int {
             let url = request.map(|r| CefString::from(&r.url()).to_string()).unwrap_or_default();
-            let ok = url.starts_with(&self.origin) || url.starts_with("about:") || url.starts_with("devtools:") || url.starts_with("chrome-error:");
+            // v0.97.1 — les lecteurs vidéo intégrés (iframes YouTube / Vimeo) sont des navigations de sous-cadre :
+            // refusées jusqu'ici, ils restaient noirs. On les autorise, uniquement dans un sous-cadre (la page de
+            // l'appli, elle, ne peut toujours pas être remplacée par un site extérieur).
+            let sub_frame = frame.map(|f| f.is_main() == 0).unwrap_or(false);
+            let player = sub_frame && EMBED_PLAYERS.iter().any(|p| url.starts_with(p));
+            let ok = player || url.starts_with(&self.origin) || url.starts_with("about:") || url.starts_with("devtools:") || url.starts_with("chrome-error:");
             if !ok {
                 eprintln!("navigation refusée : {url}");
             }
