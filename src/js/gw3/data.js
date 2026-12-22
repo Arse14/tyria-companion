@@ -78,7 +78,7 @@ export const SPECIES_INTRO = {
     L('Le jeu est conçu pour ajouter d’autres espèces plus tard (sauf morphologies très atypiques, comme les Oubliés).', 'Built to add more species later (except very unusual body shapes such as the Forgotten).'),
   ],
 };
-// v0.96.1 — vidéo officielle commune aux trois premières espèces (31 août 2026)
+// v0.97.0 — vidéo officielle commune aux trois premières espèces (31 août 2026)
 const SPOTLIGHT = { id: 'T7-M7g9B4hA', title: 'Guild Wars 3 | Playable Species Spotlight', date: '2026-08-31' };
 export const SPECIES = [
   { id: 'human', video: SPOTLIGHT, name: L('Humains', 'Humans'), status: 'confirmed', image: `${IMG}g36xw8btppjtareaue29y67u-gw3-human.one-half.png`, source: art('playable-species-spotlight-humans'), date: '2026-08-13',
@@ -105,7 +105,7 @@ export const SPECIES = [
       L('Installés dans le nord-ouest d’Orr depuis plus d’un siècle, ils veulent soigner et protéger ces terres.', 'Settled in north-west Orr for over a century, they seek to heal and protect the land.'),
       L('Longtemps tenus à l’écart par l’Ordre, ils sont devenus ses alliés les plus fidèles.', 'Long kept at arm’s length by the Order, they became its most loyal allies.'),
     ] },
-  // v0.96.1 — la quatrième espèce, dévoilée le 17 décembre 2026 (article « Playable Species Spotlight: Vahti » et vidéo
+  // v0.97.0 — la quatrième espèce, dévoilée le 17 décembre 2026 (article « Playable Species Spotlight: Vahti » et vidéo
   // présentée par Aaron Linde, Narrative Lead, et Lexxy Douglass, Concept Artist). L'article officiel est court : le lore
   // ci-dessous résume ce que dit la vidéo, d'après les comptes rendus de la presse cités en sources.
   { id: 'vahti', isNew: true, name: L('Vahtis', 'Vahti'), status: 'confirmed', image: `${IMG}ttjyvd7v83b0ym6iqe4x0d89-gw3-species-blog-vahti-3480x2160.one-half.jpg`, source: art('playable-species-spotlight-vahti'), date: '2026-12-17',

@@ -1,5 +1,5 @@
 // Guild Wars 3 — Encyclopédie des espèces jouables (GW3-02), strictement d'après les communications d'ArenaNet.
-// v0.96.1 — un onglet par espèce (Vahtis compris) en plus de la vue d'ensemble : fiche détaillée, vidéo officielle
+// v0.97.0 — un onglet par espèce (Vahtis compris) en plus de la vue d'ensemble : fiche détaillée, vidéo officielle
 // intégrée (vignette puis lecteur au clic, comme les vidéos de lore) et lore quand ArenaNet en a publié.
 // En jeu, aucun lien ne quitte l'appli : la vidéo devient une simple mention.
 
