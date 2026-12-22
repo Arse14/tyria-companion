@@ -73,7 +73,6 @@ export async function mount(root) {
     video: (b) => {
       const head = `<div class="gw3a-feat-h"><span class="gw3a-feat-k">▶ ${esc(L(b.label || ['En vidéo', 'On video']))}</span><span class="small">${esc(tx('par', 'by'))} <b>${b.by.url && !inGame ? `<a href="${esc(b.by.url)}" target="_blank" rel="noopener">${esc(b.by.name)}</a>` : esc(b.by.name)}</b></span></div>`;
       const intro = b.intro ? `<p class="small">${inline(L(b.intro))}</p>` : '';
-      if (inGame) return `<div class="gw3a-feat ingame" style="--tone:var(--cc)">${head}${intro}<p class="small muted">« ${esc(b.title)} » — ${esc(tx('à regarder dans l’appli sur le bureau', 'watch it in the desktop app'))}</p></div>`;
       return `<div class="gw3a-feat" style="--tone:var(--cc)">${head}${intro}
         <div class="eg2-video" data-vid="${esc(b.id)}"><button type="button" class="eg2-vthumb" title="${esc(tx('Lire la vidéo', 'Play video'))}"><img src="https://i.ytimg.com/vi/${esc(b.id)}/hqdefault.jpg" alt="" loading="lazy"><span>▶</span></button></div>
         <div class="gw3a-feat-m"><small class="gw3a-feat-t">${esc(b.title)}</small><a class="gw3a-feat-yt" href="https://www.youtube.com/watch?v=${esc(b.id)}" target="_blank" rel="noopener">${esc(tx('Ouvrir sur YouTube', 'Open on YouTube'))} ↗</a></div></div>`;

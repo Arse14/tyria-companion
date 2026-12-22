@@ -32,7 +32,6 @@ function countdown() {
 const ytFrame = (id) => `<div class="eg2-vframe"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${esc(TRAILER.title)}"></iframe></div>`;
 const trailer = () => {
   const head = `<div class="gw3a-feat-h"><span class="gw3a-feat-k">▶ ${esc(tx('Bande-annonce', 'Trailer'))}</span><span class="small">ArenaNet</span></div>`;
-  if (inGame) return `<div class="gw3a-feat ingame">${head}<p class="small muted">${esc(tx('À regarder dans l’appli sur le bureau.', 'Watch it in the desktop app.'))}</p></div>`;
   return `<div class="gw3a-feat">${head}
     <div class="eg2-video" data-vid="${esc(TRAILER.id)}"><button type="button" class="eg2-vthumb" title="${esc(tx('Lire la vidéo', 'Play video'))}"><img src="https://i.ytimg.com/vi/${esc(TRAILER.id)}/hqdefault.jpg" alt="" loading="lazy"><span>▶</span></button></div>
     <div class="gw3a-feat-m"><small>${esc(TRAILER.title)}</small><a class="gw3a-feat-yt" href="https://www.youtube.com/watch?v=${esc(TRAILER.id)}" target="_blank" rel="noopener">${esc(tx('Ouvrir sur YouTube', 'Open on YouTube'))} ↗</a></div>
