@@ -14,6 +14,8 @@ import { loadSkills, skillTooltip, norm } from '../gw1/skills.js';
 import { PINS } from '../gw1/endgame-pins.js';
 import { ZONES, WEAPONS, PLACE_FR } from '../gw1/endgame-guides.js';
 import { SETS } from '../gw1/endgame-armor.js';
+import { mountXotecha } from '../gw1/xotecha.js';
+import { artUrl } from '../gw1/afterlife.js';
 
 const BASE = 'https://www.thatshaman.com/tools/gw1map/';
 const TILE = 256;
@@ -77,8 +79,12 @@ export async function mount(root) {
   const placeName = (p) => (isEn() ? p : PLACE_FR[p] || p);
   const pinRole = (k) => t(`gw1m.pin.${k}`);
 
+  // Xotecha (Afterlife) : pas encore de carte du jeu, l'île se découvre en images à la place de la carte
+  let xo = !focus && state.get('gw1MapCont') === 'xotecha';
+
   root.innerHTML = `
     <div class="gw1-conts" id="m-conts"></div>
+    <div id="m-xo" hidden></div>
     <div class="map-wrap">
       <div class="map-side card stack">
         <input class="input" id="m-q" type="search" placeholder="${esc(t('gw1m.search'))}" autocomplete="off">
@@ -445,9 +451,9 @@ export async function mount(root) {
   function renderSide() {
     $('#m-conts').innerHTML = CONTINENTS.map((id) => {
       const c = conts.find((x) => x.id === id);
-      return `<button type="button" class="gw1-cont ${id === cid ? 'on' : ''}" data-cont="${id}" aria-pressed="${id === cid}" title="${esc(t(`gw1m.cont.${id}`, {}, c?.name || id))}">
+      return `<button type="button" class="gw1-cont ${!xo && id === cid ? 'on' : ''}" data-cont="${id}" aria-pressed="${!xo && id === cid}" title="${esc(t(`gw1m.cont.${id}`, {}, c?.name || id))}">
         <img src="${GWW}${CONT_LOGO[id]}" alt="" onerror="this.remove()"><span>${esc(t(`gw1m.cont.${id}`, {}, c?.name || id))}</span></button>`;
-    }).join('');
+    }).join('') + `<button type="button" class="gw1-cont gw1-cont-xo ${xo ? 'on' : ''}" data-cont="xotecha" aria-pressed="${xo}" style="--art:url('${artUrl('portails', true)}')"><span>Xotecha<small>Afterlife</small></span></button>`;
     const on = layersOn();
     const nLoc = points.filter((p) => p.kind === 'loc').length, nBoss = points.filter((p) => p.kind === 'boss').length, nPin = points.filter((p) => p.kind === 'pin').length;
     $('#m-layers').innerHTML = LAYERS.map((l) => `<label><input type="checkbox" data-layer="${l}" ${on[l] ? 'checked' : ''} ${(l === 'bosses' && !nBoss) || (l === 'endgame' && !nPin) ? 'disabled' : ''}>
@@ -465,9 +471,17 @@ export async function mount(root) {
   }
   $('#m-conts').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-cont]'); if (!b) return;
+    if (b.dataset.cont === 'xotecha') { state.set('gw1MapCont', 'xotecha'); showXotecha(true); renderSide(); return; }
     cid = Number(b.dataset.cont); state.set('gw1MapCont', cid);
-    switchContinent();
+    showXotecha(false); switchContinent();
   });
+  let xoOff = null;
+  function showXotecha(on) {
+    xo = on;
+    hideTip();
+    root.querySelector('.map-wrap').hidden = on; $('#m-xo').hidden = !on;
+    if (on && !xoOff) xoOff = mountXotecha($('#m-xo'));
+  }
   root.querySelector('.map-side').addEventListener('change', (ev) => {
     const cb = ev.target.closest('[data-layer]'); if (!cb) return;
     state.set('gw1MapLayers', { ...layersOn(), [cb.dataset.layer]: cb.checked }); draw();
@@ -524,6 +538,7 @@ export async function mount(root) {
     } else clampView();
     scheduleFull();
   });
+  showXotecha(xo);
   switchContinent();
   ro.observe(box);
   return () => { ro.disconnect(); cancelAnimationFrame(rafF); cancelAnimationFrame(rafP); unguard(); };
