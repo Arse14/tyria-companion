@@ -29,6 +29,8 @@ import { initArc } from './arcdps.js';
 // Icônes (trait fin)
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICONS = {
+  'gw1-fav': svg('<path fill="currentColor" d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z"/>'),
+  'gw2-fav': svg('<path fill="currentColor" d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z"/>'),
   'gw2-start': svg('<circle cx="12" cy="12" r="9"/><path d="m15 9-2 6-4 2 2-6z"/>'),
   'gw2-grimoire': svg('<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v16H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v4H6.5A2.5 2.5 0 0 1 4 20.5z"/><path d="M9 7h7M9 11h7"/>'),
   timers: svg('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/>'),
@@ -149,6 +151,8 @@ function wireNavIcons(root) {
 // Modules par jeu. « soon » : prévu au cahier des charges (lot à venir), affiché grisé.
 const MODULES = [
   // v0.53 — même squelette de menu pour GW2 et GW1 : Actualités · Personnage · Exploration · Progression · Commerce
+  // v0.98 — Favoris, en tête du menu de chaque jeu, rangés par onglet d'origine
+  { id: 'gw2-fav', games: ['gw2'], load: () => favPage('gw2') },
   // v0.64 — CDCF Bien débuter & Grimoire v2.0 (lot 2) : porte d'entrée des nouveaux joueurs, en tête de la section GW2
   { id: 'gw2-start', grp: 'news', games: ['gw2'], load: () => import('./modules/gw2-start.js') },
   { id: 'gw2-news', grp: 'news', games: ['gw2'], load: () => import('./modules/gw2-news.js') },
@@ -167,6 +171,7 @@ const MODULES = [
   { id: 'trading', grp: 'commerce', games: ['gw2'], load: () => import('./modules/trading.js') },
   { id: 'crafting', grp: 'commerce', games: ['gw2'], load: () => import('./modules/crafting.js') },
   // Guild Wars 1 (CDCF GW1 — lot 1 : socle & grimoire, lot 2 : builds)
+  { id: 'gw1-fav', games: ['gw1'], load: () => favPage('gw1') },
   { id: 'gw1-news', grp: 'news', games: ['gw1'], load: () => import('./modules/gw1-news.js') },
   { id: 'gw1-start', grp: 'news', games: ['gw1'], load: () => import('./modules/gw1-start.js') },
   { id: 'gw1-afterlife', grp: 'news', games: ['gw1'], load: () => import('./modules/gw1-afterlife.js') },
@@ -191,6 +196,10 @@ const MODULES = [
   { id: 'gw3-sites', grp: 'liens', games: ['gw3'], load: () => import('./modules/gw3-sites.js') },
   { id: 'settings', games: ['gw2', 'gw1', 'gw3'], load: () => import('./modules/settings.js') },
 ];
+const favPage = async (game) => {
+  const m = await import('./modules/favorites.js');
+  return { mount: (root) => m.mountFavorites(root, game, { order: modulesOf(game).map((x) => x.id), icon: navIcon }) };
+};
 const modulesOf = (game) => MODULES.filter((m) => m.games.includes(game));
 const HOME = { gw2: 'gw2-news', gw1: 'gw1-news', gw3: 'gw3-home' };
 
@@ -219,7 +228,7 @@ const HERO = {
   armory: '4/43/Dragonfall_loading_screen.jpg', achievements: '4/49/Crystal_Oasis_loading_screen.jpg', mounts: '5/53/Desert_Highlands_loading_screen.jpg',
   masteries: '4/42/Verdant_Brink_loading_screen.jpg', endgame: '9/97/Spirit_Vale_loading_screen.jpg', crafting: '3/35/Rata_Sum_loading_screen.jpg',
   trading: 'd/d8/Domain_of_Istan_loading_screen.jpg', account: 'a/ae/Hoelbrak_loading_screen.jpg', builds: '3/30/The_Grove_loading_screen.jpg',
-  settings: '7/78/Starlit_Weald_loading_screen.png', 'gw2-grimoire': '3/30/The_Grove_loading_screen.jpg', 'gw2-start': 'd/de/Queensdale_loading_screen.jpg', default: '0/09/Shipwreck_Strand_loading_screen.png',
+  settings: '7/78/Starlit_Weald_loading_screen.png', 'gw2-fav': '7/78/Starlit_Weald_loading_screen.png', 'gw2-grimoire': '3/30/The_Grove_loading_screen.jpg', 'gw2-start': 'd/de/Queensdale_loading_screen.jpg', default: '0/09/Shipwreck_Strand_loading_screen.png',
 };
 let currentGame = ['gw1', 'gw2', 'gw3'].includes(state.get('game')) ? state.get('game') : 'gw2';
 

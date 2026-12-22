@@ -25,6 +25,10 @@ import { classifyLegendary, collectionsFor, wikiFr, wikiEn } from '../data/legen
 import { openSub, closeSub } from '../nav-back.js';
 import { collState, collectionLayout, achCardHtml, orderHtml, bindGuide } from './armory-guide.js';
 import { TIMEGATED } from '../data/leg-notes.js';
+import { star } from '../favs.js';
+
+// v0.98 — les objectifs portent un drapeau : l'étoile est désormais celle des Favoris
+const FLAG = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 21V4"/><path class="flag" d="M5 4h13l-3 4.5 3 4.5H5z"/></svg>';
 
 const CATS = ['weapon', 'armor', 'trinket', 'back', 'rune', 'sigil', 'relic'];
 const SUBS = {
@@ -334,7 +338,7 @@ export async function mount(root) {
         const sub = [x.item.details?.type ? t(`armory.type.${x.item.details.type}`, {}, x.item.details.type) : '', x.weight ? t(`armory.weight.${x.weight}`, {}, x.weight) : '', x.src ? t(`leg.src.${x.src}`) : ''].filter(Boolean).join(' · ');
         return `<button type="button" class="arv-tile ${selected === x.id ? 'sel' : ''} ${x.owned ? 'owned' : p != null ? 'prog' : 'todo'}" data-id="${x.id}" aria-pressed="${selected === x.id}">
           <span class="arv-tile-top"><img class="arv-ic" src="${esc(x.item.icon)}" alt="" loading="lazy">
-            <span class="arv-tile-badges">${isGoal(x.id) ? `<span class="arv-star" title="${esc(t('leg.goal.on'))}">★</span>` : ''}${p != null ? ring(p) : ''}</span></span>
+            <span class="arv-tile-badges">${isGoal(x.id) ? `<span class="arv-star" title="${esc(t('leg.goal.on'))}">${FLAG}</span>` : ''}${p != null ? ring(p) : ''}</span></span>
           <span class="arv-name r-${x.item.rarity}">${esc(x.item.name)}</span>
           <span class="arv-sub">${esc(sub)}</span>
           ${tileState(x)}
@@ -473,7 +477,8 @@ export async function mount(root) {
           <img class="arv-hic" src="${esc(entry.item.icon)}" alt="">
           <div class="arv-htxt"><h2 class="r-${entry.item.rarity}">${esc(entry.item.name)}</h2>
             <span class="small muted">${esc(t(`armory.cat.${entry.cat}`))}${entry.sub && SUBS[entry.cat] ? ` · ${esc(t(`leg.sub.${entry.cat}.${entry.sub}`))}` : ''}${entry.src ? ` · ${esc(t(`leg.src.${entry.src}`))}` : ''}${entry.weight ? ` · ${esc(t(`armory.weight.${entry.weight}`))}` : ''}${entry.owned ? ` · ✔ ${esc(t('armory.ownedTitle'))} ${entry.owned}/${entry.max}` : ''}</span></div>
-          <button type="button" class="arv-ibtn ${goal ? 'on' : ''}" id="ar-goal" aria-pressed="${goal}" title="${esc(t(goal ? 'leg.goal.remove' : 'leg.goal.add'))}" aria-label="${esc(t(goal ? 'leg.goal.remove' : 'leg.goal.add'))}">${goal ? '★' : '☆'}</button>
+          ${star({ k: 'armory', id: entry.id, n: entry.item.name, s: t(`armory.cat.${entry.cat}`), i: entry.item.icon })}
+          <button type="button" class="arv-ibtn ${goal ? 'on' : ''}" id="ar-goal" aria-pressed="${goal}" title="${esc(t(goal ? 'leg.goal.remove' : 'leg.goal.add'))}" aria-label="${esc(t(goal ? 'leg.goal.remove' : 'leg.goal.add'))}">${FLAG}</button>
           <button type="button" class="arv-ibtn" id="ar-close" title="${esc(t('gw3.close'))}" aria-label="${esc(t('gw3.close'))}">✕</button>
         </div>
         <div class="arv-kpis">

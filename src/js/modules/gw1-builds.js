@@ -1,6 +1,7 @@
 // Guild Wars 1 — Builds (BLD-01, BLD-05) : éditeur de barre à double profession,
 // import / export des Template Codes du jeu, builds enregistrés et builds de la communauté (PvXwiki).
 
+import { star, takeGo } from '../favs.js';
 import * as state from '../state.js';
 import { t, getLang } from '../i18n.js';
 import { esc, debounce } from '../util.js';
@@ -204,6 +205,7 @@ export async function mount(root) {
             <span class="gw1-status ${status}">${esc(t(`gw1.b.status.${status}`, {}, status))}</span>
             <span class="gw1-mini">${b0[3].map((id) => (id ? `<img data-skill="${id}" src="${skillIcon(id)}" alt="" loading="lazy">` : '<i></i>')).join('')}</span>
           </button>
+          ${star({ k: 'gw1-builds', id: name, n: name, s: tg.map((x) => x.toUpperCase()).join(' · '), prof: b0[1], sk: b0[3] })}
           ${pvxOpen === idx ? `<div class="gw1-pvxbars">${bars.map((b, j) => `<button class="btn" data-pvxbar="${idx}:${j}">
             <img src="${profIcon(b[1])}" alt="" width="18" height="18"> ${esc(b[0] || name)}</button>`).join('')}
             <a class="btn" href="https://gwpvx.fandom.com/wiki/${url}" target="_blank" rel="noopener">PvXwiki ↗</a></div>` : ''}
@@ -305,6 +307,11 @@ export async function mount(root) {
 
   const detach = attachSkillHover(root, (id) => db.byId.get(id), (el) => (el.closest('#b-bar') ? { rank: rankOf(db.byId.get(Number(el.dataset.skill))) } : {}));
 
+  const go = takeGo('gw1-builds');
+  if (go) {
+    pv.q = go; pv.f = 'all';
+    loadPvx().then((all) => { const b = all.find((x) => x[0] === go); if (b) { const [, pri, sec, skills, attrs] = b[4][0]; loadBar({ primary: pri, secondary: sec, skills, attributes: attrs }, b[0]); } }).catch(() => {});
+  }
   renderEditor(); renderSaved(); renderPvx();
   return () => { detach(); hideSkillHover(); };
 }

@@ -10,6 +10,7 @@ import { t, getLang } from '../i18n.js';
 import { esc, fmtDuration, nextWeeklyReset, nextDailyReset, uniq, fmtNumber } from '../util.js';
 import { loading, errorBox, keyGate, copyWithToast } from '../ui.js';
 import { has } from '../session.js';
+import { star, takeGo } from '../favs.js';
 import { characters } from '../inventory.js';
 import { GUIDES, WING_IMAGES as GUIDE_WING_IMAGES, GUIDES_VERSION } from '../data/raid-guides.js';
 import { AGONY_TABLE, AGONY_START, MIST_ATTUNEMENT, reach } from '../data/agony.js';
@@ -157,7 +158,8 @@ function magnetiteWeek(wallet) {
 // ---------------------------------------------------------------- montage
 export async function mount(root) {
   let ctx = makeCtx();
-  let view = state.get('egTab') || 'home';
+  const want = takeGo('endgame'); // arrivée depuis les Favoris
+  let view = want ? `guide:${want}` : state.get('egTab') || 'home';
   if (!TABS.some(([k]) => k === view) && !String(view).startsWith('guide:')) view = 'home';
 
   root.innerHTML = `
@@ -544,7 +546,7 @@ async function guide(el, { go, ctx }, id, { focus } = {}) {
       ${bossImage(id) ? wikiImg(bossPics(id), 'eg2-hport', 400) : ''}
       <div class="eg2-htx">
         <small>W${W.n} · ${esc(nm(W))}</small>
-        <h2>${esc(nm(b))}</h2>
+        <h2>${esc(nm(b))} ${star({ k: 'endgame', id, n: nm(b), s: `W${W.n} · ${nm(W)}`, i: ICON.raid })}</h2>
         <span class="eg2-hsub">${esc(tx(b.en, b.fr))}${b.nick.length ? ` · ${esc(tx('surnoms', 'nicknames'))} : <b>${esc(b.nick.join(', '))}</b>` : ''}</span>
         <div class="eg2-badges">
           ${g2?.attrs?.hp ? `<span>${esc(tx('PV', 'HP'))} ${esc(nm(typeof g2.attrs.hp === 'string' ? { fr: g2.attrs.hp, en: g2.attrs.hp } : g2.attrs.hp))}</span>` : ''}
@@ -576,7 +578,7 @@ async function guide(el, { go, ctx }, id, { focus } = {}) {
       ${wikiImg([...(kind === 'strike' && g2.bit != null ? encPics(g2.bit) : []), g2.image], 'eg2-hbg', 800)}
       <div class="eg2-htx">
         <small>${where}</small>
-        <h2>${esc(nm(g2.name))}</h2>
+        <h2>${esc(nm(g2.name))} ${star({ k: 'endgame', id, n: nm(g2.name), s: kind === 'strike' ? tx('Rencontre de raid', 'Raid encounter') : kind === 'fractal' ? tx('Fractale', 'Fractal') : tx('Donjon', 'Dungeon'), i: ICON[kind] || ICON.daily })}</h2>
         <span class="eg2-hsub">${esc(tx(g2.name.en, g2.name.fr))}${g2.nick?.length ? ` · ${esc(tx('surnoms', 'nicknames'))} : <b>${esc(g2.nick.join(', '))}</b>` : ''}</span>
         <div class="eg2-badges">${g2.mode === 'cm' || g2.group === 'cm' ? '<span class="cm">CM</span>' : ''}<span class="ok" title="${esc(tx('Guide au gabarit Hardstuck', 'Hardstuck-template guide'))}">★ ${esc(tx('gabarit', 'template'))}</span></div>
       </div>

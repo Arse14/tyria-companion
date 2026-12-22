@@ -20,6 +20,7 @@ import { t, tr, getLang } from '../i18n.js';
 import { esc, debounce, uniq, fmtNumber } from '../util.js';
 import { loading, errorBox, copyWithToast } from '../ui.js';
 import { has } from '../session.js';
+import { star, takeGo } from '../favs.js';
 import { MASTERY_REGIONS, REGION_BY_ID, MASTERY_ACHIEVEMENTS, masteryIcon, busUrl } from '../data/masteries.js';
 import { MASTERY_SECTIONS_EN } from '../data/masteries-en.js';
 import { REGION_GUIDES, CUSTOM_GUIDES, COMMON_PAGES, XP_BOOSTS } from '../data/mastery-guides.js';
@@ -213,6 +214,7 @@ export async function mount(root) {
         ${withKey && max > 1 && !done ? `<span class="mst-prog"><span class="progress"><span style="width:${(cur / max) * 100}%"></span></span><small>${cur}/${max}</small></span>` : ''}
         <span class="mst-chev">${open ? '▾' : '▸'}</span>
       </button>
+      ${star({ k: 'masteries', id: item.id, n: name, s: tr(REGION_BY_ID[region].name), i: masteryIcon(region), r: region })}
       ${open ? guideHtml(item, d, p) : ''}
     </div>`;
   }
@@ -438,7 +440,7 @@ export async function mount(root) {
   }
 
   function matches(item) {
-    if (hideDone && isDone(item.id)) return false;
+    if (hideDone && isDone(item.id) && !openIds.has(item.id)) return false;
     if (!query) return true;
     const d = regionData.defs.get(item.id);
     return norm(`${d?.name} ${d?.requirement} ${d?.description}`).includes(query);
@@ -543,7 +545,14 @@ export async function mount(root) {
     return data.other.includes(id) ? { id, guide: '' } : null;
   }
 
+  // v0.98 — arrivée depuis les Favoris : le succès demandé est déjà ouvert
+  const want = Number(takeGo('masteries')) || 0;
+  if (want) openIds.add(want);
   await loadRegion();
+  if (want && findItem(want)) {
+    await loadRefs(want); renderList();
+    root.querySelector(`[data-ach="${want}"]`)?.scrollIntoView({ block: 'center' });
+  }
 }
 
 function allIds(d) { return [...d.sections.flatMap((s) => s.items.map((i) => i.id)), ...d.other]; }

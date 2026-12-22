@@ -10,6 +10,7 @@
 // quoi faire, coûts, astuces), progression du compte à côté de chaque étape et guides intégrés du Bus Magique
 // (page dédiée entière ou section du succès), avec images et vidéos, comme dans l'onglet Succès.
 
+import { star, takeGo } from '../favs.js';
 import * as api from '../api.js';
 import * as state from '../state.js';
 import { t, getLang } from '../i18n.js';
@@ -57,6 +58,7 @@ export async function mount(root) {
   const achDone = (id) => !!acc.ach.get(id)?.done;
   const list = MOUNTS.filter((m) => m.extra || types.has(m.id)).sort((a, b) => a.order - b.order);
   const mounts = list.filter((m) => !m.extra);
+  const go = takeGo('mounts'); if (go) state.set('mntSel', go);
   let selected = state.get('mntSel') && list.some((m) => m.id === state.get('mntSel')) ? state.get('mntSel') : null;
   let tab = 'sheet';
 
@@ -222,7 +224,7 @@ export async function mount(root) {
         <div class="mnt-hero">
           <img class="mnt-hero-art" src="${esc(m.art)}" alt="" onerror="this.parentElement.classList.add('noart');this.remove()">
           <div class="mnt-hero-txt">
-            <div class="row" style="gap:10px"><img class="mnt-icon lg" src="${esc(m.icon)}" alt=""><h2 style="margin:0">${esc(nameOf(m))}</h2>
+            <div class="row" style="gap:10px"><img class="mnt-icon lg" src="${esc(m.icon)}" alt=""><h2 style="margin:0">${esc(nameOf(m))}</h2>${star({ k: 'mounts', id: m.id, n: nameOf(m), s: L(EXPANSIONS[m.exp]), i: m.icon }, { label: true })}
               ${u === true ? `<span class="badge done">✔ ${esc(t('mnt.unlocked'))}</span>` : u === false ? `<span class="badge">🔒 ${esc(t('mnt.locked'))}</span>` : ''}</div>
             <p>${esc(L(m.role))}</p>
             <div class="small"><b>${esc(t('mnt.exp'))}</b> : ${esc(L(EXPANSIONS[m.exp]))} · <b>${esc(t('mnt.cost'))}</b> : ${m.cost.gold ? `≈ ${coins(m.cost.gold * 10000)}` : esc(t('mnt.free'))}</div>

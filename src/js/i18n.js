@@ -17,6 +17,11 @@ export function t(key, vars = {}, fallback) {
 
 const DICT = {
   fr: {
+    'nav.gw1-fav': 'Favoris', 'nav.gw2-fav': 'Favoris', 'sub.gw1-fav': 'Tout ce que vous suivez', 'sub.gw2-fav': 'Tout ce que vous suivez',
+    'fav.add': 'Ajouter aux favoris', 'fav.in': 'Dans mes favoris', 'fav.remove': 'Retirer des favoris', 'fav.added': 'Ajouté aux favoris.', 'fav.see': 'Voir mes favoris', 'fav.removed': '« {n} » retiré des favoris',
+    'fav.search': 'Rechercher dans mes favoris…', 'fav.sort': 'Trier par', 'fav.sort.recent': 'Ajout récent', 'fav.sort.name': 'Nom', 'fav.all': 'Tout', 'fav.openTab': 'Ouvrir l’onglet',
+    'fav.empty': 'Aucun favori pour l’instant', 'fav.emptyHow.gw1': 'Cliquez sur l’étoile d’une compétence, d’un build, d’un héros, d’un lieu, d’une armure ou d’un titre : il apparaîtra ici.', 'fav.emptyHow.gw2': 'Cliquez sur l’étoile d’un succès, d’un build, d’une compétence, d’un boss, d’un événement, d’un lieu ou d’un objet légendaire : il apparaîtra ici.',
+    'fav.startsIn': 'Dans {d}', 'fav.endsIn': 'En cours, encore {d}', 'fav.done': 'Terminé', 'fav.toRecruit': 'À recruter',
     'sub.timers': 'Événements du monde', 'sub.map': 'Cartographie de la Tyrie', 'sub.armory': 'Fabrication légendaire',
     'sub.account': 'Mon compte', 'sub.endgame': 'Raids, rencontres & fractales', 'sub.builds': 'Personnages', 'sub.settings': 'Application',
     'games.lot': 'Prévu au lot {n} du cahier des charges GW1', 'games.lotShort': 'lot {n}',
@@ -398,7 +403,7 @@ const DICT = {
     'leg.guide.craftNote': 'Ordre conseillé : acheter les composants, réunir les monnaies et objets liés, puis fabriquer du plus simple au plus complexe (atelier ou Forge mystique 🔮). Les guides décrivent les PNJ et lieux à visiter.',
     'leg.step.buy': 'Acheter les {n} composants de la liste de courses', 'leg.step.gather': 'Réunir :', 'leg.step.craft': 'Fabriquer', 'leg.step.forge': 'Forge mystique :',
     'leg.chart.title': 'Évolution du prix sur 30 jours', 'leg.chart.none': 'Ni la légendaire ni ses composants ne sont vendus au comptoir.', 'leg.chart.note': 'Moyennes quotidiennes (DataWars2) + point « maintenant » tiré de l’API officielle. Choisissez la légendaire ou l’un de ses composants à acheter.',
-    'leg.dash.empty': 'Aucun objectif : ouvrez une légendaire dans le catalogue et cliquez sur « ☆ Ajouter à mes objectifs ». Le tableau de bord listera alors tout ce qu’il vous reste à faire.',
+    'leg.dash.empty': 'Aucun objectif : ouvrez une légendaire dans le catalogue et cliquez sur le drapeau « Ajouter à mes objectifs ». Le tableau de bord listera alors tout ce qu’il vous reste à faire.',
     'leg.dash.loading': 'Calcul de ce qu’il reste pour vos objectifs…', 'leg.dash.intro': 'Pour chaque légendaire suivie : succès restants, composants à acheter, monnaies et objets liés à réunir. Votre inventaire n’est compté qu’une fois pour l’ensemble des objectifs.',
     'leg.dash.goals': 'Objectifs suivis', 'leg.dash.achLeft': 'Succès restants', 'leg.dash.open': 'Ouvrir', 'leg.dash.shopping': 'Liste de courses globale',
     'leg.act.doneAch': 'validé (collection)',
@@ -486,6 +491,11 @@ const DICT = {
     'ach.src.lbm': 'Le Bus Magique', 'ach.busByTitle': 'Passage retrouvé par le nom du succès dans les pages du Bus Magique intégrées à l’appli.', 'lgx.wiki.en': 'Texte du wiki officiel anglais (non traduit)', 'lgx.wiki.more': 'Compléments du wiki', 'lgx.where.enOnly': 'Ni le Bus Magique ni le wiki français ne détaillent cet objet : lieux et taux ci-dessous d’après le wiki anglais, dont le texte est replié plus bas.', 'lgx.rate.folded': 'Des taux d’obtention mesurés par les joueurs figurent dans le texte du wiki (replié ci-dessous).', 'lgx.guide.subs': 'Le Bus Magique explique cette collection étape par étape dans ses sous-collections :',
   },
   en: {
+    'nav.gw1-fav': 'Favourites', 'nav.gw2-fav': 'Favourites', 'sub.gw1-fav': 'Everything you follow', 'sub.gw2-fav': 'Everything you follow',
+    'fav.add': 'Add to favourites', 'fav.in': 'In my favourites', 'fav.remove': 'Remove from favourites', 'fav.added': 'Added to favourites.', 'fav.see': 'See my favourites', 'fav.removed': '“{n}” removed from favourites',
+    'fav.search': 'Search my favourites…', 'fav.sort': 'Sort by', 'fav.sort.recent': 'Recently added', 'fav.sort.name': 'Name', 'fav.all': 'All', 'fav.openTab': 'Open tab',
+    'fav.empty': 'No favourites yet', 'fav.emptyHow.gw1': 'Click the star on a skill, build, hero, place, armor set or title and it will show up here.', 'fav.emptyHow.gw2': 'Click the star on an achievement, build, skill, boss, event, place or legendary item and it will show up here.',
+    'fav.startsIn': 'In {d}', 'fav.endsIn': 'Active, {d} left', 'fav.done': 'Done', 'fav.toRecruit': 'To recruit',
     'sub.timers': 'World events', 'sub.map': 'Map of Tyria', 'sub.armory': 'Legendary crafting',
     'sub.account': 'My account', 'sub.endgame': 'Raids, encounters & fractals', 'sub.builds': 'Characters', 'sub.settings': 'Application',
     'games.lot': 'Planned in lot {n} of the GW1 specification', 'games.lotShort': 'lot {n}',
@@ -854,7 +864,7 @@ const DICT = {
     'leg.guide.craftNote': 'Suggested order: buy the components, gather currencies and bound items, then craft from simplest to most complex (crafting station or Mystic Forge 🔮). The guides describe the NPCs and places to visit.',
     'leg.step.buy': 'Buy the {n} components of the shopping list', 'leg.step.gather': 'Gather:', 'leg.step.craft': 'Craft', 'leg.step.forge': 'Mystic Forge:',
     'leg.chart.title': '30-day price history', 'leg.chart.none': 'Neither the legendary nor its components are sold on the Trading Post.', 'leg.chart.note': 'Daily averages (DataWars2) + a “now” point from the official API. Pick the legendary or one of the components to buy.',
-    'leg.dash.empty': 'No goal yet: open a legendary in the catalog and click “☆ Add to my goals”. The dashboard will then list everything you still have to do.',
+    'leg.dash.empty': 'No goal yet: open a legendary in the catalog and click the “Add to my goals” flag. The dashboard will then list everything you still have to do.',
     'leg.dash.loading': 'Working out what’s left for your goals…', 'leg.dash.intro': 'For each tracked legendary: remaining achievements, components to buy, currencies and bound items to gather. Your inventory is counted only once across all goals.',
     'leg.dash.goals': 'Tracked goals', 'leg.dash.achLeft': 'Achievements left', 'leg.dash.open': 'Open', 'leg.dash.shopping': 'Combined shopping list',
     'leg.act.doneAch': 'done (collection)',

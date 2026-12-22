@@ -1,5 +1,6 @@
 // Builds méta SnowCrows (BLD-04) et comparateur avec l'équipement d'un personnage (BLD-05).
 
+import { star, takeGo } from '../favs.js';
 import * as state from '../state.js';
 import * as api from '../api.js';
 import { t } from '../i18n.js';
@@ -25,7 +26,7 @@ export async function renderMeta(el) {
   const f = { prof: state.get('scProf') || 'all', role: state.get('scRolePreset') || 'all', q: preQ, diff: new Set(state.get('scDiff') || []), sort: state.get('scSort') || 'prof' };
   if (state.get('scRolePreset')) state.set('scRolePreset', null); // pré-filtre venu d'un guide de boss (Endgame)
   if (state.get('scQueryPreset')) state.set('scQueryPreset', '');
-  let open = null;
+  let open = takeGo('builds');
 
   el.innerHTML = `
     <div class="card sc-head">
@@ -102,7 +103,7 @@ export async function renderMeta(el) {
             <h2>${esc(b.parent ? `${b.parent} — ${b.name}` : (b.h1 || b.name))}</h2>
             <div class="bm-chips">${weaponsTxt ? `<span class="bm-chip w">${esc(weaponsTxt)}</span>` : ''}${b.bmax ? `<span class="bm-chip d">${fmtNumber(b.bmax)} DPS</span>` : `<span class="bm-chip">${esc(t('sc.benchPending'))}</span>`}
               ${b.diff ? `<span class="bm-chip" title="${SC.DIFF_EN[b.diff]}">${stars(b.diff)} ${esc(t(`sc.diff.${b.diff}`))}</span>` : ''}<span class="muted small">${esc(t('sc.updated'))} ${esc(b.date)}</span></div></div>
-          <div class="bm-hact">${b.code ? `<button class="btn primary" id="sc-copy">${esc(t('sc.copyCode'))}</button>` : ''}<a class="small" href="https://snowcrows.com${esc(b.href)}" target="_blank" rel="noopener">${esc(t('sc.open'))} ↗</a></div>
+          <div class="bm-hact">${star({ k: 'builds', id: b.href, n: b.parent ? `${b.parent} — ${b.name}` : (b.h1 || b.name), s: specName(b) }, { label: true })}${b.code ? `<button class="btn primary" id="sc-copy">${esc(t('sc.copyCode'))}</button>` : ''}<a class="small" href="https://snowcrows.com${esc(b.href)}" target="_blank" rel="noopener">${esc(t('sc.open'))} ↗</a></div>
         </div>
         <div class="bm-row2">
           <section class="card"><h3 class="bm-h">${esc(lang() === 'en' ? 'Skill bar' : 'Barre de compétences')}</h3>${MS.skillBarHtml(S)}</section>
@@ -188,4 +189,6 @@ export async function renderMeta(el) {
     btn.disabled = false; status(); filters(); list();
   });
   status(); filters(); list();
+  const first = open && cat.builds.find((b) => b.href === open);
+  if (first) { detail(first); $('.sc-item.on')?.scrollIntoView({ block: 'center' }); }
 }

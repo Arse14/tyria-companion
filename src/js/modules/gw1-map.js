@@ -5,6 +5,7 @@
 // Boss d'élite (capture de compétences) : build-wars/gw1-database (MIT), recalés sur ce repère par
 // ajustement affine sur les avant-postes communs (écart médian ≈ 12 px au zoom maximal).
 
+import { star } from '../favs.js';
 import * as state from '../state.js';
 import { t, getLang } from '../i18n.js';
 import { esc, debounce } from '../util.js';
@@ -303,7 +304,7 @@ export async function mount(root) {
     }
     if (p.kind === 'boss') {
       return `<div class="map-pop gw1-pop ${below ? 'below' : ''}" style="left:${x}px;top:${y}px">
-        <div class="row" style="gap:8px"><img src="${profIcon(p.prof)}" alt="" width="22" height="22"><b>${esc(p.name)}</b></div>
+        <div class="row" style="gap:8px"><img src="${profIcon(p.prof)}" alt="" width="22" height="22"><b>${esc(p.name)}</b>${star({ k: 'gw1-map', id: `${cid}:${p.name}`, n: p.name, s: `${t('gw1m.boss')} · ${p.region}`, i: 'assets/gw1/nav/map.webp', c: cid, boss: true })}</div>
         <div class="small muted">${esc(t('gw1m.boss'))} · ${esc(L(PROFESSIONS[p.prof]))} · ${esc(p.region)}</div>
         ${p.skill ? skillTooltip(p.skill) : ''}
         <div class="row" style="gap:6px;margin-top:6px"><a class="btn" href="${wikiUrl(p.wiki)}" target="_blank" rel="noopener">${esc(t('gw1.wiki'))}</a>
@@ -320,7 +321,7 @@ export async function mount(root) {
           <img src="${GWW}${CONT_LOGO[c]}" alt=""><span><b>${esc(t(`gw1m.cont.${c}`))}</b><small>${esc(L(PORTS[c]))}</small></span></button>`).join('')}</div></div>`;
     }
     return `<div class="map-pop ${below ? 'below' : ''}" style="left:${x}px;top:${y}px">
-      <div class="row" style="gap:8px"><img src="${iconUrl(p.type)}" alt="" width="22" height="22"><b>${esc(p.name)}</b></div>
+      <div class="row" style="gap:8px"><img src="${iconUrl(p.type)}" alt="" width="22" height="22"><b>${esc(p.name)}</b>${star({ k: 'gw1-map', id: `${cid}:${p.name}`, n: p.name, s: `${t(`gw1m.type.${p.type.split('_')[0]}`, {}, p.type)} · ${p.region}`, i: 'assets/gw1/nav/map.webp', c: cid })}</div>
       <div class="small muted">${esc(t(`gw1m.type.${p.type.split('_')[0]}`, {}, p.type))} · ${esc(p.region)}</div>
       <div style="margin-top:6px"><a class="btn" href="${wikiUrl(p.wiki)}" target="_blank" rel="noopener">${esc(t('gw1.wiki'))}</a></div></div>`;
   }

@@ -7,6 +7,7 @@
 // même si /v2/continents/1 annonce max_zoom = 8. Au zoom z, 1 unité = 2^(z-7) pixel et une tuile de 256 px
 // couvre 256 × 2^(7-z) unités.
 
+import { star } from '../favs.js';
 import * as state from '../state.js';
 import { t, tr, getLang } from '../i18n.js';
 import { esc, debounce, poiChatLink } from '../util.js';
@@ -566,7 +567,7 @@ export async function mount(root) {
     const [x, y] = toStage(p.x, p.y);
     const below = y + ty < 120;
     return `<div class="map-pop ${below ? 'below' : ''}" style="left:${x}px;top:${y}px">
-      <div class="row" style="gap:6px"><img class="mk-ico" src="${iconFor(p)}" alt=""><b>${esc(p.name)}</b></div>
+      <div class="row" style="gap:6px"><img class="mk-ico" src="${iconFor(p)}" alt=""><b>${esc(p.name)}</b>${star({ k: 'map', id: p.code || `${p.type}:${p.x},${p.y}`, n: p.name, s: p.map, i: iconFor(p), code: p.code || '', xy: [p.x, p.y] })}</div>
       <div class="small muted">${esc(t(`map.layer.${p.type}`))} · ${esc(p.map)}${p.sub ? ` · ${esc(p.sub)}` : ''}</div>
       ${p.type === 'mastery' && gotMastery.has(p.mid) ? `<div class="small" style="color:var(--ok)">✓ ${esc(t('map.masteryGot'))}</div>` : ''}
       ${p.code ? `<div class="row" style="margin-top:6px"><code class="small">${esc(p.code)}</code><button class="btn" data-copycode="${esc(p.code)}"><img class="wp-ico" src="assets/waypoint.png" alt="" width="16" height="16"> ${esc(t('common.copy'))}</button></div>` : ''}
@@ -738,7 +739,7 @@ export async function mount(root) {
     if (f.item) { showDrops(f.item); return; }
     highlight = mapsList.find((m) => m.id === f.map) || null;
     if (highlight) fitRect(highlight.rect, 0.3);
-    const i = f.poi ? points.findIndex((p) => p.code === poiChatLink(f.poi)) : -1;
+    const i = f.poi || f.code ? points.findIndex((p) => p.code === (f.code || poiChatLink(f.poi))) : -1;
     if (i >= 0) {
       const p = points[i];
       if (!layersOn()[p.type]) { state.set('mapLayersGlobal', { ...layersOn(), [p.type]: true }); const cb = root.querySelector(`[data-layer="${p.type}"]`); if (cb) cb.checked = true; }

@@ -94,7 +94,7 @@ jobs:
           $exe = "${{ steps.engine.outputs.dist }}\TyriaCompanion\tyria-companion-ingame.exe"
           # v0.98 — une page GW2, puis la page Afterlife et la carte GW1
           $out = & ingame\target\release\examples\banc.exe $exe 2560 1400 banc.bgra timers 2>&1 | Out-String
-          foreach ($p in 'gw1-afterlife', 'gw1-map') { $out += & ingame\target\release\examples\banc.exe $exe 2560 1400 "banc-$p.bgra" $p 2>&1 | Out-String }
+          foreach ($p in 'gw1-afterlife', 'gw1-map', 'gw2-fav') { $out += & ingame\target\release\examples\banc.exe $exe 2560 1400 "banc-$p.bgra" $p 2>&1 | Out-String }
           Write-Host $out
           Write-Host ("::notice title=banc::" + ($out.Trim() -replace "\r?\n", " | "))
       - uses: actions/upload-artifact@v4
