@@ -73,3 +73,9 @@ html.tc-frame.tc-max::before, html.tc-frame.tc-max::after { display: none; }
 html.tc-frame.tc-max body { -webkit-mask-box-image: none; }
 html.tc-frame.tc-max #tc-grips { display: none; }
 html.tc-frame.tc-max #tc-bar { padding-left: 14px; padding-right: 4px; }
+
+/* v0.97.2 — dans le jeu (extension Nexus), le compagnon découpe lui-même la feuille avec ces trois images
+   (ingame/host/src/mask.rs) : le masque posé ici sur toute la page était recalculé à chaque image et faisait
+   tomber une grande fenêtre sous 10 images par seconde. Même rendu ; toute retouche des images vaut pour les deux. */
+html.tc-frame.tc-hostmask::before, html.tc-frame.tc-hostmask::after { display: none; }
+html.tc-frame.tc-hostmask body { -webkit-mask-box-image: none; }

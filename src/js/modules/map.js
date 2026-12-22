@@ -186,7 +186,8 @@ export async function mount(root) {
   function applyTransform() {
     // v0.82 — la taille de la scène ne change qu'au zoom (la modifier à chaque image du glisser forçait un recalcul de mise en page)
     if (s !== stageS) { stage.style.width = `${VW * s}px`; stage.style.height = `${VH * s}px`; }
-    stage.style.transform = over.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+    // v0.97.2 — au pixel entier : un déplacement fractionnaire oblige à rééchantillonner toute la carte à chaque image
+    stage.style.transform = over.style.transform = `translate3d(${Math.round(tx)}px, ${Math.round(ty)}px, 0)`;
   }
   function home() { s = sMin(); tx = (W - VW * s) / 2; ty = (H - VH * s) / 2; clampView(); }
   // v0.34 (EVO-06) — bulle de survol fiable : suit l'élément réellement sous la souris,
@@ -349,6 +350,7 @@ export async function mount(root) {
   cvs.style.transformOrigin = `${MARGIN}px ${MARGIN}px`;
   function placeCanvas() {
     const k = pS ? s / pS : 1;
+    if (k === 1) { cvs.style.transform = `translate3d(${Math.round(tx) - Math.round(ptx)}px, ${Math.round(ty) - Math.round(pty)}px, 0)`; return; }
     cvs.style.transform = `translate3d(${tx - ptx * k}px, ${ty - pty * k}px, 0)${k !== 1 ? ` scale(${k})` : ''}`;
   }
   // Point survolé : une seule image agrandie posée au-dessus du canevas (plus de redessin complet au survol)

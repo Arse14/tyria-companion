@@ -82,6 +82,25 @@ jobs:
           "zip=dist/TyriaCompanion-moteur-$v.zip" >> $env:GITHUB_OUTPUT
           "sha=$sha" >> $env:GITHUB_OUTPUT
           "size=$size" >> $env:GITHUB_OUTPUT
+      # v0.97.2 — images par seconde du vrai moteur (machine sans carte graphique) ; indicatif, ne bloque rien
+      - name: Banc d'essai du moteur
+        continue-on-error: true
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          Push-Location ingame
+          cargo build --release -p tc_ipc --example banc
+          Pop-Location
+          $exe = "${{ steps.engine.outputs.dist }}\TyriaCompanion\tyria-companion-ingame.exe"
+          $out = & ingame\target\release\examples\banc.exe $exe 2560 1400 banc.bgra 2>&1 | Out-String
+          Write-Host $out
+          Write-Host ("::notice title=banc::" + ($out.Trim() -replace "\r?\n", " | "))
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: banc
+          path: banc.bgra
+          retention-days: 3
       - name: Compilation de l'extension
         shell: bash
         env:
@@ -115,6 +134,7 @@ jobs:
             dist/TyriaCompanion.dll
       # La release est créée par la compilation Windows : on l'attend, puis on y ajoute l'installeur.
       - name: Ajout à la release
+        if: github.ref_name != 'fluidite-en-jeu' # branche d'essai : rien n'est publié
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

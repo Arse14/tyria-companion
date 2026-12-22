@@ -1,6 +1,6 @@
 [package]
 name = "tyria-companion"
-version = "0.97.1"
+version = "0.97.2"
 description = "Tyria Companion - application compagnon Guild Wars 2"
 edition = "2021"
 

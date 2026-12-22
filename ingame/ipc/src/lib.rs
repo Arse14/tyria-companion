@@ -1,17 +1,20 @@
 //! Mémoire partagée entre l'extension Nexus (dans le jeu) et le programme compagnon (moteur web).
 //!
 //! Disposition : un en-tête (tailles, compteurs, file d'événements souris / clavier) puis l'image BGRA de
-//! l'appli. L'image est protégée par un « seqlock » : le compagnon passe `seq` à une valeur impaire pendant
-//! l'écriture, puis paire ; l'extension ne garde une copie que si `seq` est pair et identique avant et après.
+//! l'appli, en trois exemplaires (v0.97.2) : le compagnon écrit toujours dans le plus ancien, puis augmente `seq` ;
+//! l'extension lit le dernier publié. Personne n'attend l'autre, et une copie n'est ratée que si deux images
+//! entières sont arrivées pendant la lecture (`seq` le dit).
 //! La file d'événements a un seul producteur (l'extension) et un seul consommateur (le compagnon).
 
 use std::sync::atomic::{AtomicU32, Ordering, fence};
 
 pub const MAGIC: u32 = 0x5443_4947; // « TCIG »
-pub const VERSION: u32 = 4;
+pub const VERSION: u32 = 5;
 /// Taille maximale de l'image (pixels).
 pub const MAX_W: u32 = 2560;
 pub const MAX_H: u32 = 1600;
+/// Exemplaires de l'image.
+pub const SLOTS: u32 = 3;
 /// Nombre d'événements dans la file (puissance de deux).
 pub const RING: u32 = 512;
 /// Longueur maximale d'un texte à placer dans le chat du jeu (octets UTF-8).
@@ -78,10 +81,10 @@ pub struct Header {
     /// Taille de la zone d'affichage demandée par l'extension
     pub req_w: AtomicU32,
     pub req_h: AtomicU32,
-    /// Image écrite par le compagnon
+    /// Numéro de la dernière image publiée (0 = aucune) ; elle est dans l'exemplaire `seq % SLOTS`
     pub seq: AtomicU32,
-    pub frame_w: AtomicU32,
-    pub frame_h: AtomicU32,
+    pub frame_w: [AtomicU32; SLOTS as usize],
+    pub frame_h: [AtomicU32; SLOTS as usize],
     /// Appli affichée dans le jeu (sinon le compagnon ralentit)
     pub visible: AtomicU32,
     /// Demande d'arrêt du compagnon
@@ -110,10 +113,36 @@ pub struct Header {
     /// v0.92 — la barre de titre de la page est saisie : l'extension déplace la fenêtre tant que le bouton gauche
     /// reste enfoncé ; augmente à chaque demande
     pub drag_seq: AtomicU32,
+    /// v0.97.2 — bord de papier du thème clair (1) ou sombre (0)
+    pub frame_light: AtomicU32,
 }
 
 pub const PIXELS_OFFSET: usize = (std::mem::size_of::<Header>() + 4095) & !4095;
-pub const MAP_SIZE: usize = PIXELS_OFFSET + (MAX_W * MAX_H * 4) as usize;
+const SLOT_SIZE: usize = (MAX_W * MAX_H * 4) as usize;
+pub const MAP_SIZE: usize = PIXELS_OFFSET + SLOT_SIZE * SLOTS as usize;
+
+/// Image publiée : numéro, taille, pixels BGRA (lignes contiguës) dans la mémoire partagée.
+#[derive(Clone, Copy)]
+pub struct Published {
+    pub seq: u32,
+    pub w: u32,
+    pub h: u32,
+    pub pixels: *const u8,
+}
+
+/// Zone (x0, y0, x1, y1), bords droit et bas exclus.
+pub type Area = (u32, u32, u32, u32);
+
+fn union(a: Option<Area>, b: Area) -> Area {
+    a.map_or(b, |a| (a.0.min(b.0), a.1.min(b.1), a.2.max(b.2), a.3.max(b.3)))
+}
+
+/// Côté compagnon : ce qui manque à chaque exemplaire pour être à jour.
+#[derive(Default)]
+pub struct Writer {
+    size: [(u32, u32); SLOTS as usize],
+    stale: [Option<Area>; SLOTS as usize],
+}
 
 /// Vue sur la mémoire partagée.
 pub struct Shared {
@@ -130,8 +159,8 @@ impl Shared {
         unsafe { &*(self.base as *const Header) }
     }
 
-    fn pixels(&self) -> *mut u8 {
-        unsafe { self.base.add(PIXELS_OFFSET) }
+    fn pixels(&self, slot: u32) -> *mut u8 {
+        unsafe { self.base.add(PIXELS_OFFSET + SLOT_SIZE * slot as usize) }
     }
 
     // ------------------------------------------------------------ côté extension
@@ -150,22 +179,23 @@ impl Shared {
         h.head.store(head.wrapping_add(1), Ordering::Release);
     }
 
-    /// Copie l'image si une nouvelle est disponible depuis `last_seq`.
-    /// `dst(w, h, src, stride)` reçoit l'image ; renvoie le nouveau numéro si la copie est cohérente.
-    pub fn read_frame(&self, last_seq: u32, dst: impl FnOnce(u32, u32, *const u8)) -> Option<u32> {
+    /// Dernière image publiée, si elle est plus récente que `last_seq`.
+    pub fn latest(&self, last_seq: u32) -> Option<Published> {
         let h = self.header();
-        let s1 = h.seq.load(Ordering::Acquire);
-        if s1 & 1 == 1 || s1 == last_seq || s1 == 0 {
+        let seq = h.seq.load(Ordering::Acquire);
+        if seq == 0 || seq == last_seq {
             return None;
         }
-        let (w, hh) = (h.frame_w.load(Ordering::Relaxed), h.frame_h.load(Ordering::Relaxed));
-        if w == 0 || hh == 0 || w > MAX_W || hh > MAX_H {
-            return None;
-        }
-        dst(w, hh, self.pixels());
+        let i = (seq % SLOTS) as usize;
+        let (w, hh) = (h.frame_w[i].load(Ordering::Relaxed), h.frame_h[i].load(Ordering::Relaxed));
+        (w > 0 && hh > 0 && w <= MAX_W && hh <= MAX_H).then(|| Published { seq, w, h: hh, pixels: self.pixels(seq % SLOTS) })
+    }
+
+    /// L'image `seq` était-elle encore intacte ? À demander après l'avoir copiée.
+    pub fn still_valid(&self, seq: u32) -> bool {
         fence(Ordering::Acquire);
-        let s2 = h.seq.load(Ordering::Acquire);
-        (s1 == s2).then_some(s1)
+        // son exemplaire est repris pendant l'écriture de seq + SLOTS, commencée après la publication de seq + SLOTS - 1
+        self.header().seq.load(Ordering::Acquire).wrapping_sub(seq) < SLOTS - 1
     }
 
     /// v0.92 — opacité demandée (0,2 à 1,0).
@@ -218,8 +248,14 @@ impl Shared {
     }
 
     /// v0.92 — contour dessiné par la page (oui / non).
-    pub fn set_frame(&self, on: bool) {
-        self.header().frame.store(on as u32, Ordering::Relaxed);
+    pub fn set_frame(&self, on: bool, light: bool) {
+        self.header().frame_light.store(light as u32, Ordering::Relaxed);
+        self.header().frame.store(on as u32, Ordering::Release);
+    }
+
+    /// v0.97.2 — thème clair (couleur du bord de papier).
+    pub fn frame_light(&self) -> bool {
+        self.header().frame_light.load(Ordering::Relaxed) == 1
     }
 
     /// v0.92 — la barre de titre de la page est saisie : l'extension déplace la fenêtre.
@@ -240,23 +276,30 @@ impl Shared {
         Some(ev)
     }
 
-    /// Publie une image BGRA `w` × `h` (lignes contiguës). `fill(dst)` écrit les pixels.
-    pub fn write_frame(&self, w: u32, hh: u32, fill: impl FnOnce(&mut [u8])) {
-        let w = w.min(MAX_W);
-        let hh = hh.min(MAX_H);
+    /// Publie une image BGRA `w` × `h` (lignes contiguës) dont seule la zone `dirty` a changé.
+    /// `fill(dst, zone)` écrit au moins la zone donnée (plus grande que `dirty` si l'exemplaire était en retard).
+    pub fn write_frame(&self, wr: &mut Writer, w: u32, hh: u32, dirty: Area, fill: impl FnOnce(&mut [u8], Area)) {
+        if w == 0 || hh == 0 || w > MAX_W || hh > MAX_H {
+            return;
+        }
         let h = self.header();
-        let s = h.seq.load(Ordering::Relaxed);
-        let s = if s & 1 == 1 { s + 1 } else { s };
-        h.seq.store(s.wrapping_add(1), Ordering::Release);
+        // le numéro 0 veut dire « aucune image » ; à 60 images/s il ne revient pas avant deux ans
+        let next = h.seq.load(Ordering::Relaxed).wrapping_add(1).max(1);
+        let slot = next % SLOTS;
+        let i = slot as usize;
+        let dirty = (dirty.0.min(w), dirty.1.min(hh), dirty.2.min(w), dirty.3.min(hh));
+        for s in &mut wr.stale {
+            *s = Some(union(*s, dirty));
+        }
+        let area = if wr.size[i] == (w, hh) { wr.stale[i].unwrap_or(dirty) } else { (0, 0, w, hh) };
+        h.frame_w[i].store(w, Ordering::Relaxed);
+        h.frame_h[i].store(hh, Ordering::Relaxed);
         fence(Ordering::Release);
-        h.frame_w.store(w, Ordering::Relaxed);
-        h.frame_h.store(hh, Ordering::Relaxed);
-        let dst = unsafe { std::slice::from_raw_parts_mut(self.pixels(), (w * hh * 4) as usize) };
-        fill(dst);
-        fence(Ordering::Release);
-        // jamais 0 (= aucune image)
-        let next = s.wrapping_add(2);
-        h.seq.store(if next == 0 { 2 } else { next }, Ordering::Release);
+        let dst = unsafe { std::slice::from_raw_parts_mut(self.pixels(slot), (w * hh * 4) as usize) };
+        fill(dst, (area.0, area.1, area.2.min(w), area.3.min(hh)));
+        wr.size[i] = (w, hh);
+        wr.stale[i] = None;
+        h.seq.store(next, Ordering::Release);
     }
 }
 
@@ -319,5 +362,50 @@ mod win {
                 CloseHandle(self.handle);
             }
         }
+    }
+}
+
+#[cfg(all(test, not(windows)))]
+mod tests {
+    use super::*;
+
+    /// Chaque image publiée doit être identique à la page, même quand seules de petites zones sont recopiées.
+    #[test]
+    fn images_publiees_completes() {
+        let mut mem = vec![0u64; MAP_SIZE / 8 + 1];
+        let shm = Shared { base: mem.as_mut_ptr() as *mut u8 };
+        let mut wr = Writer::default();
+        let mut rnd = 12345u32;
+        let mut next = |max: u32| {
+            rnd = rnd.wrapping_mul(1664525).wrapping_add(1013904223);
+            (rnd >> 8) % max
+        };
+        let (mut w, mut h) = (64, 48);
+        let mut page = vec![0u8; (w * h * 4) as usize];
+        let mut last = 0;
+        for n in 0..400u32 {
+            let resized = n % 90 == 89;
+            if resized {
+                (w, h) = (40 + next(60), 40 + next(60));
+                page = vec![n as u8; (w * h * 4) as usize];
+            }
+            let (x, y) = (next(w), next(h));
+            let area = if resized { (0, 0, w, h) } else { (x, y, x + 1 + next(w - x), y + 1 + next(h - y)) };
+            for yy in area.1..area.3 {
+                page[((yy * w + area.0) * 4) as usize..((yy * w + area.2) * 4) as usize].fill(next(255) as u8);
+            }
+            shm.write_frame(&mut wr, w, h, area, |dst, a| {
+                for yy in a.1..a.3 {
+                    let r = ((yy * w + a.0) * 4) as usize..((yy * w + a.2) * 4) as usize;
+                    dst[r.clone()].copy_from_slice(&page[r]);
+                }
+            });
+            let p = shm.latest(last).expect("nouvelle image");
+            assert_eq!((p.w, p.h), (w, h));
+            assert!(unsafe { std::slice::from_raw_parts(p.pixels, page.len()) } == &page[..], "image {n}");
+            assert!(shm.still_valid(p.seq) && shm.latest(p.seq).is_none());
+            last = p.seq;
+        }
+        assert!(shm.still_valid(last - 1) && !shm.still_valid(last - 2));
     }
 }

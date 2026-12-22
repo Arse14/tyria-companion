@@ -161,7 +161,7 @@ fn invoke(body: &str) -> serde_json::Value {
         // v0.92 — contour « papier déchiré » dessiné par la page, et déplacement par sa barre de titre
         "ingame_frame" => {
             if let Some(shm) = SHM.get() {
-                shm.set_frame(args["on"].as_bool().unwrap_or(false));
+                shm.set_frame(args["on"].as_bool().unwrap_or(false), args["light"].as_bool().unwrap_or(false));
             }
             Ok(Value::Null)
         }

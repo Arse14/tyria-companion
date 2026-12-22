@@ -104,6 +104,7 @@ export async function mount(root) {
     </div>`;
   const $ = (s) => root.querySelector(s);
   const box = $('#m-box'), stage = $('#m-stage'), tilesEl = $('#m-tiles'), labelsEl = $('#m-labels'), marksEl = $('#m-marks');
+  labelsEl.style.transformOrigin = marksEl.style.transformOrigin = '0 0';
 
   // ---------------- données du continent courant
   let C, points, areas, regions;
@@ -146,20 +147,33 @@ export async function mount(root) {
   let stageS = -1;
   function applyTransform() {
     if (s !== stageS) { stage.style.width = `${W0 * s}px`; stage.style.height = `${H0 * s}px`; stageS = s; }
-    stage.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+    stage.style.transform = `translate3d(${Math.round(tx)}px, ${Math.round(ty)}px, 0)`; // v0.97.2 : au pixel entier (voir map.js)
   }
   function home() { s = sMin(); tx = (W - W0 * s) / 2; ty = (H - H0 * s) / 2; clampView(); }
   // v0.34 (EVO-06) — bulle de survol fiable : suit l'élément réellement sous la souris,
   // disparaît en quittant la carte, au zoom, au déplacement et quand les points sont redessinés (pas de bulle « fantôme »).
   let tip = null, tipEl = null;
   function hideTip() { tipEl = null; if (tip) tip.hidden = true; }
-  function zoomAt(f, px = W / 2, py = H / 2) {
+  function zoomAt(f, px = W / 2, py = H / 2, live = false) {
     const old = s; s = Math.min(S_MAX, Math.max(sMin(), s * f)); if (s === old) return;
-    tx = px - (px - tx) * (s / old); ty = py - (py - ty) * (s / old); clampView(); scheduleFull();
+    tx = px - (px - tx) * (s / old); ty = py - (py - ty) * (s / old); clampView(); live ? scheduleLive() : scheduleFull();
   }
   function centerOn(x, y, scale) { s = Math.min(S_MAX, Math.max(sMin(), scale ?? s)); tx = W / 2 - x * s; ty = H / 2 - y * s; clampView(); scheduleFull(); }
 
   let rafF = 0, rafP = 0;
+  // v0.97.2 — zoom à la molette (comme la carte GW2) : les icônes et les noms déjà dessinés sont simplement agrandis,
+  // puis redessinés nets quand le zoom marque une pause ; les refaire à chaque cran coûtait jusqu'à 50 ms.
+  let drawnS = 1;
+  const liveEnd = debounce(() => scheduleFull(), 140);
+  function scheduleLive() {
+    hideTip(); cancelAnimationFrame(rafF);
+    rafF = requestAnimationFrame(() => {
+      applyTransform(); drawTiles();
+      marksEl.style.willChange = labelsEl.style.willChange = 'transform'; // agrandis tels quels, sans être redessinés
+      marksEl.style.transform = labelsEl.style.transform = `scale(${s / drawnS})`;
+      liveEnd();
+    });
+  }
   function scheduleFull() { cancelAnimationFrame(rafF); rafF = requestAnimationFrame(() => { applyTransform(); drawTiles(); draw(); }); }
   // v0.96 — glisser : les noms (placement anti-chevauchement) sont recalculés quand le mouvement marque une pause
   const labelsLater = debounce(() => drawLabels(), 90);
@@ -230,6 +244,7 @@ export async function mount(root) {
         html += `<div class="map-label gw1-loc${p.type === 'travel' ? ' gw1-voy' : ''}" style="left:${x}px;top:${y + off + h / 2}px">${lines.map(esc).join('<br>')}</div>`;
       });
     }
+    labelsEl.style.transform = '';
     labelsEl.innerHTML = html;
   }
 
@@ -256,6 +271,7 @@ export async function mount(root) {
       }
     });
     hideTip();
+    drawnS = s; marksEl.style.transform = labelsEl.style.transform = marksEl.style.willChange = labelsEl.style.willChange = '';
     marksEl.innerHTML = html + (popup !== null ? popupHtml() : '');
     drawLabels();
   }
@@ -362,7 +378,7 @@ export async function mount(root) {
   box.addEventListener('wheel', (ev) => {
     ev.preventDefault(); ev.stopPropagation(); hideTip();
     const r = box.getBoundingClientRect();
-    zoomAt(1.25 ** Math.max(-3, Math.min(3, -ev.deltaY / 100)), ev.clientX - r.left, ev.clientY - r.top);
+    zoomAt(1.25 ** Math.max(-3, Math.min(3, -ev.deltaY / 100)), ev.clientX - r.left, ev.clientY - r.top, true);
   }, { passive: false });
   let drag = null;
   box.addEventListener('pointerdown', (ev) => { if (ev.button !== 0 || ev.target.closest('.map-ctrl, .map-pop')) return; drag = { x: ev.clientX, y: ev.clientY, tx, ty, moved: false, id: ev.pointerId }; });
@@ -389,7 +405,7 @@ export async function mount(root) {
     touchPts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (touchPts.size !== 2 || !pinchD) return;
     const [a, c] = pinchPts(); const dd = Math.hypot(a.x - c.x, a.y - c.y); const r = box.getBoundingClientRect();
-    if (dd > 0 && Math.abs(dd / pinchD - 1) > 0.02) { zoomAt(dd / pinchD, (a.x + c.x) / 2 - r.left, (a.y + c.y) / 2 - r.top); pinchD = dd; }
+    if (dd > 0 && Math.abs(dd / pinchD - 1) > 0.02) { zoomAt(dd / pinchD, (a.x + c.x) / 2 - r.left, (a.y + c.y) / 2 - r.top, true); pinchD = dd; }
   });
   const endTouch = (ev) => { touchPts.delete(ev.pointerId); if (touchPts.size < 2) pinchD = null; };
   box.addEventListener('pointerup', endTouch); box.addEventListener('pointercancel', endTouch);

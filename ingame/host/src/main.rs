@@ -9,6 +9,7 @@
 //! Le même exécutable sert aussi de sous-processus à CEF (rendu, GPU…).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod mask;
 mod server;
 
 use cef::{args::Args, *};
@@ -18,7 +19,7 @@ use std::rc::Rc as StdRc;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
-use tc_ipc::{Shared, kind};
+use tc_ipc::{Area, Shared, Writer, kind};
 
 // ------------------------------------------------------------------ application CEF (options du moteur)
 #[derive(Clone)]
@@ -67,7 +68,16 @@ struct View {
     page_size: (u32, u32),
     popup: Option<(Rect, Vec<u8>, u32, u32)>,
     popup_rect: Option<Rect>,
+    writer: Writer,
+    /// v0.97.2 — contour « papier déchiré » (images, puis pixels du bord à la taille actuelle)
+    mask_img: Option<mask::Images>,
+    mask: Option<mask::Mask>,
+    /// l'image publiée portait-elle le contour, et avec quel thème ?
+    framed: (bool, bool),
 }
+
+/// Images par seconde demandées au moteur (60 est le maximum de CEF).
+const FPS: i32 = 60;
 
 #[derive(Clone)]
 struct Paint {
@@ -76,24 +86,40 @@ struct Paint {
 }
 
 impl Paint {
-    /// Compose la page et la liste déroulante, puis publie l'image.
-    fn publish(&self) {
-        let v = self.view.borrow();
+    /// Compose la page et la liste déroulante, puis publie l'image ; seule la zone `dirty` a changé.
+    fn publish(&self, dirty: Area) {
+        let mut guard = self.view.borrow_mut();
+        let v = &mut *guard;
         let (w, h) = v.page_size;
         if w == 0 || h == 0 || v.page.len() < (w * h * 4) as usize {
             return;
         }
-        self.shm.write_frame(w, h, |dst| {
-            let n = dst.len().min(v.page.len());
-            dst[..n].copy_from_slice(&v.page[..n]);
-            if let Some((r, buf, pw, ph)) = &v.popup {
+        let full = (0, 0, w, h);
+        let framed = (self.shm.framed(), self.shm.frame_light());
+        let mut dirty = dirty;
+        if framed != v.framed {
+            v.framed = framed;
+            dirty = full;
+        }
+        if framed.0 {
+            if v.mask.as_ref().map(|m| (m.size, m.light)) != Some(((w, h), framed.1)) {
+                v.mask = v.mask_img.as_ref().and_then(|i| mask::Mask::new(i, w, h, framed.1));
+                dirty = full;
+            }
+        } else {
+            v.mask = None;
+        }
+        let (page, popup, mask) = (&v.page, &v.popup, &v.mask);
+        self.shm.write_frame(&mut v.writer, w, h, dirty, |dst, area| {
+            copy_area(dst, page, w, area);
+            if let Some((r, buf, pw, ph)) = popup {
                 for y in 0..*ph as i32 {
                     let ty = r.y + y;
-                    if ty < 0 || ty >= h as i32 {
+                    if ty < area.1 as i32 || ty >= area.3 as i32 {
                         continue;
                     }
-                    let x0 = r.x.max(0);
-                    let x1 = (r.x + *pw as i32).min(w as i32);
+                    let x0 = r.x.max(area.0 as i32);
+                    let x1 = (r.x + *pw as i32).min(area.2 as i32);
                     if x1 <= x0 {
                         continue;
                     }
@@ -105,20 +131,33 @@ impl Paint {
                     }
                 }
             }
-            // v0.92 — contour « papier déchiré » : le moteur livre des couleurs prémultipliées par la transparence,
-            // le jeu les mélange comme des couleurs simples ; on les divise pour que les bords ne foncent pas.
-            if self.shm.framed() {
-                for px in dst.chunks_exact_mut(4) {
-                    let a = px[3] as u32;
-                    if a != 0 && a != 255 {
-                        for c in &mut px[..3] {
-                            *c = ((*c as u32 * 255 + a / 2) / a).min(255) as u8;
-                        }
-                    }
-                }
+            if let Some(m) = mask {
+                m.apply(dst, area);
             }
         });
     }
+}
+
+/// Copie une zone d'une image BGRA de largeur `w` vers une autre de même taille.
+fn copy_area(dst: &mut [u8], src: &[u8], w: u32, (x0, y0, x1, y1): Area) {
+    if x1 <= x0 {
+        return;
+    }
+    if x0 == 0 && x1 == w {
+        let r = (y0 * w * 4) as usize..(y1 * w * 4) as usize;
+        dst[r.clone()].copy_from_slice(&src[r]);
+        return;
+    }
+    for y in y0..y1 {
+        let r = ((y * w + x0) * 4) as usize..((y * w + x1) * 4) as usize;
+        dst[r.clone()].copy_from_slice(&src[r]);
+    }
+}
+
+/// Zone de l'image couverte par un rectangle du moteur.
+fn area_of(r: &Rect, w: u32, h: u32) -> Area {
+    let c = |v: i32, m: u32| (v.max(0) as u32).min(m);
+    (c(r.x, w), c(r.y, h), c(r.x + r.width, w), c(r.y + r.height, h))
 }
 
 wrap_render_handler! {
@@ -147,12 +186,13 @@ wrap_render_handler! {
 
         fn on_popup_show(&self, _browser: Option<&mut Browser>, show: ::std::os::raw::c_int) {
             if show == 0 {
-                {
+                let full = {
                     let mut v = self.paint.view.borrow_mut();
                     v.popup = None;
                     v.popup_rect = None;
-                }
-                self.paint.publish();
+                    (0, 0, v.page_size.0, v.page_size.1)
+                };
+                self.paint.publish(full);
             }
         }
 
@@ -166,7 +206,7 @@ wrap_render_handler! {
             &self,
             _browser: Option<&mut Browser>,
             type_: PaintElementType,
-            _dirty_rects: Option<&[Rect]>,
+            dirty_rects: Option<&[Rect]>,
             buffer: *const u8,
             width: ::std::os::raw::c_int,
             height: ::std::os::raw::c_int,
@@ -176,18 +216,29 @@ wrap_render_handler! {
             }
             let (w, h) = (width as u32, height as u32);
             let src = unsafe { std::slice::from_raw_parts(buffer, (w * h * 4) as usize) };
-            {
+            let dirty = {
                 let mut v = self.paint.view.borrow_mut();
                 if type_ == PaintElementType::POPUP {
                     let Some(r) = v.popup_rect.clone() else { return };
                     v.popup = Some((r, src.to_vec(), w, h));
-                } else {
+                    (0, 0, v.page_size.0, v.page_size.1)
+                } else if v.page_size != (w, h) {
                     v.page.clear();
                     v.page.extend_from_slice(src);
                     v.page_size = (w, h);
+                    (0, 0, w, h)
+                } else {
+                    let area = dirty_rects
+                        .unwrap_or_default()
+                        .iter()
+                        .map(|r| area_of(r, w, h))
+                        .reduce(|a, b| (a.0.min(b.0), a.1.min(b.1), a.2.max(b.2), a.3.max(b.3)))
+                        .unwrap_or((0, 0, w, h));
+                    copy_area(&mut v.page, src, w, area);
+                    area
                 }
-            }
-            self.paint.publish();
+            };
+            self.paint.publish(dirty);
         }
     }
 }
@@ -346,6 +397,30 @@ fn arg(cmd: &CommandLine, name: &str) -> Option<String> {
     (cmd.has_switch(Some(&s)) == 1).then(|| CefString::from(&cmd.switch_value(Some(&s))).to_string())
 }
 
+/// v0.97.2 — attente précise entre deux passages dans le moteur. `thread::sleep` dure jusqu'à 15,6 ms avec le minuteur
+/// ordinaire de Windows : à lui seul, il empêchait de tenir 60 images par seconde.
+struct Pause(windows_sys::Win32::Foundation::HANDLE);
+
+impl Pause {
+    fn new() -> Pause {
+        use windows_sys::Win32::System::Threading::{CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, CreateWaitableTimerExW, TIMER_ALL_ACCESS};
+        // nul avant Windows 10 1803 : on retombe sur l'attente ordinaire
+        Pause(unsafe { CreateWaitableTimerExW(std::ptr::null(), std::ptr::null(), CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS) })
+    }
+
+    fn wait(&self, ms: u64) {
+        use windows_sys::Win32::System::Threading::{SetWaitableTimer, WaitForSingleObject};
+        let due = -(ms as i64 * 10_000); // relatif, en centaines de nanosecondes
+        unsafe {
+            if self.0.is_null() || SetWaitableTimer(self.0, &due, 0, None, std::ptr::null(), 0) == 0 {
+                std::thread::sleep(Duration::from_millis(ms));
+            } else {
+                WaitForSingleObject(self.0, 1000);
+            }
+        }
+    }
+}
+
 fn parent_alive(pid: u32) -> impl Fn() -> bool {
     use windows_sys::Win32::Foundation::WAIT_TIMEOUT;
     use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject};
@@ -439,11 +514,11 @@ fn main() {
 
     let h = shm.header();
     let size = (h.req_w.load(Ordering::Relaxed).max(480), h.req_h.load(Ordering::Relaxed).max(800));
-    let view = StdRc::new(RefCell::new(View { size, page: Vec::new(), page_size: (0, 0), popup: None, popup_rect: None }));
+    let view = StdRc::new(RefCell::new(View { size, page: Vec::new(), page_size: (0, 0), popup: None, popup_rect: None, writer: Writer::default(), mask_img: mask::Images::load(), mask: None, framed: (false, false) }));
     let paint = Paint { view: view.clone(), shm: shm.clone() };
     let mut client = ClientBuilder::new(RenderHandlerBuilder::new(paint), DisplayHandlerBuilder::new(Cursor { shm: shm.clone() }), LocalOnlyBuilder::new(format!("http://127.0.0.1:{port}/")));
     let window_info = WindowInfo { windowless_rendering_enabled: 1, ..Default::default() };
-    let browser_settings = BrowserSettings { windowless_frame_rate: 30, background_color: 0x00000000, ..Default::default() };
+    let browser_settings = BrowserSettings { windowless_frame_rate: FPS, background_color: 0x00000000, ..Default::default() };
     let url: CefString = format!("http://127.0.0.1:{port}/index.html").as_str().into();
     let Some(browser) = browser_host_create_browser_sync(Some(&window_info), Some(&mut client), Some(&url), Some(&browser_settings), None, None) else {
         h.host_state.store(2, Ordering::Release);
@@ -459,6 +534,7 @@ fn main() {
     let mut visible = h.visible.load(Ordering::Relaxed) == 1;
     host.was_hidden((!visible) as _);
     let mut tick = 0u32;
+    let pause = Pause::new();
     loop {
         do_message_loop_work();
         if h.quit.load(Ordering::Acquire) == 1 || (tick % 50 == 0 && !alive()) {
@@ -473,7 +549,7 @@ fn main() {
         if vis != visible {
             visible = vis;
             host.was_hidden((!vis) as _);
-            host.set_windowless_frame_rate(if vis { 30 } else { 1 });
+            host.set_windowless_frame_rate(if vis { FPS } else { 1 });
         }
         while let Some(ev) = shm.pop() {
             if ev.kind == kind::RELOAD {
@@ -484,7 +560,7 @@ fn main() {
         }
         h.heartbeat.fetch_add(1, Ordering::Relaxed);
         tick = tick.wrapping_add(1);
-        std::thread::sleep(Duration::from_millis(if visible { 4 } else { 40 }));
+        pause.wait(if visible { 2 } else { 40 });
     }
     host.close_browser(1);
     for _ in 0..50 {

@@ -2,6 +2,8 @@
 // Les commandes natives (clé API dans le coffre Windows, lecture de pages sans CORS, liens externes)
 // sont exécutées par le programme compagnon via /invoke ; les fonctions de fenêtre n'existent pas en jeu.
 window.__TC_INGAME__ = true;
+// v0.97.2 — le contour « papier déchiré » est découpé par le compagnon (mask.rs), pas par la page (css/frame.css)
+document.documentElement.classList.add('tc-hostmask');
 window.__TAURI__ = {
   core: {
     invoke: async (cmd, args) => {

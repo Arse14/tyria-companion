@@ -78,10 +78,11 @@ export function updateFrame() {
   root.classList.toggle('tc-desk', desk);
   renderBar(on && !overlay); // en mode en jeu, la barre existante (#ov-bar) prend le style du papier
   if (desk) renderGrips();
-  const key = `${on}|${overlay}`;
+  const light = root.dataset.theme === 'light';
+  const key = `${on}|${overlay}|${native.inGame && light}`;
   if (key === sent) return;
   sent = key;
-  if (native.inGame) native.setIngameFrame(on);
+  if (native.inGame) native.setIngameFrame(on, light);
   else if (native.canOverlay) native.setFrame(on, overlay).catch(() => {}).then(syncMax);
 }
 

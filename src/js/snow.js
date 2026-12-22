@@ -218,7 +218,7 @@ function resize() {
 
 function frame(now) {
   raf = requestAnimationFrame(frame);
-  if (now - last < FRAME) return;
+  if (now - last < FRAME - 2) return; // 2 ms de marge : à 60 Hz, deux rafraîchissements font tantôt 33,2, tantôt 33,4 ms
   const dt = Math.min(0.1, (now - last) / 1000 || FRAME / 1000);
   last = now;
   const t = now / 1000, cfg = config();

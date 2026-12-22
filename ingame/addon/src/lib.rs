@@ -36,17 +36,13 @@ use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::time::{Duration, Instant};
 use tc_ipc::{Event, Shared, kind, modifiers};
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
-use windows::Win32::Graphics::Direct3D11::{
-    D3D11_BIND_SHADER_RESOURCE, D3D11_CPU_ACCESS_WRITE, D3D11_MAP_WRITE_DISCARD, D3D11_MAPPED_SUBRESOURCE,
-    D3D11_TEXTURE2D_DESC, D3D11_USAGE_DYNAMIC, ID3D11ShaderResourceView, ID3D11Texture2D,
-};
-use windows::Win32::Graphics::Dxgi::Common::{DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_SAMPLE_DESC};
 use windows::Win32::UI::WindowsAndMessaging::{
     WM_CHAR, WM_KEYDOWN, WM_KEYUP, WM_SYSCHAR, WM_SYSKEYDOWN, WM_SYSKEYUP,
 };
 use windows::core::Interface;
 
 mod runtime;
+mod upload;
 
 nexus::export! {
     name: "Tyria Companion",
@@ -73,21 +69,14 @@ static STATE: Mutex<Option<State>> = Mutex::new(None);
 /// Fenêtre du jeu (vue par la procédure de fenêtre).
 static GAME_HWND: AtomicIsize = AtomicIsize::new(0);
 
-struct Frame {
-    tex: ID3D11Texture2D,
-    srv: ID3D11ShaderResourceView,
-    w: u32,
-    h: u32,
-}
-
 struct State {
-    shm: Shared,
+    shm: Arc<Shared>,
     shm_name: String,
     dir: PathBuf,
     host: Option<Child>,
     host_error: Option<String>,
-    frame: Option<Frame>,
-    last_seq: u32,
+    /// v0.97.2 — images de l'appli, envoyées à la carte graphique sans retenir le jeu
+    images: upload::Uploader,
     hovered: bool,
     pressed: [bool; 3],
     last_mouse: (i32, i32),
@@ -112,18 +101,17 @@ fn load() {
     };
     let pid = std::process::id();
     let shm_name = format!("Local\\TyriaCompanionInGame_{pid}");
-    let Some(shm) = Shared::create(&shm_name) else {
+    let Some(shm) = Shared::create(&shm_name).map(Arc::new) else {
         log::error!("mémoire partagée impossible ({shm_name})");
         return;
     };
     let mut st = State {
+        images: upload::Uploader::new(shm.clone()),
         shm,
         shm_name,
         dir: dir.clone(),
         host: None,
         host_error: None,
-        frame: None,
-        last_seq: 0,
         hovered: false,
         pressed: [false; 3],
         last_mouse: (-1, -1),
@@ -235,53 +223,11 @@ fn set_visible(on: bool) {
     }
 }
 
-/// Copie la dernière image de l'appli dans la texture affichée.
+/// Met à jour la texture affichée si une nouvelle image de l'appli est arrivée.
 fn upload(st: &mut State) {
     let Some(device) = nexus::AddonApi::get().get_d3d11_device() else { return };
     let Ok(ctx) = (unsafe { device.GetImmediateContext() }) else { return };
-    let last = st.last_seq;
-    let frame = &mut st.frame;
-    let got = st.shm.read_frame(last, |w, h, src| unsafe {
-        if frame.as_ref().map(|f| (f.w, f.h)) != Some((w, h)) {
-            *frame = None;
-            let desc = D3D11_TEXTURE2D_DESC {
-                Width: w,
-                Height: h,
-                MipLevels: 1,
-                ArraySize: 1,
-                Format: DXGI_FORMAT_B8G8R8A8_UNORM,
-                SampleDesc: DXGI_SAMPLE_DESC { Count: 1, Quality: 0 },
-                Usage: D3D11_USAGE_DYNAMIC,
-                BindFlags: D3D11_BIND_SHADER_RESOURCE.0 as u32,
-                CPUAccessFlags: D3D11_CPU_ACCESS_WRITE.0 as u32,
-                MiscFlags: 0,
-            };
-            let mut tex = None;
-            if device.CreateTexture2D(&desc, None, Some(&mut tex)).is_err() {
-                return;
-            }
-            let Some(tex) = tex else { return };
-            let mut srv = None;
-            if device.CreateShaderResourceView(&tex, None, Some(&mut srv)).is_err() {
-                return;
-            }
-            let Some(srv) = srv else { return };
-            *frame = Some(Frame { tex, srv, w, h });
-        }
-        let Some(f) = frame.as_ref() else { return };
-        let mut mapped = D3D11_MAPPED_SUBRESOURCE::default();
-        if ctx.Map(&f.tex, 0, D3D11_MAP_WRITE_DISCARD, 0, Some(&mut mapped)).is_err() {
-            return;
-        }
-        let row = (w * 4) as usize;
-        for y in 0..h as usize {
-            std::ptr::copy_nonoverlapping(src.add(y * row), (mapped.pData as *mut u8).add(y * mapped.RowPitch as usize), row);
-        }
-        ctx.Unmap(&f.tex, 0);
-    });
-    if let Some(seq) = got {
-        st.last_seq = seq;
-    }
+    st.images.poll(&st.shm, &device, &ctx);
 }
 
 fn mods(ui: &Ui) -> i32 {
@@ -404,7 +350,7 @@ fn draw(ui: &Ui) {
             let hovered = ui.is_item_hovered();
             let active = ui.is_item_active();
 
-            match &st.frame {
+            match &st.images.frame {
                 Some(f) => {
                     let tex = TextureId::new(f.srv.as_raw() as usize);
                     ui.get_window_draw_list()
@@ -494,8 +440,7 @@ fn draw(ui: &Ui) {
     if let Some(child) = st.host.as_mut() {
         if matches!(child.try_wait(), Ok(Some(_))) {
             st.host = None;
-            st.frame = None;
-            st.last_seq = 0;
+            st.images.clear();
             st.died_at = Some(Instant::now());
         }
     }

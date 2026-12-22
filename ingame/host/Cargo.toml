@@ -14,8 +14,10 @@ cef = { version = "=154.5.0", default-features = false }
 tiny_http = "0.12"
 ureq = "2"
 serde_json = "1"
+# v0.97.2 — images du contour « papier déchiré »
+png = "0.18"
 keyring = { version = "3", features = ["windows-native"] }
-windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_Security", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 [build-dependencies]
 embed-resource = "3"

@@ -68,8 +68,8 @@ export async function closeIngame() {
 }
 /** v0.92 — dans le jeu : la page dessine son propre contour (papier déchiré) et sa barre de titre ; l'extension
  *  retire alors le cadre d'ImGui. `drag` : déplacer la fenêtre tant que le bouton gauche reste enfoncé. */
-export async function setIngameFrame(on) {
-  if (inGame) { try { await invoke('ingame_frame', { on: !!on }); } catch { /* ancien compagnon */ } }
+export async function setIngameFrame(on, light) {
+  if (inGame) { try { await invoke('ingame_frame', { on: !!on, light: !!light }); } catch { /* ancien compagnon */ } }
 }
 export async function ingameDrag() {
   if (inGame) { try { await invoke('ingame_drag'); } catch { /* ancien compagnon */ } }
