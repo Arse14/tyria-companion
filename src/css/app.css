@@ -447,3 +447,5 @@ body.overlay #topbar h1 { font-size: 22px; }
 .wn-notes ul { margin: 0 0 6px; padding-left: 20px; display: grid; gap: 6px; }
 .wn-notes li::marker { color: var(--gold); }
 .wn-notes p { margin: 8px 0; color: var(--muted); font-size: 13px; }
+/* Dans le jeu, le flou derrière les fenêtres est recalculé à chaque image (6 images/s au lieu de 60) : le voile sombre suffit */
+body.is-ingame :is(.upd-modal, .gw3-modal, .fb-modal, .tc-zoom, #nav-scrim) { backdrop-filter: none; }

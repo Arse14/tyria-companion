@@ -393,7 +393,7 @@ function boot() {
     native.setIngameOpacity(state.get('igOpacity') ?? 1); // v0.92 : transparence choisie dans les Réglages
     // v0.92 — Échap dans le jeu : ferme d'abord ce qui est ouvert dans l'appli (fenêtre, image agrandie, liste,
     // champ de saisie, sous-vue, tiroir) ; sinon ferme l'appli et rend le clavier au jeu.
-    const LAYERS = '.gw3-modal, .fb-modal, .tc-zoom, .gs-pop, .hp-picker, #btn-gw2theme[aria-expanded="true"], #btn-gw1theme[aria-expanded="true"]';
+    const LAYERS = '.gw3-modal, .upd-modal, .fb-modal, .tc-zoom, .gs-pop, .hp-picker, #btn-gw2theme[aria-expanded="true"], #btn-gw1theme[aria-expanded="true"]';
     window.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || e.repeat) return;
       const a = document.activeElement;
