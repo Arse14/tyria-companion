@@ -21,24 +21,24 @@ const V = (id, title, tag) => ({ id, by: 'atis', title, ...(tag ? { tag } : {}) 
 // v0.96 — vidéos d'Atis réutilisées à plusieurs endroits
 const A = {
   origins: V('SXmfC6jzo44', 'Les origines de la TYRIE — Histoire GUILD WARS #1'),
-  gods: V('CCruIpjHc1Y', 'L’arrivée des Dieux — Histoire GUILD WARS #2', L('Les dieux', 'The gods')),
+  gods: V('CCruIpjHc1Y', 'L’arrivée des Dieux et des Humains — Histoire GUILD WARS #2', L('Les dieux', 'The gods')),
   humans: V('I05igRbDqYs', 'L’expansion humaine — Histoire GUILD WARS #3', L('Les humains', 'Humans')),
-  exodus: { id: '5w2CWsG5PEU', by: 'atis', title: 'History of Tyria #5 : The Exodus' },
+  exodus: { id: '5w2CWsG5PEU', by: 'atis', title: 'L’Exode des Dieux — Histoire GUILD WARS #5' },
   elona: V('sXXeEnSOCWQ', 'La chute des rois éloniens — Histoire GUILD WARS #6'),
   tengu: V('_veHgana8Ps', 'Les guerres tengu — Histoire GUILD WARS #11'),
   kingdom: V('sS_Ez5J6byA', 'Ascalon, Orr et la Kryte — Histoire GUILD WARS #12', L('Les trois royaumes', 'The three kingdoms')),
   guildwars: V('8J3SV5luxKU', 'Les guerres des guildes — Histoire GUILD WARS #13', L('Les guerres des guildes', 'The Guild Wars')),
   dwarves: V('vcJEC3mP2X0', 'La guerre civile naine — Histoire GUILD WARS #14'),
   refugees: V('cAw8h4v41AM', 'L’histoire de Guild Wars Prophecies — Les réfugiés d’Ascalon — Histoire GUILD WARS #17'),
-  flame1: V('i2O0_cly9tU', 'History of Tyria #18 : The Flameseeker — part 1'),
-  flame2: V('vbDY_mynv2s', 'History of Tyria #18 : The Flameseeker — part 2'),
+  flame1: V('i2O0_cly9tU', 'L’histoire de Guild Wars Prophecies — Le Chercheur de la Flamme — Partie 1 — Histoire GUILD WARS #18'),
+  flame2: V('vbDY_mynv2s', 'L’histoire de Guild Wars Prophecies — Le Chercheur de la Flamme — Partie 2 — Histoire GUILD WARS #18'),
   kryta: V('rRlG1PqLPMU', 'La Guerre en Kryte (Guild Wars Beyond) — Histoire GUILD WARS #22', L('Guerre en Kryte', 'War in Kryta')),
   winds: V('hnZrdr-SJE0', 'Les Vents du Changement (Guild Wars Beyond) — Histoire GUILD WARS #23', L('Vents du changement', 'Winds of Change')),
   joko: V('lz1baIh9Qh8', 'L’invasion de Palawa Joko — Histoire GUILD WARS #25', L('Palawa Joko', 'Palawa Joko')),
   primordus: V('n3rycJ8a_34', 'L’éveil de Primordius — Histoire GUILD WARS #26', L('Primordus', 'Primordus')),
   jormag: V('08Ij2oAnRn8', 'JORMAG et l’exode NORN — Histoire GUILD WARS #27', L('Jormag', 'Jormag')),
   zhaitan: V('qdaQbeAzmRc', 'Zhaïtan et le Grand Tsunami — Histoire GUILD WARS #28', L('Zhaïtan', 'Zhaitan')),
-  sylvari: V('bhZT-tQTfJ4', 'Les origines des SYLVARIS'),
+  sylvari: V('bhZT-tQTfJ4', 'Les origines des SYLVARIS — Histoire GUILD WARS #30'),
 };
 
 export const CREATORS = {
@@ -78,7 +78,7 @@ export const ERAS = [
       L('Point d’attention : ArenaNet place les premières colonies humaines de Guild Wars 3 700 ans après l’arrivée des humains, avant le don de la magie. Pourtant l’article « Discover Warden’s Watch » (15 octobre 2026) garde bien 205 av. E. pour l’arrivée de l’humanité à Orr : les « 700 ans » restent à expliquer.', 'Note: ArenaNet places Guild Wars 3’s first human settlements 700 years after humans arrived, before magic was given. Yet the “Discover Warden’s Watch” article (October 15, 2026) keeps 205 BE for humanity’s arrival in Orr: the “700 years” remain to be explained.'),
     ],
     cards: ['six-gods', 'abaddon', 'doric', 'arah'],
-    videos: [{ id: '5w2CWsG5PEU', by: 'atis', title: 'History of Tyria #5 : The Exodus' }],
+    videos: [{ id: '5w2CWsG5PEU', by: 'atis', title: 'L’Exode des Dieux — Histoire GUILD WARS #5' }],
     links: [[W1('Abaddon'), L('Abaddon sur le wiki Guild Wars', 'Abaddon on the Guild Wars wiki')]],
   },
   {
@@ -233,7 +233,7 @@ export const CAMPAIGNS = [
     ],
     orr: L('La Liche est Khilbron, le vizir d’Orr dont le parchemin a provoqué le Cataclysme. Les Titans servent Abaddon, le dieu dont le temple a sombré sous les flots lors de l’Exode : la campagne relie directement les deux grandes tragédies d’Orr.', 'The Lich is Khilbron, the vizier of Orr whose scroll caused the Cataclysm. The Titans serve Abaddon, the god whose temple sank beneath the waves at the Exodus: the campaign ties Orr’s two great tragedies together.'),
     cards: ['searing', 'khilbron', 'abaddons-mouth', 'abaddon'],
-    videos: [V('cAw8h4v41AM', 'L’histoire de Guild Wars Prophecies — Les réfugiés d’Ascalon — Histoire GUILD WARS #17'), V('i2O0_cly9tU', 'History of Tyria #18 : The Flameseeker — part 1'), V('vbDY_mynv2s', 'History of Tyria #18 : The Flameseeker — part 2')],
+    videos: [V('cAw8h4v41AM', 'L’histoire de Guild Wars Prophecies — Les réfugiés d’Ascalon — Histoire GUILD WARS #17'), V('i2O0_cly9tU', 'L’histoire de Guild Wars Prophecies — Le Chercheur de la Flamme — Partie 1 — Histoire GUILD WARS #18'), V('vbDY_mynv2s', 'L’histoire de Guild Wars Prophecies — Le Chercheur de la Flamme — Partie 2 — Histoire GUILD WARS #18')],
   },
   {
     id: 'factions', tone: '#2f7f6a', released: '2006', era: 'gw1', image: 'orr-gw1-shiro', fit: 'contain',
@@ -254,7 +254,7 @@ export const CAMPAIGNS = [
     ],
     orr: L('Factions ne passe pas par Orr. Mais Cantha existe déjà à l’Âge d’or de Guild Wars 3, et End of Dragons revient à Cantha deux siècles plus tard, avec les traces du Vent de jade et de Shiro.', 'Factions does not go through Orr. But Cantha already exists in Guild Wars 3’s Golden Age, and End of Dragons returns to Cantha two centuries later, with traces of the Jade Wind and Shiro.'),
     cards: [],
-    videos: [V('MFdw8YLYgyo', 'L’histoire de Guild Wars Factions — Le retour de Shiro — partie 1'), V('tzy6GxKglQQ', 'L’histoire de Guild Wars Factions — Le retour de Shiro — partie 2'), V('J6CmsPs16lQ', 'L’histoire de Guild Wars Factions — Le retour de Shiro — partie 3')],
+    videos: [V('MFdw8YLYgyo', 'L’histoire de Guild Wars Factions — Le retour de Shiro — Partie 1 — Histoire GUILD WARS #19'), V('tzy6GxKglQQ', 'L’histoire de Guild Wars Factions — Le retour de Shiro — partie 2 — Histoire GUILD WARS #19'), V('J6CmsPs16lQ', 'L’histoire de Guild Wars Factions — Le retour de Shiro — partie 3 — Histoire GUILD WARS #19')],
   },
   {
     id: 'nightfall', tone: '#b07a2e', released: '2006', era: 'gw1', image: 'orr-gw1-kormir', fit: 'contain',
@@ -275,7 +275,7 @@ export const CAMPAIGNS = [
     ],
     orr: L('Nightfall ferme le fil ouvert à l’Exode : Abaddon, qui avait offert la magie et dont le temple a sombré près d’Orr, meurt enfin. Les dieux humains sont au cœur de Guild Wars 3, et Path of Fire reprendra Joko et l’héritage de Kormir.', 'Nightfall closes the thread opened at the Exodus: Abaddon, who gave magic away and whose temple sank near Orr, finally dies. The human gods are central to Guild Wars 3, and Path of Fire picks up Joko and Kormir’s legacy.'),
     cards: ['abaddon', 'kormir', 'six-gods'],
-    videos: [V('mJUitEbSunk', 'L’histoire de Guild Wars Nightfall — Le Crépuscule — partie 1'), V('aZz4eaqSqb4', 'L’histoire de Guild Wars Nightfall — Le Crépuscule — partie 2'), V('XorTNXfxeRQ', 'L’histoire de Guild Wars Nightfall — Le Crépuscule — partie 3'), { ...A.elona, tag: L('Avant : les rois éloniens', 'Before: the Elonian kings') }],
+    videos: [V('mJUitEbSunk', 'L’histoire de Guild Wars Nightfall — Le Crépuscule — partie 1 — Histoire GUILD WARS #20'), V('aZz4eaqSqb4', 'L’histoire de Guild Wars Nightfall — Le Crépuscule — partie 2 — Histoire GUILD WARS #20'), V('XorTNXfxeRQ', 'L’histoire de Guild Wars Nightfall — Le Crépuscule — partie 3 — Histoire GUILD WARS #20'), { ...A.elona, tag: L('Avant : les rois éloniens', 'Before: the Elonian kings') }],
   },
   {
     id: 'eotn', tone: '#3e6a8a', released: '2007', era: 'gw1', image: 'orr-gw1-destroyer', fit: 'contain',
@@ -295,7 +295,7 @@ export const CAMPAIGNS = [
     ],
     orr: L('Eye of the North annonce les Dragons anciens. Le premier réveil, celui de Primordus, est contenu ; un siècle et demi plus tard, Zhaitan soulèvera Orr des flots et ouvrira l’histoire de Guild Wars 2.', 'Eye of the North heralds the Elder Dragons. The first stirring, Primordus’, is held back; a century and a half later Zhaitan will raise Orr from the sea and open Guild Wars 2’s story.'),
     cards: ['zhaitan'],
-    videos: [V('8_J9YTVBt5E', 'L’histoire de Guild Wars Eye of the North — Contre les Destructeurs', L('Contre les Destructeurs', 'Against the Destroyers')), { ...A.dwarves, tag: L('Avant : la guerre civile naine', 'Before: the dwarven civil war') }],
+    videos: [V('8_J9YTVBt5E', 'L’histoire de Guild Wars Eye of the North — Contre les Destructeurs — Histoire GUILD WARS #21', L('Contre les Destructeurs', 'Against the Destroyers')), { ...A.dwarves, tag: L('Avant : la guerre civile naine', 'Before: the dwarven civil war') }],
   },
   {
     id: 'gw2-story', game: 'gw2', tab: L('Histoire personnelle', 'Personal story'), tone: '#2f7f8a', released: '2012', era: 'pact', image: 'orr-gw2-zhaitan', fit: 'contain',
@@ -486,7 +486,7 @@ export const SPECIALS = [
     ],
     orr: L('Thorn règne vers 800 AE, bien après l’Âge d’or de Guild Wars 3. Son histoire montre surtout ce que devient l’Outre-monde, le royaume des morts de Grenth, l’un des Six Dieux humains qui vivaient encore à Arah à l’Âge d’or.', 'Thorn reigns around 800 AE, long after Guild Wars 3’s Golden Age. His story mostly shows what becomes of the Underworld, the realm of the dead of Grenth, one of the Six Human Gods who still lived in Arah in the Golden Age.'),
     cards: [],
-    videos: [V('XyVrX8PeGX0', 'The origins of the Mad King')],
+    videos: [V('XyVrX8PeGX0', 'Les origines du Roi Dément')],
   },
   {
     id: 'wintersday', group: 'event', game: 'gw2', tab: L('Hivernel', 'Wintersday'), tone: '#4f8ab0', released: 'GW1 · GW2', image: 'orr-gw2-frostgorge', ctxHead: CTX, orrHead: GW3,

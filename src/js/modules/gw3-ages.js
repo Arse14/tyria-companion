@@ -92,6 +92,14 @@ const watchCount = (el) => {
   el.querySelector('i').style.width = `${Math.round((n / WATCH.length) * 100)}%`;
 };
 const card = (id) => CARDS.find((c) => c.id === id);
+// v0.99 — parcours vidéo : le titre d'Atis se coupe en « titre » et « série » (« Histoire GUILD WARS #5 »), et on dit où la vidéo est présentée
+const splitTitle = (t) => { const m = t.match(/^(.*?)\s+—\s+(Histoire GUILD WARS #\d+)$/); return m ? [m[1], m[2]] : [t, '']; };
+const whereLabel = ([k, id]) => {
+  if (k === 'era') return `${T(L('Époque', 'Era'))} · ${T(era(id).short)}`;
+  if (k === 'card') return `${T(L('Fiche', 'Profile'))} · ${T(card(id).title)}`;
+  const c = (k === 'sp' ? SPECIALS : CAMPAIGNS).find((x) => x.id === id);
+  return `${T(k === 'sp' ? L('Hors-série', 'Special') : L('Campagne', 'Campaign'))} · ${c.tab ? T(c.tab) : T(c.title).replace('Guild Wars ', '')}`;
+};
 const era = (id) => ERAS.find((e) => e.id === id);
 
 export async function mount(root) {
@@ -182,8 +190,9 @@ export async function mount(root) {
     <div class="gw3a-w-count"><span>${esc(T(L('Vues', 'Watched')))} <b></b></span><span class="gw3a-w-bar"><i></i></span></div>
     <ol class="gw3a-watch">${WATCH.map((w, i) => `<li class="gw3a-w-row ${seen.has(w.id) ? 'seen' : ''}" data-w="${esc(w.id)}">
         <label class="gw3a-w-ck" title="${esc(T(L('Vue', 'Watched')))}"><input type="checkbox" ${seen.has(w.id) ? 'checked' : ''}><span>${i + 1}</span></label>
-        <span class="gw3a-w-t">${esc(w.title)}</span>
-        <span class="gw3a-w-a">${inGame ? '' : `<button type="button" class="btn small" data-wplay="${i}">▶ ${esc(T(L('Lire', 'Play')))}</button>`}${w.go ? `<button type="button" class="chip" data-wgo="${i}">${esc(T(L('Dans la page', 'On this page')))}</button>` : ''}</span>
+        ${inGame ? `<span class="gw3a-w-th"><img src="https://i.ytimg.com/vi/${esc(w.id)}/mqdefault.jpg" alt="" loading="lazy"></span>` : `<button type="button" class="gw3a-w-th" data-wplay="${i}" title="${esc(T(L('Lire la vidéo', 'Play video')))}"><img src="https://i.ytimg.com/vi/${esc(w.id)}/mqdefault.jpg" alt="" loading="lazy"><span class="gw3a-w-pl" aria-hidden="true">▶</span><span class="gw3a-w-seen">✓ ${esc(T(L('Vue', 'Watched')))}</span></button>`}
+        <span class="gw3a-w-t">${(([t, ser]) => `<b>${esc(t)}</b>${ser ? `<small>${esc(ser)}</small>` : ''}`)(splitTitle(w.title))}${w.go ? `<small class="gw3a-w-where">📍 ${esc(whereLabel(w.go))}</small>` : ''}</span>
+        <span class="gw3a-w-a">${w.go ? `<button type="button" class="chip" data-wgo="${i}">${esc(T(L('Dans la page', 'On this page')))}</button>` : ''}</span>
       </li>`).join('')}</ol>
 
     <p class="small muted" style="margin-top:16px">${esc(T(L('Les éléments marqués « Confirmé » ne viennent que de sources publiées par ArenaNet. Les rappels résument les jeux précédents d’après les wikis officiels et la chronologie officielle de Guild Wars 2 ; ils ne préjugent pas de ce que Guild Wars 3 racontera. Illustrations © ArenaNet.', 'Items marked “Confirmed” only come from sources published by ArenaNet. Recaps summarise the earlier games from the official wikis and Guild Wars 2’s official timeline; they do not prejudge what Guild Wars 3 will tell. Artwork © ArenaNet.')))}</p>`;
