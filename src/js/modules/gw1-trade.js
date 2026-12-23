@@ -137,6 +137,7 @@ export async function mount(root) {
     const seq = ++histSeq; prices = null; hist = null; renderPrices();
     const box = $('#t-hist'); box.hidden = false;
     box.innerHTML = `<div class="th-loading"><span class="spinner"></span> ${esc(t('trade.histLoading', { n: 0, d: '' }))}</div>`;
+    addClose(box);
     let data;
     try {
       data = await fetchHistory(q, ({ n, oldest }) => {
@@ -144,9 +145,13 @@ export async function mount(root) {
         const el = box.querySelector('.th-loading'); if (el) el.lastChild.textContent = ' ' + t('trade.histLoading', { n: n.toLocaleString(), d: new Date(oldest).toLocaleDateString() });
         return true;
       });
-    } catch { if (seq === histSeq) box.innerHTML = `<p class="small muted">${esc(t('trade.error'))}</p>`; return; }
+    } catch { if (seq === histSeq) { box.innerHTML = `<p class="small muted">${esc(t('trade.error'))}</p>`; addClose(box); } return; }
     if (!data || seq !== histSeq || query !== q) return;
     hist = data; drawHistory();
+  }
+  // croix de l'historique (chargement, erreur ou résultat) : ferme le panneau et revient aux annonces en direct
+  function addClose(box) {
+    box.insertAdjacentHTML('beforeend', `<button class="icon-btn th-close" type="button" data-histclose title="${esc(t('trade.histClose'))}" aria-label="${esc(t('trade.histClose'))}">✕</button>`);
   }
   function drawHistory() {
     if (!hist) return;
@@ -155,11 +160,13 @@ export async function mount(root) {
       onUnit: (u) => { histUnit = u; drawHistory(); },
       onSearch: (q2) => { runSearch(q2); $('#t-hist').scrollIntoView({ block: 'start', behavior: 'smooth' }); },
     });
+    addClose($('#t-hist'));
     prices = { ...r.stats, n: hist.messages.length }; renderPrices();
   }
 
   // ---------------- interactions
   $('#t-form').addEventListener('submit', (ev) => { ev.preventDefault(); runSearch($('#t-q').value.trim()); });
+  $('#t-hist').addEventListener('click', (ev) => { if (ev.target.closest('[data-histclose]')) { runSearch(''); $('#t-form').scrollIntoView({ block: 'center' }); } });
   $('#t-live').addEventListener('click', () => runSearch(''));
   $('#t-prices').addEventListener('click', (ev) => { if (ev.target.closest('[data-tohist]')) { ev.preventDefault(); $('#t-hist').scrollIntoView({ block: 'start', behavior: 'smooth' }); } });
   $('#t-filters').addEventListener('click', (ev) => { const b = ev.target.closest('[data-filter]'); if (b) { filter = b.dataset.filter; renderFilters(); renderChat(); } });

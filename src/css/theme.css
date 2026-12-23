@@ -2684,6 +2684,8 @@ a.eg2-soon:hover { color: var(--gold-soft); }
 :root { --tr-sell: #bd7f28; --tr-buy: #3a8ad0; --tr-sell-ink: #e0a85a; --tr-buy-ink: #7fb6ea; }
 [data-theme="light"] { --tr-sell: #a8680f; --tr-buy: #2f78c0; --tr-sell-ink: #8a540a; --tr-buy-ink: #235f9c; }
 .th { position: relative; margin: 0 0 12px; padding: 14px 16px; }
+.th-head, .th-loading { padding-right: 40px; }
+.th-close { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; padding: 0; font-size: 16px; line-height: 1; }
 .th-head { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: flex-start; }
 .th-head h3 { margin: 0; } .th-head p { margin: 4px 0 0; max-width: 760px; }
 .th-units { display: flex; flex-wrap: wrap; gap: 6px; }
