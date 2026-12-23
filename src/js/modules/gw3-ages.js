@@ -8,7 +8,7 @@ import { esc } from '../util.js';
 import { EG_ASSETS } from '../data/eg-assets.js';
 import { modal } from '../gw3/ui.js';
 import { inGame } from '../native.js';
-import { ERAS, PRIMERS, THREADS, CARDS, PLACES, THEORIES, CREATORS, CAMPAIGNS, SPECIALS } from '../gw3/orr-lore.js';
+import { ERAS, PRIMERS, THREADS, CARDS, PLACES, THEORIES, CREATORS, CAMPAIGNS, SPECIALS, WATCH } from '../gw3/orr-lore.js';
 
 const L = (fr, en) => ({ fr, en });
 const T = (o) => (getLang() === 'en' ? o.en : o.fr);
@@ -39,7 +39,12 @@ const SECTIONS = [
   ['a-camps', L('Les campagnes, jeu par jeu', 'The campaigns, game by game')], ['a-specials', L('Hors-série', 'Specials')],
   ['a-threads', L('Ce qui relie les jeux', 'What links the games')], ['a-cards', L('Fiches', 'Profiles')],
   ['a-places', L('La même carte, trois époques', 'One map, three eras')], ['a-theories', L('Questions ouvertes', 'Open questions')],
+  ['a-watch', L('Tout le lore en vidéo', 'All the lore on video')],
 ];
+// v0.96 — vidéos déjà vues (parcours « Tout le lore en vidéo ») : propre à l'appareil, comme une préférence d'affichage
+const SEEN_KEY = 'gw3.atisSeen';
+const seen = (() => { try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]')); } catch { return new Set(); } })();
+const saveSeen = () => { try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); } catch { /* stockage indisponible */ } };
 // v0.95 — vidéos de lore, mises en avant en tête de chaque époque, campagne ou fiche : même lecteur que les
 // guides GW2 (vignette, puis lecteur YouTube intégré au clic), le nom de la chaîne et un lien vers la vidéo ;
 // une vidéo en plusieurs parties a un bouton par partie. En jeu, aucun lien ne quitte l'appli : simple mention.
@@ -55,7 +60,7 @@ const videos = (list) => {
   return `<div class="gw3a-feat" data-videos='${esc(JSON.stringify(list.map((x) => [x.id, x.title])))}'>${head}
     <div class="eg2-video" data-vid="${esc(v.id)}">${ytThumb(v.id)}</div>
     <div class="gw3a-feat-m"><small class="gw3a-feat-t">${esc(v.title)}</small><a class="gw3a-feat-yt" href="${esc(ytUrl(v.id))}" target="_blank" rel="noopener">${esc(T(L('Ouvrir sur YouTube', 'Open on YouTube')))} ↗</a></div>
-    ${list.length > 1 ? `<div class="gw3a-parts">${list.map((x, i) => `<button type="button" class="chip ${i ? '' : 'on'}" data-part="${i}" title="${esc(x.title)}">${esc(T(L('Partie', 'Part')))} ${i + 1}</button>`).join('')}</div>` : ''}
+    ${list.length > 1 ? `<div class="gw3a-parts">${list.map((x, i) => `<button type="button" class="chip ${i ? '' : 'on'}" data-part="${i}" title="${esc(x.title)}">${x.tag ? esc(T(x.tag)) : `${esc(T(L('Partie', 'Part')))} ${i + 1}`}</button>`).join('')}</div>` : ''}
   </div>`;
 };
 const playVideo = (e) => {
@@ -64,16 +69,37 @@ const playVideo = (e) => {
     const f = part.closest('.gw3a-feat');
     const [id, title] = JSON.parse(f.dataset.videos)[+part.dataset.part];
     f.querySelectorAll('[data-part]').forEach((x) => x.classList.toggle('on', x === part));
-    const v = f.querySelector('.eg2-video'); v.dataset.vid = id; v.innerHTML = ytFrame(id);
+    const v = f.querySelector('.eg2-video'); v.dataset.vid = id; v.innerHTML = ytFrame(id); markSeen(id);
     f.querySelector('.gw3a-feat-t').textContent = title;
     f.querySelector('.gw3a-feat-yt').href = ytUrl(id);
     return true;
   }
   const b = e.target.closest('.eg2-vthumb'); if (!b) return false;
-  b.outerHTML = ytFrame(b.closest('.eg2-video').dataset.vid);
+  const id = b.closest('.eg2-video').dataset.vid;
+  b.outerHTML = ytFrame(id); markSeen(id);
   return true;
 };
+// Une vidéo lancée n'importe où sur la page compte comme vue ; la case du parcours se met à jour.
+const markSeen = (id) => {
+  if (seen.has(id)) return;
+  seen.add(id); saveSeen();
+  document.querySelectorAll(`.gw3a-w-row[data-w="${CSS.escape(id)}"]`).forEach((r) => { r.classList.add('seen'); r.querySelector('input').checked = true; });
+  document.querySelectorAll('.gw3a-w-count').forEach(watchCount);
+};
+const watchCount = (el) => {
+  const n = WATCH.filter((w) => seen.has(w.id)).length;
+  el.querySelector('b').textContent = `${n} / ${WATCH.length}`;
+  el.querySelector('i').style.width = `${Math.round((n / WATCH.length) * 100)}%`;
+};
 const card = (id) => CARDS.find((c) => c.id === id);
+// v0.99 — parcours vidéo : le titre d'Atis se coupe en « titre » et « série » (« Histoire GUILD WARS #5 »), et on dit où la vidéo est présentée
+const splitTitle = (t) => { const m = t.match(/^(.*?)\s+—\s+(Histoire GUILD WARS #\d+)$/); return m ? [m[1], m[2]] : [t, '']; };
+const whereLabel = ([k, id]) => {
+  if (k === 'era') return `${T(L('Époque', 'Era'))} · ${T(era(id).short)}`;
+  if (k === 'card') return `${T(L('Fiche', 'Profile'))} · ${T(card(id).title)}`;
+  const c = (k === 'sp' ? SPECIALS : CAMPAIGNS).find((x) => x.id === id);
+  return `${T(k === 'sp' ? L('Hors-série', 'Special') : L('Campagne', 'Campaign'))} · ${c.tab ? T(c.tab) : T(c.title).replace('Guild Wars ', '')}`;
+};
 const era = (id) => ERAS.find((e) => e.id === id);
 
 export async function mount(root) {
@@ -159,6 +185,16 @@ export async function mount(root) {
     <p class="muted gw3a-lead">${esc(T(L('Ce que les joueurs se demandent. Rien ici n’est confirmé par ArenaNet.', 'What players are wondering. Nothing here is confirmed by ArenaNet.')))}</p>
     <ul class="gw3k-list gw3a-theories">${THEORIES.map((q) => `<li class="theory"><div class="gw3k-row">${theory()}<p>${esc(T(q))}</p></div></li>`).join('')}</ul>
 
+    <h2 class="gw3a-h" id="a-watch">${esc(T(SECTIONS[8][1]))}</h2>
+    <p class="muted gw3a-lead">${esc(T(L('La série « L’histoire complète de Guild Wars » d’Historien Atis, rangée dans l’ordre de l’histoire de la Tyrie. Cochez les vidéos au fur et à mesure : une vidéo lancée sur cette page est cochée toute seule.', 'Historien Atis’s “complete history of Guild Wars” series, in the order of Tyria’s history. Tick the videos as you go: a video played on this page is ticked automatically.')))}</p>
+    <div class="gw3a-w-count"><span>${esc(T(L('Vues', 'Watched')))} <b></b></span><span class="gw3a-w-bar"><i></i></span></div>
+    <ol class="gw3a-watch">${WATCH.map((w, i) => `<li class="gw3a-w-row ${seen.has(w.id) ? 'seen' : ''}" data-w="${esc(w.id)}">
+        <label class="gw3a-w-ck" title="${esc(T(L('Vue', 'Watched')))}"><input type="checkbox" ${seen.has(w.id) ? 'checked' : ''}><span>${i + 1}</span></label>
+        ${inGame ? `<span class="gw3a-w-th"><img src="https://i.ytimg.com/vi/${esc(w.id)}/mqdefault.jpg" alt="" loading="lazy"></span>` : `<button type="button" class="gw3a-w-th" data-wplay="${i}" title="${esc(T(L('Lire la vidéo', 'Play video')))}"><img src="https://i.ytimg.com/vi/${esc(w.id)}/mqdefault.jpg" alt="" loading="lazy"><span class="gw3a-w-pl" aria-hidden="true">▶</span><span class="gw3a-w-seen">✓ ${esc(T(L('Vue', 'Watched')))}</span></button>`}
+        <span class="gw3a-w-t">${(([t, ser]) => `<b>${esc(t)}</b>${ser ? `<small>${esc(ser)}</small>` : ''}`)(splitTitle(w.title))}${w.go ? `<small class="gw3a-w-where">📍 ${esc(whereLabel(w.go))}</small>` : ''}</span>
+        <span class="gw3a-w-a">${w.go ? `<button type="button" class="chip" data-wgo="${i}">${esc(T(L('Dans la page', 'On this page')))}</button>` : ''}</span>
+      </li>`).join('')}</ol>
+
     <p class="small muted" style="margin-top:16px">${esc(T(L('Les éléments marqués « Confirmé » ne viennent que de sources publiées par ArenaNet. Les rappels résument les jeux précédents d’après les wikis officiels et la chronologie officielle de Guild Wars 2 ; ils ne préjugent pas de ce que Guild Wars 3 racontera. Illustrations © ArenaNet.', 'Items marked “Confirmed” only come from sources published by ArenaNet. Recaps summarise the earlier games from the official wikis and Guild Wars 2’s official timeline; they do not prejudge what Guild Wars 3 will tell. Artwork © ArenaNet.')))}</p>`;
 
   const render = () => {
@@ -227,6 +263,28 @@ export async function mount(root) {
 
   root.addEventListener('click', (e) => {
     if (playVideo(e)) return;
+    const wp = e.target.closest('[data-wplay]');
+    if (wp) {
+      const w = WATCH[+wp.dataset.wplay];
+      const m = modal(`<div class="gw3a-modal"><h2>${esc(w.title)}</h2>${videos([w])}</div>`, 'gw3a-m');
+      m.addEventListener('click', playVideo);
+      m.querySelector('.eg2-vthumb')?.click();
+      return;
+    }
+    const wg = e.target.closest('[data-wgo]');
+    if (wg) {
+      const [k, id] = WATCH[+wg.dataset.wgo].go;
+      if (k === 'era') show(id, true); else if (k === 'card') openCard(id); else showCamp(id, true, k);
+      return;
+    }
+    const ck = e.target.closest('.gw3a-w-ck input');
+    if (ck) {
+      const row = ck.closest('.gw3a-w-row'), id = row.dataset.w;
+      if (ck.checked) seen.add(id); else seen.delete(id);
+      saveSeen(); row.classList.toggle('seen', ck.checked);
+      root.querySelectorAll('.gw3a-w-count').forEach(watchCount);
+      return;
+    }
     const ct = e.target.closest('[data-camp]');
     if (ct) { showCamp(ct.dataset.camp, false, ct.dataset.panel); return; }
     const cg = e.target.closest('[data-camp-go]');
@@ -243,4 +301,5 @@ export async function mount(root) {
   render();
   renderCamp('camp');
   renderCamp('sp');
+  root.querySelectorAll('.gw3a-w-count').forEach(watchCount);
 }
