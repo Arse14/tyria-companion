@@ -1,12 +1,14 @@
 // Hôtel des ventes (TP-01 à TP-05) — données.
 //  - Catalogue des objets vendables (noms FR/EN, type, rareté, niveau, prix, volumes) : DataWars2
-//    (api.datawars2.ie, public, CORS ouvert), rechargé à l'ouverture de l'onglet puis mis en cache 1 h.
+//    (api.datawars2.ie, public, CORS ouvert), mis en cache (IndexedDB) et rafraîchi en arrière-plan après 1 h.
 //  - Prix et carnet d'ordres en direct : API officielle /v2/commerce/prices et /v2/commerce/listings.
 //  - Historique 30 jours : DataWars2 /gw2/v2/history (moyennes quotidiennes). L'API officielle n'a pas
 //    d'historique (le point /v2/commerce/charts cité au CDCF n'existe pas).
 //  - Transactions du joueur : /v2/commerce/transactions/current/* et /v2/commerce/delivery (permission « tradingpost »).
 
 import * as api from './api.js';
+import * as cache from './cache.js';
+import { Lru } from './util.js';
 
 const DW2 = 'https://api.datawars2.ie/gw2';
 const FIELDS = 'id,name,name_fr,type,rarity,level,img,buy_price,sell_price,buy_quantity,sell_quantity,7d_sell_price_avg,7d_buy_price_avg,1d_sell_sold,1d_buy_sold,chat_link,weaponType';
@@ -26,26 +28,46 @@ async function getJson(url) {
 }
 
 /** Catalogue complet des objets vendables (≈ 28 000). */
-export async function loadIndex(force = false) {
-  if (index && !force && Date.now() - indexAt < INDEX_TTL) return index;
+// v0.92 — catalogue gardé dans le cache IndexedDB : servi tout de suite à l'ouverture de l'onglet (même après
+// un redémarrage), puis rafraîchi en arrière-plan s'il a plus d'1 h ; les index dérivés (_n, byId) sont recalculés.
+const IDX_KEY = 'dw2:items';
+function buildIndex(list, t) {
+  index = list.map((i) => ({
+    ...i,
+    _n: `${i.name} ${i.name_fr || ''}`.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''),
+  }));
+  index.byId = new Map(index.map((i) => [i.id, i]));
+  indexAt = t;
+  return index;
+}
+function fetchIndex() {
   if (loadingIdx) return loadingIdx;
   loadingIdx = getJson(`${DW2}/v1/items/json?fields=${FIELDS}`).then((list) => {
-    index = list.filter((i) => i && i.id && i.name).map((i) => ({
-      ...i,
-      _n: `${i.name} ${i.name_fr || ''}`.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''),
-    }));
-    index.byId = new Map(index.map((i) => [i.id, i]));
-    indexAt = Date.now();
-    return index;
+    const raw = list.filter((i) => i && i.id && i.name);
+    cache.put(IDX_KEY, raw).catch(() => {});
+    return buildIndex(raw, Date.now());
   }).finally(() => { loadingIdx = null; });
   return loadingIdx;
+}
+export async function loadIndex(force = false) {
+  if (force) return fetchIndex();
+  if (index && Date.now() - indexAt < INDEX_TTL) return index;
+  if (!index) {
+    const e = await cache.getEntry(IDX_KEY).catch(() => null);
+    if (!index && Array.isArray(e?.d) && e.d.length) buildIndex(e.d, e.t);
+  }
+  if (index) {
+    if (Date.now() - indexAt >= INDEX_TTL) fetchIndex().catch(() => {});
+    return index;
+  }
+  return fetchIndex();
 }
 export const indexAge = () => indexAt;
 
 export const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 /** Historique quotidien sur `days` jours (TP-03). */
-const histCache = new Map();
+const histCache = new Lru(60); // v0.96 : borné
 export async function history(id, days = 30) {
   const k = `${id}:${days}`;
   const c = histCache.get(k);

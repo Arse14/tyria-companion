@@ -1,21 +1,25 @@
-// Guild Wars 1 — Kamadan Trade (PRO-05) : connexion au flux public de kamadan.decltype.org.
-// Protocole du site (WebSocket) :
-//  - wss://kamadan.decltype.org/ws/notify/ : chaque nouveau message du canal Commerce de Kamadan
-//    (district anglais américain 1) arrive sous la forme { op: "append", id, timestamp, name, message } ;
-//  - on envoie { query, offset, suggest: 0 } → réponse { query, offset, num_results, results: [...] }
-//    (25 messages par page, du plus récent au plus ancien ; query vide = derniers messages).
+// Guild Wars 1 — Kamadan Trade (PRO-05) : connexion au flux public de kamadan.gwtoolbox.com.
+// (Jusqu'à la 0.98.0 : kamadan.decltype.org, qui répond toujours mais ne reçoit plus rien depuis le 30/09/2026.)
+// Protocole du site (WebSocket wss://kamadan.gwtoolbox.com) :
+//  - chaque nouveau message arrive sous la forme { t: horodatage en ms, s: joueur, m: message, r?: horodatage du
+//    message identique qu'il remplace } ; d'autres trames (faveur des dieux…) sont ignorées ;
+//  - on envoie { query, from?, to? } (ms) → { query, num_results, results: [...] }, 25 messages au plus, du plus
+//    récent au plus ancien (100 si la requête est vide). Pas de total ni de décalage : on remonte avec `to`.
+//  - la réponse ne rappelle que `query` : une seule demande à la fois, sinon on ne saurait pas les distinguer.
 
 import * as state from '../state.js';
 import { notify } from '../native.js';
 
-const URL = 'wss://kamadan.decltype.org/ws/notify/';
+const URL = 'wss://kamadan.gwtoolbox.com';
 export const PAGE_SIZE = 25;
+const TIMEOUT = 20000;        // une recherche sans résultat peut prendre plusieurs secondes côté serveur
 
 let socket = null;
 let status = 'off';           // off | connecting | on
 let retry = 1000, retryTimer = 0;
-const listeners = new Set();  // (event) => void ; event = { type: 'status'|'append'|'results', ... }
-const pending = [];           // requêtes en attente de réponse, dans l'ordre d'envoi
+const listeners = new Set();  // (event) => void ; event = { type: 'status'|'append', ... }
+const queue = [];             // demandes à envoyer
+let current = null;           // demande en cours
 let recent = [];              // derniers messages reçus en direct (le plus récent en premier)
 
 const emit = (e) => listeners.forEach((fn) => { try { fn(e); } catch (err) { console.error(err); } });
@@ -25,37 +29,49 @@ function connect() {
   clearTimeout(retryTimer);
   if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
   setStatus('connecting');
-  try { socket = new WebSocket(URL); } catch { scheduleRetry(); return; }
-  socket.onopen = () => {
-    retry = 1000; setStatus('on');
-    pending.forEach((p) => { if (!p.sent) { socket.send(JSON.stringify(p.req)); p.sent = true; } });
+  let ws;
+  try { ws = new WebSocket(URL); } catch { setStatus('off'); scheduleRetry(); return; }
+  socket = ws;
+  ws.onopen = () => { if (ws !== socket) return; retry = 1000; setStatus('on'); pump(); };
+  ws.onclose = () => {
+    if (ws !== socket) return;
+    if (current) { queue.unshift(current); current = null; } // renvoyée à la reconnexion
+    setStatus('off'); scheduleRetry();
   };
-  socket.onclose = () => { setStatus('off'); pending.forEach((p) => { p.sent = false; }); scheduleRetry(); };
-  socket.onerror = () => {};
-  socket.onmessage = (ev) => {
+  ws.onerror = () => {};
+  ws.onmessage = (ev) => {
+    if (ws !== socket) return;
     let d;
     try { d = JSON.parse(ev.data); } catch { return; }
-    if (d.query !== undefined) {
-      const i = pending.findIndex((p) => p.req.query === d.query && Number(p.req.offset) === Number(d.offset));
-      const p = i >= 0 ? pending.splice(i, 1)[0] : pending.shift();
-      const res = { query: d.query, offset: Number(d.offset), total: Number(d.num_results), results: (d.results || []).map(norm) };
-      p?.resolve(res);
-      emit({ type: 'results', ...res });
-    } else if (d.op === 'append' || d.message) {
+    if (Array.isArray(d?.results)) {
+      if (!current || d.query !== current.req.query) return;
+      const p = current; current = null;
+      p.done(d.results.map(norm).filter((m) => m.id && m.message));
+      pump();
+    } else if (d?.t && d.m) {
       const m = norm(d);
-      recent = [m, ...recent].slice(0, 200);
+      recent = [m, ...recent.filter((x) => x.id !== m.replaces)].slice(0, 200);
       emit({ type: 'append', message: m });
       checkAlerts(m);
     }
   };
 }
+function pump() {
+  if (current || !queue.length || socket?.readyState !== WebSocket.OPEN) return;
+  current = queue.shift();
+  socket.send(JSON.stringify(current.req));
+}
 function scheduleRetry() {
   clearTimeout(retryTimer);
-  if (!listeners.size && !hasAlerts()) return; // personne n'écoute : on reste déconnecté
+  if (!listeners.size && !hasAlerts() && !queue.length) return; // personne n'écoute : on reste déconnecté
   retryTimer = setTimeout(connect, retry);
   retry = Math.min(retry * 2, 30000);
 }
-const norm = (r) => ({ id: Number(r.id), ts: Number(r.timestamp) * 1000, name: r.name || '', message: r.message || '' });
+// l'horodatage (ms) sert d'identifiant, comme sur le site ; crochets échappés et suffixe anti-répétition retirés
+const norm = (r) => ({
+  id: Number(r.t), ts: Number(r.t), name: String(r.s || '').trim(), replaces: Number(r.r) || 0,
+  message: String(r.m || '').replace(/\\(\\|\[|\])/g, '$1').replace(/----\d+$/, '').trim(),
+});
 
 /** S'abonner aux événements (démarre la connexion). Renvoie la fonction de désabonnement. */
 export function subscribe(fn) {
@@ -67,23 +83,56 @@ export function subscribe(fn) {
 export const getStatus = () => status;
 export const getRecent = () => recent;
 
-/** Recherche (query vide = derniers messages). */
-export function search(query = '', offset = 0) {
+/** Une demande au serveur. urgent : passe devant les pages d'historique en attente. */
+function ask(req, urgent) {
   return new Promise((resolve, reject) => {
-    const p = { req: { query, offset, suggest: 0 }, resolve, sent: false };
-    pending.push(p);
-    connect();
-    if (socket?.readyState === WebSocket.OPEN) { socket.send(JSON.stringify(p.req)); p.sent = true; }
-    setTimeout(() => { const i = pending.indexOf(p); if (i >= 0) { pending.splice(i, 1); reject(new Error('timeout')); } }, 15000);
+    const p = { req };
+    const timer = setTimeout(() => {
+      const i = queue.indexOf(p);
+      if (i >= 0) queue.splice(i, 1);
+      // réponse trop tardive : on repart d'une connexion neuve pour ne pas la confondre avec la suivante
+      if (current === p) { current = null; const old = socket; socket = null; try { old?.close(); } catch { /* déjà fermée */ } connect(); }
+      reject(new Error('timeout'));
+    }, TIMEOUT);
+    p.done = (r) => { clearTimeout(timer); resolve(r); };
+    if (urgent) queue.unshift(p); else queue.push(p);
+    connect(); pump();
   });
+}
+
+/** Minuscules sans accents : « Cératadon » et « ceratadon » sont le même mot. */
+export const fold = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const phrasesOf = (q) => [...q.matchAll(/"([^"]+)"/g)].map((m) => fold(m[1]).trim()).filter(Boolean);
+
+/**
+ * Recherche (query vide = derniers messages). opts : { before, from (ms), urgent }.
+ * Une expression entre guillemets est cherchée mot à mot puis filtrée ici (le site ne sait pas le faire).
+ * Renvoie { query, results, next } ; next = valeur de `before` pour la page suivante, null s'il n'y en a pas.
+ */
+export async function search(query = '', { before = 0, from = 0, urgent = true } = {}) {
+  const phrases = phrasesOf(query);
+  const q = query.replace(/"/g, ' ').replace(/\s+/g, ' ').trim();
+  const results = []; let next = before;
+  // avec une expression exacte, on remonte jusqu'à remplir la page (8 demandes au plus)
+  for (let i = 0; i < (phrases.length ? 8 : 1); i++) {
+    const req = { query: q }; if (next) req.to = next; if (from) req.from = from;
+    const page = await ask(req, urgent);
+    results.push(...page.filter((m) => { const l = fold(m.message); return phrases.every((x) => l.includes(x)); }));
+    const last = page[page.length - 1];
+    const more = q && page.length >= PAGE_SIZE && last.ts !== next;
+    next = more ? last.ts : null;
+    if (!next || results.length >= PAGE_SIZE) break;
+  }
+  return { query, results, next };
 }
 
 // ---------------------------------------------------------------- alertes (mots-clés)
 const hasAlerts = () => (state.get('gw1TradeAlerts') || []).length > 0;
-/** Toutes les expressions d'une alerte doivent apparaître dans le message (insensible à la casse). */
+/** Tous les mots (ou expressions entre guillemets) doivent apparaître dans le message, sans tenir compte des accents ni de la casse. */
 export const matches = (text, q) => {
-  const t = String(text).toLowerCase();
-  return String(q).toLowerCase().split(/\s+/).filter(Boolean).every((w) => t.includes(w));
+  const l = fold(text);
+  const words = fold(q).replace(/"([^"]+)"/g, ' ').replace(/"/g, ' ').split(/\s+/).filter(Boolean);
+  return phrasesOf(String(q)).every((x) => l.includes(x)) && words.every((w) => l.includes(w));
 };
 function checkAlerts(m) {
   const alerts = state.get('gw1TradeAlerts') || [];

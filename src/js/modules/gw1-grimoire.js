@@ -1,5 +1,6 @@
 // Guild Wars 1 — Grimoire (BLD-02) : encyclopédie des compétences filtrable, infobulles au style du jeu.
 
+import { star, takeGo } from '../favs.js';
 import * as state from '../state.js';
 import { t, getLang } from '../i18n.js';
 import { esc, debounce } from '../util.js';
@@ -22,7 +23,7 @@ export async function mount(root) {
     prof: state.get('gw1Prof') ?? -1, attr: -1, type: -1, campaign: -1,
     elite: false, pvp: false, q: '', rank: state.get('gw1Rank') ?? null,
   };
-  let pinned = null, showEn = false, limit = PAGE;
+  let pinned = Number(takeGo('gw1-skills')) || null, showEn = false, limit = PAGE;
   // Boss porteurs des compétences d'élite (capture, BLD-03)
   let bosses = [];
   fetch('assets/gw1/bosses.json').then((r) => r.json()).then((b) => { bosses = b; renderPin(); }).catch(() => {});
@@ -73,6 +74,7 @@ export async function mount(root) {
       .sort((a, b) => (a.prof - b.prof) || ((ATTRIBUTES[a.attr]?.prof === 0) - (ATTRIBUTES[b.attr]?.prof === 0)) || (a.attr - b.attr) || a.name.localeCompare(b.name));
   }
 
+  const attrName = (s) => (L(ATTRIBUTES[s.attr]) && s.attr !== 101 ? L(ATTRIBUTES[s.attr]) : L(SKILL_TYPES[s.type]));
   function renderGrid() {
     const list = filtered();
     $('#g-count').textContent = t('gw1.count', { n: list.length });
@@ -89,6 +91,7 @@ export async function mount(root) {
     if (!s) { $('#g-pin').innerHTML = `<div class="muted small">${esc(t('gw1.pick'))}</div>`; return; }
     $('#g-pin').innerHTML = `${skillTooltip(s, { rank: f.rank, showEn })}
       <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+        ${star({ k: 'gw1-skills', id: s.id, n: s.name, s: attrName(s), i: skillIcon(s.id) }, { label: true })}
         ${getLang() !== 'en' ? `<button class="btn" id="g-lang">${esc(showEn ? t('gw1.showFr') : t('gw1.showEn'))}</button>` : ''}
         <a class="btn" href="https://wiki.guildwars.com/wiki/${encodeURIComponent(s.nameEn.replace(/ \(PvP\)$/, '').replace(/ /g, '_'))}" target="_blank" rel="noopener">${esc(t('gw1.wiki'))}</a>
         <a class="btn primary" href="#/gw1-builds" data-addbar="${s.id}">${esc(t('gw1.addToBar'))}</a>
@@ -174,7 +177,9 @@ export async function mount(root) {
     if (pin.contains(ev.target) || ev.target.closest?.('#g-grid [data-skill], #btn-back')) return; // ‹ retour : il ferme lui-même la fiche
     closeSheet();
   }
-  narrow.addEventListener?.('change', () => { if (!narrow.matches) closeSheet(); });
+  // v0.92 — écouteur nommé, retiré au démontage
+  const onNarrow = () => { if (!narrow.matches) closeSheet(); };
+  narrow.addEventListener?.('change', onNarrow);
   $('#g-more').addEventListener('click', (ev) => { if (ev.target.id === 'g-morebtn') { limit += PAGE; renderGrid(); } });
   $('#g-pin').addEventListener('click', (ev) => {
     if (ev.target.closest('.g-sheet-x')) { closeSheet(); return; }
@@ -189,5 +194,5 @@ export async function mount(root) {
   const detach = attachSkillHover($('#g-grid'), (id) => db.byId.get(id), () => ({ rank: f.rank }), { touch: false });
 
   renderProfs(); renderSelects(); rankLabel(); renderGrid(); renderPin();
-  return () => { detach(); hideSkillHover(); document.removeEventListener('pointerdown', sheetOutside, true); };
+  return () => { detach(); hideSkillHover(); document.removeEventListener('pointerdown', sheetOutside, true); narrow.removeEventListener?.('change', onNarrow); };
 }

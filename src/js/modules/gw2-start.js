@@ -14,18 +14,23 @@ import { loadGrimoire, profIndex, norm, slotLabel, catLabel } from '../gw2/grimo
 import { skillTooltip, hideSkillHover, descHtml } from '../gw2/skill-render.js';
 import { LEXICON, LEX_BY_ID, KIND_LABEL, STACK_LABEL, COMBO_FIELDS, COMBO_FINISHERS, COMBOS } from '../gw2/start/lexicon.js';
 import { ARMOR, ARMOR_LABEL, HEALTH, HEALTH_LABEL, PROFS, CORE, ELITE, ROLE_LABEL, expansionOf } from '../gw2/start/professions.js';
-import { FIRST_BUILDS } from '../gw2/start/first-builds.js';
+import { FIRST_BUILDS, BUILDS_REV } from '../gw2/start/first-builds.js';
 import { CHAPTERS, PAGES, PATH, REV } from '../gw2/start/pages.js';
 import { QUIZ, WHY, quizResult, eliteFor, ownedExpRank, expAnswerFor } from '../gw2/start/quiz.js';
 import { session } from '../session.js';
 import { FAQ, FAQ_THEMES } from '../gw2/start/faq.js';
 import { glossary, GLOSSARY_CATS } from '../data/glossary.js';
+import { inGame } from '../native.js';
+import { modal } from '../gw3/ui.js';
 
 const tx = (fr, en) => (getLang() === 'en' ? en : fr);
 const L = (a) => (Array.isArray(a) ? a[getLang() === 'en' ? 1 : 0] : (a?.[getLang() === 'en' ? 'en' : 'fr'] ?? a ?? ''));
 const RAR = [['Junk', 'Camelote', 'Junk', '#aaaaaa'], ['Basic', 'Basique', 'Basic', '#ffffff'], ['Fine', 'Fin', 'Fine', '#62a4da'], ['Masterwork', 'Chef-d’œuvre', 'Masterwork', '#1a9306'], ['Rare', 'Rare', 'Rare', '#fcd00b'], ['Exotic', 'Exotique', 'Exotic', '#ffa405'], ['Ascended', 'Élevé', 'Ascended', '#fb3e8d'], ['Legendary', 'Légendaire', 'Legendary', '#4c139d']];
 const STAT = { Power: ['Puissance', 'Power'], Precision: ['Précision', 'Precision'], Toughness: ['Robustesse', 'Toughness'], Vitality: ['Vitalité', 'Vitality'], CritDamage: ['Férocité', 'Ferocity'], Healing: ['Guérison', 'Healing Power'], ConditionDamage: ['Dégâts par altération', 'Condition Damage'], BoonDuration: ['Concentration', 'Concentration'], ConditionDuration: ['Expertise', 'Expertise'] };
 const BEGINNER = new Set(["Berserker's", "Viper's", 'Celestial', "Soldier's", "Knight's", "Ritualist's", "Minstrel's", "Harrier's", 'Marauder', "Diviner's", "Dragon's", "Carrion", "Dire", "Cleric's", "Valkyrie", "Trailblazer's", "Plaguedoctor's", "Giver's"]);
+
+// v0.92 — Promise.all (upgrades, itemstats, traits) mémorisé par langue, partagé entre les montages
+const EXTRA_P = {};
 
 const ui0quiz = (saved) => (Array.isArray(saved.quiz) && saved.quiz.length === QUIZ.length ? saved.quiz : null);
 
@@ -61,11 +66,24 @@ export async function mount(root) {
     <p class="g2-tip-desc">${esc(L(t.effect))}</p><div class="g2-facts"><span class="g2-fact"><i class="g2-fi"></i><span>${esc(L(t.more))}</span></span><span class="g2-fact"><i class="g2-fi"></i><span>${esc(L(STACK_LABEL[t.stack]))}</span></span></div></div>`;
 
   // ---------- blocs ----------
+  const wvwImg = (id, name, wide) => `<button type="button" class="g2s-wimg ${wide ? 'wide' : ''}" data-wvwmap="${esc(id)}" data-cap="${esc(L(name))}" title="${esc(tx('Agrandir', 'Enlarge'))}"><img src="assets/gw2/wvw/${esc(id)}.webp" alt="${esc(L(name))}" loading="lazy"></button>`;
   const B = {
     p: (b) => `<p>${inline(L(b))}</p>`,
     tip: (b) => `<div class="g2s-tip"><b>${esc(tx('Conseil', 'Tip'))}</b> ${inline(L(b))}</div>`,
+    // v0.95.3 — vidéo de démonstration : même lecteur que les vidéos d'Historien Atis (vignette, puis lecteur intégré
+    // au clic), crédit de la chaîne. En jeu, aucun lien ne quitte l'appli : simple mention du titre.
+    video: (b) => {
+      const head = `<div class="gw3a-feat-h"><span class="gw3a-feat-k">▶ ${esc(L(b.label || ['En vidéo', 'On video']))}</span><span class="small">${esc(tx('par', 'by'))} <b>${b.by.url && !inGame ? `<a href="${esc(b.by.url)}" target="_blank" rel="noopener">${esc(b.by.name)}</a>` : esc(b.by.name)}</b></span></div>`;
+      const intro = b.intro ? `<p class="small">${inline(L(b.intro))}</p>` : '';
+      return `<div class="gw3a-feat" style="--tone:var(--cc)">${head}${intro}
+        <div class="eg2-video" data-vid="${esc(b.id)}"><button type="button" class="eg2-vthumb" title="${esc(tx('Lire la vidéo', 'Play video'))}"><img src="https://i.ytimg.com/vi/${esc(b.id)}/hqdefault.jpg" alt="" loading="lazy"><span>▶</span></button></div>
+        <div class="gw3a-feat-m"><small class="gw3a-feat-t">${esc(b.title)}</small><a class="gw3a-feat-yt" href="https://www.youtube.com/watch?v=${esc(b.id)}" target="_blank" rel="noopener">${esc(tx('Ouvrir sur YouTube', 'Open on YouTube'))} ↗</a></div></div>`;
+    },
     list: (b) => `${b.title ? `<h4>${esc(L(b.title))}</h4>` : ''}<ul class="g2s-list">${b.items.map((x) => `<li>${inline(L(x))}</li>`).join('')}</ul>`,
     table: (b) => `<div class="g2s-tablewrap"><table class="data g2s-table"><thead><tr>${b.head.map((h) => `<th>${esc(L(h))}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${inline(L(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
+    // Cartes du McM : vignette cliquable, agrandie dans l'appli (data-wvwmap)
+    wvwmaps: (b) => `<h4>${esc(L(b.title))}</h4><div class="g2s-wmaps">${b.items.map((m) => `<figure class="g2s-wmap">${wvwImg(m.img, m.name)}<figcaption><small>${esc(L(m.tag))}</small><b>${esc(L(m.name))}</b><p>${inline(L(m.text))}</p></figcaption></figure>`).join('')}</div>`,
+    wvwbeta: (b) => `<section class="g2s-wbeta"><div class="g2s-wbimgs">${wvwImg(b.img, b.title)}</div><div class="g2s-wbtxt"><small class="g2s-wbtag">${esc(L(b.tag))}</small><h4>${esc(L(b.title))}</h4>${b.text.map((x) => `<p>${inline(L(x))}</p>`).join('')}${wvwImg(b.shot, ['Le Chaudron, au centre de la carte (image de la bêta)', 'The Cauldron, in the middle of the map (beta screenshot)'], true)}</div></section>`,
     dodge: () => `<div class="g2s-dodge"><div class="g2s-endu"><span></span><span></span></div><div><b>${esc(tx('Endurance : 2 esquives', 'Endurance: 2 dodges'))}</b><small class="muted">${esc(tx('Chaque segment se remplit en ~5 s ; la vigueur accélère.', 'Each segment refills in ~5 s; vigor speeds it up.'))}</small></div><div class="g2s-inv">${esc(tx('¾ s d’invulnérabilité', '¾ s of invulnerability'))}</div></div>`,
     terms: (b) => { const list = LEXICON.filter((t) => t.kind === b.kind); return `<h4>${esc(L(KIND_LABEL[b.kind]))} <small class="muted">${list.length}</small></h4><div class="g2s-terms">${list.map(termCard).join('')}</div>`; },
     defiance: () => `<div class="g2s-defi"><div><b>${esc(tx('La barre de défiance', 'The defiance bar'))}</b><p>${esc(tx('Les boss et champions ont, sous leur santé, une barre bleue : la barre de défiance. Ils sont immunisés aux contrôles, mais chaque contrôle l’entame (plus il est long, plus il entame). Quand elle est vide, le boss est étourdi plusieurs secondes et subit des dégâts accrus — c’est le moment de tout lâcher. Elle passe en orange quand une attaque la rend vulnérable : regardez l’écran, pas seulement vos touches.', 'Bosses and champions have a blue bar under their health: the defiance bar. They are immune to crowd control, but each control chips at it (longer controls chip more). When it is empty, the boss is stunned for several seconds and takes increased damage — time to unload. It turns orange when an attack makes it vulnerable: watch the screen, not only your keys.'))}</p></div><div class="g2s-defibar"><span></span></div></div>`,
@@ -302,7 +320,7 @@ export async function mount(root) {
         <div class="g2s-bcode"><button type="button" class="btn" data-copy="${esc(code)}">${esc(tx('Copier le code de modèle', 'Copy template code'))}</button><code>${esc(code)}</code></div>
       </article>`;
     }).join('');
-    return `<h4>${esc(tx('27 builds « premier 80 »', '27 “first 80” builds'))} <small class="muted">${esc(tx('révision', 'revision'))} ${REV}</small></h4><p class="small muted">${esc(tx('Simples et robustes pour le monde ouvert, à copier dans le panneau Héros → Build (icône de code). Équipement conseillé : Berserker (dégâts), Céleste ou Soldat (survie), Vipérin (altérations). Survolez ou touchez une compétence ou une aptitude pour lire sa fiche.', 'Simple and sturdy for the open world, to paste in Hero panel → Build (code icon). Suggested gear: Berserker (damage), Celestial or Soldier (survival), Viper (conditions). Hover or tap a skill or trait to read its sheet.'))}</p>${sel}<div class="g2s-builds">${cards}</div>`;
+    return `<h4>${esc(tx('27 builds « premier 80 »', '27 “first 80” builds'))} <small class="muted">${esc(tx('révision', 'revision'))} ${BUILDS_REV}</small></h4><p class="small muted">${esc(tx('Simples et robustes pour le monde ouvert, à copier dans le panneau Héros → Build (icône de code). Équipement conseillé : Berserker (dégâts), Céleste ou Soldat (survie), Vipérin (altérations). Survolez ou touchez une compétence ou une aptitude pour lire sa fiche.', 'Simple and sturdy for the open world, to paste in Hero panel → Build (code icon). Suggested gear: Berserker (damage), Celestial or Soldier (survival), Viper (conditions). Hover or tap a skill or trait to read its sheet.'))}</p>${sel}<div class="g2s-builds">${cards}</div>`;
   }
 
   // ---------- accueil (fil rouge, DEB-13) ----------
@@ -339,7 +357,7 @@ export async function mount(root) {
   }
   function searchHtml() {
     const nq = norm(q); const hits = [];
-    for (const p of PAGES) { const text = norm([pageTitle(p), ...(lang === 'en' ? p.summaryEn || [] : p.summary || []), ...(p.blocks || []).flatMap((b) => [L(b), ...(b.items || []).map((x) => L(x.title || x)), ...(b.rows || []).flat().map(L)]), ...(p.remember || []).map(L)].join(' ').replace(/<[^>]+>/g, '')); if (text.includes(nq)) hits.push({ p, kind: 'page' }); }
+    for (const p of PAGES) { const text = norm([pageTitle(p), ...(lang === 'en' ? p.summaryEn || [] : p.summary || []), ...(p.blocks || []).flatMap((b) => [L(b), ...(b.items || []).flatMap((x) => (x.text && x.name ? [L(x.name), L(x.text)] : [L(x.title || x)])), ...(Array.isArray(b.text) ? b.text.map(L) : []), ...(b.rows || []).flat().map(L)]), ...(p.remember || []).map(L)].join(' ').replace(/<[^>]+>/g, '')); if (text.includes(nq)) hits.push({ p, kind: 'page' }); }
     const terms = LEXICON.filter((t) => norm(`${t.fr} ${t.en} ${L(t.effect)}`).includes(nq));
     const builds = FIRST_BUILDS.filter((b) => norm(L(b.name)).includes(nq));
     const faq = FAQ.filter((f) => norm(`${L(f.q)} ${L(f.a)}`).includes(nq)).slice(0, 8);
@@ -390,6 +408,8 @@ export async function mount(root) {
     const t = ev.target;
     const pg = t.closest('[data-page]'); if (pg) { ev.preventDefault(); if (pg.dataset.buildprof) { st.buildProf = pg.dataset.buildprof; } goPage(pg.dataset.page); return; }
     if (t.closest('[data-home]')) { ev.preventDefault(); goHome(); return; }
+    const wm = t.closest('[data-wvwmap]'); if (wm) { modal(`<figure class="g2s-wbig"><img src="assets/gw2/wvw/${esc(wm.dataset.wvwmap)}.webp" alt=""><figcaption>${esc(wm.dataset.cap)}</figcaption></figure>`, 'g2s-wmodal'); return; }
+    const vt = t.closest('.eg2-vthumb'); if (vt) { vt.outerHTML = `<div class="eg2-vframe"><iframe src="https://www.youtube-nocookie.com/embed/${esc(vt.closest('.eg2-video').dataset.vid)}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`; return; }
     const dn = t.closest('[data-done]'); if (dn) { const id = dn.dataset.done; const s = new Set(st.done); if (s.has(id)) s.delete(id); else s.add(id); st.done = [...s]; persist(); render(); return; }
     if (t.closest('#g2s-tocbtn')) { tocOpen = !tocOpen; root.querySelector('.g2s-toc')?.classList.toggle('open', tocOpen); const bt = root.querySelector('#g2s-tocbtn'); bt.setAttribute('aria-expanded', tocOpen); bt.textContent = `${tx('Sommaire', 'Contents')} ${tocOpen ? '▴' : '▾'}`; return; }
     if (t.closest('#g2s-hidepath')) { st.hidePath = true; persist(); render(); return; }
@@ -431,11 +451,15 @@ export async function mount(root) {
   }
   function closeSheet() { closeSub('g2start-sheet'); if (sheet) sheet.hidden = true; document.removeEventListener('pointerdown', sheetOutside, true); }
   function sheetOutside(ev) { if (!root.isConnected) { document.removeEventListener('pointerdown', sheetOutside, true); return; } if (sheet?.contains(ev.target) || ev.target.closest?.('[data-skill], [data-term], [data-trait], #btn-back')) return; closeSheet(); }
-  document.addEventListener('click', (ev) => { if (sheet && ev.target.closest('.g-sheet-x') && sheet.contains(ev.target)) closeSheet(); });
+  // v0.92 — écouteur nommé, retiré au démontage (il s'accumulait à chaque visite de l'onglet)
+  const onSheetX = (ev) => { if (sheet && ev.target.closest('.g-sheet-x') && sheet.contains(ev.target)) closeSheet(); };
+  document.addEventListener('click', onSheetX);
 
   render();
   // données secondaires, chargées après le premier rendu
-  Promise.all([getJson('upgrades.json'), getJson('itemstats.json'), getJson(`traits-${lang}.json`), lang === 'en' ? null : getJson('traits-en.json')]).then(([u, i, t, te]) => { upgrades = u; itemstats = i; traits = t; traitsEn = te || t; if (root.isConnected && (st.page || q)) render(); });
+  // v0.92 — chargement mémorisé au niveau du module (par langue) : plus de re-téléchargement à chaque montage
+  if (!EXTRA_P[lang]) EXTRA_P[lang] = Promise.all([getJson('upgrades.json'), getJson('itemstats.json'), getJson(`traits-${lang}.json`), lang === 'en' ? null : getJson('traits-en.json')]).then((r) => { if (r.slice(0, 3).some((x) => !x)) delete EXTRA_P[lang]; return r; });
+  EXTRA_P[lang].then(([u, i, t, te]) => { upgrades = u; itemstats = i; traits = t; traitsEn = te || t; if (root.isConnected && (st.page || q)) render(); });
 
-  return () => { hideSkillHover(); root.removeEventListener('pointerover', over); if (floatEl) floatEl.remove(); if (sheet) sheet.remove(); document.removeEventListener('pointerdown', sheetOutside, true); };
+  return () => { hideSkillHover(); root.removeEventListener('pointerover', over); if (floatEl) floatEl.remove(); if (sheet) sheet.remove(); document.removeEventListener('pointerdown', sheetOutside, true); document.removeEventListener('click', onSheetX); };
 }

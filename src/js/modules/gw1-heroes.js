@@ -2,6 +2,7 @@
 // checklist des armures de prestige et de la « Fraternité » du Panthéon des Hauts Faits.
 // Suivi manuel (Guild Wars 1 n'a pas d'API de compte), enregistré sur ce PC.
 
+import { star, takeGo } from '../favs.js';
 import * as state from '../state.js';
 import { t, getLang } from '../i18n.js';
 import { esc } from '../util.js';
@@ -26,7 +27,7 @@ export async function mount(root) {
     state.set('gw1Heroes', p);
   };
   const f = { group: 'all', prof: -1, hideDone: false };
-  let open = null;
+  let open = takeGo('gw1-heroes');
 
   // Un héros peut rejoindre la Fraternité du Panthéon une fois recruté et son armure changée (M.O.X. : dès le recrutement)
   const monumentReady = (h, p) => !h.noMonument && p.got && (h.key === 'mox' || p.a1 || p.a2);
@@ -76,6 +77,7 @@ export async function mount(root) {
         ${h.reforged ? '<span class="gw1-status good">Reforged</span>' : ''}
         ${monumentReady(h, p) ? `<span class="gw1-status great" title="${esc(t('gw1h.fellowship'))}">HoM ✓</span>` : ''}
       </button>
+      ${star({ k: 'gw1-heroes', id: h.key, n: L(h), s: `${L(prof)} · ${L(CAMPAIGN_LABEL[h.camp])}`, prof: h.prof })}
       <div class="gw1-hero-checks">
         <label><input type="checkbox" data-k="${h.key}" data-f="got" ${p.got ? 'checked' : ''}> ${esc(t('gw1h.recruitedOne'))}</label>
         ${sets.map((s, i) => `<label title="${esc(L(ARMOR_SETS[s].item))}"><input type="checkbox" data-k="${h.key}" data-f="a${i + 1}" ${p[`a${i + 1}`] ? 'checked' : ''}> ${esc(L(ARMOR_SETS[s].name))}</label>`).join('')}
@@ -125,4 +127,5 @@ export async function mount(root) {
   });
 
   renderFilters(); renderAll(); renderArmorGuide();
+  if (open) $('.gw1-hero.open')?.scrollIntoView({ block: 'center' });
 }

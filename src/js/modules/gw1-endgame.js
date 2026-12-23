@@ -3,6 +3,7 @@
 // (Destructeur, tourmentées) et armures prestigieuses (composants et platine pièce par pièce, illustrations
 // f/m, artisan et lien vers la carte interactive où chaque PNJ est épinglé).
 
+import { star } from '../favs.js';
 import * as state from '../state.js';
 import { t, getLang } from '../i18n.js';
 import { esc } from '../util.js';
@@ -61,7 +62,7 @@ export async function mount(root) {
       <nav class="gsg-nav" aria-label="${esc(tx('Zones d’élite', 'Elite areas'))}">${ZONES.map((x) => `<button type="button" class="${x.id === z.id ? 'on' : ''}" data-zone="${x.id}" aria-current="${x.id === z.id}">${img(x.boss, 'eg-nthumb')}<span><b>${esc(L(x.name))}</b><small>${esc(L(x.short))}</small></span></button>`).join('')}</nav>
       <article class="gsg-body eg-zone">
         <header class="eg-banner" style="--bg:url('${esc(z.img)}')">
-          <div><small>${esc(L(z.tag))}</small><h2>${esc(L(z.name))}</h2>
+          <div><small>${esc(L(z.tag))}</small><h2>${esc(L(z.name))} ${star({ k: 'gw1-endgame', id: z.id, n: L(z.name), s: L(z.tag), i: 'assets/gw1/nav/endgame.webp' })}</h2>
           <div class="eg-facts">${z.facts.map(([k, v]) => `<span><i>${esc(L(k))}</i>${esc(L(v))}</span>`).join('')}</div></div>
           ${img(z.boss, 'eg-boss')}
         </header>
@@ -91,7 +92,7 @@ export async function mount(root) {
     'Deux familles d’armes « de prestige » aux statistiques maximales, exposables dans le monument de la Valeur du Panthéon des Héros. Leur intérêt est surtout esthétique : une arme verte ou dorée parfaite fait aussi bien.',
     'Two “prestige” weapon families with max stats, displayable in the Hall of Monuments Valor monument. Their appeal is mostly cosmetic: a perfect green or gold weapon performs just as well.'))}</p>
     ${WEAPONS.map((w) => `<section class="eg-wpn card ${wpnFocus === w.id ? 'focus' : ''}" id="eg-w-${w.id}">
-      <header class="eg-banner sm" style="--bg:url('${esc(w.img)}')"><div><small>${esc(w.camp)}</small><h2>${esc(L(w.name))}</h2></div></header>
+      <header class="eg-banner sm" style="--bg:url('${esc(w.img)}')"><div><small>${esc(w.camp)}</small><h2>${esc(L(w.name))} ${star({ k: 'gw1-endgame', id: `weapons:${w.id}`, n: L(w.name), s: tx('Armes d’élite', 'Elite weapons'), i: 'assets/gw1/nav/endgame.webp' })}</h2></div></header>
       <div class="eg-wbody">
         <div>
           <p>${L(w.how)}</p>
@@ -124,7 +125,7 @@ export async function mount(root) {
         <figure>${img(WIKI + d.m, '', `${setName(s)} (m)`)}<figcaption>${esc(tx('Homme', 'Male'))}</figcaption></figure>
       </div>
       <div class="eg-sinfo">
-        <div class="eg-shead"><img src="assets/gw1/professions/${prof(pr).key}.webp" alt="" width="36" height="36"><div><small>${esc(L(prof(pr)))} · ${esc(tx('Armure', 'Armor'))} ${AR[pr] || 60}</small><h2>${esc(setName(s))}</h2>${!en() ? `<span class="muted small">${esc(s.en)}</span>` : ''}</div>
+        <div class="eg-shead"><img src="assets/gw1/professions/${prof(pr).key}.webp" alt="" width="36" height="36"><div><small>${esc(L(prof(pr)))} · ${esc(tx('Armure', 'Armor'))} ${AR[pr] || 60}</small><h2>${esc(setName(s))} ${star({ k: 'gw1-endgame', id: `armor:${s.id}`, n: setName(s), s: tx('Armures d’élite', 'Elite armor'), i: 'assets/gw1/nav/endgame.webp' })}</h2>${!en() ? `<span class="muted small">${esc(s.en)}</span>` : ''}</div>
           <button type="button" class="icon-btn eg-close" data-set="" aria-label="${esc(tx('Fermer', 'Close'))}">✕</button></div>
         <dl class="eg-dl">
           <dt>${esc(tx('Artisan', 'Crafter'))}</dt><dd><b>${esc(s.npc)}</b> — ${esc(place(s.at))}</dd>

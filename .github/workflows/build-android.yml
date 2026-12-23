@@ -1,7 +1,8 @@
 # Compile la version Android de Tyria Companion (APK) sur une machine Linux fournie par GitHub,
 # puis l'ajoute à la release de la version (à côté de l'installeur Windows).
-# Signature : clé du dépôt (android/tyria-release.p12) — toujours la même, pour que chaque nouvelle
-# version s'installe par-dessus la précédente sans perdre les données.
+# Signature : clé gardée dans les secrets du dépôt (ANDROID_KEYSTORE_B64 = fichier .p12 en base64,
+# ANDROID_KEYSTORE_PASSWORD) — toujours la même, pour que chaque nouvelle version s'installe par-dessus
+# la précédente sans perdre les données. v0.97 : nouvelle clé (l'ancienne était dans le dépôt devenu public).
 name: Build Android
 
 on:
@@ -15,7 +16,6 @@ permissions:
 
 env:
   NDK_VERSION: 26.3.11579264
-  KS_PASS: Vm0dZ2f25oNO8F_4GQx563xA
 
 jobs:
   build:
@@ -43,6 +43,8 @@ jobs:
         with:
           workspaces: src-tauri
       - run: npm install
+      # v0.97 — les fichiers signés de mise à jour ne concernent que Windows (le téléphone lit latest-android.json)
+      - run: node -e "const f='src-tauri/tauri.conf.json',fs=require('fs'),c=JSON.parse(fs.readFileSync(f));c.bundle.createUpdaterArtifacts=false;fs.writeFileSync(f,JSON.stringify(c,null,2))"
       - name: Projet Android (généré) + icônes
         run: |
           set -o pipefail
@@ -54,19 +56,26 @@ jobs:
           npm run tauri -- android build --apk --target aarch64 2>&1 | tee -a build.log
       - name: Signature
         id: sign
+        env:
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
           set -o pipefail
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then echo "::error::Secrets ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD absents"; exit 1; fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/tyria-release.p12"
           V=$(node -p "require('./src-tauri/tauri.conf.json').version")
           IN=$(find src-tauri/gen/android/app/build/outputs/apk -name '*release*.apk' | head -n1)
           echo "APK non signé : $IN"
           BT=$ANDROID_HOME/build-tools/34.0.0
           "$BT/zipalign" -f -p 4 "$IN" aligned.apk
           OUT="Tyria.Companion_${V}_android.apk"
-          "$BT/apksigner" sign --ks android/tyria-release.p12 --ks-type PKCS12 --ks-key-alias tyria --ks-pass env:KS_PASS --key-pass env:KS_PASS --out "$OUT" aligned.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/tyria-release.p12" --ks-type PKCS12 --ks-key-alias tyria --ks-pass env:KS_PASS --key-pass env:KS_PASS --out "$OUT" aligned.apk
           "$BT/apksigner" verify "$OUT"
           echo "v=$V" >> "$GITHUB_OUTPUT"
           echo "apk=$OUT" >> "$GITHUB_OUTPUT"
+      # Facultatif : si le quota de stockage des Artifacts est atteint, la release est publiée quand même
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: tyria-companion-android
           path: ${{ steps.sign.outputs.apk }}
@@ -78,6 +87,9 @@ jobs:
           TAG="v${{ steps.sign.outputs.v }}"
           for i in $(seq 1 60); do gh release view "$TAG" >/dev/null 2>&1 && break; echo "release $TAG pas encore créée…"; sleep 30; done
           gh release upload "$TAG" "${{ steps.sign.outputs.apk }}" --clobber
+          # v0.97 — mise à jour proposée au lancement de l'appli Android (src/js/updater.js)
+          node tools/release-manifest.mjs android
+          gh release upload "$TAG" latest-android.json --clobber
       # En cas d'échec : la fin du journal est publiée comme annotation (lisible sans télécharger les journaux).
       - name: Résumé de l'erreur
         if: failure()

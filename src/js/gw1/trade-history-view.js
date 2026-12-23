@@ -42,6 +42,13 @@ export function renderHistory(el, data, opts = {}) {
     return u ? `${nf(median(clean(byU[u])))}${u}` : '—';
   };
 
+  // aucune annonce : pas de graphiques vides, mais une piste (faute de frappe, nom anglais)
+  if (!data.messages.length) {
+    el.innerHTML = `<div class="th-head"><div><h3>${esc(tx('Historique sur 2 mois', '2-month history'))} <span class="muted small">« ${esc(data.query)} »</span></h3></div></div>
+      <p class="gsg-tip">${esc(tx('Aucune annonce trouvée sur les 2 derniers mois. Vérifiez l’orthographe et utilisez le nom anglais de l’objet, ou essayez un seul mot (ex. « ceratadon »).', 'No message found over the last 2 months. Check the spelling, use the English item name, or try a single word (e.g. “ceratadon”).'))}</p>`;
+    return { unit, stats: { unit, sell: null, buy: null, nSell: 0, nBuy: 0, counts } };
+  }
+
   el.innerHTML = `
     <div class="th-head">
       <div><h3>${esc(tx('Historique sur 2 mois', '2-month history'))} <span class="muted small">« ${esc(data.query)} »</span></h3>

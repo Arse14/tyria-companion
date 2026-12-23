@@ -1,5 +1,6 @@
 // Builds méta SnowCrows (BLD-04) et comparateur avec l'équipement d'un personnage (BLD-05).
 
+import { star, takeGo } from '../favs.js';
 import * as state from '../state.js';
 import * as api from '../api.js';
 import { t } from '../i18n.js';
@@ -11,6 +12,7 @@ import * as SC from '../snowcrows.js';
 import * as MS from '../gw2/meta-sheet.js';
 import { specBadge, eliteFromCode, eliteFromText, PROF_COLORS, ELITES, charElite } from '../data/specs.js';
 import { getLang as lang } from '../i18n.js';
+import { BALANCE } from '../data/gw2-balance.js';
 
 const ROLE_TAGS = ['Power', 'Condition', 'Quickness', 'Alacrity', 'Healer', 'Tank'];
 // v0.34 (EVO-01) — difficulté en étoiles (échelle Snow Crows 1 à 5)
@@ -25,7 +27,7 @@ export async function renderMeta(el) {
   const f = { prof: state.get('scProf') || 'all', role: state.get('scRolePreset') || 'all', q: preQ, diff: new Set(state.get('scDiff') || []), sort: state.get('scSort') || 'prof' };
   if (state.get('scRolePreset')) state.set('scRolePreset', null); // pré-filtre venu d'un guide de boss (Endgame)
   if (state.get('scQueryPreset')) state.set('scQueryPreset', '');
-  let open = null;
+  let open = takeGo('builds');
 
   el.innerHTML = `
     <div class="card sc-head">
@@ -69,6 +71,16 @@ export async function renderMeta(el) {
     easy: (a, b) => (a.diff || 9) - (b.diff || 9) || (b.bmax || 0) - (a.bmax || 0),
     hard: (a, b) => (b.diff || 0) - (a.diff || 0) || (b.bmax || 0) - (a.bmax || 0),
   };
+  // Fiche antérieure au dernier équilibrage et dont une aptitude choisie a été remplacée ou déplacée : on prévient.
+  const balanceNote = (b, S) => {
+    if (Date.parse(b.date) >= Date.parse(`${BALANCE.date}T00:00:00`)) return '';
+    const names = S.specs.flatMap((s) => s.chosen || []).filter((id) => BALANCE.traits.includes(id)).map((id) => S.traits.get(id)?.name).filter(Boolean);
+    if (!names.length) return '';
+    const date = new Date(`${BALANCE.date}T00:00:00`).toLocaleDateString(lang() === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    return `<section class="card bm-old">${esc(lang() === 'en'
+      ? `Snow Crows has not revised this build since the ${date} balance update, which replaced or moved some of its traits. Check these before copying the code: ${names.join(', ')}.`
+      : `Snow Crows n’a pas revu cette fiche depuis l’équilibrage du ${date}, qui a remplacé ou déplacé certaines de ses aptitudes. À vérifier avant de copier le code : ${names.join(', ')}.`)}</section>`;
+  };
   const list = () => {
     const q = f.q.toLowerCase();
     const items = cat.builds.filter((b) => (f.prof === 'all' || b.prof === f.prof) && (f.role === 'all' || (b.tags || '').includes(f.role))
@@ -102,8 +114,9 @@ export async function renderMeta(el) {
             <h2>${esc(b.parent ? `${b.parent} — ${b.name}` : (b.h1 || b.name))}</h2>
             <div class="bm-chips">${weaponsTxt ? `<span class="bm-chip w">${esc(weaponsTxt)}</span>` : ''}${b.bmax ? `<span class="bm-chip d">${fmtNumber(b.bmax)} DPS</span>` : `<span class="bm-chip">${esc(t('sc.benchPending'))}</span>`}
               ${b.diff ? `<span class="bm-chip" title="${SC.DIFF_EN[b.diff]}">${stars(b.diff)} ${esc(t(`sc.diff.${b.diff}`))}</span>` : ''}<span class="muted small">${esc(t('sc.updated'))} ${esc(b.date)}</span></div></div>
-          <div class="bm-hact">${b.code ? `<button class="btn primary" id="sc-copy">${esc(t('sc.copyCode'))}</button>` : ''}<a class="small" href="https://snowcrows.com${esc(b.href)}" target="_blank" rel="noopener">${esc(t('sc.open'))} ↗</a></div>
+          <div class="bm-hact">${star({ k: 'builds', id: b.href, n: b.parent ? `${b.parent} — ${b.name}` : (b.h1 || b.name), s: specName(b) }, { label: true })}${b.code ? `<button class="btn primary" id="sc-copy">${esc(t('sc.copyCode'))}</button>` : ''}<a class="small" href="https://snowcrows.com${esc(b.href)}" target="_blank" rel="noopener">${esc(t('sc.open'))} ↗</a></div>
         </div>
+        ${balanceNote(b, S)}
         <div class="bm-row2">
           <section class="card"><h3 class="bm-h">${esc(lang() === 'en' ? 'Skill bar' : 'Barre de compétences')}</h3>${MS.skillBarHtml(S)}</section>
           <section class="card"><h3 class="bm-h">${esc(lang() === 'en' ? 'Rotation video' : 'Rotation en vidéo')}</h3>${MS.videoHtml(b)}</section>
@@ -188,4 +201,6 @@ export async function renderMeta(el) {
     btn.disabled = false; status(); filters(); list();
   });
   status(); filters(); list();
+  const first = open && cat.builds.find((b) => b.href === open);
+  if (first) { detail(first); $('.sc-item.on')?.scrollIntoView({ block: 'center' }); }
 }

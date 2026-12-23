@@ -1,0 +1,170 @@
+# Tyria Companion dans le jeu (v0.90) : extension Nexus + programme compagnon (moteur Chromium / CEF),
+# assemblés dans un installeur « Tyria.Companion_<version>_en-jeu_setup.exe » ajouté à la release.
+# v0.97 — bibliothèque de Nexus : la release reçoit aussi
+#   - TyriaCompanion.dll seule (la SEULE .dll de la release : c'est elle que Nexus installe et met à jour) ;
+#   - TyriaCompanion-moteur-<version>.zip (+ .sha256) : le moteur, téléchargé par la DLL avec l'accord du joueur.
+# Le moteur est assemblé avant la DLL : son empreinte SHA-256 et sa taille sont inscrites dans la DLL.
+# Onglet "Actions" → "Build en jeu (Nexus)" → "Run workflow" (après la compilation Windows de la même version).
+name: Build en jeu (Nexus)
+
+on:
+  workflow_dispatch:
+  # branches de travail : chaque envoi qui touche l'extension la recompile (main passe par la release)
+  push:
+    branches-ignore: [main]
+    paths: ['ingame/**', '.github/workflows/build-ingame.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      # CEF (≈ 300 Mo) téléchargé par cef-dll-sys dans ce dossier et gardé en cache
+      CEF_PATH: ${{ github.workspace }}\..\cef
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}\..\cef
+          key: cef-154.5.0-windows-x64
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: ingame
+      - name: Versions identiques (appli / extension)
+        shell: bash
+        run: |
+          app=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          ext=$(grep -m1 '^version' ingame/Cargo.toml | cut -d'"' -f2)
+          echo "appli $app, extension $ext"
+          # la DLL télécharge le moteur de SA version (release v<version>) : les deux numéros doivent être égaux
+          [ "$app" = "$ext" ] || { echo "::error::version de ingame/Cargo.toml ($ext) différente de tauri.conf.json ($app)"; exit 1; }
+      - name: Compilation du moteur
+        shell: bash
+        run: |
+          cd ingame
+          set -o pipefail
+          cargo build --release -p tyria-companion-ingame 2>&1 | tee ../build.log
+      - name: Assemblage du moteur
+        id: engine
+        shell: pwsh
+        run: |
+          $v = node -p "require('./src-tauri/tauri.conf.json').version"
+          $dist = Join-Path $env:GITHUB_WORKSPACE "dist\pack"
+          New-Item -ItemType Directory -Force "$dist\TyriaCompanion\web", "$dist\TyriaCompanion\locales" | Out-Null
+          Copy-Item ingame\target\release\tyria-companion-ingame.exe "$dist\TyriaCompanion\"
+          $libcef = Get-ChildItem -Recurse $env:CEF_PATH -Filter libcef.dll | Select-Object -First 1
+          $cef = $libcef.DirectoryName
+          Write-Host "CEF : $cef"
+          Get-ChildItem $cef -File | Where-Object { $_.Extension -in '.dll', '.dat', '.bin', '.pak', '.json' -and $_.Name -notlike 'bootstrap*' } | Copy-Item -Destination "$dist\TyriaCompanion\"
+          Copy-Item "$cef\locales\fr.pak", "$cef\locales\en-US.pak" "$dist\TyriaCompanion\locales\"
+          Copy-Item -Recurse src\* "$dist\TyriaCompanion\web\"
+          Copy-Item ingame\assets\*.png "$dist\TyriaCompanion\"
+          # licence de CEF / Chromium, livrée avec ses fichiers
+          Get-ChildItem -Recurse $env:CEF_PATH -Filter LICENSE.txt | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName "$dist\TyriaCompanion\CEF-LICENSE.txt" }
+          # repère lu par la DLL : moteur prêt pour cette version (aussi posé par l'installeur classique)
+          Set-Content -NoNewline -Encoding ascii "$dist\TyriaCompanion\runtime-version.txt" $v
+          Get-ChildItem -Recurse $dist | Measure-Object -Property Length -Sum | ForEach-Object { Write-Host ("Taille : {0:N0} Mo" -f ($_.Sum / 1MB)) }
+          # paquet du moteur : contenu du dossier addons\TyriaCompanion, chemins relatifs à ce dossier
+          $zip = Join-Path $env:GITHUB_WORKSPACE "dist\TyriaCompanion-moteur-$v.zip"
+          Push-Location "$dist\TyriaCompanion"
+          & 7z a -tzip -mx=7 $zip * | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "7z a échoué" }
+          Pop-Location
+          $sha = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower()
+          $size = (Get-Item $zip).Length
+          Set-Content -NoNewline -Encoding ascii "$zip.sha256" "$sha  TyriaCompanion-moteur-$v.zip"
+          Write-Host ("Paquet du moteur : {0:N0} Mo, SHA-256 {1}" -f ($size / 1MB), $sha)
+          "v=$v" >> $env:GITHUB_OUTPUT
+          "dist=$dist" >> $env:GITHUB_OUTPUT
+          "zip=dist/TyriaCompanion-moteur-$v.zip" >> $env:GITHUB_OUTPUT
+          "sha=$sha" >> $env:GITHUB_OUTPUT
+          "size=$size" >> $env:GITHUB_OUTPUT
+      # v0.97.2 — images par seconde du vrai moteur (machine sans carte graphique) ; indicatif, ne bloque rien
+      - name: Banc d'essai du moteur
+        continue-on-error: true
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          Push-Location ingame
+          cargo build --release -p tc_ipc --example banc
+          Pop-Location
+          $exe = "${{ steps.engine.outputs.dist }}\TyriaCompanion\tyria-companion-ingame.exe"
+          # v0.98 — une page GW2, puis la page Afterlife et la carte GW1
+          $out = & ingame\target\release\examples\banc.exe $exe 2560 1400 banc.bgra timers 2>&1 | Out-String
+          foreach ($p in 'gw1-afterlife', 'gw1-map', 'gw2-fav') { $out += & ingame\target\release\examples\banc.exe $exe 2560 1400 "banc-$p.bgra" $p 2>&1 | Out-String }
+          Write-Host $out
+          Write-Host ("::notice title=banc::" + ($out.Trim() -replace "\r?\n", " | "))
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: banc
+          path: banc*.bgra
+          retention-days: 3
+      - name: Compilation de l'extension
+        shell: bash
+        env:
+          TC_RUNTIME_SHA256: ${{ steps.engine.outputs.sha }}
+          TC_RUNTIME_SIZE: ${{ steps.engine.outputs.size }}
+          # guide de publication Raidcore : runtime C++ lié en statique, la DLL ne dépend plus de VCRUNTIME140.dll
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          cd ingame
+          set -o pipefail
+          cargo build --release -p tyria_companion_nexus 2>&1 | tee -a ../build.log
+      - name: Installeur
+        id: dist
+        shell: pwsh
+        run: |
+          $v = "${{ steps.engine.outputs.v }}"
+          $dist = "${{ steps.engine.outputs.dist }}"
+          Copy-Item ingame\target\release\tyria_companion_nexus.dll "$dist\TyriaCompanion.dll"
+          # DLL seule pour la bibliothèque de Nexus
+          Copy-Item ingame\target\release\tyria_companion_nexus.dll dist\TyriaCompanion.dll
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress | Out-Null }
+          & $nsis /V2 "/DVERSION=$v" "/DDIST=$dist" ingame\installer.nsi
+          if ($LASTEXITCODE -ne 0) { throw "makensis a échoué" }
+          "v=$v" >> $env:GITHUB_OUTPUT
+          "setup=dist\Tyria.Companion_${v}_en-jeu_setup.exe" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: tyria-companion-en-jeu
+          path: |
+            ${{ steps.dist.outputs.setup }}
+            dist/TyriaCompanion.dll
+      # La release est créée par la compilation Windows : on l'attend, puis on y ajoute l'installeur.
+      - name: Ajout à la release
+        # v0.98 — un simple envoi compile et mesure ; seul un lancement à la main publie (après Build Windows)
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${{ steps.dist.outputs.v }}"
+          for i in $(seq 1 60); do gh release view "$TAG" >/dev/null 2>&1 && break; echo "release $TAG pas encore créée…"; sleep 30; done
+          ZIP="${{ steps.engine.outputs.zip }}"
+          # ordre voulu : le moteur avant la DLL (Nexus ne voit la nouvelle version qu'une fois la DLL en place)
+          gh release upload "$TAG" "$ZIP" "$ZIP.sha256" --clobber
+          gh release upload "$TAG" "${{ steps.dist.outputs.setup }}" dist/TyriaCompanion.dll --clobber
+      # En cas d'échec : la fin du journal est publiée comme annotation (lisible sans télécharger les journaux).
+      - name: Résumé de l'erreur
+        if: failure()
+        shell: bash
+        run: |
+          touch build.log
+          python3 - <<'PY'
+          import re
+          t = open('build.log', errors='replace').read()
+          t = re.sub(r'\x1b\[[0-9;]*m', '', t)
+          lines = [l[:300] for l in t.splitlines() if l.strip()]
+          blocks = []
+          for i, l in enumerate(lines):
+              if re.match(r'^error(\[|:)', l): blocks += lines[i:i + 14] + ['']
+          msg = '\n'.join(blocks[:120] + ['----'] + lines[-25:])[-12000:]
+          msg = msg.replace('%', '%25').replace('\r', '').replace('\n', '%0A')
+          print('::error title=ingame-build::' + msg)
+          PY

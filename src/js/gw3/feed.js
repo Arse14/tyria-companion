@@ -9,6 +9,7 @@ import * as state from '../state.js';
 import { fetchText, notify } from '../native.js';
 import { getLang, t } from '../i18n.js';
 import { SOURCES, VIDEOS_SEED } from './data.js';
+import { isAbout, gameInTitle, belongs } from '../news-game.js';
 
 export const HOME_LIMIT = 10;
 const EVERY = 30 * 60 * 1000;
@@ -21,8 +22,10 @@ const emit = () => listeners.forEach((fn) => { try { fn(getFeed()); } catch (e) 
 
 export function getFeed() {
   const f = state.get('gw3Feed') || {};
-  return { items: f.items || [], images: f.images || [], at: f.at || 0, errors: f.errors || {}, lang: f.lang || '' };
+  return { items: (f.items || []).filter((i) => belongs(i, 'gw3') && !offTopic(i)), images: f.images || [], at: f.at || 0, errors: f.errors || {}, lang: f.lang || '' };
 }
+// Presse et communauté : un titre qui ne nomme qu'un autre jeu n'est pas une actualité GW3.
+const offTopic = (i) => !!i.community && !RX_GW3.test(i.title) && !!gameInTitle(i.title);
 export const isRunning = () => !!running;
 
 // ---------------------------------------------------------------- filtre par mots-clés (CDCF § 7, P1)
@@ -87,7 +90,7 @@ const tag = (el, name) => el.getElementsByTagName(name)[0];
 const txtOf = (el, name) => (tag(el, name)?.textContent || '').trim();
 const strip = (html) => { const d = document.createElement('div'); d.innerHTML = html; return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
 
-/** Actualités ArenaNet (WordPress) : articles qui parlent de GW3. */
+/** Actualités ArenaNet (WordPress) : articles consacrés à GW3 (tri : news-game.js). */
 export function parseGw2News(txt) {
   return [...xml(txt).getElementsByTagName('item')].map((it) => {
     const link = txtOf(it, 'link').replace(/\?.*$/, '');
@@ -97,9 +100,10 @@ export function parseGw2News(txt) {
     const title = txtOf(it, 'title');
     const summary = strip(txtOf(it, 'description')).replace(/\s*(Lire la suite|Read more).*$/i, '').slice(0, 280);
     const cats = [...it.getElementsByTagName('category')].map((c) => c.textContent).join(' ');
-    const r = relevance(`${title} ${summary} ${cats} ${strip(html)}`);
+    const body = strip(html);
+    const r = relevance(`${title} ${summary} ${cats} ${body}`);
     const slug = (link.match(/\/news\/([^/]+)/) || [])[1] || link;
-    return r.keep ? { id: `gw2:${slug}`, kind: 'article', source: 'gw2news', title, summary, date: new Date(txtOf(it, 'pubDate')).toISOString(), url: link, img, score: r.score } : null;
+    return isAbout('gw3', title, body) ? { id: `gw2:${slug}`, kind: 'article', source: 'gw2news', game: 'gw3', title, summary, date: new Date(txtOf(it, 'pubDate')).toISOString(), url: link, img, score: r.score } : null;
   }).filter(Boolean);
 }
 
@@ -107,14 +111,14 @@ const ytItem = (id, title, date, summary = '') => ({
   id: `yt:${id}`, kind: 'video', source: 'youtube', video: id, title, summary, date,
   url: `https://www.youtube.com/watch?v=${id}`, img: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
 });
-/** Chaîne YouTube « Guild Wars » : vidéos qui parlent de GW3. */
+/** Chaîne YouTube « Guild Wars » : vidéos consacrées à GW3 (tri : news-game.js). */
 export function parseYouTube(txt) {
   return [...xml(txt).getElementsByTagName('entry')].map((e) => {
     const id = txtOf(e, 'yt:videoId');
     const title = txtOf(e, 'title');
     const desc = txtOf(e, 'media:description');
     const r = relevance(`${title} ${desc}`);
-    return id && r.keep ? { ...ytItem(id, title, txtOf(e, 'published'), desc.slice(0, 280)), score: r.score } : null;
+    return id && isAbout('gw3', title, desc) ? { game: 'gw3', ...ytItem(id, title, txtOf(e, 'published'), desc.slice(0, 280)), score: r.score } : null;
   }).filter(Boolean);
 }
 
@@ -130,7 +134,7 @@ export function parseGeneric(txt, key) {
     const summary = strip(html).slice(0, 280);
     const cats = [...it.getElementsByTagName('category')].map((c) => c.getAttribute('term') || c.textContent).join(' ');
     const r = relevance(`${title} ${summary} ${cats}`);
-    if (!link || !title || !r.keep) return null;
+    if (!link || !title || !r.keep || offTopic({ community: true, title })) return null;
     let img = (html.match(/<img[^>]+src="([^"]+)"/) || [])[1] || tag(it, 'media:thumbnail')?.getAttribute('url') || tag(it, 'media:content')?.getAttribute('url') || tag(it, 'enclosure')?.getAttribute('url') || null;
     if (img && img.startsWith('//')) img = `https:${img}`;
     if (img && !/\.(jpe?g|png|webp|gif)(\?|$)/i.test(img) && !/ytimg|redd\.it|wp\.com|futurecdn/i.test(img)) img = null;
@@ -215,8 +219,11 @@ let started = false;
 export function startWatch() {
   if (started) return;
   started = true;
-  setTimeout(() => refresh().catch(console.error), 2500);
-  setInterval(() => refresh().catch(console.error), EVERY);
+  // v0.92 — au démarrage, on ne relit les sources que si la dernière lecture date de plus de 30 min
+  // (ou si elle est dans une autre langue) ; sinon la prochaine lecture est planifiée à l'échéance.
+  const f = getFeed();
+  const wait = f.lang && f.lang !== getLang() ? 2500 : Math.min(EVERY, Math.max(2500, (f.at || 0) + EVERY - Date.now()));
+  setTimeout(() => { refresh().catch(console.error); setInterval(() => refresh().catch(console.error), EVERY); }, wait);
   // Changement de langue : titres des articles dans la nouvelle langue, sans notifier
   state.onChange((k) => { if (k === 'lang' && getFeed().lang && getFeed().lang !== getLang()) refresh({ silent: true }).catch(console.error); });
 }

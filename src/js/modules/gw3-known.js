@@ -1,4 +1,4 @@
-// Guild Wars 3 — « Ce qu'on sait » : registre des faits annoncés (par thème, avec statut et source)
+// Guild Wars 3 — « Annonce officielle » (ex « Ce qu'on sait ») : registre des faits annoncés (par thème, avec statut et source)
 // et chronologie des annonces. Les articles officiels relevés par la veille et absents de la
 // chronologie apparaissent en « à classer », pour que la page suive l'actualité toute seule.
 
@@ -19,7 +19,9 @@ const srcLink = (k) => {
   const s = SRC[k]; if (!s) return '';
   return `<a href="${esc(s.url)}" target="_blank" rel="noopener" class="gw3k-src ${s.official ? 'off' : ''}" title="${esc(L(s.name))}">${s.official ? '◆ ' : ''}${esc(L(s.name))} · ${esc(fmtDate(s.date, lang()))}</a>`;
 };
-const badge = (st) => `<span class="gw3k-st ${st}">${esc(t(`gw3k.st.${st}`))}</span>`;
+// v0.93 — l'état est montré par une vignette d'art officiel GW3 (assets/gw3/status), le mot reste dessous
+const thumb = (st) => `<i class="gw3k-th ${st}" style="background-image:url('assets/gw3/status/${st}.webp')" aria-hidden="true"></i>`;
+const badge = (st) => `<span class="gw3k-st ${st}">${thumb(st)}<small>${esc(t(`gw3k.st.${st}`))}</small></span>`;
 
 export async function mount(root) {
   const ui = { tab: 'register', status: 'all', q: '' };
@@ -50,10 +52,10 @@ export async function mount(root) {
     $('#k-body').innerHTML = `
       <div class="card gw3k-intro">
         <p>${esc(t('gw3k.intro'))}</p>
-        <div class="gw3k-legend">${STATUS.map((s) => `<span>${badge(s)} ${esc(t(`gw3k.help.${s}`))}</span>`).join('')}</div>
+        <div class="gw3k-legend">${STATUS.map((s) => `<span>${thumb(s)} <b class="gw3k-lg ${s}">${esc(t(`gw3k.st.${s}`))}</b> ${esc(t(`gw3k.help.${s}`))}</span>`).join('')}</div>
       </div>
       <div class="row" style="gap:8px;flex-wrap:wrap;margin:12px 0">
-        <div class="chips" id="k-status">${['all', ...STATUS].map((s) => `<button class="chip ${ui.status === s ? 'on' : ''}" data-status="${s}">${esc(s === 'all' ? t('gw3.allSources') : t(`gw3k.st.${s}`))} <small class="muted">${count(s)}</small></button>`).join('')}</div>
+        <div class="chips" id="k-status">${['all', ...STATUS].map((s) => `<button class="chip ${ui.status === s ? 'on' : ''}" data-status="${s}">${s === 'all' ? '' : thumb(s)}${esc(s === 'all' ? t('gw3.allSources') : t(`gw3k.st.${s}`))} <small class="muted">${count(s)}</small></button>`).join('')}</div>
         <input class="input" id="k-q" value="${esc(ui.q)}" placeholder="${esc(t('gw3k.search'))}" style="flex:1;min-width:200px">
       </div>
       <nav class="chips gw3-toc" id="k-toc">${THEMES.map((th) => `<a class="chip" href="#" data-go="${th.id}">${th.icon} ${esc(L(th.name))}</a>`).join('')}</nav>

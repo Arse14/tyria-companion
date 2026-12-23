@@ -17,6 +17,25 @@ export function debounce(fn, ms = 150) {
   return (...a) => { clearTimeout(id); id = setTimeout(() => fn(...a), ms); };
 }
 
+/**
+ * v0.96 — Map à taille bornée (le plus ancien élément utilisé part en premier). Remplace les caches
+ * de pages et de réponses qui grossissaient sans limite pendant toute la session.
+ */
+export class Lru extends Map {
+  constructor(max = 100) { super(); this.max = max; }
+  get(k) {
+    if (!super.has(k)) return undefined;
+    const v = super.get(k); super.delete(k); super.set(k, v);
+    return v;
+  }
+  set(k, v) {
+    if (super.has(k)) super.delete(k);
+    super.set(k, v);
+    while (this.size > this.max) super.delete(this.keys().next().value);
+    return this;
+  }
+}
+
 export const pad = (n) => String(n).padStart(2, '0');
 
 /** Durée en secondes → "1h 05m 12s" / "04m 12s" */

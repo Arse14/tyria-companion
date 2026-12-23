@@ -2,13 +2,18 @@
 
 import { current as gw1Current } from '../gw1-themes.js';
 import { choice as gw2Choice } from '../gw2-themes.js';
+import { current as gw3Current } from '../gw3-themes.js';
 import * as state from '../state.js';
 import * as api from '../api.js';
 import * as native from '../native.js';
 import { t } from '../i18n.js';
 import { esc } from '../util.js';
 import { toast } from '../ui.js';
+import { arcCardHtml, bindArcCard, ingameCardHtml } from '../arcdps.js';
 import { session, activate, remove, onSession } from '../session.js';
+import { APP_VERSION } from '../version.js';
+import * as updater from '../updater.js';
+import * as donate from '../donate.js';
 
 export async function mount(root) {
   const render = () => {
@@ -39,6 +44,8 @@ export async function mount(root) {
             <select class="input" id="st-lang"><option value="fr">Français</option><option value="en">English</option></select></label>
           <label class="row">${esc(t('settings.theme'))}
             <select class="input" id="st-theme"><option value="dark">${esc(t('settings.dark'))}</option><option value="light">${esc(t('settings.light'))}</option></select></label>
+          <label class="row"><input type="checkbox" id="st-sobre" ${s.sobre ? 'checked' : ''}> ${esc(t('settings.sobre'))}</label>
+          <p class="small muted">${esc(t('settings.sobreHelp'))}</p>
         </div>
 
         <div class="card stack">
@@ -67,18 +74,33 @@ export async function mount(root) {
             <select class="input" id="st-gw2theme" style="flex:1">
               ${['castora', 'janthir', 'horn', 'cantha', 'desert', 'maguuma', 'arche', 'random', 'aquarelle'].map((v) => `<option value="${v}" ${gw2Choice() === v ? 'selected' : ''}>${esc(t('gw2theme.' + v))}</option>`).join('')}
             </select></label>
+          <label class="row">${esc(t('display.gw3Theme'))}
+            <select class="input" id="st-gw3theme" style="flex:1">
+              ${['orr', 'violet'].map((v) => `<option value="${v}" ${gw3Current() === v ? 'selected' : ''}>${esc(t('gw3theme.' + v))} — ${esc(t('gw3theme.fx.' + v))}</option>`).join('')}
+            </select></label>
           <label class="row"><input type="checkbox" id="st-gw2fx" ${s.gw2Fx !== false ? 'checked' : ''}> ${esc(t('gw2theme.anim'))}</label>
           <label class="row"><input type="checkbox" id="st-snow" ${s.gw1Snow !== false ? 'checked' : ''}> ${esc(t('gw1theme.particles'))}</label>
-          <label class="row desk-only"><input type="checkbox" id="st-top" ${s.onTop ? 'checked' : ''} ${native.isDesktop ? '' : 'disabled'}> ${esc(t('settings.onTop'))}</label>
           <label class="row desk-only">${esc(t('settings.transparency'))}
             <input type="range" id="st-op" min="0.2" max="1" step="0.05" value="${s.opacity}" style="flex:1" ${native.isDesktop ? '' : ''}>
             <span class="mono small" id="st-op-v">${Math.round((1 - s.opacity) * 100)} %</span></label>
-          <label class="row desk-only">${esc(t('settings.shortcut'))}
-            <input class="input" id="st-sc" value="${esc(s.shortcut)}" style="width:140px" ${native.isDesktop ? '' : 'disabled'}>
-            <button class="btn" id="st-sc-save" ${native.isDesktop ? '' : 'disabled'}>${esc(t('common.apply'))}</button></label>
-          <p class="small muted desk-only">${esc(t('settings.shortcutHelp'))}</p>
+          <p class="small muted desk-only">${esc(t('overlay.winResetHelp'))} <button class="btn small" id="st-win-reset" ${native.isDesktop ? '' : 'disabled'}>${esc(t('overlay.winReset'))}</button></p>
           ${native.isDesktop ? '' : `<p class="small muted">${esc(t('settings.desktopOnly'))}</p>`}
         </div>
+
+        ${native.canOverlay ? ingameCardHtml() + arcCardHtml(s) : ''}
+        ${native.inGame ? `<div class="card stack">
+          <h2>${esc(t('ig.title'))}</h2>
+          <p class="small muted">${esc(t('ig.chatHelp'))}</p>
+          <label class="row">${esc(t('ig.opacity'))}
+            <input type="range" id="st-igop" min="0.2" max="1" step="0.05" value="${s.igOpacity ?? 1}" style="flex:1">
+            <span class="mono small" id="st-igop-v">${Math.round((1 - (s.igOpacity ?? 1)) * 100)} %</span></label>
+          <p class="small muted">${esc(t('ig.opacityHelp'))}</p>
+          <p class="small muted">${esc(t('ig.escHelp'))}</p>
+        </div>` : ''}
+
+        ${updater.settingsCardHtml()}
+
+        ${donate.settingsCardHtml()}
 
         <div class="card stack">
           <h2>${esc(t('settings.data'))}</h2>
@@ -91,7 +113,7 @@ export async function mount(root) {
 
         <div class="card stack">
           <h2>${esc(t('settings.about'))}</h2>
-          <p class="small">Tyria Companion 0.4.6 — ${esc(t('settings.aboutText'))}</p>
+          <p class="small">Tyria Companion ${esc(APP_VERSION)} — ${esc(t('settings.aboutText'))}</p>
           <p class="small muted">${esc(t('settings.legal'))}</p>
         </div>
       </div>`;
@@ -113,6 +135,7 @@ export async function mount(root) {
     $('#st-del')?.addEventListener('click', async () => { await remove(); toast(esc(t('settings.keyDeleted'))); });
     $('#st-lang').addEventListener('change', (e) => state.set('lang', e.target.value));
     $('#st-theme').addEventListener('change', (e) => state.set('theme', e.target.value));
+    $('#st-sobre').addEventListener('change', (e) => state.set('sobre', e.target.checked));
     $('#st-lead').addEventListener('change', (e) => state.set('alertMinutes', Number(e.target.value)));
     $('#st-notify').addEventListener('change', (e) => state.set('alertNotify', e.target.checked));
     $('#st-gw2n').addEventListener('change', (e) => state.set('gw2NewsNotify', e.target.checked));
@@ -124,15 +147,16 @@ export async function mount(root) {
     $('#st-fx').addEventListener('change', (e) => state.set('fx', e.target.checked));
     $('#st-gw1theme').addEventListener('change', (e) => state.set('gw1Theme', e.target.value));
     $('#st-gw2theme').addEventListener('change', (e) => state.set('gw2Theme', e.target.value));
+    $('#st-gw3theme').addEventListener('change', (e) => state.set('gw3Theme', e.target.value));
     $('#st-gw2fx').addEventListener('change', (e) => state.set('gw2Fx', e.target.checked));
     $('#st-snow').addEventListener('change', (e) => state.set('gw1Snow', e.target.checked));
     $('#st-compact').addEventListener('change', async (e) => { const { setCompact } = await import('../app.js'); setCompact(e.target.checked); });
-    $('#st-top').addEventListener('change', async (e) => { state.set('onTop', e.target.checked); await native.setAlwaysOnTop(e.target.checked).catch((err) => toast(esc(String(err)), 'error')); });
     $('#st-op').addEventListener('input', (e) => { state.set('opacity', Number(e.target.value)); $('#st-op-v').textContent = `${Math.round((1 - e.target.value) * 100)} %`; });
-    $('#st-sc-save').addEventListener('click', async () => {
-      const v = $('#st-sc').value.trim() || 'Alt+G';
-      try { await native.setShortcut(v); state.set('shortcut', v); toast(`${esc(t('settings.shortcutSaved'))} <b>${esc(v)}</b>`); } catch (err) { toast(`${esc(t('settings.shortcutError'))} (${esc(String(err))})`, 'error'); }
-    });
+    $('#st-win-reset')?.addEventListener('click', async () => { await (await import('../overlay.js')).resetWindow(); toast(esc(t('overlay.winResetDone'))); });
+    $('#st-igop')?.addEventListener('input', (e) => { state.set('igOpacity', Number(e.target.value)); $('#st-igop-v').textContent = `${Math.round((1 - e.target.value) * 100)} %`; native.setIngameOpacity(e.target.value); });
+    bindArcCard(root);
+    updater.bindSettingsCard(root);
+    donate.bindSettingsCard(root);
     $('#st-clear').addEventListener('click', async () => { await api.clearCache(); toast(esc(t('settings.cacheCleared'))); });
     $('#st-reset').addEventListener('click', async () => {
       if (!window.confirm(t('settings.resetConfirm'))) return;
@@ -141,5 +165,6 @@ export async function mount(root) {
   };
   render();
   const off = onSession(render);
-  return off;
+  const offUpd = updater.onStatus(() => { if (root.isConnected) render(); });
+  return () => { off?.(); offUpd(); };
 }

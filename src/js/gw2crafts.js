@@ -3,9 +3,10 @@
 // et les étapes par niveau, affichées dans l'application avec cases à cocher.
 
 import { fetchText } from './native.js';
+import { Lru } from './util.js';
 
 const BASE = 'https://gw2crafts.net';
-const cache = new Map();
+const cache = new Lru(20); // v0.96 : borné
 
 export const guideUrl = (slug, lang) => `${BASE}/${lang === 'fr' ? 'fr/' : ''}${slug}.html`;
 

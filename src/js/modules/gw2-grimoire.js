@@ -8,6 +8,7 @@ import { getLang } from '../i18n.js';
 import { esc, debounce } from '../util.js';
 import { loading, errorBox } from '../ui.js';
 import { openSub, closeSub } from '../nav-back.js';
+import { star, takeGo } from '../favs.js';
 import { PROF_COLORS } from '../data/specs.js';
 import { weaponName } from '../gw2/meta-sheet.js';
 import { loadGrimoire, profIndex, norm, related, chainOf, catLabel, slotLabel, attunementLabel, ATTUNEMENTS, refreshIfOutdated } from '../gw2/grimoire-data.js';
@@ -29,6 +30,9 @@ export async function mount(root) {
   const saved = state.get('g2grim') || {};
   const qs = new URLSearchParams((location.hash.split('?')[1] || ''));
   if (qs.get('prof') && G.prof(qs.get('prof'))) { saved.prof = qs.get('prof'); saved.spec = 0; history.replaceState(null, '', '#/gw2-grimoire'); }
+  // v0.98 — arrivée depuis les Favoris : la compétence s'ouvre dans sa profession
+  const want = G.skills.get(Number(takeGo('gw2-grimoire')));
+  if (want?.professions?.length && !want.professions.includes(saved.prof)) { saved.prof = want.professions[0]; saved.spec = 0; }
   const st = {
     view: saved.view === 'list' ? 'list' : 'bar',
     prof: G.prof(saved.prof) ? saved.prof : 'Guardian',
@@ -37,7 +41,7 @@ export async function mount(root) {
   };
   const persist = () => state.set('g2grim', { view: st.view, prof: st.prof, spec: st.spec, main: st.main, off: st.off, att: st.att, legend: st.legend, bars: st.bars, traited: st.traited, node: st.node });
   const f = { q: '', weapon: '', cat: '', slot: '', effect: '', water: false };
-  let selected = null; // id de la compétence affichée dans la fiche
+  let selected = want?.id || null; // id de la compétence affichée dans la fiche
   let picker = null; // { slotKey, candidates }
   let limit = 120;
 
@@ -194,6 +198,7 @@ export async function mount(root) {
       ${skillTooltip(G, s, { traited: st.traited })}
       ${hasTraited ? `<label class="small g2-trt"><input type="checkbox" id="g2-traited" ${st.traited ? 'checked' : ''}> ${esc(tx('Afficher les variantes avec aptitude', 'Show traited variants'))}</label>` : ''}
       <div class="g2-actions">
+        ${star({ k: 'gw2-grimoire', id: s.id, n: s.name, s: (s.professions || []).length > 1 ? slotLabel(s.slot) : G.name(G.prof(s.professions?.[0] || st.prof)), i: s.icon, p: s.professions?.length === 1 ? s.professions[0] : '' }, { label: true })}
         <button type="button" class="btn" data-copy="${esc(s.chat_link || '')}" ${s.chat_link ? '' : 'disabled'}>${esc(tx('Copier le code de discussion', 'Copy chat link'))} <code>${esc(s.chat_link || '')}</code></button>
         <a class="btn" href="${esc(wikiUrl(s))}" target="_blank" rel="noopener">${esc(tx('Page du wiki', 'Wiki page'))} ↗</a>
         ${spec ? `<a class="btn" href="#/gw2-start?page=specialisations&prof=${esc(s.professions?.[0] || st.prof)}">${esc(tx('Comprendre la spécialisation', 'Understand the specialization'))} ${esc(G.name(spec))} →</a>` : ''}
@@ -345,7 +350,9 @@ export async function mount(root) {
     if (pin?.contains(ev.target) || ev.target.closest?.('[data-skill], #btn-back')) return;
     closeSheet();
   }
-  narrow.addEventListener?.('change', () => { if (!narrow.matches) closeSheet(); });
+  // v0.92 — écouteur nommé, retiré au démontage
+  const onNarrow = () => { if (!narrow.matches) closeSheet(); };
+  narrow.addEventListener?.('change', onNarrow);
 
   // ---------- événements ----------
   shell(); renderBody();
@@ -388,8 +395,10 @@ export async function mount(root) {
   root.querySelector('#g2-q').addEventListener('input', debounce((ev) => { f.q = ev.target.value; limit = 120; renderBody(); }, 150));
   const detach = attachSkillHover(root, sk, (s) => skillTooltip(G, s, { traited: st.traited, compact: true }));
 
+  if (want) { if (narrow.matches) openSheet(); else root.querySelector('#g2-sheet')?.scrollIntoView({ block: 'nearest' }); }
+
   // Mise à jour silencieuse si le jeu a changé de build depuis l'instantané
   refreshIfOutdated().then((fresh) => { if (fresh && root.isConnected) { loadGrimoire().then((g) => { G = g; shell(); renderBody(); }).catch(() => {}); } });
 
-  return () => { detach(); hideSkillHover(); document.removeEventListener('pointerdown', sheetOutside, true); };
+  return () => { detach(); hideSkillHover(); document.removeEventListener('pointerdown', sheetOutside, true); narrow.removeEventListener?.('change', onNarrow); };
 }

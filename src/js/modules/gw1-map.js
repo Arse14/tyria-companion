@@ -5,6 +5,7 @@
 // Boss d'élite (capture de compétences) : build-wars/gw1-database (MIT), recalés sur ce repère par
 // ajustement affine sur les avant-postes communs (écart médian ≈ 12 px au zoom maximal).
 
+import { star } from '../favs.js';
 import * as state from '../state.js';
 import { t, getLang } from '../i18n.js';
 import { esc, debounce } from '../util.js';
@@ -14,6 +15,8 @@ import { loadSkills, skillTooltip, norm } from '../gw1/skills.js';
 import { PINS } from '../gw1/endgame-pins.js';
 import { ZONES, WEAPONS, PLACE_FR } from '../gw1/endgame-guides.js';
 import { SETS } from '../gw1/endgame-armor.js';
+import { mountXotecha } from '../gw1/xotecha.js';
+import { artUrl } from '../gw1/afterlife.js';
 
 const BASE = 'https://www.thatshaman.com/tools/gw1map/';
 const TILE = 256;
@@ -77,8 +80,12 @@ export async function mount(root) {
   const placeName = (p) => (isEn() ? p : PLACE_FR[p] || p);
   const pinRole = (k) => t(`gw1m.pin.${k}`);
 
+  // Xotecha (Afterlife) : pas encore de carte du jeu, l'île se découvre en images à la place de la carte
+  let xo = !focus && state.get('gw1MapCont') === 'xotecha';
+
   root.innerHTML = `
     <div class="gw1-conts" id="m-conts"></div>
+    <div id="m-xo" hidden></div>
     <div class="map-wrap">
       <div class="map-side card stack">
         <input class="input" id="m-q" type="search" placeholder="${esc(t('gw1m.search'))}" autocomplete="off">
@@ -104,6 +111,7 @@ export async function mount(root) {
     </div>`;
   const $ = (s) => root.querySelector(s);
   const box = $('#m-box'), stage = $('#m-stage'), tilesEl = $('#m-tiles'), labelsEl = $('#m-labels'), marksEl = $('#m-marks');
+  labelsEl.style.transformOrigin = marksEl.style.transformOrigin = '0 0';
 
   // ---------------- données du continent courant
   let C, points, areas, regions;
@@ -142,21 +150,41 @@ export async function mount(root) {
   const sMin = () => Math.max(W / W0, H / H0);
   const toStage = (x, y) => [x * s, y * s];
   function clampView() { s = Math.min(S_MAX, Math.max(sMin(), s)); tx = Math.min(0, Math.max(W - W0 * s, tx)); ty = Math.min(0, Math.max(H - H0 * s, ty)); }
-  function applyTransform() { stage.style.width = `${W0 * s}px`; stage.style.height = `${H0 * s}px`; stage.style.transform = `translate(${tx}px, ${ty}px)`; }
+  // v0.96 — la taille de la scène ne change qu'au zoom : pendant un glisser, seule la translation bouge (pas de mise en page)
+  let stageS = -1;
+  function applyTransform() {
+    if (s !== stageS) { stage.style.width = `${W0 * s}px`; stage.style.height = `${H0 * s}px`; stageS = s; }
+    stage.style.transform = `translate3d(${Math.round(tx)}px, ${Math.round(ty)}px, 0)`; // v0.97.2 : au pixel entier (voir map.js)
+  }
   function home() { s = sMin(); tx = (W - W0 * s) / 2; ty = (H - H0 * s) / 2; clampView(); }
   // v0.34 (EVO-06) — bulle de survol fiable : suit l'élément réellement sous la souris,
   // disparaît en quittant la carte, au zoom, au déplacement et quand les points sont redessinés (pas de bulle « fantôme »).
   let tip = null, tipEl = null;
   function hideTip() { tipEl = null; if (tip) tip.hidden = true; }
-  function zoomAt(f, px = W / 2, py = H / 2) {
+  function zoomAt(f, px = W / 2, py = H / 2, live = false) {
     const old = s; s = Math.min(S_MAX, Math.max(sMin(), s * f)); if (s === old) return;
-    tx = px - (px - tx) * (s / old); ty = py - (py - ty) * (s / old); clampView(); scheduleFull();
+    tx = px - (px - tx) * (s / old); ty = py - (py - ty) * (s / old); clampView(); live ? scheduleLive() : scheduleFull();
   }
   function centerOn(x, y, scale) { s = Math.min(S_MAX, Math.max(sMin(), scale ?? s)); tx = W / 2 - x * s; ty = H / 2 - y * s; clampView(); scheduleFull(); }
 
   let rafF = 0, rafP = 0;
+  // v0.97.2 — zoom à la molette (comme la carte GW2) : les icônes et les noms déjà dessinés sont simplement agrandis,
+  // puis redessinés nets quand le zoom marque une pause ; les refaire à chaque cran coûtait jusqu'à 50 ms.
+  let drawnS = 1;
+  const liveEnd = debounce(() => scheduleFull(), 140);
+  function scheduleLive() {
+    hideTip(); cancelAnimationFrame(rafF);
+    rafF = requestAnimationFrame(() => {
+      applyTransform(); drawTiles();
+      marksEl.style.willChange = labelsEl.style.willChange = 'transform'; // agrandis tels quels, sans être redessinés
+      marksEl.style.transform = labelsEl.style.transform = `scale(${s / drawnS})`;
+      liveEnd();
+    });
+  }
   function scheduleFull() { cancelAnimationFrame(rafF); rafF = requestAnimationFrame(() => { applyTransform(); drawTiles(); draw(); }); }
-  function schedulePan() { cancelAnimationFrame(rafP); rafP = requestAnimationFrame(() => { hideTip(); applyTransform(); drawTiles(); drawLabels(); }); }
+  // v0.96 — glisser : les noms (placement anti-chevauchement) sont recalculés quand le mouvement marque une pause
+  const labelsLater = debounce(() => drawLabels(), 90);
+  function schedulePan() { cancelAnimationFrame(rafP); rafP = requestAnimationFrame(() => { hideTip(); applyTransform(); drawTiles(); labelsLater(); }); }
 
   const tileEls = new Map(); let tileZ = -1;
   function drawTiles() {
@@ -172,11 +200,15 @@ export async function mount(root) {
         let img = tileEls.get(k);
         if (!img) {
           img = new Image(); img.className = 'tile'; img.alt = ''; img.draggable = false;
+          img.decoding = 'async';
           img.onerror = () => { img.dataset.failed = '1'; img.style.visibility = 'hidden'; };
           img.src = `${BASE}tiles/${C.id}/${z}/${x}/${y}.jpg`;
           tilesEl.appendChild(img); tileEls.set(k, img);
         }
-        img.style.cssText = `left:${x * px}px;top:${y * px}px;width:${px + 1}px;height:${px + 1}px${img.dataset.failed ? ';visibility:hidden' : ''}`;
+        if (img._s !== s) { // la position d'une tuile ne dépend que de l'échelle
+          img.style.cssText = `left:${x * px}px;top:${y * px}px;width:${px + 1}px;height:${px + 1}px${img.dataset.failed ? ';visibility:hidden' : ''}`;
+          img._s = s;
+        }
       }
     }
     tileEls.forEach((img, k) => { if (!need.has(k)) { img.remove(); tileEls.delete(k); } });
@@ -219,6 +251,7 @@ export async function mount(root) {
         html += `<div class="map-label gw1-loc${p.type === 'travel' ? ' gw1-voy' : ''}" style="left:${x}px;top:${y + off + h / 2}px">${lines.map(esc).join('<br>')}</div>`;
       });
     }
+    labelsEl.style.transform = '';
     labelsEl.innerHTML = html;
   }
 
@@ -245,6 +278,7 @@ export async function mount(root) {
       }
     });
     hideTip();
+    drawnS = s; marksEl.style.transform = labelsEl.style.transform = marksEl.style.willChange = labelsEl.style.willChange = '';
     marksEl.innerHTML = html + (popup !== null ? popupHtml() : '');
     drawLabels();
   }
@@ -270,7 +304,7 @@ export async function mount(root) {
     }
     if (p.kind === 'boss') {
       return `<div class="map-pop gw1-pop ${below ? 'below' : ''}" style="left:${x}px;top:${y}px">
-        <div class="row" style="gap:8px"><img src="${profIcon(p.prof)}" alt="" width="22" height="22"><b>${esc(p.name)}</b></div>
+        <div class="row" style="gap:8px"><img src="${profIcon(p.prof)}" alt="" width="22" height="22"><b>${esc(p.name)}</b>${star({ k: 'gw1-map', id: `${cid}:${p.name}`, n: p.name, s: `${t('gw1m.boss')} · ${p.region}`, i: 'assets/gw1/nav/map.webp', c: cid, boss: true })}</div>
         <div class="small muted">${esc(t('gw1m.boss'))} · ${esc(L(PROFESSIONS[p.prof]))} · ${esc(p.region)}</div>
         ${p.skill ? skillTooltip(p.skill) : ''}
         <div class="row" style="gap:6px;margin-top:6px"><a class="btn" href="${wikiUrl(p.wiki)}" target="_blank" rel="noopener">${esc(t('gw1.wiki'))}</a>
@@ -287,7 +321,7 @@ export async function mount(root) {
           <img src="${GWW}${CONT_LOGO[c]}" alt=""><span><b>${esc(t(`gw1m.cont.${c}`))}</b><small>${esc(L(PORTS[c]))}</small></span></button>`).join('')}</div></div>`;
     }
     return `<div class="map-pop ${below ? 'below' : ''}" style="left:${x}px;top:${y}px">
-      <div class="row" style="gap:8px"><img src="${iconUrl(p.type)}" alt="" width="22" height="22"><b>${esc(p.name)}</b></div>
+      <div class="row" style="gap:8px"><img src="${iconUrl(p.type)}" alt="" width="22" height="22"><b>${esc(p.name)}</b>${star({ k: 'gw1-map', id: `${cid}:${p.name}`, n: p.name, s: `${t(`gw1m.type.${p.type.split('_')[0]}`, {}, p.type)} · ${p.region}`, i: 'assets/gw1/nav/map.webp', c: cid })}</div>
       <div class="small muted">${esc(t(`gw1m.type.${p.type.split('_')[0]}`, {}, p.type))} · ${esc(p.region)}</div>
       <div style="margin-top:6px"><a class="btn" href="${wikiUrl(p.wiki)}" target="_blank" rel="noopener">${esc(t('gw1.wiki'))}</a></div></div>`;
   }
@@ -351,7 +385,7 @@ export async function mount(root) {
   box.addEventListener('wheel', (ev) => {
     ev.preventDefault(); ev.stopPropagation(); hideTip();
     const r = box.getBoundingClientRect();
-    zoomAt(1.25 ** Math.max(-3, Math.min(3, -ev.deltaY / 100)), ev.clientX - r.left, ev.clientY - r.top);
+    zoomAt(1.25 ** Math.max(-3, Math.min(3, -ev.deltaY / 100)), ev.clientX - r.left, ev.clientY - r.top, true);
   }, { passive: false });
   let drag = null;
   box.addEventListener('pointerdown', (ev) => { if (ev.button !== 0 || ev.target.closest('.map-ctrl, .map-pop')) return; drag = { x: ev.clientX, y: ev.clientY, tx, ty, moved: false, id: ev.pointerId }; });
@@ -378,7 +412,7 @@ export async function mount(root) {
     touchPts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (touchPts.size !== 2 || !pinchD) return;
     const [a, c] = pinchPts(); const dd = Math.hypot(a.x - c.x, a.y - c.y); const r = box.getBoundingClientRect();
-    if (dd > 0 && Math.abs(dd / pinchD - 1) > 0.02) { zoomAt(dd / pinchD, (a.x + c.x) / 2 - r.left, (a.y + c.y) / 2 - r.top); pinchD = dd; }
+    if (dd > 0 && Math.abs(dd / pinchD - 1) > 0.02) { zoomAt(dd / pinchD, (a.x + c.x) / 2 - r.left, (a.y + c.y) / 2 - r.top, true); pinchD = dd; }
   });
   const endTouch = (ev) => { touchPts.delete(ev.pointerId); if (touchPts.size < 2) pinchD = null; };
   box.addEventListener('pointerup', endTouch); box.addEventListener('pointercancel', endTouch);
@@ -418,9 +452,9 @@ export async function mount(root) {
   function renderSide() {
     $('#m-conts').innerHTML = CONTINENTS.map((id) => {
       const c = conts.find((x) => x.id === id);
-      return `<button type="button" class="gw1-cont ${id === cid ? 'on' : ''}" data-cont="${id}" aria-pressed="${id === cid}" title="${esc(t(`gw1m.cont.${id}`, {}, c?.name || id))}">
+      return `<button type="button" class="gw1-cont ${!xo && id === cid ? 'on' : ''}" data-cont="${id}" aria-pressed="${!xo && id === cid}" title="${esc(t(`gw1m.cont.${id}`, {}, c?.name || id))}">
         <img src="${GWW}${CONT_LOGO[id]}" alt="" onerror="this.remove()"><span>${esc(t(`gw1m.cont.${id}`, {}, c?.name || id))}</span></button>`;
-    }).join('');
+    }).join('') + `<button type="button" class="gw1-cont gw1-cont-xo ${xo ? 'on' : ''}" data-cont="xotecha" aria-pressed="${xo}" style="--art:url('${artUrl('portails', true)}')"><span>Xotecha<small>Afterlife</small></span></button>`;
     const on = layersOn();
     const nLoc = points.filter((p) => p.kind === 'loc').length, nBoss = points.filter((p) => p.kind === 'boss').length, nPin = points.filter((p) => p.kind === 'pin').length;
     $('#m-layers').innerHTML = LAYERS.map((l) => `<label><input type="checkbox" data-layer="${l}" ${on[l] ? 'checked' : ''} ${(l === 'bosses' && !nBoss) || (l === 'endgame' && !nPin) ? 'disabled' : ''}>
@@ -438,9 +472,17 @@ export async function mount(root) {
   }
   $('#m-conts').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-cont]'); if (!b) return;
+    if (b.dataset.cont === 'xotecha') { state.set('gw1MapCont', 'xotecha'); showXotecha(true); renderSide(); return; }
     cid = Number(b.dataset.cont); state.set('gw1MapCont', cid);
-    switchContinent();
+    showXotecha(false); switchContinent();
   });
+  let xoOff = null;
+  function showXotecha(on) {
+    xo = on;
+    hideTip();
+    root.querySelector('.map-wrap').hidden = on; $('#m-xo').hidden = !on;
+    if (on && !xoOff) xoOff = mountXotecha($('#m-xo'));
+  }
   root.querySelector('.map-side').addEventListener('change', (ev) => {
     const cb = ev.target.closest('[data-layer]'); if (!cb) return;
     state.set('gw1MapLayers', { ...layersOn(), [cb.dataset.layer]: cb.checked }); draw();
@@ -478,7 +520,7 @@ export async function mount(root) {
   function switchContinent() {
     buildContinent();
     [W0, H0] = C.dims;
-    tileEls.forEach((i) => i.remove()); tileEls.clear(); tileZ = -1;
+    tileEls.forEach((i) => { i.src = ''; i.remove(); }); tileEls.clear(); tileZ = -1; stageS = -1;
     popup = null; pulse = null;
     renderSide();
     if (W && H) { home(); scheduleFull(); }
@@ -497,6 +539,7 @@ export async function mount(root) {
     } else clampView();
     scheduleFull();
   });
+  showXotecha(xo);
   switchContinent();
   ro.observe(box);
   return () => { ro.disconnect(); cancelAnimationFrame(rafF); cancelAnimationFrame(rafP); unguard(); };

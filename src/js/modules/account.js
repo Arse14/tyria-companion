@@ -10,6 +10,7 @@ import { keyGate, syncNote } from '../ui.js';
 import { has } from '../session.js';
 import { loadInventory, characters } from '../inventory.js';
 import * as state from '../state.js';
+import { playtimeFun } from '../data/playtime-fun.js';
 
 const tx = (fr, en) => (getLang() === 'en' ? en : fr);
 const PROF_COLOR = { Guardian: '#72c1d9', Warrior: '#ffd166', Engineer: '#d09c59', Ranger: '#8cdc82', Thief: '#c08f95', Elementalist: '#f68a87', Mesmer: '#b679d5', Necromancer: '#52a76f', Revenant: '#d16e5a' };
@@ -35,9 +36,9 @@ export async function mount(root) {
     const gate = keyGate(['account']);
     if (gate) { root.innerHTML = gate; return; }
     root.innerHTML = `<div class="loading"><span class="spinner"></span>${esc(t('common.loading'))}</div>`;
-    let acc;
-    try { acc = await api.account('/v2/account', { force, lang: false }); } catch (e) { if (alive) root.innerHTML = `<div class="notice warn">${esc(e.message)}</div>`; return; }
-    const [currencies, wallet, chars, mastery, titles, ownedTitles, daily] = await Promise.all([
+    // v0.92 — /v2/account part en même temps que le reste (plus d'aller-retour réseau préalable)
+    const [accR, currencies, wallet, chars, mastery, titles, ownedTitles, daily] = await Promise.all([
+      api.account('/v2/account', { force, lang: false }).then((v) => ({ v }), (e) => ({ e })),
       api.get('/v2/currencies', { params: { ids: 'all' } }).catch(() => []),
       has('wallet') ? api.account('/v2/account/wallet', { force, lang: false }).catch(() => null) : null,
       has('characters') ? characters(force).catch(() => null) : null,
@@ -47,6 +48,8 @@ export async function mount(root) {
       has('progression') ? api.account('/v2/account/wizardsvault/daily', { force }).catch(() => null) : null,
     ]);
     if (!alive) return;
+    if (accR.e) { root.innerHTML = `<div class="notice warn">${esc(accR.e.message)}</div>`; return; }
+    const acc = accR.v;
     const hours = Math.round((acc.age || 0) / 3600);
     const year = acc.created ? new Date(acc.created).getFullYear() : '';
     root.innerHTML = `<div class="acb">
@@ -56,6 +59,7 @@ export async function mount(root) {
         <span class="spacer"></span>
         <span id="acb-sync">${syncNote('/v2/account')}</span>
         <button class="btn" id="acb-refresh">⟳ ${esc(t('common.refresh'))}</button>
+        ${funHtml(hours)}
       </div>
       ${searchHtml()}
       <div class="acb-cols">
@@ -66,6 +70,10 @@ export async function mount(root) {
       ${collectionsHtml(titles, ownedTitles)}
     </div>`;
     root.querySelector('#acb-refresh').addEventListener('click', () => { inv = null; render(true); });
+    root.querySelector('#acb-fun .acb-dice')?.addEventListener('click', (e) => {
+      const b = e.currentTarget.parentElement; const f = playtimeFun(hours, getLang(), +b.dataset.i);
+      if (f) { b.dataset.i = f.i; b.querySelector('.acb-fun-t').textContent = f.text; }
+    });
     wireSearch(force);
   }
 
@@ -74,31 +82,41 @@ export async function mount(root) {
     const ok = has('inventories');
     return `<section class="card acb-search">
       <label for="acb-q" class="acb-h">${esc(tx('Où est mon objet ?', 'Where is my item?'))}</label>
-      ${ok ? `<input class="input" id="acb-q" type="search" autocomplete="off" disabled
+      ${ok ? `<input class="input" id="acb-q" type="search" autocomplete="off"
           placeholder="${esc(tx('Chercher dans les sacs, la banque, les matériaux et tous les personnages', 'Search bags, bank, materials and every character'))}">
         <div class="acb-chips" id="acb-chips"></div>
-        <div id="acb-res" class="acb-res"><div class="small muted"><span class="spinner"></span> ${esc(tx('Chargement de l’inventaire du compte…', 'Loading account inventory…'))}</div></div>`
+        <div id="acb-res" class="acb-res"><div class="small muted">${esc(tx('L’inventaire du compte est chargé dès que tu cliques dans le champ.', 'The account inventory loads as soon as you click in the field.'))}</div></div>`
       : `<div class="notice small">${esc(tx('La recherche a besoin de la permission « inventories » de ta clé API.', 'Search needs the “inventories” permission on your API key.'))} <a href="#/settings">${esc(t('key.goSettings'))}</a></div>`}
     </section>`;
   }
-  async function wireSearch(force) {
+  // v0.92 — l'inventaire (sacs, banque, matériaux, tous les personnages) n'est chargé qu'au premier focus du champ
+  function wireSearch(force) {
     const q = root.querySelector('#acb-q');
     if (!q) return;
-    if (!inv) {
-      try {
-        const data = await loadInventory({ force });
-        const items = await api.items([...new Set(data.entries.map((e) => e.id))]);
-        const byKey = new Map();
-        data.entries.forEach((e) => { const k = `${e.id}|${e.where}`; byKey.set(k, { ...e, count: (byKey.get(k)?.count || 0) + e.count }); });
-        inv = { rows: [...byKey.values()], items, partial: data.partial };
-      } catch (e) {
-        const res = root.querySelector('#acb-res'); if (res) res.innerHTML = `<div class="notice warn small">${esc(e.message)}</div>`;
-        return;
+    let started = false;
+    async function start() {
+      if (started) return;
+      started = true;
+      if (!inv) {
+        const res0 = root.querySelector('#acb-res');
+        if (res0) res0.innerHTML = `<div class="small muted"><span class="spinner"></span> ${esc(tx('Chargement de l’inventaire du compte…', 'Loading account inventory…'))}</div>`;
+        try {
+          const data = await loadInventory({ force });
+          const items = await api.items([...new Set(data.entries.map((e) => e.id))]);
+          const byKey = new Map();
+          data.entries.forEach((e) => { const k = `${e.id}|${e.where}`; byKey.set(k, { ...e, count: (byKey.get(k)?.count || 0) + e.count }); });
+          inv = { rows: [...byKey.values()], items, partial: data.partial };
+        } catch (e) {
+          started = false;
+          const res = root.querySelector('#acb-res'); if (res) res.innerHTML = `<div class="notice warn small">${esc(e.message)}</div>`;
+          return;
+        }
       }
+      if (!alive || !root.contains(q)) return;
+      draw();
     }
-    if (!alive || !root.contains(q)) return;
-    q.disabled = false;
     const draw = () => {
+      if (!inv) return;
       const qq = q.value.trim().toLowerCase();
       const res = root.querySelector('#acb-res');
       const chips = root.querySelector('#acb-chips');
@@ -117,9 +135,10 @@ export async function mount(root) {
           <b class="acb-num">${fmtNumber(r.count)}</b><span class="acb-where">${esc(whereLabel(r.where))}</span></div>`).join('')
         : `<div class="small muted">${esc(tx('Aucun objet trouvé ici.', 'No item found here.'))}</div>`;
     };
+    q.addEventListener('focus', start);
     q.addEventListener('input', debounce(draw, 80));
     root.querySelector('#acb-chips').addEventListener('click', (e) => { const b = e.target.closest('[data-where]'); if (b) { where = b.dataset.where; draw(); } });
-    draw();
+    if (inv || document.activeElement === q) start();
   }
 
   // ------------------------------------------------ colonnes
@@ -135,7 +154,7 @@ export async function mount(root) {
       <div class="acb-gold">${coins(gold)}</div>
       ${MAIN_CURRENCIES.map(row).join('')}
       <details class="acb-more"><summary>${esc(tx(`Les ${all.length} monnaies`, `All ${all.length} currencies`))}</summary>
-        ${all.map(({ w, c }) => `<div class="acb-row" title="${esc(c.description || '')}">${c.icon ? `<img class="icon" src="${esc(c.icon)}" alt="">` : ''}<span>${esc(c.name)}</span><b class="acb-num">${fmtNumber(w.value, state.get('lang'))}</b></div>`).join('')}
+        ${all.map(({ w, c }) => `<div class="acb-row" title="${esc(c.description || '')}">${c.icon ? `<img class="icon" src="${esc(c.icon)}" alt="" loading="lazy">` : ''}<span>${esc(c.name)}</span><b class="acb-num">${fmtNumber(w.value, state.get('lang'))}</b></div>`).join('')}
       </details>
     </section>`;
   }
@@ -149,6 +168,13 @@ export async function mount(root) {
       <div class="small muted">${esc(tx('Compte créé le', 'Account created'))} ${esc(fmtDate(acc.created, state.get('lang')))}</div>
     </section>`;
   }
+  // « Ou bien : … » — le temps de jeu traduit en vraie vie, un clic en tire un autre
+  function funHtml(hours) {
+    const f = playtimeFun(hours, getLang());
+    if (!f) return '';
+    return `<div class="acb-fun" id="acb-fun" data-i="${f.i}">${esc(tx('Ou bien :', 'Or:'))} <span class="acb-fun-t">${esc(f.text)}</span> <button type="button" class="acb-dice" title="${esc(tx('Une autre idée', 'Another one'))}" aria-label="${esc(tx('Une autre idée', 'Another one'))}">🎲</button></div>`;
+  }
+  const charFun = (age) => { const f = playtimeFun(Math.round((age || 0) / 3600), getLang()); return f ? `${tx('Ou bien :', 'Or:')} ${f.text}` : ''; };
   function charsHtml(chars) {
     if (!chars) return `<section class="card acb-card"><h3 class="acb-h">${esc(tx('Personnages', 'Characters'))}</h3>${keyGate(['characters']) || `<div class="small muted">${esc(tx('Permission « characters » requise.', '“characters” permission required.'))}</div>`}</section>`;
     const list = [...chars].sort((a, b) => b.age - a.age);
@@ -166,7 +192,7 @@ export async function mount(root) {
             <span class="acb-bar"><span style="width:${Math.round(((c.age || 0) / max) * 100)}%"></span></span>
             ${craft ? `<span class="small muted">${esc(craft)}</span>` : ''}
           </span>
-          <b class="acb-num">${fmtNumber(Math.round((c.age || 0) / 3600))} h</b>
+          <b class="acb-num" title="${esc(charFun(c.age))}">${fmtNumber(Math.round((c.age || 0) / 3600))} h</b>
         </div>`;
       }).join('')}
     </section>`;
@@ -222,7 +248,7 @@ export async function mount(root) {
       const pets = await api.get('/v2/pets', { params: { ids: 'all' } });
       body.classList.remove('small', 'muted');
       body.innerHTML = `<div class="notice warn small" style="margin-bottom:10px">${esc(t('account.petsNote'))}</div><div class="inv-grid">${pets.sort((a, b) => a.name.localeCompare(b.name)).map((p) => `
-        <div class="inv-cell" title="${esc(p.description || '')}"><img class="icon" src="${esc(p.icon)}" alt="">${esc(p.name)}</div>`).join('')}</div>`;
+        <div class="inv-cell" title="${esc(p.description || '')}"><img class="icon" src="${esc(p.icon)}" alt="" loading="lazy">${esc(p.name)}</div>`).join('')}</div>`;
     } catch (err) { body.textContent = err.message; }
   }, true);
 

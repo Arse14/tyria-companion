@@ -123,3 +123,6 @@ body[data-game="gw2"] #btn-gw2theme { display: block; }
 #gw2-theme-pop .gtp-fx { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--text-2); }
 @media (max-width: 620px) { #gw2-theme-pop .gtp-grid { grid-template-columns: repeat(2, 1fr); } #gw2-theme-pop .gtp-card i { height: 72px; } }
 @media (max-width: 760px) { #gw2-theme-pop { left: 12px !important; right: 12px !important; width: auto !important; } }
+/* v0.97.2 — dans le jeu, la brume, les rayons et le halo restent dessinés mais ne bougent plus : fondus sur toute la
+   fenêtre à chaque image sans carte graphique, ils prenaient l'essentiel du temps. Particules et oiseaux restent animés. */
+body.is-ingame[data-game="gw2"] #tc-art > b { animation: none !important; }

@@ -3,6 +3,9 @@
 // - Requêtes groupées par 200 identifiants.
 // - Cache local avec durée de validité par type de donnée ; en cas d'erreur réseau,
 //   la dernière valeur connue est renvoyée (mode hors connexion, § 5.4).
+// - v0.92 : données de référence (objets, succès, recettes…) périmées renvoyées tout de suite et rafraîchies
+//   en arrière-plan ; une même requête en cours n'est jamais envoyée deux fois ; débit ajusté aux limites
+//   d'ArenaNet (200 requêtes d'avance, 8 par seconde) : les onglets s'ouvrent sans attendre le réseau.
 
 import * as cache from './cache.js';
 import * as state from './state.js';
@@ -19,11 +22,12 @@ export const TTL = {
 // ---------- Régulation du débit ----------
 // ArenaNet limite le nombre de requêtes par minute ; on reste volontairement prudent.
 // Valeur à ajuster si besoin (voir documentation de l'API).
-const RATE = { capacity: 100, refillPerSec: 5, maxConcurrent: 6 };
+const RATE = { capacity: 200, refillPerSec: 8, maxConcurrent: 8 };
 let tokens = RATE.capacity;
 let lastRefill = Date.now();
 let running = 0;
 const queue = [];
+let pumpTimer = null;
 
 function refill() {
   const now = Date.now();
@@ -38,7 +42,9 @@ function pump() {
     const job = queue.shift();
     job().finally(() => { running--; pump(); });
   }
-  if (queue.length) setTimeout(pump, 200);
+  // v0.92 — un seul minuteur gardé (au lieu d'un setTimeout par appel) ; inutile s'il ne manque qu'une place
+  // libre : la fin d'une requête relance pump(). Il attend le prochain jeton.
+  if (queue.length && tokens < 1 && !pumpTimer) pumpTimer = setTimeout(() => { pumpTimer = null; pump(); }, Math.max(20, Math.ceil(((1 - tokens) / RATE.refillPerSec) * 1000)));
 }
 function schedule(fn) {
   return new Promise((resolve, reject) => {
@@ -82,7 +88,21 @@ function buildUrl(path, params, { auth, lang }) {
   return { url: u.toString(), cacheKey };
 }
 
-async function rawFetch(url) {
+// v0.92 — requêtes identiques en cours : une seule part sur le réseau
+const inflight = new Map();
+function rawFetch(url) {
+  if (inflight.has(url)) return inflight.get(url);
+  const p = rawFetchOnce(url).finally(() => inflight.delete(url));
+  inflight.set(url, p);
+  return p;
+}
+/** v0.92 — données de référence : une valeur périmée est servie tout de suite, puis rafraîchie en arrière-plan. */
+const swr = (ttl) => ttl >= TTL.STATIC;
+/** v0.92 — fraîcheur d'une entrée : une donnée publique ('pub:') antérieure au dernier patch détecté
+ *  (state 'pubEpoch', posé par patchcheck.js) est périmée, au lieu de vider tout le cache public. */
+const fresh = (e, key, ttl) => Date.now() - e.t < ttl && !(key.startsWith('pub:') && e.t < (state.get('pubEpoch') || 0));
+
+async function rawFetchOnce(url) {
   return schedule(async () => {
     const res = await fetch(url);
     if (res.status === 404) {
@@ -104,17 +124,24 @@ async function rawFetch(url) {
  * @param {object} opt   { params, auth, ttl, lang, force }
  */
 export async function get(path, opt = {}) {
-  const { params = {}, auth = false, ttl = TTL.STATIC, lang = true, force = false } = opt;
+  // v0.96 — memo: false pour les très grosses réponses (étages de la carte) : pas de copie gardée en mémoire
+  const { params = {}, auth = false, ttl = TTL.STATIC, lang = true, force = false, memo = true } = opt;
+  const mo = { memo };
   if (auth && !apiKey) throw new ApiError(401, 'no-key');
   const { url, cacheKey } = buildUrl(path, params, { auth, lang });
-  const cached = await cache.getEntry(cacheKey);
-  if (cached && !force && Date.now() - cached.t < ttl) {
+  const cached = await cache.getEntry(cacheKey, mo);
+  if (cached && !force && fresh(cached, cacheKey, ttl)) {
     syncInfo.set(cacheKey, { t: cached.t, stale: false });
+    return cached.d;
+  }
+  if (cached && !force && swr(ttl)) {
+    syncInfo.set(cacheKey, { t: cached.t, stale: true });
+    rawFetch(url).then((data) => { cache.put(cacheKey, data, mo); syncInfo.set(cacheKey, { t: Date.now(), stale: false }); }).catch(() => {});
     return cached.d;
   }
   try {
     const data = await rawFetch(url);
-    await cache.put(cacheKey, data);
+    await cache.put(cacheKey, data, mo);
     syncInfo.set(cacheKey, { t: Date.now(), stale: false });
     return data;
   } catch (e) {
@@ -139,10 +166,21 @@ export async function getMany(path, ids, opt = {}) {
   const cached = await cache.getMany(ids.map((id) => prefix + id));
   const out = new Map();
   const missing = [];
+  const stale = [];
   ids.forEach((id) => {
     const e = cached.get(prefix + id);
-    if (e && Date.now() - e.t < ttl) out.set(id, e.d); else missing.push(id);
+    if (e && fresh(e, prefix, ttl)) out.set(id, e.d);
+    else if (e && swr(ttl)) { out.set(id, e.d); stale.push(id); } // v0.92 : servi tout de suite, rafraîchi ensuite
+    else missing.push(id);
   });
+  if (stale.length) {
+    chunk(stale, 200).forEach((part) => {
+      const params = { ids: part.join(',') };
+      if (langCode) params.lang = langCode;
+      const { url } = buildUrl(path, params, { auth, lang });
+      rawFetch(url).then((list) => cache.putMany(list.map((obj) => [prefix + obj.id, obj]))).catch(() => {});
+    });
+  }
   const results = await Promise.allSettled(chunk(missing, 200).map(async (part) => {
     const params = { ids: part.join(',') };
     if (langCode) params.lang = langCode;
@@ -170,8 +208,8 @@ export const REQUIRED_PERMISSIONS = ['account', 'inventories', 'characters', 'wa
 /** Vérifie une clé : renvoie { name, permissions, missing } ou lève une erreur. */
 export async function checkKey(key) {
   const url = `${BASE}/v2/tokeninfo?access_token=${encodeURIComponent(key)}&v=latest`;
-  const info = await rawFetch(url);
-  const acc = await rawFetch(`${BASE}/v2/account?access_token=${encodeURIComponent(key)}&v=latest`);
+  // v0.92 — tokeninfo et compte en parallèle
+  const [info, acc] = await Promise.all([rawFetch(url), rawFetch(`${BASE}/v2/account?access_token=${encodeURIComponent(key)}&v=latest`)]);
   const missing = REQUIRED_PERMISSIONS.filter((p) => !(info.permissions || []).includes(p));
   return { tokenName: info.name, account: acc.name, permissions: info.permissions || [], missing };
 }

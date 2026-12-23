@@ -14,26 +14,34 @@ export function continentInfo() {
   return api.get(`/v2/continents/${CONTINENT}`, { ttl: api.TTL.STATIC });
 }
 
+// v0.96 — les étages de la carte pèsent plusieurs Mo une fois lus. Ils ne sont plus gardés en mémoire pendant
+// toute la session : chaque utilisateur (carte, timers, guides) en tire ce qu'il lui faut, puis la réponse brute
+// est libérée une minute après la dernière demande (IndexedDB la resservira au besoin, sans réseau).
+const RELEASE_MS = 60e3;
+let floorTimer = 0, worldTimer = 0;
+export const bigFloor = (f, extra = {}) => api.get(`/v2/continents/${CONTINENT}/floors/${f}`, { ttl: api.TTL.STATIC, memo: false, ...extra });
+
 export function floor() {
   const lang = document.documentElement.lang;
   if (!floorPromise || floorLang !== lang) {
     floorLang = lang;
     index = null;
-    floorPromise = api.get(`/v2/continents/${CONTINENT}/floors/${FLOOR}`, { ttl: api.TTL.STATIC })
-      .catch((e) => { floorPromise = null; throw e; });
+    floorPromise = bigFloor(FLOOR).catch((e) => { floorPromise = null; throw e; });
   }
+  clearTimeout(floorTimer);
+  floorTimer = setTimeout(() => { floorPromise = null; }, RELEASE_MS);
   return floorPromise;
 }
 
-/** Index id -> point d'intérêt (avec nom de la carte). */
+/** Index id -> point d'intérêt (avec nom de la carte). Copie réduite aux champs utiles (v0.96). */
 export async function poiIndex() {
-  if (index) return index;
+  if (index && floorLang === document.documentElement.lang) return index;
   const f = await floor();
   const idx = new Map();
   Object.values(f.regions || {}).forEach((region) => {
     Object.values(region.maps || {}).forEach((m) => {
       Object.values(m.points_of_interest || {}).forEach((p) => {
-        idx.set(p.id, { ...p, mapName: m.name, regionName: region.name });
+        idx.set(p.id, { id: p.id, name: p.name, type: p.type, coord: p.coord, chat_link: p.chat_link, mapName: m.name, regionName: region.name });
       });
     });
   });
@@ -60,8 +68,7 @@ export function worldData() {
     worldLang = lang;
     worldPromise = (async () => {
       const base = await floor();
-      const extras = await Promise.all(PATCH_FLOORS.map((f) =>
-        api.get(`/v2/continents/${CONTINENT}/floors/${f}`, { ttl: api.TTL.STATIC }).catch(() => null)));
+      const extras = await Promise.all(PATCH_FLOORS.map((f) => bigFloor(f).catch(() => null)));
       const ids = new Set();
       Object.values(base.regions || {}).forEach((r) => Object.keys(r.maps || {}).forEach((id) => ids.add(Number(id))));
       extras.forEach((fl) => Object.values(fl?.regions || {}).forEach((r) => Object.keys(r.maps || {}).forEach((id) => ids.add(Number(id)))));
@@ -85,5 +92,7 @@ export function worldData() {
       return { floor: { ...base, regions }, types };
     })().catch((e) => { worldPromise = null; throw e; });
   }
+  clearTimeout(worldTimer);
+  worldTimer = setTimeout(() => { worldPromise = null; }, RELEASE_MS);
   return worldPromise;
 }

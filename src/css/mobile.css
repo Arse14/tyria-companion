@@ -8,6 +8,8 @@
 #nav-scrim { position: fixed; inset: 0; z-index: 49; background: rgba(0, 0, 0, .55); backdrop-filter: blur(2px); }
 #nav-scrim[hidden] { display: none; }
 body.is-mobile .desk-only, body.is-mobile #btn-compact { display: none !important; }
+/* v0.90 — dans le jeu (extension Nexus) : pas de fenêtre à régler */
+body.is-ingame .desk-only, body.is-ingame #btn-compact, body.is-ingame #btn-overlay { display: none !important; }
 
 /* ---------- Tiroir (téléphone + pliable ouvert) ---------- */
 @media (max-width: 760px), (max-width: 1100px) and (pointer: coarse) {
@@ -54,7 +56,7 @@ body.is-mobile .desk-only, body.is-mobile #btn-compact { display: none !importan
   #view :is(input.input, select.input) { max-width: 100%; }
   .map-box, .map-box.map-fixed { height: 62vh !important; }
   /* Sélecteur de thème GW1 : pleine largeur */
-  #gw1-theme-pop { left: 12px !important; right: 12px !important; width: auto !important; }
+  #gw1-theme-pop, #gw3-theme-pop { left: 12px !important; right: 12px !important; width: auto !important; }
 }
 
 /* ---------- Pliable ouvert / tablette (écran tactile) ---------- */
@@ -80,3 +82,5 @@ body.is-mobile.compact #compact-view .cv-head [data-expand] { min-height: 44px; 
   body.can-back #btn-back { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; flex: none; align-self: center; margin-left: -6px; color: var(--text); }
 }
 
+/* v0.97.1 — dans le jeu, les vidéos se lisent dans l'appli : pas de bouton « Ouvrir sur YouTube » (aucun lien ne quitte l'appli) */
+body.is-ingame a[href*="youtube.com/watch"], body.is-ingame a[href*="vimeo.com/"]:not([href*="player.vimeo.com"]) { display: none !important; }

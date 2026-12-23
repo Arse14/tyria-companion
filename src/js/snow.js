@@ -186,10 +186,15 @@ function config() {
   return (FX[g] && FX[g][th]) || null;
 }
 
+const NO_FX_PAGES = new Set(['map', 'gw1-map']);
 function wanted() {
   const g = document.body.dataset.game;
   const on = g === 'gw1' ? state.get('gw1Snow') !== false : g === 'gw2' ? state.get('gw2Fx') !== false : false;
-  return on && !!config() && !reduced.matches && !document.hidden && !document.body.classList.contains('compact');
+  // v0.92.1 — particules aussi en jeu (extension Nexus) : ArseniK y tient ; la fenêtre est de toute façon
+  // redessinée à 30 images/s au plus (windowless_frame_rate du compagnon)
+  // v0.96 — coupées sur les cartes interactives : elles y sont cachées par la carte et prenaient du temps à chaque image
+  if (NO_FX_PAGES.has(document.body.dataset.module)) return false;
+  return on && !state.get('sobre') && !!config() && !reduced.matches && !document.hidden && !document.body.classList.contains('compact');
 }
 
 function fill() {
@@ -213,7 +218,7 @@ function resize() {
 
 function frame(now) {
   raf = requestAnimationFrame(frame);
-  if (now - last < FRAME) return;
+  if (now - last < FRAME - 2) return; // 2 ms de marge : à 60 Hz, deux rafraîchissements font tantôt 33,2, tantôt 33,4 ms
   const dt = Math.min(0.1, (now - last) / 1000 || FRAME / 1000);
   last = now;
   const t = now / 1000, cfg = config();
@@ -256,7 +261,8 @@ function start() {
 function stop() {
   if (!running) return;
   running = false; cancelAnimationFrame(raf);
-  if (canvas) { ctx.clearRect(0, 0, W, H); canvas.hidden = true; }
+  // v0.96 — la mémoire du canevas (plein écran) est rendue tant que les particules sont arrêtées
+  if (canvas) { canvas.width = canvas.height = 0; canvas.hidden = true; }
 }
 
 /** À appeler quand le jeu affiché, le thème, les réglages ou la visibilité changent. */

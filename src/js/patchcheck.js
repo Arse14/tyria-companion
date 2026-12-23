@@ -3,7 +3,6 @@
 
 import * as api from './api.js';
 import * as state from './state.js';
-import * as cache from './cache.js';
 import { t } from './i18n.js';
 import { esc } from './util.js';
 import { toast } from './ui.js';
@@ -17,8 +16,10 @@ export async function checkGameUpdate() {
     const { id } = await res.json();
     const prev = state.get('gameBuild');
     if (id && prev && id !== prev) {
-      // Nouveau patch : on vide le cache des données publiques (compétences, aptitudes, objets…)
-      await cache.clear('pub:');
+      // Nouveau patch : les données publiques (compétences, aptitudes, objets…) antérieures sont périmées.
+      // v0.92 — on ne vide plus le cache : api.get/getMany servent l'ancienne valeur puis la rafraîchissent
+      // (données de référence) ou la re-téléchargent, selon la durée de validité.
+      state.set('pubEpoch', Date.now());
       toast(`<b>${esc(t('patch.detected', { id }))}</b><br>${esc(t('patch.refreshed'))}`, 'info', 8000);
     }
     if (id) { state.set('gameBuild', id); state.set('gameBuildAt', Date.now()); }

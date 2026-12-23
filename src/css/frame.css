@@ -1,0 +1,81 @@
+/* =====================================================================
+   v0.92 — Contour « papier déchiré » de la fenêtre (section GUILD WARS 2, direction « Aquarelle »).
+   La fenêtre devient une feuille aux bords déchirés posée sur le bureau ou sur le jeu : bord de papier,
+   liseré sombre et ombre douce. Tout vient de trois images pré-rendues (assets/frame, tools/frame-masks.py),
+   découpées en 9 morceaux : aucun flou ni filtre calculé, même coût quelle que soit la taille de la fenêtre.
+   Actif seulement quand la fenêtre n'a pas de cadre Windows (fenêtre normale ou mode en jeu de l'appli de
+   bureau, fenêtre de l'extension Nexus) ; coupé par le thème sobre et par « Effets aquarelle » désactivé
+   (classe html.tc-frame posée par js/frame.js).
+   ===================================================================== */
+
+#tc-bar, #tc-grips { display: none; }
+
+html.tc-frame {
+  --tc-in: 16px;   /* marge transparente + bord de papier, jusqu'au contenu */
+  --tc-bar: 30px;  /* barre de titre peinte */
+  --tc-rim: #34353f;
+  /* une image (même transparente) empêche le fond de body de passer au canevas : il reste dans la feuille */
+  background: linear-gradient(transparent, transparent) !important;
+}
+html.tc-frame[data-theme="light"] { --tc-rim: #efe4cd; }
+html.tc-frame::before, html.tc-frame::after { content: ''; position: fixed; inset: 0; pointer-events: none; }
+html.tc-frame::before { z-index: -2; background: #000; -webkit-mask-box-image: url(../assets/frame/tc-torn-under.png) 192 fill / 96px round; }
+html.tc-frame::after { z-index: -1; background: var(--tc-rim); -webkit-mask-box-image: url(../assets/frame/tc-torn-rim.png) 192 fill / 96px round; }
+html.tc-frame body { padding: var(--tc-in); -webkit-mask-box-image: url(../assets/frame/tc-torn-sheet.png) 192 fill / 96px round; }
+html.tc-frame #app { height: 100%; padding-top: var(--tc-bar); }
+html.tc-frame body.compact #compact-view { padding-top: calc(var(--tc-bar) + 10px); }
+
+/* Barre de titre : bande de papier sous le bord déchiré (la feuille la coupe en haut) */
+html.tc-frame #tc-bar, html.tc-frame body.overlay #ov-bar {
+  display: flex; position: fixed; z-index: 1000; top: 0; left: 0; right: 0; height: calc(var(--tc-in) + var(--tc-bar));
+  padding: var(--tc-in) calc(var(--tc-in) - 2px) 0 calc(var(--tc-in) + 10px); align-items: center; gap: 4px;
+  background: var(--aq-paper-2); border-bottom: none; box-shadow: inset 0 -1px 0 var(--border); color: var(--text);
+  user-select: none; cursor: default;
+}
+#tc-bar .tcb-title, html.tc-frame body.overlay .ov-title {
+  flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 400 17px var(--font-display); letter-spacing: 0; color: var(--text);
+}
+#tc-bar .tcb-title i { font: italic 500 13px var(--aq-serif); color: var(--aq-red); margin-left: 6px; }
+#tc-bar button {
+  width: 34px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 3px 7px 4px 8px;
+  background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1;
+}
+#tc-bar button:hover { background: var(--card-2); color: var(--text); }
+#tc-bar button[data-tcb="close"]:hover { background: var(--aq-red); color: var(--aq-on-red); }
+#tc-bar button:focus-visible { outline: 2px solid var(--aq-teal); outline-offset: -2px; }
+html.tc-frame body.overlay .ov-btn:hover { border-color: transparent; background: var(--card-2); color: var(--text); }
+html.tc-frame body.overlay .ov-btn[data-ov-exit]:hover { background: var(--aq-red); color: var(--aq-on-red); }
+html.tc-frame body.ov-pass #ov-bar { background: var(--aq-paper-2); opacity: .8; }
+html.tc-frame body.ov-pass .ov-passnote { color: var(--aq-red); }
+html.tc-frame body.overlay #ov-grip { right: var(--tc-in); bottom: var(--tc-in); }
+
+/* Petite largeur (fenêtre en jeu) : le menu en tiroir s'ouvre dans la feuille, sous la barre */
+@media (max-width: 760px) {
+  html.tc-frame #sidebar { inset: calc(var(--tc-in) + var(--tc-bar)) auto var(--tc-in) var(--tc-in); }
+}
+
+/* Poignées de redimensionnement dans la marge (fenêtre sans cadre Windows) */
+html.tc-frame.tc-desk #tc-grips { display: block; }
+#tc-grips i { position: fixed; z-index: 2000; }
+#tc-grips [data-d="North"], #tc-grips [data-d="South"] { left: 18px; right: 18px; height: 8px; cursor: ns-resize; }
+#tc-grips [data-d="North"] { top: 0; } #tc-grips [data-d="South"] { bottom: 0; }
+#tc-grips [data-d="West"], #tc-grips [data-d="East"] { top: 18px; bottom: 18px; width: 8px; cursor: ew-resize; }
+#tc-grips [data-d="West"] { left: 0; } #tc-grips [data-d="East"] { right: 0; }
+#tc-grips [data-d$="West"][data-d^="North"], #tc-grips [data-d$="East"][data-d^="South"] { width: 18px; height: 18px; cursor: nwse-resize; }
+#tc-grips [data-d$="East"][data-d^="North"], #tc-grips [data-d$="West"][data-d^="South"] { width: 18px; height: 18px; cursor: nesw-resize; }
+#tc-grips [data-d="NorthWest"] { top: 0; left: 0; } #tc-grips [data-d="NorthEast"] { top: 0; right: 0; }
+#tc-grips [data-d="SouthWest"] { bottom: 0; left: 0; } #tc-grips [data-d="SouthEast"] { bottom: 0; right: 0; }
+
+/* Fenêtre agrandie : plus de marge ni de bord, la barre de titre reste */
+html.tc-frame.tc-max { --tc-in: 0px; }
+html.tc-frame.tc-max::before, html.tc-frame.tc-max::after { display: none; }
+html.tc-frame.tc-max body { -webkit-mask-box-image: none; }
+html.tc-frame.tc-max #tc-grips { display: none; }
+html.tc-frame.tc-max #tc-bar { padding-left: 14px; padding-right: 4px; }
+
+/* v0.97.2 — dans le jeu (extension Nexus), le compagnon découpe lui-même la feuille avec ces trois images
+   (ingame/host/src/mask.rs) : le masque posé ici sur toute la page était recalculé à chaque image et faisait
+   tomber une grande fenêtre sous 10 images par seconde. Même rendu ; toute retouche des images vaut pour les deux. */
+html.tc-frame.tc-hostmask::before, html.tc-frame.tc-hostmask::after { display: none; }
+html.tc-frame.tc-hostmask body { -webkit-mask-box-image: none; }

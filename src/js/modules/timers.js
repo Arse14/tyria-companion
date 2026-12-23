@@ -152,7 +152,11 @@ export async function mount(root) {
   root.addEventListener('click', async (ev) => {
     const b = ev.target.closest('button');
     if (!b) return;
-    if (b.dataset.view) { state.set('timersView', b.dataset.view); renderChips(); renderBody(); }
+    if (b.hasAttribute('data-reset-filters')) {
+      state.set('cats', [...CATEGORIES]); state.set('hiddenExt', []);
+      search = ''; root.querySelector('#tm-search').value = '';
+      renderChips(); renderBody();
+    } else if (b.dataset.view) { state.set('timersView', b.dataset.view); renderChips(); renderBody(); }
     else if (b.dataset.cat) { state.toggleInList('cats', b.dataset.cat); renderChips(); renderBody(); }
     else if (b.dataset.ext) { state.toggleInList('hiddenExt', b.dataset.ext); renderChips(); renderBody(); }
     else if (b.dataset.fav) { state.toggleInList('favorites', b.dataset.fav); renderBody(); }
@@ -208,7 +212,7 @@ export async function mount(root) {
     lastOrder = rows.map((r) => r.e.id + r.s.state).join();
     body.innerHTML = rows.length
       ? `<div class="ev-list">${rows.map(evCard).join('')}</div>`
-      : `<div class="notice">${esc(t('timers.none'))}</div>`;
+      : `<div class="notice">${esc(t('timers.none'))} <button class="btn small" data-reset-filters type="button" style="margin-left:10px">${esc(t('timers.resetFilters'))}</button></div>`;
   }
   function tickList() {
     const rows = sortByNext(visibleEvents(search));

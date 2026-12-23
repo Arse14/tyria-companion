@@ -1,4 +1,4 @@
-// Guild Wars 3 — « Ce qu'on sait » : registre des faits annoncés et chronologie des annonces.
+// Guild Wars 3 — « Annonce officielle » (ex « Ce qu'on sait ») : registre des faits annoncés et chronologie des annonces.
 // Relevé le 04/10/2026. Chaque fait porte un statut et sa source datée :
 //   confirmed  écrit ou dit officiellement par ArenaNet (site, vidéo, interview citée)
 //   shown      montré dans la démo pré-alpha de la gamescom 2026 (rapporté par la presse)
@@ -30,6 +30,12 @@ export const SRC = {
   mop0912: { name: L('MassivelyOP — « meaningfully multiplayer »', 'MassivelyOP — “meaningfully multiplayer”'), date: '2026-09-12', url: 'https://massivelyop.com/2026/09/12/guild-wars-3-discusses-its-more-approachable-setting-and-being-meaningfully-multiplayer/' },
   maven: { name: L('Article « Meet the Mavenwrights »', 'Article “Meet the Mavenwrights”'), date: '2026-09-17', url: art('meet-the-mavenwrights'), official: true },
   market: { name: L('Vidéo « Welcome to Warden’s Watch Marketplace »', 'Video “Welcome to Warden’s Watch Marketplace”'), date: '2026-09-24', url: 'https://www.youtube.com/watch?v=z95vwutt_IQ', official: true },
+  gw2future: { name: L('Article GW2 « The Future of the Guild Wars Franchise »', 'GW2 article “The Future of the Guild Wars Franchise”'), date: '2026-06-06', url: 'https://www.guildwars2.com/en/news/future-of-the-guild-wars-franchise/', official: true },
+  roadmap: { name: L('Feuille de route GW2 « Code of Creation »', 'GW2 “Code of Creation” roadmap'), date: '2026-09-08', url: 'https://www.guildwars2.com/en/news/code-of-creation-concludes-visions-of-eternity-on-september-15/', official: true },
+  homdate: { name: L('Comptes officiels GW2 : date du Panthéon (relayé par GW3info)', 'Official GW2 accounts: Hall of Monuments date (relayed by GW3info)'), date: '2026-11-25', url: 'https://gw3info.com/hall-of-monuments/', official: true },
+  pcgames: { name: L('PC Games — premiers succès qualifiants du Panthéon', 'PC Games — first qualifying Hall achievements'), date: '2026-11-26', url: 'https://www.pcgames.de/Guild-Wars-3-Spiel-78202/News/Guild-Wars-3-rewards-your-hard-work-in-GW2-first-qualifying-achievements-revealed-1561169/' },
+  vahti: { name: L('Espèce jouable : Vahtis (article et vidéo)', 'Playable species: Vahti (article and video)'), date: '2026-12-17', url: art('playable-species-spotlight-vahti'), official: true },
+  wardens: { name: L('Article « Discover Warden’s Watch »', 'Article “Discover Warden’s Watch”'), date: '2026-10-15', url: art('discover-wardens-watch'), official: true },
 };
 
 // ---------------------------------------------------------------- thèmes du registre
@@ -62,15 +68,16 @@ export const REGISTER = [
   F('world', 'confirmed', 'Le Chercheur (Seeker) est à la fois la monture du personnage et son lien spirituel avec la magie vael ; la relation s’approfondit au fil du jeu.', 'The Seeker is both the character’s mount and their spiritual link to Vael magic; the bond deepens over the game.', 'announce', 'vael'),
   F('world', 'confirmed', 'Même histoire pour tous au lancement ; Guild Wars 3 éclairera des mystères des jeux précédents (Exode des dieux, Guerres des guildes, Grenth et Dhuum, arc d’Abaddon…).', 'Same story for everyone at launch; Guild Wars 3 will shed light on mysteries of the earlier games (Exodus of the gods, the Guild Wars, Grenth and Dhuum, the Abaddon arc…).', 'setting', 'species'),
   F('world', 'confirmed', 'Warden’s Watch Marketplace : un premier lieu présenté en vidéo.', 'Warden’s Watch Marketplace: a first location shown on video.', 'market'),
+  F('world', 'confirmed', 'Warden’s Watch : premier grand lieu de rencontre, siège des Gardevaels dans le Bassin de Tughra, bâti autour d’une tour des Oubliés ; l’esprit Orr Thulon y a été tué en 205 av. E., peu après l’arrivée des humains à Orr.', 'Warden’s Watch: the first major social hub, the Vaelwardens’ seat in Tughra Basin, built around a Forgotten tower; the spirit Orr Thulon was killed there in 205 BE, shortly after humans reached Orr.', 'wardens'),
   F('world', 'tba', 'Événements dynamiques de monde ouvert, rôle des montures en jeu, économie : réservés à de prochaines présentations.', 'Dynamic open-world events, mounts’ gameplay integration, economy: saved for later reveals.', 'wcc'),
 
   // Espèces
-  F('species', 'confirmed', 'Quatre espèces au lancement : Humains, Asuras, Kodans et une quatrième, nouvelle, liée au passé oublié d’Orr.', 'Four species at launch: Humans, Asura, Kodan and a fourth, new one tied to Orr’s forgotten past.', 'species'),
+  F('species', 'confirmed', 'Quatre espèces au lancement : Humains, Asuras, Kodans et Vahtis, la nouvelle espèce liée au passé oublié d’Orr.', 'Four species at launch: Humans, Asura, Kodan and Vahti, the new species tied to Orr’s forgotten past.', 'species', 'vahti'),
   F('species', 'confirmed', 'Humains : arrivés en Tyrie 700 ans plus tôt ; Cantha, Elona et Ascalon existent déjà, Orr est leur frontière.', 'Humans: arrived in Tyria 700 years earlier; Cantha, Elona and Ascalon already exist, Orr is their frontier.', 'humans'),
   F('species', 'confirmed', 'Kodans : jouables pour la première fois, installés au nord-ouest d’Orr depuis plus d’un siècle, alliés les plus fidèles de l’Ordre.', 'Kodan: playable for the first time, settled in north-west Orr for over a century, the Order’s most loyal allies.', 'kodan'),
   F('species', 'confirmed', 'Asuras : plus grands et plus velus que leurs descendants, venus en surface à Rata Pten ; certains ont rejoint l’Ordre.', 'Asura: taller and furrier than their descendants, surfaced at Rata Pten; some joined the Order.', 'asura'),
   F('species', 'confirmed', 'L’espèce est un choix d’identité : statistiques et mécaniques identiques, jamais un avantage. Le jeu est conçu pour en ajouter d’autres plus tard.', 'Species is an identity choice: identical stats and mechanics, never an advantage. Built to add more later.', 'species'),
-  F('species', 'tba', 'La quatrième espèce sera présentée plus tard dans l’année 2026.', 'The fourth species will be presented later in 2026.', 'species'),
+  F('species', 'confirmed', 'Vahtis : peuple nomade né des vaels, descendant d’esprits d’Orr devenus mortels ; ce sont eux qui ont fondé les Gardevaels avec l’accord de Melandru et Dwayna. Quatrième et dernière espèce du lancement.', 'Vahti: a nomadic people born of the Vael, descended from Orrian spirits who became mortal; they founded the Vaelwardens with Melandru and Dwayna’s blessing. Fourth and final launch species.', 'vahti'),
   F('species', 'said', 'Les Tengu : les développeurs disent les « souhaiter » à l’avenir, sans rien confirmer.', 'Tengu: developers say they would “like” to add them in the future, nothing confirmed.', 'mop0912'),
 
   // Professions
@@ -110,7 +117,10 @@ export const REGISTER = [
 
   // Héritage GW1 / GW2
   F('legacy', 'confirmed', 'Panthéon (Hall of Monuments) : un système reliera les comptes Guild Wars 2 à Guild Wars 3 et récompensera l’investissement passé dans la franchise.', 'Hall of Monuments: a legacy system will connect Guild Wars 2 accounts to Guild Wars 3 and reward prior investment in the franchise.', 'philo', 'pcg'),
-  F('legacy', 'tba', 'Les succès pris en compte et les récompenses du Panthéon ne sont pas annoncés.', 'The achievements counted and the Hall of Monuments rewards are not announced.', 'philo'),
+  F('legacy', 'confirmed', 'Le Panthéon étendu ouvre dans Guild Wars 2 le 8 décembre 2026 et permet de « commencer à gagner des récompenses pour Guild Wars 3 ». Les progrès déjà faits comptent.', 'The expanded Hall of Monuments opens in Guild Wars 2 on December 8, 2026 and lets players “start earning rewards for Guild Wars 3”. Existing progress counts.', 'roadmap', 'homdate'),
+  F('legacy', 'shown', 'Premier ensemble « Fondamentaux » : niveau 80, carte de la Tyrie centrale, 100 panoramas, 5 000 points de succès, trois armes légendaires, Incursions fractales, garde-robe. Une récompense tous les 7 objectifs.', 'First “Fundamentals” set: level 80, core Tyria map, 100 vistas, 5,000 achievement points, three legendary weapons, Fractal Incursions, wardrobe. One reward every 7 objectives.', 'homdate', 'pcgames'),
+  F('legacy', 'said', 'Le Panthéon grandira pendant près d’un an, époque par époque ; « Tyrie centrale » est annoncée pour février 2027.', 'The Hall will grow for nearly a year, era by era; “Central Tyria” is slated for February 2027.', 'gw2future', 'homdate'),
+  F('legacy', 'tba', 'Les récompenses de Guild Wars 3, leur nombre et la liaison des comptes ne sont pas annoncés ; rien n’indique que le Panthéon de GW1 compte.', 'The Guild Wars 3 rewards, their number and account linking are not announced; nothing says the GW1 Hall counts.', 'homdate', 'pcgames'),
   F('legacy', 'confirmed', 'Guild Wars 2 et Guild Wars Reforged continuent d’être développés ; « nous ne remplaçons pas vos jeux préférés ».', 'Guild Wars 2 and Guild Wars Reforged remain in development; “we are not replacing your favorite games”.', 'announce', 'mop0606'),
   F('legacy', 'confirmed', 'Guild Wars 2 : pause des extensions au profit de mises à jour de confort, une nouvelle carte de Monde contre Monde et une nouvelle zone d’Orr faisant le pont vers Guild Wars 3.', 'Guild Wars 2: expansions paused in favour of quality-of-life updates, a new World versus World map and a new Orr zone bridging to Guild Wars 3.', 'future', 'pcg'),
 
@@ -139,7 +149,13 @@ export const TIMELINE = [
   T('2026-09-12', 'press', 'Entretien PC Gamer / MassivelyOP', 'PC Gamer / MassivelyOP interview', 'mop0912', 'Groupes de 4, ~20 joueurs en monde ouvert, Tengu « souhaités ».', 'Four-player parties, ~20 players in the open world, Tengu “wished for”.'),
   T('2026-09-17', 'official', 'Article « Meet the Mavenwrights »', 'Article “Meet the Mavenwrights”', 'maven', 'La guilde antagoniste de Ricken « le Marteau » Oberon.', 'The antagonist guild of Ricken “the Hammer” Oberon.'),
   T('2026-09-24', 'official', 'Vidéo « Welcome to Warden’s Watch Marketplace »', 'Video “Welcome to Warden’s Watch Marketplace”', 'market'),
-  T('2026-12', 'future', 'Révélation de la quatrième espèce (« plus tard dans l’année »)', 'Fourth species reveal (“later this year”)', 'species'),
+  T('2026-10-15', 'official', 'Article « Discover Warden’s Watch »', 'Article “Discover Warden’s Watch”', 'wardens', 'Le premier grand lieu de rencontre, son histoire et ses quartiers.', 'The first social hub, its history and districts.'),
+  T('2026-09-08', 'official', 'Feuille de route GW2 : le Panthéon commence en décembre', 'GW2 roadmap: the Hall of Monuments begins in December', 'roadmap', '« Permettre aux joueurs de commencer à gagner des récompenses pour Guild Wars 3. »', '“Allowing players to start earning rewards for Guild Wars 3.”'),
+  T('2026-11-25', 'official', 'Le Panthéon étendu ouvrira le 8 décembre', 'The expanded Hall of Monuments opens on December 8', 'homdate', 'Les progrès déjà faits dans GW2 comptent.', 'Progress already made in GW2 counts.'),
+  T('2026-11-26', 'press', 'PC Games : premiers succès qualifiants', 'PC Games: first qualifying achievements', 'pcgames', 'Niveau 80, carte, points de succès, armes légendaires, Incursions fractales ; concepts d’armures.', 'Level 80, map, achievement points, legendary weapons, Fractal Incursions; armour concepts.'),
+  T('2026-12-08', 'future', 'Ouverture du Panthéon dans Guild Wars 2', 'Hall of Monuments opens in Guild Wars 2', 'homdate', 'Ensemble « Fondamentaux ». Détail dans « Mon héritage ».', '“Fundamentals” set. Details in “My legacy”.'),
+  T('2027-02', 'future', 'Panthéon : ensemble « Tyrie centrale » (rapporté)', 'Hall of Monuments: “Central Tyria” set (reported)', 'homdate'),
+  T('2026-12-17', 'official', 'Espèce jouable : Vahtis', 'Playable species: Vahti', 'vahti', 'La quatrième espèce dévoilée en vidéo par Aaron Linde et Lexxy Douglass : un peuple nomade né des vaels.', 'The fourth species revealed on video by Aaron Linde and Lexxy Douglass: a nomadic people born of the Vael.'),
   T('2027-09', 'future', 'Première bêta (automne 2027, inscrits à la newsletter)', 'First beta (fall 2027, newsletter subscribers)', 'announce'),
   T('', 'future', 'Date de sortie et prix', 'Release date and price', 'announce', 'Non annoncés.', 'Not announced.'),
 ];

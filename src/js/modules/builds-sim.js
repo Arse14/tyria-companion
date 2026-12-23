@@ -35,6 +35,16 @@ const MAIN_FLAGS = ['Mainhand', 'TwoHand'];
  * @param {object} ctx { reload: () => Promise<object> } recharge le personnage depuis l'API (BLD-09)
  */
 export async function renderSimulator(el, c, ctx) {
+  // v0.92 — relance dans le même conteneur (autre personnage, « Réinitialiser ») : on nettoie l'instance précédente
+  // (écouteurs du document et du conteneur, bulle, MutationObserver) et un compteur de génération écarte les
+  // résultats d'un chargement devenu obsolète (course entre deux personnages).
+  if (typeof el._simOff === 'function') el._simOff();
+  const gen = (el._simGen = (el._simGen || 0) + 1);
+  const stale = () => el._simGen !== gen;
+  const ac = new AbortController(); const on = { signal: ac.signal };
+  let tip = null, obs = null;
+  const off = () => { ac.abort(); tip?.remove(); obs?.disconnect(); if (el._simOff === off) el._simOff = null; };
+  el._simOff = off;
   el.innerHTML = loading();
   try {
     const prof = c.profession;
@@ -45,20 +55,24 @@ export async function renderSimulator(el, c, ctx) {
       SC.loadBuilderData(),
       api.getMany('/v2/files', ['map_profession_trainer', 'map_heropoint', 'map_vendor_armor', 'map_vendor_weapons', 'ui_upgrade_slot_open', 'map_crafting_cook', 'wvw_castle'], { lang: false }).catch(() => new Map()),
     ]);
+    if (stale()) return;
     const fileIcon = (id) => files.get(id)?.icon || '';
     const specs = await api.getMany('/v2/specializations', profData.specializations || []);
+    if (stale()) return;
     const traitIds = [...specs.values()].flatMap((s) => [...s.minor_traits, ...s.major_traits]);
     const traits = await api.getMany('/v2/traits', traitIds);
+    if (stale()) return;
 
     // Compétences de la profession (armes, profession, soins/utilitaires/élite) + légendes du Revenant
     const W = profData.weapons || {};
     let legends = new Map();
-    if (prof === 'Revenant') { const ids = await api.get('/v2/legends').catch(() => []); legends = await api.getMany('/v2/legends', ids).catch(() => new Map()); }
+    if (prof === 'Revenant') { const ids = await api.get('/v2/legends').catch(() => []); legends = await api.getMany('/v2/legends', ids).catch(() => new Map()); if (stale()) return; }
     const legendSkillIds = [...legends.values()].flatMap((l) => [l.swap, l.heal, ...(l.utilities || []), l.elite]);
     // v0.66 — compétences accordées par les aptitudes (mécaniques d'élite : linceuls, vertus, tomes, chants…)
     const grantedBy = grantedBySpec(traits, specs);
     const allSkillIds = uniq([...(profData.skills || []).map((x) => x.id), ...Object.values(W).flatMap((w) => (w.skills || []).map((x) => x.id)), ...legendSkillIds, ...grantedSkillIds(traits)].filter(Boolean));
     const [skillsById, skillsEn, traitsEn] = await Promise.all([api.getMany('/v2/skills', allSkillIds), api.getMany('/v2/skills', allSkillIds, { langCode: 'en' }), api.getMany('/v2/traits', traitIds, { langCode: 'en' })]);
+    if (stale()) return;
 
     const eqTabs = c.equipment_tabs?.length ? c.equipment_tabs : [{ tab: 1, name: '', is_active: true, equipment: c.equipment || [] }];
     const bTabs = c.build_tabs || [];
@@ -301,8 +315,8 @@ export async function renderSimulator(el, c, ctx) {
       if (top + h > vh - 8) top = r.top - h - 8 >= 8 ? r.top - h - 8 : Math.max(8, vh - h - 8);
       pop.style.left = `${left}px`; pop.style.top = `${top}px`;
     }
-    el.addEventListener('click', (e) => { if (e.target.closest('.gs-pop-x')) { e.stopPropagation(); closePops(); } });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePops(); });
+    el.addEventListener('click', (e) => { if (e.target.closest('.gs-pop-x')) { e.stopPropagation(); closePops(); } }, on);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePops(); }, on);
 
     // Détail chiffré d'une compétence (dégâts, altérations, avantages, combos…)
     function factsHtml(list, listEn, R) {
@@ -343,7 +357,7 @@ export async function renderSimulator(el, c, ctx) {
     }
 
     // ------------------------------------------------------------------ info-bulles
-    const tip = document.createElement('div'); tip.className = 'gw-tip'; tip.hidden = true; document.body.appendChild(tip);
+    tip = document.createElement('div'); tip.className = 'gw-tip'; tip.hidden = true; document.body.appendChild(tip);
     const modText = (id) => (mods.traits?.[id] || []).map((m) => {
       const v = (x) => (x && typeof x === 'object' ? x[S.mode] ?? x.pve : x);
       if (m.from) return t('sim.eff.conv', { p: v(m.p), from: LBL(m.from), to: LBL(m.s) });
@@ -397,9 +411,9 @@ export async function renderSimulator(el, c, ctx) {
       let left = r.right + 10; if (left + tw > window.innerWidth - 8) left = r.left - tw - 10;
       const top = Math.min(r.top, window.innerHeight - th - 8);
       tip.style.left = `${Math.max(8, left)}px`; tip.style.top = `${Math.max(8, top)}px`;
-    });
-    el.addEventListener('mouseout', (e) => { if (e.target.closest('[data-tip]') && !e.relatedTarget?.closest?.('[data-tip]')) tip.hidden = true; });
-    const obs = new MutationObserver(() => { if (!el.isConnected) { tip.remove(); obs.disconnect(); document.removeEventListener('click', docClick); } });
+    }, on);
+    el.addEventListener('mouseout', (e) => { if (e.target.closest('[data-tip]') && !e.relatedTarget?.closest?.('[data-tip]')) tip.hidden = true; }, on);
+    obs = new MutationObserver(() => { if (!el.isConnected) off(); });
     obs.observe(document.body, { childList: true, subtree: true });
 
     // ------------------------------------------------------------------ attributs
@@ -521,6 +535,7 @@ export async function renderSimulator(el, c, ctx) {
       closePops();
       const list = kind === 'food' ? BD.food : BD.util;
       if (!consItems) consItems = await api.items([...BD.food, ...BD.util].map((x) => x[0]));
+      if (stale()) return;
       const RANK = { Ascended: 0, Exotic: 1, Rare: 2, Masterwork: 3, Fine: 4, Basic: 5 };
       const rows = list.map(([id, fx]) => ({ id, it: consItems.get(id), b: fxBadges(fx) })).filter((r) => r.it)
         .sort((x, y) => (RANK[x.it.rarity] ?? 9) - (RANK[y.it.rarity] ?? 9) || x.it.name.localeCompare(y.it.name));
@@ -579,6 +594,7 @@ export async function renderSimulator(el, c, ctx) {
 
     async function update({ gear = false } = {}) {
       if (gear) await ensureGear();
+      if (stale()) return;
       chips(); renderSpecs(); renderAttrs(); renderSkills(); renderGear(); renderEffects();
     }
 
@@ -622,14 +638,14 @@ export async function renderSimulator(el, c, ctx) {
     el.querySelector('.gs-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; state.set('simTab', tab); closePops(); chips(); } });
     $('#sim-attrs').addEventListener('click', (e) => { const b = e.target.closest('[data-goto]'); if (b) { tab = 'specs'; state.set('simTab', tab); chips(); openPicker(+b.dataset.goto); } });
     const docClick = (e) => { if (!e.target.closest('.hp-picker, .gs-pop, [data-pick], [data-goto], [data-bar], [data-legend], [data-wpick], [data-cpick]')) closePops(); };
-    document.addEventListener('click', docClick);
+    document.addEventListener('click', docClick, on);
     $('#sim-effects').addEventListener('click', (e) => { const b = e.target.closest('[data-fxboth]'); if (b) { S.fxBoth = b.dataset.fxboth === '1'; renderEffects(); } });
     $('#sim-mode').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b) { S.mode = b.dataset.mode; state.set('simMode', S.mode); update(); } });
     $('#sim-eq').addEventListener('change', async (e) => { S.eq = +e.target.value; S.over = {}; $('#sim-gear').innerHTML = loading(); await update({ gear: true }); });
     $('#sim-bt').addEventListener('change', (e) => { S.bt = +e.target.value; S.sim = fromReal(); S.skills = skillsFromReal(); S.legends = [...(realBuild()?.legends || [])].filter(Boolean); update(); });
     $('#sim-reset').addEventListener('click', async (e) => {
       const btn = e.currentTarget; btn.disabled = true;
-      try { const fresh = await ctx.reload(); if (fresh) { tip.remove(); document.removeEventListener('click', docClick); return renderSimulator(el, fresh, ctx); } } catch (err) { el.insertAdjacentHTML('afterbegin', errorBox(err)); }
+      try { const fresh = await ctx.reload(); if (fresh) return renderSimulator(el, fresh, ctx); } catch (err) { el.insertAdjacentHTML('afterbegin', errorBox(err)); }
       btn.disabled = false;
     });
     $('#sim-copy').addEventListener('click', async () => {
@@ -642,5 +658,5 @@ export async function renderSimulator(el, c, ctx) {
     S.skills = skillsFromReal();
     S.legends = [...(realBuild()?.legends || [])].filter(Boolean);
     await update({ gear: true });
-  } catch (e) { el.innerHTML = errorBox(e); }
+  } catch (e) { if (!stale()) el.innerHTML = errorBox(e); }
 }

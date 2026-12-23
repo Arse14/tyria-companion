@@ -2,6 +2,7 @@
 // échelle des paliers (rangs) bien séparés et suivi manuel de sa progression (GW1 n'a pas d'API).
 // Le titre « Titres finalisés » (Kind of a Big Deal → GWAMM) se calcule tout seul.
 
+import { star, takeGo } from '../favs.js';
 import * as state from '../state.js';
 import { t, getLang } from '../i18n.js';
 import { esc } from '../util.js';
@@ -17,7 +18,8 @@ export async function mount(root) {
   const rankName = (r) => (en() ? r[2] : r[1]);
   const prog = () => state.get('gw1Titles') || {};
   const f = { group: 'all', type: 'all', q: '', hideMax: false };
-  const open = new Set();
+  const go = takeGo('gw1-titles');
+  const open = new Set(go ? [go] : []);
 
   const maxedCount = (p) => TITLES.filter((ti) => !ti.noMax && ptsOf(ti, p) >= ti.ranks.at(-1)[0]).length;
   function ptsOf(ti, p = prog()) {
@@ -101,6 +103,7 @@ export async function mount(root) {
           <small class="muted">${esc(t(`ti.type.${ti.type}`))}${ti.retired ? ` · ${esc(t('ti.retired'))}` : ''}${en() || ti.fr === ti.en ? '' : ` · ${esc(ti.en)}`}</small></span>
         ${status}<span class="muted">${isOpen ? '▾' : '▸'}</span>
       </button>
+      ${star({ k: 'gw1-titles', id: ti.key, n: L(ti), s: t(`ti.type.${ti.type}`), i: 'assets/gw1/nav/titles.webp' })}
       <div class="ti-segs">${segs}</div>
       <div class="small ti-now">${rank ? `${esc(t('ti.current'))} <b>${esc(rankName(ti.ranks[rank - 1]))}</b>` : esc(t('ti.none'))}
         ${next && !ti.retired ? ` — ${esc(t('ti.toNext', { n: fmt(next[0] - pts), unit: L(ti.unit), name: rankName(next), r: rank + 1 }))}` : ''}</div>
@@ -172,4 +175,5 @@ export async function mount(root) {
   });
 
   renderGroups(); renderAll();
+  if (go) $('.ti-card.open')?.scrollIntoView({ block: 'center' });
 }

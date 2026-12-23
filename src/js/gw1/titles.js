@@ -122,7 +122,7 @@ export const TITLES = [
     how: L('Atteindre le niveau 20 dans Ascalon d’avant la Fournaise (l’Eden), sans jamais en sortir : il ne faut pas lancer la mission de l’Académie d’Ascalon. Réservé aux personnages Prophecies.', 'Reach level 20 in pre-Searing Ascalon without leaving it.'),
     ranks: single(20, 'Défenseur légendaire d’Ascalon', 'Legendary Defender of Ascalon') },
   { key: 'cartoT', group: 'prophecies', type: 'char', fr: 'Cartographe de Tyrie', en: 'Tyrian Cartographer', honor: 6, unit: L('% de la carte de Tyrie', '% of Tyria explored'),
-    how: L('Explorer la carte de Tyrie (Prophecies). Les derniers pourcents demandent de longer les bords des zones et de « pousser » la brume de la carte.', 'Explore the Tyria map; the last percents require pushing the map edges.'),
+    how: L('Explorer la carte de Tyrie (Prophecies). Les derniers pourcents demandent de longer les bords des zones et de « pousser » la brume de la carte. Depuis la mise à jour du 26 août 2026, le calcul du pourcentage tient compte des parcelles de carte très difficiles à révéler : le titre est plus facile à compléter qu’avant.', 'Explore the Tyria map; the last percents require pushing the map edges. Since the August 26, 2026 update, completeness accounts for very hard-to-uncover map tiles, so the title is easier to finish.'),
     ranks: carto('de Tyrie', 'Tyrian') },
   { key: 'skillT', group: 'prophecies', type: 'char', fr: 'Chasseur de compétences élites tyrien', en: 'Tyrian Elite Skill Hunter', honor: 1, unit: L('compétences élites', 'elite skills'),
     how: L('Obtenir les 90 compétences élites de Prophecies (Sceau de capture sur les boss ou tomes de compétences élites). Les 40 élites communes comptent pour les trois campagnes.', 'Acquire the 90 Prophecies elite skills (40 core elites count for all three).'),
@@ -139,7 +139,7 @@ export const TITLES = [
 
   // ================================================================ FACTIONS
   { key: 'cartoC', group: 'factions', type: 'char', fr: 'Cartographe de Cantha', en: 'Canthan Cartographer', honor: 6, unit: L('% de la carte de Cantha', '% of Cantha explored'),
-    how: L('Explorer la carte de Cantha, y compris les zones JcJ d’alliance (Fort Trembleforêt, Carrière de Jade), souvent le plus long à obtenir.', 'Explore the Cantha map, including the alliance battle areas.'),
+    how: L('Explorer la carte de Cantha, y compris les zones JcJ d’alliance (Fort Trembleforêt, Carrière de Jade), souvent le plus long à obtenir. Depuis la mise à jour du 26 août 2026, le calcul du pourcentage tient compte des parcelles de carte très difficiles à révéler : le titre est plus facile à compléter qu’avant.', 'Explore the Cantha map, including the alliance battle areas. Since the August 26, 2026 update, completeness accounts for very hard-to-uncover map tiles, so the title is easier to finish.'),
     ranks: carto('de Cantha', 'Canthan') },
   { key: 'skillC', group: 'factions', type: 'char', fr: 'Chasseur de compétences élites canthien', en: 'Canthan Elite Skill Hunter', honor: 1, unit: L('compétences élites', 'elite skills'),
     how: L('Obtenir les 120 compétences élites de Factions (y compris les 40 élites communes).', 'Acquire the 120 Factions elite skills.'),
@@ -165,7 +165,7 @@ export const TITLES = [
     ranks: R([[100, 'Porteur de Lumière (1)', 'Lightbringer (1)'], [300, 'Adepte Porteur de Lumière (2)', 'Adept Lightbringer (2)'], [1000, 'Brave Porteur de Lumière (3)', 'Brave Lightbringer (3)'], [2500, 'Puissant Porteur de Lumière (4)', 'Mighty Lightbringer (4)'],
       [7500, 'Triomphant Porteur de Lumière (5)', 'Conquering Lightbringer (5)'], [15000, 'Victorieux Porteur de Lumière (6)', 'Vanquishing Lightbringer (6)'], [25000, 'Porteur de Lumière révéré (7)', 'Revered Lightbringer (7)'], [50000, 'Porteur de Lumière sacré (8)', 'Holy Lightbringer (8)']]) },
   { key: 'cartoE', group: 'nightfall', type: 'char', fr: 'Cartographe d’Elona', en: 'Elonian Cartographer', honor: 6, unit: L('% de la carte d’Elona', '% of Elona explored'),
-    how: L('Explorer la carte d’Elona ; la mission défi des Ruines de Sahlahja (à dos de guivre) est souvent la plus délicate.', 'Explore the Elona map (Remains of Sahlahja is often the trickiest).'),
+    how: L('Explorer la carte d’Elona ; la mission défi des Ruines de Sahlahja (à dos de guivre) est souvent la plus délicate. Depuis la mise à jour du 26 août 2026, le calcul du pourcentage tient compte des parcelles de carte très difficiles à révéler : le titre est plus facile à compléter qu’avant.', 'Explore the Elona map (Remains of Sahlahja is often the trickiest). Since the August 26, 2026 update, completeness accounts for very hard-to-uncover map tiles, so the title is easier to finish.'),
     ranks: carto('d’Elona', 'Elonian') },
   { key: 'skillE', group: 'nightfall', type: 'char', fr: 'Chasseur de compétences élites élonien', en: 'Elonian Elite Skill Hunter', honor: 1, unit: L('compétences élites', 'elite skills'),
     how: L('Obtenir les 140 compétences élites de Nightfall (y compris les 40 élites communes).', 'Acquire the 140 Nightfall elite skills.'),

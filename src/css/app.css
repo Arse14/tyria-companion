@@ -58,6 +58,9 @@ h3 { font-size: 14px; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 16px; font-size: 16px; }
 .brand b { color: var(--gold); }
 #nav { display: flex; flex-direction: column; gap: 2px; padding: 6px; flex: 1; overflow: auto; }
+/* v0.95.3 — dans une fenêtre peu haute, la colonne se tassait : les intitulés de groupe (overflow: hidden) tombaient à
+   zéro de hauteur et disparaissaient. Aucun élément ne rétrécit plus : le menu défile à la place. */
+#nav > * { flex-shrink: 0; }
 #nav a {
   display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px;
   color: var(--muted); text-decoration: none;
@@ -297,3 +300,152 @@ body.compact #compact-view { display: block !important; padding: 10px; }
 .rt-name { overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .rt-cd { margin-left: auto; font-family: Consolas, monospace; font-weight: 700; background: rgb(0 0 0 / .25); color: #fff; border-radius: 4px; padding: 0 5px; }
 .rt-region.collapsed .rt-rhead { opacity: .85; }
+
+/* ---------------------------------------------------------------- v0.86 mode en jeu (par-dessus GW2) */
+#ov-bar, #ov-grip { display: none; }
+body.overlay #ov-bar { display: flex; position: fixed; top: 0; left: 0; right: 0; z-index: 1000; height: 30px; align-items: center; gap: 6px; padding: 0 6px 0 10px;
+  background: rgba(16, 15, 20, .92); border-bottom: 1px solid rgba(229, 180, 90, .45); color: #e9dfc8; font-size: 12.5px; cursor: move; user-select: none; }
+body.overlay #app { padding-top: 30px; }
+body.overlay #compact-view { padding-top: 40px; }
+.ov-title { flex: 1; font-weight: 700; letter-spacing: .04em; color: #e5b45a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-op { display: inline-flex; align-items: center; gap: 4px; cursor: default; }
+.ov-op input { width: 70px; }
+.ov-btn { width: 26px; height: 24px; border-radius: 5px; border: 1px solid transparent; background: none; color: inherit; cursor: pointer; font-size: 13px; }
+.ov-btn:hover { border-color: rgba(229, 180, 90, .6); color: #e5b45a; }
+.ov-btn[data-ov-exit]:hover { color: #ff8a73; border-color: #ff8a73; }
+.ov-btn[data-ov-arc] { width: auto; padding: 0 5px; font-size: 11px; font-weight: 600; letter-spacing: .03em; }
+.ov-passnote { display: none; }
+body.overlay #ov-grip { display: block; position: fixed; right: 0; bottom: 0; z-index: 1000; width: 18px; height: 18px; cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 50%, rgba(229, 180, 90, .7) 50%, rgba(229, 180, 90, .7) 60%, transparent 60%, transparent 70%, rgba(229, 180, 90, .7) 70%, rgba(229, 180, 90, .7) 80%, transparent 80%); }
+/* souris traversante : la barre l'annonce, l'appli s'efface un peu */
+body.ov-pass #ov-bar { background: rgba(16, 15, 20, .6); }
+body.ov-pass #ov-bar > :not(.ov-passnote) { display: none; }
+body.ov-pass .ov-passnote { display: block; flex: 1; text-align: center; color: #e5b45a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ov-pass #app, body.ov-pass #compact-view { opacity: .82; }
+body.ov-pass #ov-grip { display: none; }
+/* la colonne est étroite : en-tête resserré (le thème GW2 a un grand bandeau) */
+body.overlay[data-game="gw2"] #topbar { min-height: 0; margin: 8px 8px 0; padding: 10px 12px; }
+body.overlay #topbar h1 { font-size: 22px; }
+.ov-howto ol { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+
+/* ---------- v0.92 — images des guides agrandissables (zoom.js) ---------- */
+.bm-guide img, .ach-guide-body img, [data-zoom] img, img[data-zoom] { cursor: zoom-in; }
+.bm-guide button img, .ach-guide-body button img { cursor: pointer; }
+.tc-zoom { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; background: rgba(6, 5, 4, .92); backdrop-filter: blur(3px); animation: tc-zoom-in .15s ease-out; }
+@keyframes tc-zoom-in { from { opacity: 0; } to { opacity: 1; } }
+.tc-zoom-stage { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; padding: 16px 16px 0; touch-action: none; }
+.tc-zoom-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); transform-origin: center; transition: transform .12s ease-out; cursor: zoom-in; user-select: none; }
+.tc-zoom.zoomed .tc-zoom-stage img { cursor: grab; transition: none; }
+.tc-zoom.zoomed .tc-zoom-stage img:active { cursor: grabbing; }
+.tc-zoom-bar { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px 14px; color: #efe6d4; }
+.tc-zoom-cap { flex: 0 1 auto; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; opacity: .85; }
+.tc-zoom-btn { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 17px; border: 1px solid rgba(229, 180, 90, .45); background: rgba(20, 16, 11, .85); color: #f1d9a6; font-size: 18px; line-height: 1; cursor: pointer; text-decoration: none; }
+.tc-zoom-btn:hover { background: rgba(229, 180, 90, .2); }
+.tc-zoom-x { position: absolute; top: 10px; right: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .6); color: #fff; font-size: 16px; cursor: pointer; }
+/* v0.92 — Montures : obtention pas à pas (étapes numérotées, guides intégrés du Bus Magique) */
+.mnt-g { margin-top: 14px; }
+.mnt-g-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.mnt-g-section { margin: 18px 0 6px; padding-top: 10px; border-top: 1px solid var(--border); }
+.mnt-g-pre { margin: 6px 0 12px; padding: 8px 12px; border-left: 3px solid var(--mc, var(--gold)); border-radius: var(--radius-sm); background: var(--card-2); }
+.mnt-g-pre h4 { margin: 0 0 4px; }
+.mnt-g-pre ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+.mnt-g-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mnt-g-step { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.mnt-g-step.done { box-shadow: inset 3px 0 0 var(--ok); }
+.mnt-g-step.part { box-shadow: inset 3px 0 0 var(--gold); }
+.mnt-g-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mnt-g-head h4 { margin: 0; flex: 1 1 200px; min-width: 0; }
+.mnt-g-num { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: var(--mc, var(--gold)); color: #fff; }
+.mnt-g-step.done .mnt-g-num { background: var(--ok); }
+.mnt-g-where, .mnt-g-note { margin-top: 6px; }
+.mnt-g-wps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.mnt-g-wp code { font-size: 11px; opacity: .8; }
+.mnt-g-do { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; line-height: 1.45; }
+.mnt-g-ach { margin: 8px 0 0; }
+.mnt-g-bus { margin-top: 8px; }
+.mnt-g-bus > summary { cursor: pointer; color: var(--gold); font-weight: 700; font-size: 13px; }
+.mnt-g-bus-body { margin-top: 6px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--card-2); }
+.mnt-g-credits { margin-top: 12px; }
+/* v0.92 — Points de maîtrise : guides intégrés, localisation, « Comment s'y prendre » */
+.mst-howto { margin-top: 10px; }
+.mst-howto > summary { cursor: pointer; list-style-position: inside; }
+.mst-howto-body { margin-top: 8px; }
+.mst-howto-body h4 { margin: 12px 0 4px; font-size: 14px; }
+.mst-howto-body ul { margin: 2px 0 6px; padding-left: 18px; font-size: 13px; line-height: 1.5; }
+.mst-howto-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 24px; }
+.mst-pages { gap: 6px; flex-wrap: wrap; }
+.mst-track { border-top: 1px solid var(--border); padding: 6px 0; }
+.mst-track > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.mst-track > summary img { flex: none; }
+.mst-track-note { flex-basis: 100%; color: var(--muted); padding-left: 32px; }
+.mst-levels { width: 100%; margin: 6px 0 4px; font-size: 13px; }
+.mst-levels td { vertical-align: top; padding: 4px 6px; }
+.mst-levels td.num { white-space: nowrap; text-align: right; }
+.mst-levels tr.ok b { color: var(--ok); }
+.mst-levels tr.ok b::before { content: '✓ '; }
+.mst-tracks-off { font-size: 13px; padding-left: 18px; }
+.mst-loc { margin: 10px 0 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card-2); }
+.mst-loc h4 { margin: 0 0 6px; font-size: 13.5px; }
+.mst-loc .lgx-place { gap: 6px 14px; font-size: 13px; }
+.mst-mm { margin-top: 8px; max-width: 520px; }
+.mst-bm .ach-guide-body.bm-guide { font-size: 13.5px; }
+.mst-steps { margin: 4px 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.mst-srcs { margin: 2px 0 0; padding-left: 18px; }
+.mst-code { margin: 0 2px; min-height: 0; padding: 0 6px; vertical-align: baseline; }
+.linkish { background: none; border: none; padding: 0; font: inherit; color: var(--gold); cursor: pointer; text-decoration: underline; }
+
+/* v0.92.1 — fiche d'objet (liens gw2treasures des guides, affichée dans l'appli) */
+.gw3-modal.item .gw3-modal-box { width: min(560px, 100%); }
+.tc-item { padding: 6px 4px 0; }
+.tc-item-head { display: flex; gap: 12px; align-items: center; margin-right: 36px; }
+.tc-item-head h3 { margin: 0 0 2px; font-size: 1.15rem; }
+.tc-item-head .icon.lg { width: 48px; height: 48px; border-radius: 6px; flex: none; }
+.tc-item-desc { margin: 12px 0 8px; line-height: 1.45; }
+.tc-item-desc .api-flavor { font-style: italic; opacity: .85; }
+.tc-item-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 10px 0 0; font-size: .92rem; }
+.tc-item-dl dt { opacity: .7; } .tc-item-dl dd { margin: 0; }
+.tc-item-dl .linkish { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; font: inherit; }
+.tc-item-foot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.tc-item-foot .small:first-child { flex: 1; }
+
+/* v0.97 — mise à jour automatique (updater.js) */
+.upd-modal { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: 20px; background: rgba(6, 5, 4, .72); backdrop-filter: blur(4px); animation: fade .2s; }
+.upd-box { width: min(560px, 100%); max-height: calc(100vh - 40px); overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 22px 24px 18px;
+  border-radius: 16px; background: linear-gradient(180deg, rgba(40, 34, 24, .97), rgba(22, 20, 17, .98)); border: 1px solid rgba(212, 175, 55, .45);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 236, 170, .08); color: var(--text); }
+[data-theme="light"] .upd-box { background: linear-gradient(180deg, #fbf7ec, #f1ead8); }
+.upd-head { display: flex; gap: 14px; align-items: center; }
+.upd-head h2 { margin: 0; font-size: 20px; }
+.upd-logo { width: 52px; height: 52px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0, 0, 0, .45); }
+.upd-kicker { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.upd-vers { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.upd-v { font-family: var(--mono, monospace); font-size: 15px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+.upd-v.new { border-color: var(--gold); color: var(--gold); background: rgba(212, 175, 55, .1); font-weight: 600; }
+.upd-v.old { opacity: .7; text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, .35); }
+.upd-arrow { color: var(--gold); }
+.upd-notes { margin: 0; padding: 12px 14px 12px 30px; border-radius: 10px; background: rgba(0, 0, 0, .22); border: 1px solid var(--border); display: grid; gap: 6px; font-size: 14px; }
+[data-theme="light"] .upd-notes { background: rgba(255, 255, 255, .6); }
+.upd-notes li::marker { color: var(--gold); }
+.upd-prog { display: grid; gap: 6px; }
+.upd-prog .progress { height: 10px; border-radius: 5px; }
+.upd-prog .progress > div { transition: width .25s; background: linear-gradient(90deg, #b8901f, var(--gold), #f1d77a); }
+.upd-btns { justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.upd-autolbl { color: var(--muted); }
+.upd-st { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; margin-right: 4px; }
+.upd-st.ok { background: var(--ok); } .upd-st.warn { background: var(--gold); } .upd-st.err { background: var(--err); }
+
+/* v0.97 — Réglages : carte « Soutenir l'appli » (don volontaire) */
+.don-card h2 { display: flex; align-items: center; gap: 8px; }
+.don-card h2 svg { color: var(--gold); flex: none; }
+
+/* v0.97.2 — fenêtre « Quoi de neuf » après une mise à jour (whatsnew.js) */
+.wn-box { width: min(620px, 100%); }
+.wn-v { color: var(--gold); font-family: ui-monospace, Consolas, monospace; font-variant-numeric: lining-nums; font-size: .85em; letter-spacing: 0; }
+.wn-notes { max-height: min(56vh, 520px); overflow: auto; padding: 4px 16px 10px; border-radius: 10px; background: rgba(0, 0, 0, .22); border: 1px solid var(--border); font-size: 14px; line-height: 1.5; }
+[data-theme="light"] .wn-notes { background: rgba(255, 255, 255, .6); }
+.wn-notes h3 { margin: 14px 0 6px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.wn-notes ul { margin: 0 0 6px; padding-left: 20px; display: grid; gap: 6px; }
+.wn-notes li::marker { color: var(--gold); }
+.wn-notes p { margin: 8px 0; color: var(--muted); font-size: 13px; }
+/* Dans le jeu, le flou derrière les fenêtres est recalculé à chaque image (6 images/s au lieu de 60) : le voile sombre suffit */
+body.is-ingame :is(.upd-modal, .gw3-modal, .fb-modal, .tc-zoom, #nav-scrim) { backdrop-filter: none; }

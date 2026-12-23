@@ -9,16 +9,27 @@
 //  - Explications (SUC-02) : 1. section de la page du Bus Magique consacrée au succès (lue en direct),
 //    2. wiki officiel français (page du même nom), 3. wiki officiel anglais (retrouvé par identifiant),
 //    4. description et objectif de l'API. La source affichée est toujours indiquée.
+//  - v0.91 : les pages du Bus Magique sont intégrées à l'appli (js/bus-guides.js) et servent en premier,
+//    sans limite de longueur, avec leurs images ; la lecture en direct ne sert plus qu'aux pages absentes.
+//  - v0.92 : succès sans repère dans les pages intégrées retrouvés par leur nom dans les titres de ces pages
+//    (assets/gw2/bus-guides/titles.json, tools/build-bus-titles.mjs), avant tout wiki.
+//  - v0.92 : succès de Code of Creation (fin de Visions of Eternity) absents du relevé du Bus : rubrique
+//    « Code of Creation » ajoutée sous Visions of Eternity et guides « Tyria Companion »
+//    (js/data/voe-code-of-creation.js), servis après le Bus et avant les wikis.
 
 import * as api from './api.js';
 import * as state from './state.js';
 import { getLang } from './i18n.js';
 import { fetchText } from './native.js';
 import { has } from './session.js';
+import * as cache from './cache.js';
+import { guidesFor, guidesByTitle, loadIndex, loadPage } from './bus-guides.js';
+import { tcTree, tcGuideHtml } from './data/voe-code-of-creation.js';
+import { Lru } from './util.js';
 
 export const BUS_BASE = 'https://www.lebusmagique.fr';
-const WIKI_FR = 'https://wiki-fr.guildwars2.com';
-const WIKI_EN = 'https://wiki.guildwars2.com';
+export const WIKI_FR = 'https://wiki-fr.guildwars2.com';
+export const WIKI_EN = 'https://wiki.guildwars2.com';
 
 // ---------------------------------------------------------------- référentiel Bus Magique
 let busP = null;
@@ -26,6 +37,7 @@ export function loadBus() {
   if (!busP) {
     busP = fetch('assets/gw2/bus-achievements.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
       if (!d) return null;
+      addTcNodes(d);
       let n = 0;
       const byAch = new Map(); // id → [nœuds]
       const walk = (node, path, parent) => {
@@ -40,7 +52,51 @@ export function loadBus() {
   }
   return busP;
 }
+/** v0.92 — Rubrique « Code of Creation » (guides Tyria Companion) rangée sous Visions of Eternity.
+ *  Seuls les succès que le référentiel du Bus ne traite pas y figurent : après un nouveau relevé qui les
+ *  couvre, la rubrique se vide d'elle-même et les pages du Bus reprennent la main. */
+function addTcNodes(d) {
+  const inBus = new Set();
+  let voe = null;
+  const w = (x) => { (x.a || []).forEach((id) => inBus.add(id)); if (!voe && (x.p === '/pages/succes/gw2-voe/' || x.t === 'Visions of Eternity')) voe = x; (x.c || []).forEach(w); };
+  d.tree.forEach(w);
+  const tcIds = new Set();
+  const prune = (x) => {
+    x.a = x.a.filter((id) => !inBus.has(id));
+    x.a.forEach((id) => tcIds.add(id));
+    x.c = x.c.map(prune).filter(Boolean);
+    return x.a.length || x.c.length ? x : null;
+  };
+  const tc = prune(tcTree(getLang()));
+  d.tcIds = tcIds;
+  if (!tc) return;
+  if (voe) (voe.c ||= []).push(tc); else d.tree.push(tc);
+}
+
 /** Tous les succès d'un nœud (et de ses enfants), dans l'ordre, sans doublon. */
+/** v0.92.1 — chemin de page du Bus normalisé (dossier ou .html, avec ou sans « / » final). */
+export const busPath = (urlOrPath) => {
+  let p = urlOrPath || '';
+  try { if (/^https?:/i.test(p)) { const u = new URL(p); if (!/lebusmagique\.fr$/.test(u.hostname)) return null; p = decodeURI(u.pathname); } } catch { return null; }
+  return p.replace(/\/index\.html$/, '/').replace(/\.html$/, '').replace(/\/$/, '').toLowerCase();
+};
+/** v0.92.1 — nœud de l'arborescence du Bus Magique (onglet Succès) qui correspond à une page du site, ou null. */
+export async function busNodeForUrl(url) {
+  const want = busPath(url);
+  if (!want) return null;
+  const bus = await loadBus();
+  if (!bus) return null;
+  let found = null;
+  const walk = (n) => { if (found) return; if (n.p && busPath(n.p) === want) { found = n; return; } (n.c || []).forEach(walk); };
+  bus.tree.forEach(walk);
+  return found;
+}
+
+/** v0.92.1 — ouvre l'onglet Succès sur un succès ou une page du Bus (voir modules/achievements.js goTo). */
+export function goToAchievements(target) {
+  import('./modules/achievements.js').then((m) => m.goTo(target));
+}
+
 export function nodeAchievements(node) {
   const out = []; const seen = new Set();
   const walk = (n) => { (n.a || []).forEach((id) => { if (!seen.has(id)) { seen.add(id); out.push(id); } }); (n.c || []).forEach(walk); };
@@ -98,7 +154,7 @@ export function rewardKinds(def) {
 }
 
 // ---------------------------------------------------------------- explications (SUC-02) et vidéos (SUC-08)
-const pageCache = new Map();
+const pageCache = new Lru(40); // v0.96 : borné
 async function busDoc(path) {
   if (!pageCache.has(path)) {
     const p = fetchText(BUS_BASE + path).then((html) => new DOMParser().parseFromString(html, 'text/html'));
@@ -121,7 +177,7 @@ export function videoId(u) {
 }
 
 /** Nettoie un fragment HTML (sécurité + liens absolus). Renvoie { html, videos, text }. */
-function sanitize(node, base) {
+export function sanitize(node, base) {
   const videos = new Set();
   const clean = (el) => {
     [...el.childNodes].forEach((c) => {
@@ -137,6 +193,8 @@ function sanitize(node, base) {
       }
       if (c.classList && [...c.classList].some((k) => /^(check|mw-editsection|navbox|toc|infobox|reference|noprint)$/.test(k))) { c.remove(); return; }
       clean(c);
+      // Titres de premier niveau (le Bus Magique titre chaque objet de collection en H2) : gardés, ramenés en H3
+      if (tag === 'H1' || tag === 'H2') { const h3 = c.ownerDocument.createElement('h3'); h3.append(...c.childNodes); c.replaceWith(h3); return; }
       if (!ALLOWED_TAGS.has(tag)) { c.replaceWith(...c.childNodes); return; }
       const keep = KEEP_ATTR[tag] || [];
       [...c.attributes].forEach((a) => { if (!keep.includes(a.name)) c.removeAttribute(a.name); });
@@ -158,7 +216,7 @@ function sanitize(node, base) {
 const markerId = (el) => Number((el.className.match(/achievement_(\d+)/) || [])[1]);
 
 /** Section de la page du Bus Magique consacrée à un succès. */
-async function busGuide(id, path) {
+async function busGuide(id, path, max = 6000) {
   const doc = await busDoc(path);
   const root = doc.querySelector('#wrapper') || doc.body;
   root.querySelectorAll('#menu, header, footer, nav, .breadcrumb, aside, script, style').forEach((e) => e.remove());
@@ -179,11 +237,11 @@ async function busGuide(id, path) {
   // Les blocs repliés (« Afficher ») sont montrés
   box.querySelectorAll('[style]').forEach((e) => e.removeAttribute('style'));
   const out = sanitize(box, BUS_BASE + path);
-  if (out.text.length > 6000) { out.html = ''; }
+  if (out.text.length > max) { out.html = ''; }
   return { ...out, pageVideos: [...pageVideos], title };
 }
 
-async function wikiParse(base, page) {
+export async function wikiParse(base, page) {
   const u = `${base}/api.php?action=parse&page=${encodeURIComponent(page)}&prop=text&redirects=1&format=json&origin=*&disablelimitreport=1`;
   const r = JSON.parse(await fetchText(u));
   if (r.error) return null;
@@ -231,20 +289,136 @@ async function wikiEnGuide(id) {
 
 /**
  * Explication d'un succès selon l'ordre de priorité du CDCF.
- * @returns {{ source:'bus'|'wikifr'|'wikien'|'api', html, videos, url, title, busUrl? }}
+ * opts.max : longueur maximale du texte d'une section du Bus (l'Armurerie accepte les longues pages de collection).
+ * v0.85 : chaque explication lue est gardée en cache local (IndexedDB) et resservie hors connexion.
+ * v0.92 : guide « Tyria Companion » (source 'tc') après le Bus (intégré, puis en direct s'il a une page)
+ *         et avant les wikis ; jamais mis en cache (il est dans l'appli).
+ * @returns {{ source:'bus'|'tc'|'wikifr'|'wikien'|'api', html, videos, url, title, busUrl?, cachedAt? }}
  */
-export async function guideFor(def, busNodes) {
+export async function guideFor(def, busNodes, opts = {}) {
+  const lang = getLang() === 'en' ? 'en' : 'fr';
+  if (lang === 'en') return guideForEn(def, busNodes, opts);
+  return guideForFr(def, busNodes, opts, lang);
+}
+
+/** Appli en anglais : le Bus Magique n'existe qu'en français. Guide rédigé pour l'appli (anglais) d'abord,
+ *  puis le wiki officiel anglais ; le guide du Bus ne sert qu'en repli (hors connexion, rien sur le wiki),
+ *  signalé « en français » (frOnly). */
+async function guideForEn(def, busNodes, opts) {
+  const tc = tcGuide(def.id, 'en', busNodes);
+  if (tc) return tc;
+  const busPage = busNodes?.find((n) => n.p)?.p || opts.busPath || null;
+  const busUrl = busPage ? BUS_BASE + busPage : null;
+  const key = `guide:ach:wikien:${def.id}`;
+  const prev = await cache.getEntry(key).catch(() => null);
+  if (prev && Date.now() - prev.t < GUIDE_TTL) return prev.d;
+  try {
+    const g = await wikiEnGuide(def.id);
+    if (g) { const out = { source: 'wikien', ...g, pageVideos: [], busUrl }; cache.put(key, out).catch(() => {}); return out; }
+  } catch (e) { console.warn('wiki EN', e); }
+  if (prev) return { ...prev.d, cachedAt: prev.t };
+  const fr = await guideForFr(def, busNodes, opts, 'en');
+  return fr.source === 'api' || fr.source === 'wikien' || fr.source === 'tc' ? fr : { ...fr, frOnly: true };
+}
+
+async function guideForFr(def, busNodes, opts, lang) {
+  const bundled = await bundledGuide(def.id, opts.busPath).catch(() => null);
+  if (bundled) return bundled;
+  const tc = tcGuide(def.id, lang, busNodes);
+  // v0.92 — page du Bus intégrée sans repère de ce succès, mais qui le traite sous un titre à son nom
+  // (pas pour les succès de Code of Creation, plus récents que le relevé : un homonyme n'en parlerait pas)
+  const named = tc ? null : await titleGuide(def, lang).catch(() => null);
+  if (named) return named;
+  // Pas de page du Bus à lire en direct : le guide de l'appli suffit
+  if (tc && !opts.busPath && !busNodes?.some((n) => n.p)) return tc;
+  const key = `guide:ach:v2:${lang}:${opts.max || 6000}:${def.id}`;
+  const prev = await cache.getEntry(key).catch(() => null);
+  if (prev && Date.now() - prev.t < GUIDE_TTL) return prev.d;
+  const g = await guideLive(def, busNodes, opts, lang, tc);
+  if (g.source === 'tc') return g;
+  if (g.source !== 'api') { cache.put(key, g).catch(() => {}); return g; }
+  // Rien en ligne (hors connexion ou site indisponible) : dernière explication connue
+  return prev ? { ...prev.d, cachedAt: prev.t } : g;
+}
+export const GUIDE_TTL = 7 * 86400e3;
+
+/** Guide intégré (pages du Bus Magique relevées) : section du succès, explications qui suivent,
+ *  introduction de la page et autres pages qui en parlent. */
+export async function bundledGuide(id, preferPath = null) {
+  const list = await guidesFor(id);
+  // page dédiée demandée (Armurerie : guide de la collection) : elle d'abord ; v0.92 — intégrée mais sans repère
+  // du succès (pages de collections légendaires), elle est servie entière ; absente du relevé (adresse de dossier
+  // « …/aurora-eveil/ » quand la page est « …/aurora-eveil.html »), on garde les pages qui portent le repère.
+  if (preferPath) {
+    const k = list.findIndex((x) => x.page.p === preferPath || x.page.p === preferPath.replace(/\/$/, '.html'));
+    if (k >= 0) list.unshift(...list.splice(k, 1));
+    else {
+      const whole = await wholePage(preferPath);
+      if (whole) return busOut(whole, list.map((x) => x.page));
+    }
+  }
+  if (!list.length) return null;
+  const { page, sec } = list[0];
+  if (sec.length < 30 && !sec.context) return null;
+  return busOut({ page, sec }, list.slice(1).map((x) => x.page));
+}
+
+// vidéos de la page : vignettes cliquables à leur place dans le texte
+const thumbs = (h) => h.replace(/<span data-ach="\d+"><\/span>/g, '').replace(/<div data-video="([^"]+)"><\/div>/g, (m, v) => `<button type="button" class="ach-video bm-video" data-video="${v}">${videoThumb(v) ? `<img src="${videoThumb(v)}" alt="" loading="lazy">` : '<span class="ach-video-ph">▶</span>'}<span class="gw3-play" aria-hidden="true"></span></button>`);
+/** Guide « Bus Magique » à partir d'un passage de page intégrée. */
+function busOut({ page, sec }, others = [], extra = {}) {
+  const html = thumbs(`<div class="bm-part">${sec.part}</div>${sec.context ? `<div class="bm-context">${sec.contextTitle ? `<h4>${sec.contextTitle.replace(/</g, '&lt;')}</h4>` : ''}${sec.context}</div>` : ''}`);
+  return {
+    source: 'bus', bundled: true, html, intro: sec.intro ? thumbs(sec.intro) : '', videos: [], pageVideos: [],
+    url: BUS_BASE + page.p, title: page.t, busUrl: BUS_BASE + page.p,
+    others: others.filter((p) => p.p !== page.p).map((p) => ({ title: p.t, url: BUS_BASE + p.p })),
+    ...extra,
+  };
+}
+/** Page intégrée entière (chemin /pages/…, ou sa forme « .html » pour une adresse de dossier), ou null. */
+async function wholePage(path) {
+  const idx = await loadIndex();
+  if (!idx) return null;
+  let n = idx.pages.indexOf(path);
+  if (n < 0 && path.endsWith('/')) n = idx.pages.indexOf(path.replace(/\/$/, '.html'));
+  const page = n < 0 ? null : await loadPage(n);
+  if (!page?.h) return null;
+  const len = page.h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').length;
+  return len < 80 ? null : { page, sec: { part: page.h, context: '', contextTitle: '', intro: '' } };
+}
+
+/** v0.92 — Guide du Bus retrouvé par le nom français du succès dans les titres des pages intégrées
+ *  (titles.json), quand aucune page ne porte son repère. */
+export async function titleGuide(def, lang = getLang() === 'en' ? 'en' : 'fr') {
+  let name = lang === 'fr' ? def.name : null;
+  if (!name) name = (await api.getMany('/v2/achievements', [def.id], { langCode: 'fr' }).catch(() => null))?.get?.(def.id)?.name;
+  if (!name) return null;
+  const list = await guidesByTitle(name);
+  if (!list.length) return null;
+  return busOut(list[0], list.slice(1).map((x) => x.page), { byTitle: true });
+}
+
+/** v0.92 — Guide rédigé pour l'appli (succès de Code of Creation), ou null. */
+export function tcGuide(id, lang = getLang() === 'en' ? 'en' : 'fr', busNodes = null) {
+  const html = tcGuideHtml(id, lang);
+  if (!html) return null;
+  const p = busNodes?.find((n) => n.p)?.p;
+  return { source: 'tc', html, videos: [], pageVideos: [], url: null, title: 'Visions of Eternity : Code of Creation', busUrl: p ? BUS_BASE + p : null };
+}
+
+async function guideLive(def, busNodes, opts, lang, tc = null) {
   const node = busNodes?.[0];
-  const busUrl = node ? BUS_BASE + node.p : null;
+  const path = node?.p || opts.busPath || null;
+  const busUrl = path ? BUS_BASE + path : null;
   let pageVideos = [];
-  if (node) {
+  if (path) {
     try {
-      const g = await busGuide(def.id, node.p);
+      const g = await busGuide(def.id, path, opts.max || 6000);
       pageVideos = g.pageVideos;
-      if (g.html && g.text.length > 40) return { source: 'bus', html: g.html, videos: g.videos, pageVideos, url: busUrl, title: g.title || node.t, busUrl };
+      if (g.html && g.text.length > 40) return { source: 'bus', html: g.html, videos: g.videos, pageVideos, url: busUrl, title: g.title || node?.t || '', busUrl };
     } catch (e) { console.warn('Bus Magique', e); }
   }
-  const lang = getLang() === 'en' ? 'en' : 'fr';
+  if (tc) return { ...tc, pageVideos: pageVideos.length ? pageVideos : tc.pageVideos };
   if (lang === 'fr') {
     try { const g = await wikiFrGuide(def.name); if (g) return { source: 'wikifr', ...g, pageVideos, busUrl }; } catch (e) { console.warn('wiki FR', e); }
   }
@@ -253,7 +427,7 @@ export async function guideFor(def, busNodes) {
 }
 
 /** Auteur d'une vidéo (oEmbed). */
-const authorCache = new Map();
+const authorCache = new Lru(200);
 export function videoAuthor(v) {
   if (!authorCache.has(v)) {
     const [kind, id] = v.split(':');

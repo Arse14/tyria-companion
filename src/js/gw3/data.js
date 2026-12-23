@@ -26,7 +26,7 @@ export const FACTS = [
   { k: L('Annonce', 'Announced'), v: L('5 juin 2026, Summer Game Fest', 'June 5, 2026, Summer Game Fest') },
   { k: L('Plateformes', 'Platforms'), v: L('PC (Steam, ArenaNet) et PlayStation 5', 'PC (Steam, ArenaNet) and PlayStation 5') },
   { k: L('Époque', 'Era'), v: L('Orr, plus de 1 000 ans avant Guild Wars', 'Orr, over 1,000 years before Guild Wars') },
-  { k: L('Espèces', 'Species'), v: L('4 au lancement : Humains, Asuras, Kodans + 1 à révéler', '4 at launch: Humans, Asura, Kodan + 1 to be revealed') },
+  { k: L('Espèces', 'Species'), v: L('4 au lancement : Humains, Asuras, Kodans et Vahtis (dévoilés le 17 décembre 2026)', '4 at launch: Humans, Asura, Kodan and Vahti (revealed December 17, 2026)') },
   { k: L('Professions montrées', 'Professions shown'), v: L('Guerrier et Nécromant (démo gamescom) ; rôles tank / soin / dégâts', 'Warrior and Necromancer (gamescom demo); tank / healer / damage roles') },
   { k: L('Modèle', 'Model'), v: L('Achat unique, sans abonnement ni battle pass ; pas de McM prévu', 'Buy-to-play, no subscription or battle pass; no WvW planned') },
   { k: L('Bêta', 'Beta'), v: L('Première bêta à l’automne 2027 (inscription via la newsletter)', 'First beta in fall 2027 (newsletter sign-up)') },
@@ -72,14 +72,16 @@ export const SPECIES_INTRO = {
   source: art('our-approach-to-playable-species-in-guild-wars-3'),
   points: [
     L('ArenaNet parle désormais d’« espèces jouables » plutôt que de « races ».', 'ArenaNet now says “playable species” rather than “races”.'),
-    L('Quatre espèces au lancement : Humains, Asuras, Kodans et une quatrième, nouvelle, liée au passé oublié d’Orr (pas encore révélée).', 'Four species at launch: Humans, Asura, Kodan and a fourth, new one tied to Orr’s forgotten past (not revealed yet).'),
+    L('Quatre espèces au lancement : Humains, Asuras, Kodans et Vahtis, la nouvelle espèce née des vaels, dévoilée le 17 décembre 2026.', 'Four species at launch: Humans, Asura, Kodan and Vahti, the new species born of the Vael, revealed on December 17, 2026.'),
     L('Même histoire pour tous au lancement : chaque personnage est un Gardevael.', 'Same story for everyone at launch: every character is a Vaelwarden.'),
     L('Statistiques et mécaniques identiques : l’espèce est un choix d’identité, jamais un avantage.', 'Identical stats and mechanics: species is an identity choice, never an advantage.'),
     L('Le jeu est conçu pour ajouter d’autres espèces plus tard (sauf morphologies très atypiques, comme les Oubliés).', 'Built to add more species later (except very unusual body shapes such as the Forgotten).'),
   ],
 };
+// v0.97.0 — vidéo officielle commune aux trois premières espèces (31 août 2026)
+const SPOTLIGHT = { id: 'T7-M7g9B4hA', title: 'Guild Wars 3 | Playable Species Spotlight', date: '2026-08-31' };
 export const SPECIES = [
-  { id: 'human', name: L('Humains', 'Humans'), status: 'confirmed', image: `${IMG}g36xw8btppjtareaue29y67u-gw3-human.one-half.png`, source: art('playable-species-spotlight-humans'), date: '2026-08-13',
+  { id: 'human', video: SPOTLIGHT, name: L('Humains', 'Humans'), status: 'confirmed', image: `${IMG}g36xw8btppjtareaue29y67u-gw3-human.one-half.png`, source: art('playable-species-spotlight-humans'), date: '2026-08-13',
     tagline: L('Des nouveaux venus venus des Brumes, explorateurs et rêveurs.', 'Newcomers from the Mists, explorers and dreamers.'),
     points: [
       L('Arrivés en Tyrie plus de 700 ans avant le début du jeu, guidés par leurs six dieux.', 'Arrived in Tyria over 700 years before the game, led by their six gods.'),
@@ -87,7 +89,7 @@ export const SPECIES = [
       L('Orr est leur grande frontière : sauvage, inachevée, dominée par Arah, la cité des dieux.', 'Orr is their great frontier: wild, unfinished, overlooked by Arah, city of the gods.'),
       L('Leur rapport aux vaels oscille entre émerveillement et convoitise, jusqu’aux ambitions des Maîtres-Bâtisseurs.', 'Their view of the vaels swings between wonder and greed, up to the Mavenwrights’ ambitions.'),
     ] },
-  { id: 'asura', name: L('Asuras', 'Asura'), status: 'confirmed', image: `${IMG}v31somtgiisrrk7gw7ypknem-gw3-species-blog-asura-1920x1080.one-half.jpg`, source: art('playable-species-spotlight-asura'), date: '2026-08-27',
+  { id: 'asura', video: SPOTLIGHT, name: L('Asuras', 'Asura'), status: 'confirmed', image: `${IMG}v31somtgiisrrk7gw7ypknem-gw3-species-blog-asura-1920x1080.one-half.jpg`, source: art('playable-species-spotlight-asura'), date: '2026-08-27',
     tagline: L('Des érudits aventureux, partis de leurs tunnels pour la magie d’Orr.', 'Adventurous scholars who left their tunnels for Orr’s magic.'),
     points: [
       L('Un peu plus grands et plus velus que leurs descendants de GW1 et GW2, et plus tournés vers la surface.', 'A bit taller and furrier than their GW1/GW2 descendants, and more at ease on the surface.'),
@@ -95,7 +97,7 @@ export const SPECIES = [
       L('L’expédition de Niommi « la Pionnière » a atteint Orr, où ils ont découvert les vaels.', 'Niommi “the Trailblazer” led the expedition that reached Orr and discovered the vaels.'),
       L('D’abord vus comme des intrus par les Gardevaels, certains ont rejoint l’Ordre pour apprendre l’art des signets.', 'First seen as intruders by the Vaelwardens, some joined the Order to learn signet crafting.'),
     ] },
-  { id: 'kodan', name: L('Kodans', 'Kodan'), status: 'confirmed', image: `${IMG}huekh9b6ibf9hv7xz1v27k5m-gw3-kodan.one-half.png`, source: art('playable-species-spotlight-kodan'), date: '2026-08-20',
+  { id: 'kodan', video: SPOTLIGHT, name: L('Kodans', 'Kodan'), status: 'confirmed', image: `${IMG}huekh9b6ibf9hv7xz1v27k5m-gw3-kodan.one-half.png`, source: art('playable-species-spotlight-kodan'), date: '2026-08-20',
     tagline: L('Le peuple ursin, jouable pour la première fois, rappelé à sa foi par Koda.', 'The bear-like people, playable for the first time, called back to their faith by Koda.'),
     points: [
       L('Descendants des Kodans des îles de Janthir, qui avaient renié Koda, leur dieu créateur.', 'Descended from the Janthir Kodan, who had turned away from Koda, their creator god.'),
@@ -103,11 +105,36 @@ export const SPECIES = [
       L('Installés dans le nord-ouest d’Orr depuis plus d’un siècle, ils veulent soigner et protéger ces terres.', 'Settled in north-west Orr for over a century, they seek to heal and protect the land.'),
       L('Longtemps tenus à l’écart par l’Ordre, ils sont devenus ses alliés les plus fidèles.', 'Long kept at arm’s length by the Order, they became its most loyal allies.'),
     ] },
-  { id: 'fourth', name: L('Quatrième espèce', 'Fourth species'), status: 'unrevealed', image: null, source: art('our-approach-to-playable-species-in-guild-wars-3'), date: '2026-08-05',
-    tagline: L('Une espèce nouvelle, intimement liée au passé oublié d’Orr.', 'A brand-new species, deeply tied to Orr’s forgotten past.'),
+  // v0.97.0 — la quatrième espèce, dévoilée le 17 décembre 2026 (article « Playable Species Spotlight: Vahti » et vidéo
+  // présentée par Aaron Linde, Narrative Lead, et Lexxy Douglass, Concept Artist). L'article officiel est court : le lore
+  // ci-dessous résume ce que dit la vidéo, d'après les comptes rendus de la presse cités en sources.
+  { id: 'vahti', isNew: true, name: L('Vahtis', 'Vahti'), status: 'confirmed', image: `${IMG}ttjyvd7v83b0ym6iqe4x0d89-gw3-species-blog-vahti-3480x2160.one-half.jpg`, source: art('playable-species-spotlight-vahti'), date: '2026-12-17',
+    video: { id: 'B2UnqDz4D84', title: 'Guild Wars 3 | Playable Species Spotlight: Vahti', date: '2026-12-17', by: L('Aaron Linde (narration) et Lexxy Douglass (concept art)', 'Aaron Linde (Narrative Lead) and Lexxy Douglass (Concept Artist)') },
+    tagline: L('Un peuple nomade né des vaels, revenu défendre la terre de ses ancêtres.', 'A nomadic people born of the Vael, returned to defend their ancestral land.'),
     points: [
-      L('Confirmée jouable au lancement, mais pas encore dévoilée.', 'Confirmed playable at launch, not yet revealed.'),
-      L('ArenaNet annonce sa présentation plus tard dans l’année.', 'ArenaNet says it will be presented later in the year.'),
+      L('Nouvelle espèce, jamais vue dans la série : quatrième et dernière espèce jouable au lancement.', 'A brand-new species, never seen in the series: the fourth and final playable species at launch.'),
+      L('Descendants d’esprits vaels d’Orr qui ont pris forme physique, puis perdu leur magie innée en devenant mortels.', 'Descended from Orrian Vael spirits who took physical form, then lost their innate magic as they became mortal.'),
+      L('Après des milliers d’années d’errance en Tyrie, ils sont revenus à Orr pour protéger les vaels.', 'After thousands of years wandering Tyria, they came back to Orr to protect the Vael.'),
+      L('Ce sont eux qui ont fondé les Gardevaels, la guilde dont fait partie chaque personnage.', 'They founded the Vaelwardens, the guild every character belongs to.'),
+    ],
+    lore: [
+      { h: L('Nés des vaels', 'Born of the Vael'),
+        p: L('Les ancêtres des Vahtis étaient des esprits qui parcouraient Orr. Selon leur mythe des origines, ils descendent des « Vael Sprites », les plus petits et les plus simples des esprits vaels. Avec le temps, ces esprits ont pris forme physique et sont devenus un peuple à part entière.', 'The Vahti’s ancestors were spirits roaming Orr. Their creation myth says they descend from Vael Sprites, the smallest and simplest of the Vael spirits. Over time these spirits took physical form and became a people of their own.') },
+      { h: L('Des millénaires d’errance', 'Thousands of years of wandering'),
+        p: L('Nomades et repliés sur eux-mêmes, les Vahtis ont erré en Tyrie pendant des milliers d’années. Au fil des siècles, ils ont perdu leur magie innée, sont devenus mortels et ne faisaient plus partie des vaels.', 'Nomadic and insular, the Vahti wandered Tyria for thousands of years. Over the centuries they lost their innate magic, became mortal and were no longer part of the Vael.') },
+      { h: L('Le tabou d’Orr', 'The taboo of Orr'),
+        p: L('Pour les Vahtis, Orr était une terre trop sacrée pour y poser le pied ou s’y installer : ils la vénéraient et la protégeaient de loin.', 'To the Vahti, Orr was too sacred to set foot on or settle: they revered and protected it from afar.') },
+      { h: L('Les dieux et la naissance des Gardevaels', 'The gods and the birth of the Vaelwardens'),
+        p: L('Le tabou tombe après l’arrivée des dieux humains. Quand Balthazar tue l’ancien géant vael Orr Thulon, les Vahtis entrent dans Orr pour protéger les vaels. Une délégation rencontre Melandru et Dwayna, qui les autorisent à fonder les Gardevaels et leur confient les signets, des sceaux magiques pour protéger les esprits.', 'The taboo ends after the human gods arrive. When Balthazar slays the ancient Vael giant Orr Thulon, the Vahti enter Orr to protect the Vael. A delegation meets Melandru and Dwayna, who allow them to found the Vaelwardens and entrust them with signets, magical seals to protect the spirits.') },
+      { h: L('L’Ordre s’ouvre aux autres espèces', 'The Order opens to other species'),
+        p: L('Au fil des siècles, les factions venues chercher des ressources à Orr abîment les vaels et l’Ordre subit de lourdes pertes : ses rangs fondent plus vite qu’ils ne se renouvellent. Ces dernières décennies, pour la première fois, il accepte des membres qui ne sont pas Vahtis. C’est là que commence l’histoire de chaque joueur.', 'Over the centuries, factions coming to Orr for its resources damage the Vael and the Order suffers heavy losses: its ranks shrink faster than they can be refilled. In recent decades, for the first time, it has accepted members who are not Vahti. That is where every player’s story begins.') },
+      { h: L('Apparence', 'Appearance'),
+        p: L('Grands et élégants, aux corps anguleux et sculptés, tout en lignes qui s’élèvent comme s’ils ne pesaient rien. Leur magie les fait briller : la lumière passe par leurs yeux, leurs cheveux, leur peau nue et leurs piercings d’ornement. Des masques vestigiaux sur leur visage rappellent leur passé d’esprits, un motif repris dans leurs vêtements et leur architecture. Ce ne sont ni des Sylvaris ni des elfes.', 'Tall and elegant, with angular, sculpted bodies and upward-reaching lines that feel weightless. Their magic makes them glow: light shines through their eyes, hair, bare skin and ornamental piercings. Vestigial masks on their faces recall their spirit past, a motif carried into their clothing and architecture. They are neither Sylvari nor elves.') },
+    ],
+    open: L('Les Vahtis n’apparaissent ni dans Guild Wars ni dans Guild Wars 2. ArenaNet dit seulement que leur destin est resté inconnu des générations suivantes de la Tyrie : ce qui leur est arrivé reste une question ouverte.', 'The Vahti appear in neither Guild Wars nor Guild Wars 2. ArenaNet only says their fate remained unknown to later generations of Tyria: what happened to them is an open question.'),
+    refs: [
+      { name: 'Inven Global', url: 'https://www.invenglobal.com/articles/30205/fourth-playable-race-arrives-guild-wars-3-unveils-mysterious-nomad-species-vahti' },
+      { name: 'MassivelyOP', url: 'https://massivelyop.com/2026/12/17/guild-wars-3-officially-unveils-its-all-new-playable-species-the-vahti/' },
     ] },
   { id: 'tengu', name: L('Tengu', 'Tengu'), status: 'wished', image: null, source: L('https://massivelyop.com/2026/09/12/guild-wars-3-discusses-its-more-approachable-setting-and-being-meaningfully-multiplayer/', 'https://massivelyop.com/2026/09/12/guild-wars-3-discusses-its-more-approachable-setting-and-being-meaningfully-multiplayer/'), date: '2026-09-12', press: 'MassivelyOP',
     tagline: L('Le peuple-oiseau que les joueurs réclament depuis Guild Wars 2.', 'The bird-folk players have asked for since Guild Wars 2.'),
@@ -175,12 +202,16 @@ export const VIDEOS_SEED = [
   { id: '9PwlQpujo04', title: 'Guild Wars 3 | Behind the Music with Kazuma Jinnouchi', date: '2026-07-30T10:00:00Z' },
   { id: 'T7-M7g9B4hA', title: 'Guild Wars 3 | Playable Species Spotlight', date: '2026-08-31T17:20:37Z' },
   { id: 'oSpWmCbLsmE', title: 'Guild Wars 3 | Gamescom #shorts', date: '2026-09-11T16:00:27Z' },
+  { id: 'B2UnqDz4D84', title: 'Guild Wars 3 | Playable Species Spotlight: Vahti', date: '2026-12-17T20:00:00Z' },
   { id: 'z95vwutt_IQ', title: 'Guild Wars 3: Welcome to Warden\'s Watch Marketplace', date: '2026-09-24T17:26:08Z' },
 ];
 
 // ---------------------------------------------------------------- illustrations officielles (GW3-03)
 const W = (id, fr, en, w, h) => ({ id, title: L(fr, en), w, h, full: `${IMG}${id}`, thumb: img(id) });
 export const WALLPAPERS = [
+  W('ttjyvd7v83b0ym6iqe4x0d89-gw3-species-blog-vahti-3480x2160.full.jpg', 'Vahtis (article du 17 décembre 2026)', 'Vahti (December 17, 2026 article)', 3480, 2160),
+  W('fs5zghsr8s4p6rzznkebvt1j-gw3-wardens-watch-blog-1920x1080.full.jpg', 'Warden’s Watch, premier grand lieu de rencontre', 'Warden’s Watch, the first social hub', 1920, 1080),
+  W('jbtdlzmbkba491wpw65iwcfn-gw3-wardens-watch-blog-inline-1920x1080.full.jpg', 'Warden’s Watch (article du 15 octobre 2026)', 'Warden’s Watch (October 15, 2026 article)', 1920, 1080),
   W('b4nxr3xgnqawjjsx1vbb3fj3-farmartboard.full.jpg', 'Ferme sous l’arche naturelle (concept art)', 'Farm under the natural arch (concept art)', 1920, 1080),
   W('a70s8q43cjxrww91bwi6bcmw-gw3vista.full.png', 'Aventuriers face à l’horizon', 'Adventurers facing the horizon', 1920, 1080),
   W('me3hzx3vl93winew9d3x193z-balth.full.jpg', 'Balthazar', 'Balthazar', 1920, 1153),

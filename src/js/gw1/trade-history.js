@@ -1,42 +1,34 @@
 // v0.46 — Kamadan Trade : historique des prix sur 2 mois (9 semaines) pour une recherche.
-// Les messages viennent de la recherche de kamadan.decltype.org (plus récent d'abord, 25 par page) :
+// Les messages viennent de la recherche de kamadan.gwtoolbox.com (plus récent d'abord, 25 par page) :
 // on remonte les pages jusqu'à la date limite (au plus MAX messages), puis on analyse chaque message
 // morceau par morceau (« WTS A 5e / B 10e, WTB C 2a ») pour n'attribuer à la recherche que le prix
 // écrit à côté de l'objet cherché, avec le bon sens (vente / achat).
 
-import { search, PAGE_SIZE, extractPrices } from './trade.js';
+import { search, extractPrices, fold } from './trade.js';
+import { Lru } from '../util.js';
 
 export const WEEKS = 9;
 const DAY = 86400000;
 const MAX = 5000;          // messages analysés au plus
-const PARALLEL = 8;        // pages demandées en même temps
-const cache = new Map();   // requête → { at, data }
+const cache = new Lru(50);   // requête → { at, data }
 
-/** Récupère les messages des WEEKS dernières semaines pour la requête. onProgress({ n, oldest }) */
+/** Récupère les messages des WEEKS dernières semaines pour la requête. onProgress({ n, oldest }) → false pour abandonner. */
 export async function fetchHistory(query, onProgress) {
   const hit = cache.get(query);
   if (hit && Date.now() - hit.at < 10 * 60000) return hit.data;
   const cutoff = Date.now() - WEEKS * 7 * DAY;
-  const all = []; let total = 0, offset = 0, done = false, capped = false;
-  while (!done) {
-    const offs = Array.from({ length: PARALLEL }, (_, i) => offset + i * PAGE_SIZE);
-    const pages = await Promise.all(offs.map((o) => search(query, o).catch(() => null)));
-    for (const p of pages) {
-      if (!p) { done = true; break; }
-      total = p.total;
-      all.push(...p.results);
-      if (p.results.length < PAGE_SIZE) done = true;
-      const last = p.results[p.results.length - 1];
-      if (!last || last.ts < cutoff) done = true;
-      if (done) break;
-    }
-    offset += PARALLEL * PAGE_SIZE;
-    if (all.length >= MAX) { done = true; capped = all[all.length - 1].ts >= cutoff; }
-    onProgress?.({ n: all.length, oldest: all.length ? all[all.length - 1].ts : Date.now() });
+  const all = []; let before = 0, capped = false;
+  for (;;) {
+    const p = await search(query, { before, from: cutoff, urgent: false });
+    all.push(...p.results);
+    if (onProgress?.({ n: all.length, oldest: p.next || (all.length ? all[all.length - 1].ts : Date.now()) }) === false) return null;
+    if (!p.next) break;
+    if (all.length >= MAX) { capped = true; break; }
+    before = p.next;
   }
   const seen = new Set();
   const messages = all.filter((m) => m.ts >= cutoff && !seen.has(m.id) && seen.add(m.id));
-  const data = { query, total, capped, messages, from: cutoff, to: Date.now() };
+  const data = { query, capped, messages, from: cutoff, to: Date.now() };
   cache.set(query, { at: Date.now(), data });
   return data;
 }
@@ -46,7 +38,7 @@ const SIDE = { wts: 'sell', selling: 'sell', wtb: 'buy', buying: 'buy', wtt: 'tr
 const KW_RE = /\b(wts|wtb|wtt|selling|buying)\b[:\s]*/gi;
 const SEP_RE = /\s*(?:\||;|\s\/\s|\s\/|\/\s|,\s|\s-{1,2}\s|\s{2,}|>)\s*/;
 // racine d'un mot de la recherche : « tormented » doit trouver « torment » (le site applique la même racinisation)
-const stem = (w) => w.toLowerCase().replace(/^"|"$/g, '').replace(/(ing|ed|es|s)$/, '');
+const stem = (w) => fold(w).replace(/^"|"$/g, '').replace(/(ing|ed|es|s)$/, '');
 const STOP = new Set(['wts', 'wtb', 'wtt', 'pm', 'me', 'pme', 'offer', 'offers', 'ea', 'each', 'for', 'or', 'and', 'with', 'the', 'a', 'an', 'x', 'of', 'all', 'cheap', 'b/o', 'c/o', 'bo', 'co', 'buy', 'sell', 'selling', 'buying', 'want', 'to', 'price', 'prices', 'stack', 'stacks', 'k', 'e', 'ecto', 'ectos', 'plat', 'z', 'zkey', 'zkeys', 'arm', 'arms', 'armbrace', 'armbraces', 'wsp', 'w/', 'whisper', 'ign', 'lf', 'also', 'pls', 'plz', 'any', 'more', 'have', 'got', 'up', 'in', 'my', 'from']);
 
 /** Découpe un message en morceaux { side, text } (le sens suit le dernier WTS/WTB rencontré). */
@@ -64,7 +56,7 @@ export function segments(message) {
 
 /** Nom d'objet lisible à partir d'un morceau (sans prix, mots de commerce, quantités). */
 export function itemName(text) {
-  const words = text.toLowerCase().replace(/\/\s*(ea|each|pc|piece)\b/g, ' ')
+  const words = fold(text).replace(/\/\s*(ea|each|pc|piece)\b/g, ' ')
     .replace(/\d+(?:[.,]\d+)?\s*(k|e|ecto|ectos|a|arm|arms|armbrace|z|zkeys?|plat|p)(?![a-z])/g, ' ')
     .replace(/\b(req|q|r)\s?\d+\b/g, ' ').replace(/\d+\s*x\b|\bx\s*\d+/g, ' ')
     .replace(/[^a-z0-9'^+\-/ ]+/g, ' ').split(/\s+/)
@@ -78,7 +70,7 @@ export function itemName(text) {
  */
 export function analyze(messages, query) {
   const stems = query.replace(/"/g, ' ').split(/\s+/).filter((w) => w.length > 1 && !/^(author|wts|wtb):?/i.test(w)).map(stem).filter(Boolean);
-  const has = (txt) => { const l = txt.toLowerCase(); return stems.every((s) => new RegExp(`\\b${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(l)); };
+  const has = (txt) => { const l = fold(txt); return stems.every((s) => new RegExp(`\\b${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(l)); };
   const obs = []; const items = new Map();
   for (const m of messages) {
     const segs = segments(m.message);
