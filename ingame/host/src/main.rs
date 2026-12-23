@@ -9,6 +9,7 @@
 //! Le même exécutable sert aussi de sous-processus à CEF (rendu, GPU…).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod http;
 mod mask;
 mod server;
 

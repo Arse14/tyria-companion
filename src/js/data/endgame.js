@@ -179,6 +179,6 @@ export const ENCOUNTER_IMAGES = {
   3: `${WK}d/d4/Voice_in_the_Deep_loading_screen.jpg`, 4: `${WK}e/ec/The_Invitation_loading_screen.jpg`, 5: `${WK}6/6d/Cold_War_loading_screen.jpg`,
   6: `${WK}d/d3/Strike_Mission-_Aetherblade_Hideout_loading_screen.png`, 7: `${WK}e/e9/Empty_loading_screen.png`,
   8: `${WK}2/2d/Ministry_of_Security-_Main_Headquarters_loading_screen.png`, 9: `${WK}c/ce/The_Only_One_loading_screen.png`,
-  10: `${WK}f/f9/Cosmic_Observatory_map.jpg`, 11: `${WK}9/9c/Temple_of_Febe_map.jpg`, 12: `${WK}2/27/Old_Lion%27s_Court_map.jpg`,
+  10: `${WK}f/f9/Cosmic_Observatory_map.jpg`, 11: `${WK}a/ab/Temple_of_Febe_arena_map.jpg`, 12: `${WK}2/27/Old_Lion%27s_Court_map.jpg`,
   13: `${WK}0/09/Shipwreck_Strand_loading_screen.png`,
 };

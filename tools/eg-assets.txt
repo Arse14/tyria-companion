@@ -54,7 +54,7 @@ enc-7 https://wiki.guildwars2.com/images/e/e9/Empty_loading_screen.png
 enc-8 https://wiki.guildwars2.com/images/2/2d/Ministry_of_Security-_Main_Headquarters_loading_screen.png
 enc-9 https://wiki.guildwars2.com/images/c/ce/The_Only_One_loading_screen.png
 enc-10 https://wiki.guildwars2.com/images/f/f9/Cosmic_Observatory_map.jpg
-enc-11 https://wiki.guildwars2.com/images/9/9c/Temple_of_Febe_map.jpg
+enc-11 https://wiki.guildwars2.com/images/a/ab/Temple_of_Febe_arena_map.jpg
 enc-12 https://wiki.guildwars2.com/images/2/27/Old_Lion%27s_Court_map.jpg
 enc-13 https://wiki.guildwars2.com/images/0/09/Shipwreck_Strand_loading_screen.png
 wv-acclaim https://wiki.guildwars2.com/images/a/a7/Astral_Acclaim.png

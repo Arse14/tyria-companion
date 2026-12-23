@@ -5,7 +5,8 @@
 use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 use tc_ipc::Shared;
-use tiny_http::{Header, Method, Request, Response, Server};
+
+use crate::http::{Request, Response, serve};
 
 const BRIDGE: &str = include_str!("bridge.js");
 /// Ports essayés (le premier est gardé d'une fois sur l'autre pour conserver le stockage local de l'appli).
@@ -18,21 +19,12 @@ static SHM: OnceLock<Arc<Shared>> = OnceLock::new();
 pub fn start(root: PathBuf, shm: Arc<Shared>) -> Option<u16> {
     let _ = SHM.set(shm);
     for port in PORTS {
-        if let Ok(server) = Server::http(("127.0.0.1", port)) {
-            std::thread::spawn(move || {
-                for req in server.incoming_requests() {
-                    let root = root.clone();
-                    std::thread::spawn(move || handle(&root, req));
-                }
-            });
+        if let Ok(listener) = std::net::TcpListener::bind(("127.0.0.1", port)) {
+            serve(listener, move |req| handle(&root, req));
             return Some(port);
         }
     }
     None
-}
-
-fn header(k: &str, v: &str) -> Header {
-    Header::from_bytes(k.as_bytes(), v.as_bytes()).unwrap()
 }
 
 fn mime(p: &Path) -> &'static str {
@@ -58,25 +50,20 @@ fn mime(p: &Path) -> &'static str {
     }
 }
 
-fn handle(root: &Path, mut req: Request) {
-    let url = req.url().split('?').next().unwrap_or("/").to_string();
-    if *req.method() == Method::Post && url == "/invoke" {
-        let mut body = String::new();
-        let _ = req.as_reader().read_to_string(&mut body);
-        let out = invoke(&body);
-        let _ = req.respond(Response::from_string(out.to_string()).with_header(header("Content-Type", "application/json")));
-        return;
+fn handle(root: &Path, req: Request) -> Response {
+    let url = req.url.split('?').next().unwrap_or("/").to_string();
+    if req.method == "POST" && url == "/invoke" {
+        let out = invoke(&req.body);
+        return Response::new(out.to_string()).with_header("Content-Type", "application/json");
     }
     if url == "/__tc_ingame.js" {
-        let _ = req.respond(Response::from_string(BRIDGE).with_header(header("Content-Type", "text/javascript; charset=utf-8")));
-        return;
+        return Response::new(BRIDGE).with_header("Content-Type", "text/javascript; charset=utf-8");
     }
     let rel = percent_decode(url.trim_start_matches('/'));
     let rel = if rel.is_empty() { "index.html".to_string() } else { rel };
     let path = Path::new(&rel);
     if path.components().any(|c| !matches!(c, Component::Normal(_))) {
-        let _ = req.respond(Response::empty(400));
-        return;
+        return Response::empty(400);
     }
     let file = root.join(path);
     match std::fs::read(&file) {
@@ -86,13 +73,14 @@ fn handle(root: &Path, mut req: Request) {
                 let html = String::from_utf8_lossy(&bytes).replacen("<head>", "<head><script src=\"/__tc_ingame.js\"></script>", 1);
                 bytes = html.into_bytes();
             }
-            let _ = req.respond(
-                Response::from_data(bytes).with_header(header("Content-Type", mime(&file))).with_header(header("Cache-Control", "no-cache")),
-            );
+            // Le wiki GW2 refuse (403) les images demandées depuis 127.0.0.1 : fonds et bandeaux restaient
+            // vides en jeu. On n'envoie plus l'adresse de la page, ni depuis la page ni depuis ses feuilles de style.
+            Response::new(bytes)
+                .with_header("Content-Type", mime(&file))
+                .with_header("Cache-Control", "no-cache")
+                .with_header("Referrer-Policy", "no-referrer")
         }
-        Err(_) => {
-            let _ = req.respond(Response::empty(404));
-        }
+        Err(_) => Response::empty(404),
     }
 }
 

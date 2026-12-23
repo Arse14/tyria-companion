@@ -11,7 +11,6 @@ dox = ["cef/dox"]
 [dependencies]
 tc_ipc = { path = "../ipc" }
 cef = { version = "=154.5.0", default-features = false }
-tiny_http = "0.12"
 ureq = "2"
 serde_json = "1"
 # v0.97.2 — images du contour « papier déchiré »
