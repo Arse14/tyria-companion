@@ -87,7 +87,12 @@ fn handle(root: &Path, mut req: Request) {
                 bytes = html.into_bytes();
             }
             let _ = req.respond(
-                Response::from_data(bytes).with_header(header("Content-Type", mime(&file))).with_header(header("Cache-Control", "no-cache")),
+                // Le wiki GW2 refuse (403) les images demandées depuis 127.0.0.1 : fonds et bandeaux restaient
+                // vides en jeu. On n'envoie plus l'adresse de la page, ni depuis la page ni depuis ses feuilles de style.
+                Response::from_data(bytes)
+                    .with_header(header("Content-Type", mime(&file)))
+                    .with_header(header("Cache-Control", "no-cache"))
+                    .with_header(header("Referrer-Policy", "no-referrer")),
             );
         }
         Err(_) => {
