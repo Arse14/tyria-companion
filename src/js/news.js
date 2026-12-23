@@ -10,6 +10,7 @@ import { getLang, t } from './i18n.js';
 import { loadUpdates } from './gw1/updates.js';
 import { illustrateNotes } from './gw2/notes-art.js';
 import { Lru } from './util.js';
+import { isAbout, belongs } from './news-game.js';
 
 const EVERY = 30 * 60 * 1000;
 const YT_CHANNEL = 'https://www.youtube.com/feeds/videos.xml?channel_id=UCP_FgMqOxp_VsM0UfrL-DxA';
@@ -32,28 +33,29 @@ const strip = (html) => { const d = document.createElement('div'); d.innerHTML =
 const absUrl = (u) => (u && u.startsWith('//') ? `https:${u}` : u || null);
 
 /** Flux RSS (WordPress, forum). */
-export function parseRss(txt, { source, prefix, kind = 'article', keep = () => true, enrich = null }) {
+export function parseRss(txt, { source, prefix, kind = 'article', game = null, enrich = null }) {
   return [...xml(txt).getElementsByTagName('item')].map((it) => {
     const link = txtOf(it, 'link').replace(/\?.*$/, '');
     const html = txtOf(it, 'content:encoded') || txtOf(it, 'description');
     const title = txtOf(it, 'title');
     const summary = strip(txtOf(it, 'description')).replace(/\s*(Lire la suite|Read more).*$/i, '').slice(0, 280);
-    if (!keep(`${title} ${summary} ${strip(html).slice(0, 2000)}`)) return null;
+    if (game && !isAbout(game, title, strip(html))) return null;
     const slug = (link.match(/\/(?:news|topic)\/([^/]+)/) || [])[1] || link;
     const item = { id: `${prefix}:${slug}`, kind, source, title, summary, date: new Date(txtOf(it, 'pubDate')).toISOString(), url: link,
       img: absUrl((html.match(/<img[^>]+src="([^"]+)"/) || [])[1]) };
+    if (game) item.game = game;
     return enrich ? enrich(item, `${title}\n${strip(html).slice(0, 12000)}`) : item;
   }).filter(Boolean);
 }
 
 /** Chaîne YouTube (15 dernières vidéos). */
-export function parseYouTube(txt, keep = () => true) {
+export function parseYouTube(txt, game) {
   return [...xml(txt).getElementsByTagName('entry')].map((e) => {
     const id = txtOf(e, 'yt:videoId');
     const title = txtOf(e, 'title');
     const desc = txtOf(e, 'media:description');
-    if (!id || !keep(`${title} ${desc}`)) return null;
-    return { id: `yt:${id}`, kind: 'video', source: 'youtube', video: id, title, summary: desc.slice(0, 280), date: txtOf(e, 'published'),
+    if (!id || !isAbout(game, title, desc)) return null;
+    return { id: `yt:${id}`, kind: 'video', source: 'youtube', game, video: id, title, summary: desc.slice(0, 280), date: txtOf(e, 'published'),
       url: `https://www.youtube.com/watch?v=${id}`, img: `https://i.ytimg.com/vi/${id}/mqdefault.jpg` };
   }).filter(Boolean);
 }
@@ -70,23 +72,20 @@ export function parseSteam(txt, appid) {
   });
 }
 
-// ---------------------------------------------------------------- filtres par jeu
-const RX_GW1 = /reforged|guild\s*wars\s*(?:1|one)\b|\bgw1\b|prophecies|factions|nightfall|eye of the north/i;
-const RX_GW3 = /guild\s*wars\s*3|\bgw3\b|gardevael|vaelwarden/i;
-
+// ---------------------------------------------------------------- sources par jeu (tri : news-game.js)
 export const GAMES = {
   gw2: {
     sources: {
-      gw2news: { name: { fr: 'GuildWars2.com', en: 'GuildWars2.com' }, load: (lang) => getText(`https://www.guildwars2.com/${lang}/feed/`).then((x) => parseRss(x, { source: 'gw2news', prefix: 'gw2' })) },
+      gw2news: { name: { fr: 'GuildWars2.com', en: 'GuildWars2.com' }, load: (lang) => getText(`https://www.guildwars2.com/${lang}/feed/`).then((x) => parseRss(x, { source: 'gw2news', prefix: 'gw2', game: 'gw2' })) },
       notes: { name: { fr: 'Notes de mise à jour', en: 'Update notes' }, load: (lang) => getText('https://en-forum.guildwars2.com/forum/6-game-update-notes.xml/').then((x) => parseRss(x, { source: 'notes', prefix: 'notes', kind: 'notes', enrich: (it, text) => illustrateNotes(it, text, lang) })) },
-      youtube: { name: { fr: 'YouTube · Guild Wars', en: 'YouTube · Guild Wars' }, load: () => getText(YT_CHANNEL).then((x) => parseYouTube(x, (s) => /guild\s*wars\s*2|\bgw2\b|#guildwars2/i.test(s) || !(RX_GW3.test(s) || RX_GW1.test(s)))) },
+      youtube: { name: { fr: 'YouTube · Guild Wars', en: 'YouTube · Guild Wars' }, load: () => getText(YT_CHANNEL).then((x) => parseYouTube(x, 'gw2')) },
     },
   },
   gw1: {
     sources: {
       wiki: { name: { fr: 'Guild Wars Wiki · Mises à jour', en: 'Guild Wars Wiki · Game updates' }, load: (lang, prev) => loadUpdates(prev) },
-      gw2news: { name: { fr: 'Actualités ArenaNet', en: 'ArenaNet news' }, load: (lang) => getText(`https://www.guildwars2.com/${lang}/feed/`).then((x) => parseRss(x, { source: 'gw2news', prefix: 'gw2', keep: (s) => RX_GW1.test(s) })) },
-      youtube: { name: { fr: 'YouTube · Guild Wars', en: 'YouTube · Guild Wars' }, load: () => getText(YT_CHANNEL).then((x) => parseYouTube(x, (s) => RX_GW1.test(s))) },
+      gw2news: { name: { fr: 'Actualités ArenaNet', en: 'ArenaNet news' }, load: (lang) => getText(`https://www.guildwars2.com/${lang}/feed/`).then((x) => parseRss(x, { source: 'gw2news', prefix: 'gw2', game: 'gw1' })) },
+      youtube: { name: { fr: 'YouTube · Guild Wars', en: 'YouTube · Guild Wars' }, load: () => getText(YT_CHANNEL).then((x) => parseYouTube(x, 'gw1')) },
     },
   },
 };
@@ -101,7 +100,7 @@ export function news(game) {
   const K = { feed: `${game}News`, seen: `${game}NewsSeen`, unread: `${game}NewsUnread`, notify: `${game}NewsNotify` };
   const listeners = new Set();
   let running = null;
-  const getFeed = () => { const f = state.get(K.feed) || {}; return { items: f.items || [], at: f.at || 0, errors: f.errors || {}, lang: f.lang || '' }; };
+  const getFeed = () => { const f = state.get(K.feed) || {}; return { items: (f.items || []).filter((i) => belongs(i, game)), at: f.at || 0, errors: f.errors || {}, lang: f.lang || '' }; };
   const emit = () => listeners.forEach((fn) => { try { fn(getFeed()); } catch (e) { console.error(e); } });
   const unread = () => new Set(state.get(K.unread) || []);
 
