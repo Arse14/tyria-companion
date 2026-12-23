@@ -37,6 +37,7 @@ const ICONS = {
   map: svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'),
   armory: svg('<path d="M14.5 3.5l6 0 0 6-10 10-3-3z"/><path d="M5 15l4 4M3 21l3-3M15 5l4 4"/>'),
   account: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
+  inventory: svg('<path d="M6 8h12l1 12H5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2M9 13l2 2 4-4"/>'),
   'gw1-endgame': svg('<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>'),
   'gw1-afterlife': svg('<path d="M12 3a9 9 0 1 0 9 9"/><path d="M21 3 12 12"/><circle cx="12" cy="12" r="3"/>'),
   'gw1-start': svg('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'),
@@ -87,6 +88,7 @@ const OFFICIAL = {
   crafting: `${R}AEEF1CF774EE0D5917D5E1CF3AAC269FEE5EC03A/102460.png`,
   trading: `${R}1608A16AF9B0EEE466699380AA30F54A36A0EEDA/102496.png`,
   account: `${R}B497533A51E879284D029DD10A2CDE23D04F6A4D/102494.png`,
+  inventory: `${R}80E36806385691D4C0910817EF2A6C2006AEE353/61755.png`,
   builds: `${R}0BA90BAA02D468ABF8CB9FD90AEB4DFCC1F1D43A/102363.png`,
   'gw2-grimoire': `${R}2710AF269B38A4A365089BC7B3C9389B354DE59D/1770472.png`, // Tome de justice (Incendiaire)
   'gw2-start': `${R}20CFC14967E67F7A3FD4A4B8722B4CF5B8565E11/102836.png`, // Rapidité
@@ -158,6 +160,8 @@ const MODULES = [
   { id: 'gw2-news', grp: 'news', games: ['gw2'], load: () => import('./modules/gw2-news.js') },
   { id: 'timers', grp: 'news', games: ['gw2'], load: () => import('./modules/timers.js') },
   { id: 'account', grp: 'char', games: ['gw2'], load: () => import('./modules/account.js') },
+  // v0.99 — Tri d'inventaire : que faire de chaque objet (conseil seulement)
+  { id: 'inventory', grp: 'char', games: ['gw2'], load: () => import('./modules/inventory-sort.js') },
   { id: 'builds', grp: 'char', games: ['gw2'], load: () => import('./modules/builds.js') },
   // v0.63 — CDCF Bien débuter & Grimoire v2.0 (lot 1) : encyclopédie des compétences GW2
   { id: 'gw2-grimoire', grp: 'char', games: ['gw2'], load: () => import('./modules/gw2-grimoire.js') },
@@ -227,7 +231,7 @@ const HERO = {
   'gw2-news': "e/ef/Lion%27s_Arch_loading_screen.jpg", timers: 'd/de/Queensdale_loading_screen.jpg', map: "7/7e/Divinity%27s_Reach_loading_screen.jpg",
   armory: '4/43/Dragonfall_loading_screen.jpg', achievements: '4/49/Crystal_Oasis_loading_screen.jpg', mounts: '5/53/Desert_Highlands_loading_screen.jpg',
   masteries: '4/42/Verdant_Brink_loading_screen.jpg', endgame: '9/97/Spirit_Vale_loading_screen.jpg', crafting: '3/35/Rata_Sum_loading_screen.jpg',
-  trading: 'd/d8/Domain_of_Istan_loading_screen.jpg', account: 'a/ae/Hoelbrak_loading_screen.jpg', builds: '3/30/The_Grove_loading_screen.jpg',
+  trading: 'd/d8/Domain_of_Istan_loading_screen.jpg', account: 'a/ae/Hoelbrak_loading_screen.jpg', inventory: '4/46/Black_Citadel_loading_screen.jpg', builds: '3/30/The_Grove_loading_screen.jpg',
   settings: '7/78/Starlit_Weald_loading_screen.png', 'gw2-fav': '7/78/Starlit_Weald_loading_screen.png', 'gw2-grimoire': '3/30/The_Grove_loading_screen.jpg', 'gw2-start': 'd/de/Queensdale_loading_screen.jpg', default: '0/09/Shipwreck_Strand_loading_screen.png',
 };
 let currentGame = ['gw1', 'gw2', 'gw3'].includes(state.get('game')) ? state.get('game') : 'gw2';
