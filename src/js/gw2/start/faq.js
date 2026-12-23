@@ -21,8 +21,8 @@ export const FAQ = [
     'No: one-time expansion purchases, no subscription. “Living World” episodes are free if you log in during their release, otherwise 200 gems each.'),
   // ---------- Amis ----------
   Q('friends', 'Mon ami est sur un autre « monde » : peut-on jouer ensemble ?', 'My friend is on another “world”: can we play together?',
-    'Oui. Depuis les méga-serveurs, tout le JcE et le JcJ sont communs à toute la région (Europe ou Amérique). Le monde ne compte que pour le McM. Rejoignez son instance de carte via « Rejoindre dans … » sur son portrait de groupe si vous n’êtes pas dans la même copie.',
-    'Yes. Since megaservers, all PvE and PvP are shared by the whole region (Europe or America). The world only matters for WvW. Join their map instance with “Join in …” on their party portrait if you are not in the same copy.'),
+    'Oui. Depuis les méga-serveurs, tout le JcE et le JcJ sont communs à toute la région (Europe ou Amérique). Même en McM, les serveurs ne comptent plus : les équipes sont refaites chaque mois. Rejoignez son instance de carte via « Rejoindre dans … » sur son portrait de groupe si vous n’êtes pas dans la même copie.',
+    'Yes. Since megaservers, all PvE and PvP are shared by the whole region (Europe or America). Even in WvW, servers no longer matter: teams are rebuilt every month. Join their map instance with “Join in …” on their party portrait if you are not in the same copy.'),
   Q('friends', 'Peut-on jouer entre Europe et Amérique ?', 'Can Europe and America play together?',
     'Non : ce sont deux régions séparées. On peut changer de région via le transfert de monde (payant en gemmes, gratuit à la création du compte avant le premier choix).',
     'No: they are two separate regions. You can switch region with a world transfer (gems, free at account creation before the first choice).'),
