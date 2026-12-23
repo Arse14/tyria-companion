@@ -14,7 +14,7 @@ import { loadGrimoire, profIndex, norm, slotLabel, catLabel } from '../gw2/grimo
 import { skillTooltip, hideSkillHover, descHtml } from '../gw2/skill-render.js';
 import { LEXICON, LEX_BY_ID, KIND_LABEL, STACK_LABEL, COMBO_FIELDS, COMBO_FINISHERS, COMBOS } from '../gw2/start/lexicon.js';
 import { ARMOR, ARMOR_LABEL, HEALTH, HEALTH_LABEL, PROFS, CORE, ELITE, ROLE_LABEL, expansionOf } from '../gw2/start/professions.js';
-import { FIRST_BUILDS } from '../gw2/start/first-builds.js';
+import { FIRST_BUILDS, BUILDS_REV } from '../gw2/start/first-builds.js';
 import { CHAPTERS, PAGES, PATH, REV } from '../gw2/start/pages.js';
 import { QUIZ, WHY, quizResult, eliteFor, ownedExpRank, expAnswerFor } from '../gw2/start/quiz.js';
 import { session } from '../session.js';
@@ -315,7 +315,7 @@ export async function mount(root) {
         <div class="g2s-bcode"><button type="button" class="btn" data-copy="${esc(code)}">${esc(tx('Copier le code de modèle', 'Copy template code'))}</button><code>${esc(code)}</code></div>
       </article>`;
     }).join('');
-    return `<h4>${esc(tx('27 builds « premier 80 »', '27 “first 80” builds'))} <small class="muted">${esc(tx('révision', 'revision'))} ${REV}</small></h4><p class="small muted">${esc(tx('Simples et robustes pour le monde ouvert, à copier dans le panneau Héros → Build (icône de code). Équipement conseillé : Berserker (dégâts), Céleste ou Soldat (survie), Vipérin (altérations). Survolez ou touchez une compétence ou une aptitude pour lire sa fiche.', 'Simple and sturdy for the open world, to paste in Hero panel → Build (code icon). Suggested gear: Berserker (damage), Celestial or Soldier (survival), Viper (conditions). Hover or tap a skill or trait to read its sheet.'))}</p>${sel}<div class="g2s-builds">${cards}</div>`;
+    return `<h4>${esc(tx('27 builds « premier 80 »', '27 “first 80” builds'))} <small class="muted">${esc(tx('révision', 'revision'))} ${BUILDS_REV}</small></h4><p class="small muted">${esc(tx('Simples et robustes pour le monde ouvert, à copier dans le panneau Héros → Build (icône de code). Équipement conseillé : Berserker (dégâts), Céleste ou Soldat (survie), Vipérin (altérations). Survolez ou touchez une compétence ou une aptitude pour lire sa fiche.', 'Simple and sturdy for the open world, to paste in Hero panel → Build (code icon). Suggested gear: Berserker (damage), Celestial or Soldier (survival), Viper (conditions). Hover or tap a skill or trait to read its sheet.'))}</p>${sel}<div class="g2s-builds">${cards}</div>`;
   }
 
   // ---------- accueil (fil rouge, DEB-13) ----------

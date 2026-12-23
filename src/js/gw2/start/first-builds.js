@@ -1,7 +1,8 @@
 // v0.64 (CDCF v2.0, lot 2 — DEB-06) : 27 builds « premier 80 » (3 par profession), simples et robustes pour le monde
 // ouvert, distincts des builds méta de raid. Aptitudes et compétences désignées par leur nom anglais : les ids, icônes et
 // le code de modèle sont résolus à l'affichage depuis l'instantané API (une aptitude introuvable → rang du milieu).
-// Révision 02/10/2026 (équilibrage 208039). À réviser à chaque version majeure du jeu.
+// Révision 23/12/2026 (équilibrage du 10/11/2026 et correctifs jusqu'au 17/12, build 211934). À réviser à chaque version majeure du jeu.
+export const BUILDS_REV = '2026-12-23';
 export const FIRST_BUILDS = [
   // ---------- Gardien ----------
   { id: 'gdn-core', prof: 'Guardian', elite: 0, role: 'dps', name: ['Gardien de base — espadon et épée / focus', 'Core Guardian — greatsword and sword / focus'],
@@ -13,9 +14,9 @@ export const FIRST_BUILDS = [
     skills: ['Shelter', 'Procession of Blades', 'Sword of Justice', 'Bane Signet', "Dragon's Maw"], weapons: [['Longbow'], ['Greatsword']],
     tip: ['Posez les pièges sous l’ennemi, tirez à l’arc, finissez à l’espadon. Heart of Thorns.', 'Drop traps under the foe, shoot with the bow, finish with greatsword. Heart of Thorns.'] },
   { id: 'gdn-fb', prof: 'Guardian', elite: 62, role: 'condi', name: ['Incendiaire — brûlure à la hache / torche', 'Firebrand — burning with axe / torch'],
-    specs: [[16, ['Inner Fire', 'Radiant Fire', 'Amplified Wrath']], [46, ['Resolute Subconscious', 'Absolute Resolve', 'Permeating Wrath']], [62, ['Archivist of Whispers', 'Legendary Lore', 'Loremaster']]],
+    specs: [[16, ['Inner Fire', 'Radiant Fire', 'Amplified Wrath']], [46, ['Resolute Subconscious', 'Absolute Resolve', 'Permeating Wrath']], [62, ['Unrelenting Criticism', 'Legendary Lore', 'Righteous Flames']]],
     skills: ['Mantra of Solace', 'Mantra of Flame', 'Purging Flames', 'Sword of Justice', '"Feel My Wrath!"'], weapons: [['Axe', 'Torch'], ['Scepter', 'Torch']],
-    tip: ['Tout brûle : torche 4 et 5, tome de justice (F1). Path of Fire.', 'Everything burns: torch 4 and 5, Tome of Justice (F1). Path of Fire.'] },
+    tip: ['Tout brûle : torche 4 et 5, tome de justice (F1), dont la brûlure passive reste active pendant sa recharge. Path of Fire.', 'Everything burns: torch 4 and 5, Tome of Justice (F1), whose passive burning stays active while it recharges. Path of Fire.'] },
   // ---------- Guerrier ----------
   { id: 'war-core', prof: 'Warrior', elite: 0, role: 'dps', name: ['Guerrier de base — espadon et double hache', 'Core Warrior — greatsword and dual axes'],
     specs: [[4, ['Peak Performance', 'Forceful Greatsword', "Berserker's Power"]], [51, ["Warrior's Sprint", 'Destruction of the Empowered', 'Axe Mastery']], [22, ['Cull the Weak', 'Defy Pain', 'Last Stand']]],
@@ -48,9 +49,9 @@ export const FIRST_BUILDS = [
     skills: ['"We Heal As One!"', 'Signet of the Wild', 'Signet of Stone', '"Sic \'Em!"', '"Strength of the Pack!"'], pets: ['Juvenile Jaguar', 'Juvenile Jungle Stalker'], weapons: [['Longbow'], ['Greatsword']],
     tip: ['Tir rapide (arc 2) de loin, le familier encaisse. Aucune extension nécessaire.', 'Rapid Fire (bow 2) from afar, the pet tanks. No expansion needed.'] },
   { id: 'rgr-slb', prof: 'Ranger', elite: 55, role: 'dps', name: ['Animorphe — fusion et espadon', 'Soulbeast — merge and greatsword'],
-    specs: [[8, ["Hunter's Gaze", 'Farsighted', 'Predator\'s Onslaught']], [32, ['Resounding Timbre', 'Bestial Rage', "Zephyr's Speed"]], [55, ['Live Fast', "Predator's Cunning", 'Oppressive Superiority']]],
+    specs: [[8, ["Hunter's Gaze", 'Farsighted', 'Predator\'s Onslaught']], [32, ['Resounding Timbre', 'Bestial Rage', "Zephyr's Speed"]], [55, ['Live Fast', "Predator's Cunning", 'Apex Predator']]],
     skills: ['"We Heal As One!"', 'Signet of the Wild', 'Signet of the Hunt', '"Sic \'Em!"', 'One Wolf Pack'], pets: ['Juvenile Tiger', 'Juvenile Rock Gazelle'], weapons: [['Greatsword'], ['Longbow']],
-    tip: ['Fusionnez (F5) avec un félin pour la fureur ; plus de familier à surveiller. Path of Fire.', 'Merge (F5) with a feline for fury; no pet to watch. Path of Fire.'] },
+    tip: ['Fusionnez (F5) avec un félin pour la fureur : vos compétences fusionnées déclenchent en plus une rafale de griffes. Path of Fire.', 'Merge (F5) with a feline for fury: your merged skills also trigger a frenzy of slashes. Path of Fire.'] },
   { id: 'rgr-dru', prof: 'Ranger', elite: 5, role: 'heal', name: ['Druide — premiers soins au bâton', 'Druid — first healing with staff'],
     specs: [[25, ['Wellspring', 'Windborne Notes', 'Protective Ward']], [33, ['Oakheart Salve', 'Empathic Bond', 'Wilderness Knowledge']], [5, ['Verdant Etching', 'Grace of the Land', 'Lingering Light']]],
     skills: ['Glyph of Rejuvenation', 'Glyph of Equality', 'Glyph of Alignment', 'Glyph of the Tides', 'Glyph of the Stars'], pets: ['Juvenile Fern Hound', 'Juvenile Jacaranda'], weapons: [['Staff'], ['Axe', 'Warhorn']],
@@ -65,7 +66,7 @@ export const FIRST_BUILDS = [
     skills: ['Signet of Malice', 'Signet of Agility', 'Shadow Flare', 'Mercy', 'Shadow Meld'], weapons: [['Rifle'], ['Dagger', 'Dagger']],
     tip: ['Marquez (F1), accroupissez-vous (fusil 5), tirez. Path of Fire.', 'Mark (F1), kneel (rifle 5), shoot. Path of Fire.'] },
   { id: 'thf-core', prof: 'Thief', elite: 0, role: 'dps', name: ['Voleur de base — dague / pistolet et arc court', 'Core Thief — dagger / pistol and shortbow'],
-    specs: [[28, ['Mug', 'Revealed Training', 'Executioner']], [35, ['Twin Fangs', 'Practiced Tolerance', 'No Quarter']], [54, ['Instant Reflexes', "Swindler's Equilibrium", 'Upper Hand']]],
+    specs: [[28, ['Mug', 'Revealed Training', 'Executioner']], [35, ['Twin Fangs', 'Practiced Tolerance', 'No Quarter']], [54, ['Endurance Training', "Swindler's Equilibrium", 'Upper Hand']]],
     skills: ['Signet of Malice', 'Signet of Agility', 'Blinding Powder', 'Shadowstep', 'Thieves Guild'], weapons: [['Dagger', 'Pistol'], ['Shortbow']],
     tip: ['Droit au cœur (dague 2) sous 50 % de santé ennemie ; arc court 5 pour fuir. Aucune extension nécessaire.', 'Heartseeker (dagger 2) under 50% foe health; shortbow 5 to escape. No expansion needed.'] },
   // ---------- Élémentaliste ----------
@@ -88,10 +89,10 @@ export const FIRST_BUILDS = [
     tip: ['Pas de clones à gérer : accumulez cinq lames, brisez avec F1. End of Dragons.', 'No clones to manage: stock five blades, shatter with F1. End of Dragons.'] },
   { id: 'mes-core', prof: 'Mesmer', elite: 0, role: 'dps', name: ['Envoûteur de base — espadon et double épée', 'Core Mesmer — greatsword and dual swords'],
     specs: [[10, ['Empowered Illusions', 'Egotism', 'Vicious Expression']], [1, ['Phantasmal Fury', "Fencer's Finesse", 'Deceptive Evasion']], [24, ['Shatter Storm', 'Phantasmal Haste', 'Phantasmal Force']]],
-    skills: ['Ether Feast', 'Signet of Inspiration', 'Blink', 'Phantasmal Disenchanter', 'Signet of Humility'], weapons: [['Greatsword'], ['Sword', 'Sword']],
+    skills: ['Ether Feast', 'Signet of Inspiration', 'Blink', 'Phantasmal Warden', 'Signet of Humility'], weapons: [['Greatsword'], ['Sword', 'Sword']],
     tip: ['Créez trois illusions (espadon 4, épée 3), brisez (F1), recommencez. Aucune extension nécessaire.', 'Create three illusions (greatsword 4, sword 3), shatter (F1), repeat. No expansion needed.'] },
   { id: 'mes-chrono', prof: 'Mesmer', elite: 40, role: 'support', name: ['Chronomancien — puits et bouclier', 'Chronomancer — wells and shield'],
-    specs: [[23, ["Medic's Feedback", "Warden's Feedback", 'Restorative Illusions']], [45, ['Illusionary Defense', 'Chaotic Interruption', 'Bountiful Disillusionment']], [40, ["All's Well That Ends Well", 'Illusionary Reversion', 'Seize the Moment']]],
+    specs: [[23, ["Medic's Feedback", 'Sympathetic Visage', 'Restorative Illusions']], [45, ['Illusionary Defense', 'Chaotic Interruption', 'Bountiful Disillusionment']], [40, ["All's Well That Ends Well", 'Illusionary Reversion', 'Seize the Moment']]],
     skills: ['Well of Eternity', 'Well of Action', 'Well of Calamity', 'Well of Precognition', 'Gravity Well'], weapons: [['Sword', 'Shield'], ['Staff']],
     tip: ['Pour découvrir le soutien : puits au sol = alacrité et célérité pour les alliés. Heart of Thorns.', 'To discover support: wells on the ground = alacrity and quickness for allies. Heart of Thorns.'] },
   // ---------- Nécromant ----------
@@ -113,9 +114,9 @@ export const FIRST_BUILDS = [
     legends: ['Legend1', 'Legend2'], weapons: [['Sword', 'Shield'], ['Staff']],
     tip: ['Glint pour les avantages, Shiro pour les dégâts (F1 pour changer). Heart of Thorns.', 'Glint for boons, Shiro for damage (F1 to swap). Heart of Thorns.'] },
   { id: 'rev-vin', prof: 'Revenant', elite: 69, role: 'dps', name: ['Justicier — espadon', 'Vindicator — greatsword'],
-    specs: [[15, ['Unsuspecting Strikes', 'Notoriety', 'Swift Termination']], [3, ['Rising Tide', 'Rapid Flow', 'Roiling Mists']], [69, ['Leviathan Strength', "Reaver's Curse", 'Forerunner of Death']]],
+    specs: [[15, ['Unsuspecting Strikes', 'Notoriety', 'Swift Termination']], [3, ['Rising Tide', 'Rapid Flow', 'Roiling Mists']], [69, ["Reaver's Curse", 'Forerunner of Death', 'Friend of the Luxons']]],
     legends: ['Legend7', 'Legend2'], weapons: [['Greatsword'], ['Sword', 'Sword']],
-    tip: ['Une seule esquive, mais elle écrase tout à l’atterrissage. End of Dragons.', 'A single dodge, but it crushes everything on landing. End of Dragons.'] },
+    tip: ['Une seule esquive, mais elle écrase tout à l’atterrissage. F4 (Archemorus) renverse les ennemis proches. End of Dragons.', 'A single dodge, but it crushes everything on landing. F4 (Archemorus) knocks down nearby foes. End of Dragons.'] },
   { id: 'rev-ren', prof: 'Revenant', elite: 63, role: 'condi', name: ['Renégat — arc court, Mallyx et Kalla', 'Renegade — shortbow, Mallyx and Kalla'],
     specs: [[14, ['Acolyte of Torment', 'Abyssal Chill', 'Diabolic Inferno']], [3, ['Cleansing Channel', 'Rapid Flow', 'Charged Mists']], [63, ['Ashen Demeanor', 'Heartpiercer', 'Lasting Legacy']]],
     legends: ['Legend4', 'Legend5'], weapons: [['Shortbow'], ['Mace', 'Axe']],

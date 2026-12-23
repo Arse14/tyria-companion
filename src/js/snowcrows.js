@@ -25,7 +25,12 @@ export async function loadCatalog() {
   }
   const sync = state.get('scSync') || {};
   const byHref = new Map(snapshot.builds.map((b) => [b.href, b]));
-  Object.values(sync.builds || {}).forEach((b) => byHref.set(b.href, b.video || !snapshot.videos?.[b.href] ? b : { ...b, video: snapshot.videos[b.href] }));
+  // Une synchronisation faite avant une mise à jour de l'appli ne doit pas masquer les fiches plus récentes de l'instantané
+  Object.values(sync.builds || {}).forEach((b) => {
+    const s = byHref.get(b.href);
+    if (s ? dateOf(s.date) > dateOf(b.date) : sync.at < Date.parse(snapshot.updated)) return;
+    byHref.set(b.href, b.video || !snapshot.videos?.[b.href] ? b : { ...b, video: snapshot.videos[b.href] });
+  });
   return { updated: sync.at && sync.at > Date.parse(snapshot.updated) ? new Date(sync.at).toISOString() : snapshot.updated, snapshot: snapshot.updated, syncAt: sync.at || 0, builds: [...byHref.values()] };
 }
 
@@ -86,10 +91,15 @@ export async function sync(onProgress) {
   const pause = () => new Promise((r) => setTimeout(r, 2500));
   for (const p of PROFS) {
     onProgress?.({ step: 'list', prof: p });
-    const html = await fetchText(`${SITE}/builds/raids/${p}`);
-    if (/Just a moment|cf-challenge/i.test(html.slice(0, 4000))) throw new Error('protection anti-robot du site');
-    found.push(...parseListing(html, p));
-    await pause();
+    // Le catalogue d'une profession tient sur plusieurs pages (20 builds par page)
+    for (let page = 1; page <= 6; page++) {
+      const html = await fetchText(`${SITE}/builds/raids/${p}?page=${page}`);
+      if (/Just a moment|cf-challenge/i.test(html.slice(0, 4000))) throw new Error('protection anti-robot du site');
+      const fresh = parseListing(html, p).filter((e) => !found.some((x) => x.href === e.href));
+      found.push(...fresh);
+      await pause();
+      if (!fresh.length) break;
+    }
   }
   if (!found.length) throw new Error('catalogue vide');
   const changed = found.filter((e) => { const k = known.get(e.href); return !k || dateOf(e.date) > dateOf(k.date) || !k.gear?.length; });
@@ -104,8 +114,8 @@ export async function sync(onProgress) {
     } catch { /* on garde l'ancienne version */ }
     await pause();
   }
-  // Mise à jour des dates/rôles même pour les builds inchangés. Aucun build n'est retiré : la page du site
-  // ne livre d'emblée qu'une partie de sa liste (le reste se charge au défilement).
+  // Mise à jour des dates/rôles même pour les builds inchangés. Aucun build n'est retiré ici :
+  // les builds supprimés par Snow Crows disparaissent avec l'instantané de la version suivante.
   found.forEach((e) => { const k = known.get(e.href); if (k && !builds[e.href]) builds[e.href] = { ...k, ...e, parent: e.parent ?? k.parent, tags: e.tags || k.tags }; });
   state.set('scSync', { at: Date.now(), builds });
   return { changed: changed.length, total: found.length };
