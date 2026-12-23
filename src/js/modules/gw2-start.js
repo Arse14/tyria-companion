@@ -21,6 +21,7 @@ import { session } from '../session.js';
 import { FAQ, FAQ_THEMES } from '../gw2/start/faq.js';
 import { glossary, GLOSSARY_CATS } from '../data/glossary.js';
 import { inGame } from '../native.js';
+import { modal } from '../gw3/ui.js';
 
 const tx = (fr, en) => (getLang() === 'en' ? en : fr);
 const L = (a) => (Array.isArray(a) ? a[getLang() === 'en' ? 1 : 0] : (a?.[getLang() === 'en' ? 'en' : 'fr'] ?? a ?? ''));
@@ -65,6 +66,7 @@ export async function mount(root) {
     <p class="g2-tip-desc">${esc(L(t.effect))}</p><div class="g2-facts"><span class="g2-fact"><i class="g2-fi"></i><span>${esc(L(t.more))}</span></span><span class="g2-fact"><i class="g2-fi"></i><span>${esc(L(STACK_LABEL[t.stack]))}</span></span></div></div>`;
 
   // ---------- blocs ----------
+  const wvwImg = (id, name, wide) => `<button type="button" class="g2s-wimg ${wide ? 'wide' : ''}" data-wvwmap="${esc(id)}" data-cap="${esc(L(name))}" title="${esc(tx('Agrandir', 'Enlarge'))}"><img src="assets/gw2/wvw/${esc(id)}.webp" alt="${esc(L(name))}" loading="lazy"></button>`;
   const B = {
     p: (b) => `<p>${inline(L(b))}</p>`,
     tip: (b) => `<div class="g2s-tip"><b>${esc(tx('Conseil', 'Tip'))}</b> ${inline(L(b))}</div>`,
@@ -79,6 +81,9 @@ export async function mount(root) {
     },
     list: (b) => `${b.title ? `<h4>${esc(L(b.title))}</h4>` : ''}<ul class="g2s-list">${b.items.map((x) => `<li>${inline(L(x))}</li>`).join('')}</ul>`,
     table: (b) => `<div class="g2s-tablewrap"><table class="data g2s-table"><thead><tr>${b.head.map((h) => `<th>${esc(L(h))}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${inline(L(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
+    // Cartes du McM : vignette cliquable, agrandie dans l'appli (data-wvwmap)
+    wvwmaps: (b) => `<h4>${esc(L(b.title))}</h4><div class="g2s-wmaps">${b.items.map((m) => `<figure class="g2s-wmap">${wvwImg(m.img, m.name)}<figcaption><small>${esc(L(m.tag))}</small><b>${esc(L(m.name))}</b><p>${inline(L(m.text))}</p></figcaption></figure>`).join('')}</div>`,
+    wvwbeta: (b) => `<section class="g2s-wbeta"><div class="g2s-wbimgs">${wvwImg(b.img, b.title)}</div><div class="g2s-wbtxt"><small class="g2s-wbtag">${esc(L(b.tag))}</small><h4>${esc(L(b.title))}</h4>${b.text.map((x) => `<p>${inline(L(x))}</p>`).join('')}${wvwImg(b.shot, ['Le Chaudron, au centre de la carte (image de la bêta)', 'The Cauldron, in the middle of the map (beta screenshot)'], true)}</div></section>`,
     dodge: () => `<div class="g2s-dodge"><div class="g2s-endu"><span></span><span></span></div><div><b>${esc(tx('Endurance : 2 esquives', 'Endurance: 2 dodges'))}</b><small class="muted">${esc(tx('Chaque segment se remplit en ~5 s ; la vigueur accélère.', 'Each segment refills in ~5 s; vigor speeds it up.'))}</small></div><div class="g2s-inv">${esc(tx('¾ s d’invulnérabilité', '¾ s of invulnerability'))}</div></div>`,
     terms: (b) => { const list = LEXICON.filter((t) => t.kind === b.kind); return `<h4>${esc(L(KIND_LABEL[b.kind]))} <small class="muted">${list.length}</small></h4><div class="g2s-terms">${list.map(termCard).join('')}</div>`; },
     defiance: () => `<div class="g2s-defi"><div><b>${esc(tx('La barre de défiance', 'The defiance bar'))}</b><p>${esc(tx('Les boss et champions ont, sous leur santé, une barre bleue : la barre de défiance. Ils sont immunisés aux contrôles, mais chaque contrôle l’entame (plus il est long, plus il entame). Quand elle est vide, le boss est étourdi plusieurs secondes et subit des dégâts accrus — c’est le moment de tout lâcher. Elle passe en orange quand une attaque la rend vulnérable : regardez l’écran, pas seulement vos touches.', 'Bosses and champions have a blue bar under their health: the defiance bar. They are immune to crowd control, but each control chips at it (longer controls chip more). When it is empty, the boss is stunned for several seconds and takes increased damage — time to unload. It turns orange when an attack makes it vulnerable: watch the screen, not only your keys.'))}</p></div><div class="g2s-defibar"><span></span></div></div>`,
@@ -352,7 +357,7 @@ export async function mount(root) {
   }
   function searchHtml() {
     const nq = norm(q); const hits = [];
-    for (const p of PAGES) { const text = norm([pageTitle(p), ...(lang === 'en' ? p.summaryEn || [] : p.summary || []), ...(p.blocks || []).flatMap((b) => [L(b), ...(b.items || []).map((x) => L(x.title || x)), ...(b.rows || []).flat().map(L)]), ...(p.remember || []).map(L)].join(' ').replace(/<[^>]+>/g, '')); if (text.includes(nq)) hits.push({ p, kind: 'page' }); }
+    for (const p of PAGES) { const text = norm([pageTitle(p), ...(lang === 'en' ? p.summaryEn || [] : p.summary || []), ...(p.blocks || []).flatMap((b) => [L(b), ...(b.items || []).flatMap((x) => (x.text && x.name ? [L(x.name), L(x.text)] : [L(x.title || x)])), ...(Array.isArray(b.text) ? b.text.map(L) : []), ...(b.rows || []).flat().map(L)]), ...(p.remember || []).map(L)].join(' ').replace(/<[^>]+>/g, '')); if (text.includes(nq)) hits.push({ p, kind: 'page' }); }
     const terms = LEXICON.filter((t) => norm(`${t.fr} ${t.en} ${L(t.effect)}`).includes(nq));
     const builds = FIRST_BUILDS.filter((b) => norm(L(b.name)).includes(nq));
     const faq = FAQ.filter((f) => norm(`${L(f.q)} ${L(f.a)}`).includes(nq)).slice(0, 8);
@@ -403,6 +408,7 @@ export async function mount(root) {
     const t = ev.target;
     const pg = t.closest('[data-page]'); if (pg) { ev.preventDefault(); if (pg.dataset.buildprof) { st.buildProf = pg.dataset.buildprof; } goPage(pg.dataset.page); return; }
     if (t.closest('[data-home]')) { ev.preventDefault(); goHome(); return; }
+    const wm = t.closest('[data-wvwmap]'); if (wm) { modal(`<figure class="g2s-wbig"><img src="assets/gw2/wvw/${esc(wm.dataset.wvwmap)}.webp" alt=""><figcaption>${esc(wm.dataset.cap)}</figcaption></figure>`, 'g2s-wmodal'); return; }
     const vt = t.closest('.eg2-vthumb'); if (vt) { vt.outerHTML = `<div class="eg2-vframe"><iframe src="https://www.youtube-nocookie.com/embed/${esc(vt.closest('.eg2-video').dataset.vid)}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`; return; }
     const dn = t.closest('[data-done]'); if (dn) { const id = dn.dataset.done; const s = new Set(st.done); if (s.has(id)) s.delete(id); else s.add(id); st.done = [...s]; persist(); render(); return; }
     if (t.closest('#g2s-tocbtn')) { tocOpen = !tocOpen; root.querySelector('.g2s-toc')?.classList.toggle('open', tocOpen); const bt = root.querySelector('#g2s-tocbtn'); bt.setAttribute('aria-expanded', tocOpen); bt.textContent = `${tx('Sommaire', 'Contents')} ${tocOpen ? '▴' : '▾'}`; return; }

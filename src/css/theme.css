@@ -3999,3 +3999,18 @@ body[data-game="gw3"] #btn-gw3theme { display: block; }
 @keyframes gw3s-wake { 0%, 100% { filter: saturate(.3) brightness(.9); } 50% { filter: saturate(1) brightness(1.1) drop-shadow(0 0 4px #9ff6ff); } }
 @media (prefers-reduced-motion: reduce) { .gw3v.va .gw3s-halo, .gw3v.va .gw3s-orb { animation: none !important; } }
 @media (max-width: 1400px) { .gw3v.va .gw3v-medal.gw3v-stele, .gw3v.va .gw3v-node.on .gw3v-medal.gw3v-stele { width: 50px; height: 92px; } .gw3v.va .gw3v-node.last .gw3v-medal.gw3v-stele { width: 64px; height: 118px; } .gw3v.va .gw3v-track { height: 290px; } }
+
+/* Bien débuter → McM : cartes, bêta de la carte d'Ascalon, note des pages du Bus dépassées */
+.g2s-wmaps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 6px 0 16px; }
+.g2s-wmap { margin: 0; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: var(--card-2); border: 1px solid var(--border); }
+.g2s-wimg { display: block; width: 100%; padding: 0; border: 0; background: #0d0d10; cursor: zoom-in; } .g2s-wimg img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.g2s-wimg:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.g2s-wmap .g2s-wimg { height: 230px; }
+.g2s-wmap figcaption { padding: 10px 14px 12px; } .g2s-wmap small { font-size: 12px; color: var(--muted); } .g2s-wmap b { display: block; font-size: 15px; } .g2s-wmap p { margin: 4px 0 0; font-size: 13px; }
+.g2s-wbeta { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 20px; margin: 0 0 16px; padding: 16px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--border); }
+.g2s-wbimgs .g2s-wimg { border-radius: 8px; overflow: hidden; }
+.g2s-wbtxt h4 { margin: 4px 0 8px; font-family: var(--font-display); font-size: 22px; line-height: 1.15; } .g2s-wbtag { font-size: 12.5px; font-weight: 700; color: var(--gold); }
+.g2s-wimg.wide { max-width: 420px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; }
+.g2s-wbig { margin: 0; } .g2s-wbig img { display: block; max-width: 100%; max-height: calc(100vh - 130px); margin: 0 auto; } .g2s-wbig figcaption { padding: 10px 14px; text-align: center; }
+.bm-outdated { margin: 10px 0 14px; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--gold) 12%, var(--card-2)); border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); font-size: 13.5px; }
+@media (max-width: 760px) { .g2s-wmaps, .g2s-wbeta { grid-template-columns: 1fr; } }
