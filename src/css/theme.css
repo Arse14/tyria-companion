@@ -3348,7 +3348,7 @@ body[data-game="gw3"] #btn-gw3theme { display: block; }
 @media (max-width: 640px) { .gw3k-ev { grid-template-columns: 1fr; gap: 2px; } .gw3k-row { flex-direction: column; gap: 6px; } }
 
 /* ===================================================== v0.70.0 — Guild Wars 3 : « Mon héritage » */
-.gw3l-hero { padding: 22px 26px; }
+.gw3l-hero { margin-top: 16px; padding: 22px 26px; }
 .gw3l-hero h2 { margin: 2px 0 8px; font-size: 30px; }
 .gw3l-hero p { margin: 0 0 14px; max-width: 900px; line-height: 1.5; color: var(--text-2); }
 .gw3l-top { display: flex; align-items: baseline; gap: 12px; margin: 16px 0 10px; flex-wrap: wrap; }
@@ -3770,7 +3770,7 @@ body[data-game="gw3"] #btn-gw3theme { display: block; }
 @media (max-width: 1100px) { .gw1r { grid-template-columns: 1fr; } }
 @media (max-width: 900px) { .gw1x { grid-template-columns: 1fr; } .gw1x-big img { height: 46vh; } .gw1x-strip { height: auto; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 84px; } .gw1d-foes article { grid-template-columns: 110px minmax(0, 1fr); } }
 /* Suivi du Panthéon (ouvert le 8/12/2026) */
-.gw3t { margin-top: 16px; padding: 20px 22px; }
+.gw3t { margin-top: 0; padding: 20px 22px; }
 .gw3t-sum { display: grid; grid-template-columns: auto 1fr minmax(260px, 340px); gap: 22px; align-items: center; }
 .gw3t-ring { --p: 0; width: 104px; height: 104px; border-radius: 50%; display: grid; place-content: center; text-align: center; background: radial-gradient(closest-side, var(--card) 78%, transparent 79% 100%), conic-gradient(#e0b760 calc(var(--p) * 1%), var(--border) 0); }
 .gw3t-ring b { font-family: var(--font-display); font-size: 30px; line-height: 1; }

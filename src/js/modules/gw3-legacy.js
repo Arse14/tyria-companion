@@ -1,5 +1,5 @@
 // Guild Wars 3 — « Mon héritage » : le Panthéon (Hall of Monuments) étendu, ouvert dans Guild Wars 2 le
-// 8 décembre 2026 pour gagner des récompenses de Guild Wars 3, et ce que représente le compte GW2 du joueur.
+// 8 décembre 2026 pour gagner des récompenses de Guild Wars 3, d'abord, puis ce que représente le compte GW2 du joueur.
 // Le suivi des paliers est lu en direct dans l'API officielle (gw3/pantheon-track.js).
 
 import * as api from '../api.js';
@@ -23,20 +23,20 @@ export async function mount(root) {
 
   function frame(inner) {
     root.innerHTML = `
+      <section class="card gw3t" id="l-track">${loading(tx('Chargement du Panthéon…', 'Loading the Hall of Monuments…'))}</section>
+      <div id="l-body">${inner}</div>
       <section class="card gw3l-hero">
         <div class="gw3l-hero-txt">
           <span class="eyebrow">${esc(tx('Panthéon · de Guild Wars 2 à Guild Wars 3', 'Hall of Monuments · from Guild Wars 2 to Guild Wars 3'))}</span>
           <h2>${esc(tx('Le Panthéon est ouvert', 'The Hall of Monuments is open'))} <span class="gw3p-count">${esc(tx('Depuis le 8 décembre 2026', 'Since December 8, 2026'))}</span></h2>
-          <p>${esc(tx('Depuis la mise à jour du 8 décembre 2026, Guild Wars 2 a un Panthéon étendu : en remplissant des objectifs dans GW2, tu commences à gagner des récompenses pour Guild Wars 3. ArenaNet l’enrichira époque par époque pendant près d’un an. Ci-dessous : tes paliers débloqués, catégorie par catégorie, et ce que représente ton compte GW2.',
-    'Since the December 8, 2026 update, Guild Wars 2 has an expanded Hall of Monuments: by completing objectives in GW2 you start earning rewards for Guild Wars 3. ArenaNet will extend it era by era for nearly a year. Below: your unlocked tiers, category by category, and what your GW2 account adds up to.'))}</p>
+          <p>${esc(tx('Depuis la mise à jour du 8 décembre 2026, Guild Wars 2 a un Panthéon étendu : en remplissant des objectifs dans GW2, tu commences à gagner des récompenses pour Guild Wars 3. ArenaNet l’enrichira époque par époque pendant près d’un an. Tes paliers débloqués, catégorie par catégorie, sont en haut de cette page.',
+    'Since the December 8, 2026 update, Guild Wars 2 has an expanded Hall of Monuments: by completing objectives in GW2 you start earning rewards for Guild Wars 3. ArenaNet will extend it era by era for nearly a year. Your unlocked tiers, category by category, are at the top of this page.'))}</p>
           <div class="row" style="gap:10px;flex-wrap:wrap">
             ${inGame ? '' : `<a class="btn" href="${esc(PSRC.roadmap.url)}" target="_blank" rel="noopener">${esc(tx('Lire l’annonce officielle', 'Read the official announcement'))} ↗</a>`}
             <a class="btn" href="#/gw3-known">${esc(tx('Voir le registre « Héritage »', 'See the “Legacy” register'))}</a>
           </div>
         </div>
       </section>
-      <section class="card gw3t" id="l-track">${loading(tx('Chargement du Panthéon…', 'Loading the Hall of Monuments…'))}</section>
-      <div id="l-body">${inner}</div>
       <section class="card gw3l-recall">
         <h3>${esc(tx('Le précédent : Guild Wars → Guild Wars 2', 'The precedent: Guild Wars → Guild Wars 2'))} <span class="gw1-status">${esc(t('gw3.recall'))}</span></h3>
         <p>${esc(tx('En 2012, le Panthéon des Hauts Faits reliait déjà un compte Guild Wars à Guild Wars 2 : 50 points à gagner dans cinq monuments (Vaillance, Dévotion, Honneur, Camaraderie, Résilience), échangés contre des titres, des apparences d’armes et d’armures, des miniatures et des familiers. L’onglet Guild Wars 1 de l’application calcule déjà ces points.',
@@ -105,15 +105,22 @@ export async function mount(root) {
   const ui = { cat: null, filter: 'all' };
   let hom = null;
   const drawTrack = () => { const el = $('#l-track'); if (el && hom) el.innerHTML = homHtml(hom, ui); };
+  let run = 0;
   async function track() {
-    try { hom = await loadHom(); if (!ui.cat) ui.cat = hom.cats.find((c) => c.id === 499)?.id || hom.cats[0]?.id; } catch (e) { const el = $('#l-track'); if (el && alive) el.innerHTML = `<div class="notice warn">${esc(e.message)}</div>`; return; }
-    if (alive) drawTrack();
+    const mine = ++run; // un changement de clé pendant le chargement annule la lecture précédente
+    let data;
+    try { data = await loadHom(); } catch (e) { const el = $('#l-track'); if (el && alive && mine === run) el.innerHTML = `<div class="notice warn">${esc(e.message)}</div>`; return; }
+    if (!alive || mine !== run) return;
+    hom = data;
+    if (!ui.cat) ui.cat = hom.cats.find((c) => c.id === 499)?.id || hom.cats[0]?.id;
+    drawTrack();
   }
   root.addEventListener('click', (e) => {
     const c = e.target.closest('[data-cat]'); if (c) { ui.cat = Number(c.dataset.cat); drawTrack(); return; }
     const f = e.target.closest('[data-filter]'); if (f) { ui.filter = f.dataset.filter; drawTrack(); }
   });
-  const off = onSession(() => { hom = null; render().then(track); });
-  render().then(track);
+  const off = onSession(() => { hom = null; render(); track(); });
+  // Le Panthéon est en tête de page : il se charge sans attendre les chiffres du compte.
+  render(); track();
   return () => { alive = false; off(); };
 }

@@ -26,8 +26,16 @@ export const GW3_REWARDS = [
   { cat: 493, fr: 'Armure du héros triomphant', en: 'Triumphant Hero’s armor' },
 ];
 
-const isMastery = (a) => /Monument (to|au|de)|Panthéon :|Mastery|Maîtrise/i.test(a.name) && (a.flags || []).includes('MoveToTop');
-const isClaimStub = (a) => isMastery(a) && (a.tiers || []).length === 1 && (a.tiers[0].points || 0) === 0;
+// Les succès « Maîtrise des Hauts Faits … » (ceux qui portent les paliers) sont tous rangés par l'API dans la
+// catégorie « Monuments : Guild Wars 2 » (500) : on les rattache à la catégorie dont ils comptent les objectifs.
+const MASTERY_CAT = { 10076: 499, 9819: 497, 9715: 493, 9639: 500 };
+const flag = (a, f) => (a.flags || []).includes(f);
+const tiered = (a) => (a.tiers || []).length > 1;
+const isMastery = (a) => a.id in MASTERY_CAT || (tiered(a) && (flag(a, 'MoveToTop') || flag(a, 'CategoryDisplay')));
+/** Doublon à un seul palier d'une maîtrise, qui ne sert qu'à réclamer la récompense en jeu. */
+const isClaimStub = (a, all) => !tiered(a) && all.some((m) => isMastery(m) && m.name === a.name);
+/** Catégorie suivie par une maîtrise ; pour les futures, le nom de la catégorie est cité dans l'énoncé. */
+const masteryCat = (m, cats) => MASTERY_CAT[m.id] ?? cats.find((c) => c.id !== 500 && (m.requirement || '').toLowerCase().includes(c.name.toLowerCase()))?.id;
 
 /** Charge la structure (publique) et la progression (clé API, si permission « progression »). */
 export async function loadHom() {
@@ -61,11 +69,12 @@ export function homHtml(data, ui) {
   const lang = getLang();
   const tracked = cats.filter((c) => c.id !== 11 && c.id !== 500);
   const objs = (c) => c.achievements.map((x) => ach.get(typeof x === 'object' ? x.id : x)).filter(Boolean);
-  const count = (c) => { const o = objs(c).filter((a) => !isMastery(a)); return { done: o.filter((a) => state(a, prog?.get(a.id)).done).length, all: o.length }; };
-  const mastery = (c) => objs(c).find((a) => isMastery(a) && !isClaimStub(a));
+  const all = [...ach.values()];
+  const goals = (c) => objs(c).filter((a) => !isMastery(a) && !isClaimStub(a, all));
+  const count = (c) => { const o = goals(c); return { done: o.filter((a) => state(a, prog?.get(a.id)).done).length, all: o.length }; };
+  const mastery = (c) => all.find((a) => isMastery(a) && masteryCat(a, cats) === c.id);
   const total = tracked.reduce((acc, c) => { const n = count(c); return { done: acc.done + n.done, all: acc.all + n.all }; }, { done: 0, all: 0 });
-  const meta = (id) => [...ach.values()].find((a) => a.id === id);
-  const commander = meta(10059);
+  const commander = ach.get(10059);
   const sel = cats.find((c) => c.id === ui.cat) || tracked[0];
 
   const tabs = cats.map((c) => {
@@ -108,7 +117,7 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
     const max = st.max || 1;
     const pct = Math.min(100, (st.cur / max) * 100);
     const next = m.tiers.findIndex((t) => st.cur < t.count);
-    const WAVE = [64, 34, 60, 30, 46, 36, 58, 40];
+    const WAVE = m.tiers.length > 5 ? [64, 34, 60, 28, 62, 26, 58, 30] : [64, 34, 60, 30, 46]; // au-delà de 5 paliers, écarts plus marqués pour que les étiquettes ne se touchent pas
     const pts = [[0, 74], ...m.tiers.map((t, i) => [(t.count / max) * 100, WAVE[i % WAVE.length]])];
     // courbe douce passant par chaque médaillon (repères en % de la largeur et de la hauteur)
     let d = `M ${pts[0][0] * 10} ${pts[0][1] * 2.4}`;
@@ -118,7 +127,7 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
     }
     const nodes = m.tiers.map((t, i) => {
       const on = st.cur >= t.count; const isNext = i === next; const last = i === m.tiers.length - 1;
-      const status = on ? `✓ ${tx('Débloqué', 'Unlocked')}` : isNext && prog ? tx(`Prochain · encore ${t.count - st.cur}`, `Next · ${t.count - st.cur} to go`) : `${t.count} ${tx('objectifs', 'objectives')}`;
+      const status = on ? `✓ ${tx('Débloqué', 'Unlocked')}` : isNext && prog ? tx(`Prochain · encore ${t.count - st.cur}`, `Next · ${t.count - st.cur} to go`) : `${t.count} ${sel.id === 500 ? tx('maîtrises', 'masteries') : tx('objectifs', 'objectives')}`;
       return `<li class="gw3v-node ${on ? 'on' : ''} ${isNext && prog ? 'next' : ''} ${last ? 'last' : ''}" style="--x:${pts[i + 1][0]}%;--y:${pts[i + 1][1]}%;--d:${i * -0.7}s">
         <span class="gw3v-medal gw3v-stele">${STELE}${last && it?.icon ? `<img src="${esc(it.icon)}" alt="" title="${esc(it.name)}" onerror="this.remove()">` : `<b>${ROMAN[i] || i + 1}</b>`}</span>
         <span class="gw3v-cap"><span class="gw3v-lbl">${esc(tx('Palier', 'Tier'))} ${ROMAN[i] || i + 1} · ${t.count}</span><small class="gw3v-st">${esc(status)}</small></span>
@@ -143,7 +152,7 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
   }
 
   // ---- objectifs
-  const list = objs(sel).filter((a) => !isMastery(a)).map((a) => ({ a, s: state(a, prog?.get(a.id)) }))
+  const list = goals(sel).map((a) => ({ a, s: state(a, prog?.get(a.id)) }))
     .filter(({ s }) => ui.filter === 'all' || (ui.filter === 'todo' ? !s.done : s.done))
     .sort((x, y) => (ui.filter === 'all' ? Number(x.s.done) - Number(y.s.done) || (y.s.cur / y.s.max) - (x.s.cur / x.s.max) : 0));
   const rows = list.map(({ a, s }) => {
@@ -161,7 +170,7 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
   }).join('');
 
   const filters = [['all', tx('Tous', 'All')], ['todo', tx('À faire', 'To do')], ['done', tx('Faits', 'Done')]]
-    .map(([k, l]) => `<button class="chip ${ui.filter === k ? 'active' : ''}" data-filter="${k}">${esc(l)}</button>`).join('');
+    .map(([k, l]) => `<button class="chip ${ui.filter === k ? 'on' : ''}" data-filter="${k}">${esc(l)}</button>`).join('');
 
   const cmd = commander ? state(commander, prog?.get(commander.id)) : null;
   const gw3 = GW3_REWARDS.find((r) => r.cat === sel.id);
