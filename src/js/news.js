@@ -10,7 +10,7 @@ import { getLang, t } from './i18n.js';
 import { loadUpdates } from './gw1/updates.js';
 import { illustrateNotes } from './gw2/notes-art.js';
 import { Lru } from './util.js';
-import { gameOf, belongs } from './news-game.js';
+import { isAbout, belongs } from './news-game.js';
 
 const EVERY = 30 * 60 * 1000;
 const YT_CHANNEL = 'https://www.youtube.com/feeds/videos.xml?channel_id=UCP_FgMqOxp_VsM0UfrL-DxA';
@@ -39,7 +39,7 @@ export function parseRss(txt, { source, prefix, kind = 'article', game = null, e
     const html = txtOf(it, 'content:encoded') || txtOf(it, 'description');
     const title = txtOf(it, 'title');
     const summary = strip(txtOf(it, 'description')).replace(/\s*(Lire la suite|Read more).*$/i, '').slice(0, 280);
-    if (game && gameOf(title, strip(html)) !== game) return null;
+    if (game && !isAbout(game, title, strip(html))) return null;
     const slug = (link.match(/\/(?:news|topic)\/([^/]+)/) || [])[1] || link;
     const item = { id: `${prefix}:${slug}`, kind, source, title, summary, date: new Date(txtOf(it, 'pubDate')).toISOString(), url: link,
       img: absUrl((html.match(/<img[^>]+src="([^"]+)"/) || [])[1]) };
@@ -54,7 +54,7 @@ export function parseYouTube(txt, game) {
     const id = txtOf(e, 'yt:videoId');
     const title = txtOf(e, 'title');
     const desc = txtOf(e, 'media:description');
-    if (!id || gameOf(title, desc) !== game) return null;
+    if (!id || !isAbout(game, title, desc)) return null;
     return { id: `yt:${id}`, kind: 'video', source: 'youtube', game, video: id, title, summary: desc.slice(0, 280), date: txtOf(e, 'published'),
       url: `https://www.youtube.com/watch?v=${id}`, img: `https://i.ytimg.com/vi/${id}/mqdefault.jpg` };
   }).filter(Boolean);

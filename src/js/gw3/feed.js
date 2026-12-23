@@ -9,7 +9,7 @@ import * as state from '../state.js';
 import { fetchText, notify } from '../native.js';
 import { getLang, t } from '../i18n.js';
 import { SOURCES, VIDEOS_SEED } from './data.js';
-import { gameOf, gameInTitle, belongs } from '../news-game.js';
+import { isAbout, gameInTitle, belongs } from '../news-game.js';
 
 export const HOME_LIMIT = 10;
 const EVERY = 30 * 60 * 1000;
@@ -103,7 +103,7 @@ export function parseGw2News(txt) {
     const body = strip(html);
     const r = relevance(`${title} ${summary} ${cats} ${body}`);
     const slug = (link.match(/\/news\/([^/]+)/) || [])[1] || link;
-    return gameOf(title, body) === 'gw3' ? { id: `gw2:${slug}`, kind: 'article', source: 'gw2news', game: 'gw3', title, summary, date: new Date(txtOf(it, 'pubDate')).toISOString(), url: link, img, score: r.score } : null;
+    return isAbout('gw3', title, body) ? { id: `gw2:${slug}`, kind: 'article', source: 'gw2news', game: 'gw3', title, summary, date: new Date(txtOf(it, 'pubDate')).toISOString(), url: link, img, score: r.score } : null;
   }).filter(Boolean);
 }
 
@@ -118,7 +118,7 @@ export function parseYouTube(txt) {
     const title = txtOf(e, 'title');
     const desc = txtOf(e, 'media:description');
     const r = relevance(`${title} ${desc}`);
-    return id && gameOf(title, desc) === 'gw3' ? { game: 'gw3', ...ytItem(id, title, txtOf(e, 'published'), desc.slice(0, 280)), score: r.score } : null;
+    return id && isAbout('gw3', title, desc) ? { game: 'gw3', ...ytItem(id, title, txtOf(e, 'published'), desc.slice(0, 280)), score: r.score } : null;
   }).filter(Boolean);
 }
 
