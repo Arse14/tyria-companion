@@ -9,8 +9,11 @@ export function characters(force = false) {
   return api.account('/v2/characters', { params: { ids: 'all' }, lang: false, force });
 }
 
+// v0.99 — lien et infusions, pour le tri d'inventaire
+const more = (s) => ({ binding: s.binding, bound_to: s.bound_to, infusions: s.infusions });
+
 /**
- * @returns {Promise<{stock: Map<number, number>, entries: Array<{id, count, where, binding?}>, partial: boolean}>}
+ * @returns {Promise<{stock: Map<number, number>, entries: Array<{id, count, where, binding?, bound_to?, infusions?}>, partial: boolean}>}
  */
 export async function loadInventory({ force = false } = {}) {
   const entries = [];
@@ -18,16 +21,16 @@ export async function loadInventory({ force = false } = {}) {
   const tasks = [];
   if (has('inventories')) {
     tasks.push(api.account('/v2/account/bank', { lang: false, force }).then((list) =>
-      list.forEach((s) => s && entries.push({ id: s.id, count: s.count, where: 'bank', binding: s.binding }))));
+      list.forEach((s) => s && entries.push({ id: s.id, count: s.count, where: 'bank', ...more(s) }))));
     tasks.push(api.account('/v2/account/materials', { lang: false, force }).then((list) =>
       list.forEach((s) => s && s.count > 0 && entries.push({ id: s.id, count: s.count, where: 'materials' }))));
     tasks.push(api.account('/v2/account/inventory', { lang: false, force }).then((list) =>
-      list.forEach((s) => s && entries.push({ id: s.id, count: s.count, where: 'shared' }))));
+      list.forEach((s) => s && entries.push({ id: s.id, count: s.count, where: 'shared', ...more(s) }))));
   } else partial = true;
   if (has('characters') && has('inventories')) {
     tasks.push(characters(force).then((chars) => chars.forEach((c) => (c.bags || []).forEach((bag) => {
       if (!bag) return;
-      (bag.inventory || []).forEach((s) => s && entries.push({ id: s.id, count: s.count, where: `char:${c.name}`, binding: s.binding }));
+      (bag.inventory || []).forEach((s) => s && entries.push({ id: s.id, count: s.count, where: `char:${c.name}`, ...more(s) }));
     }))));
   } else partial = true;
   const res = await Promise.allSettled(tasks);
