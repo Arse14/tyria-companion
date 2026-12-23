@@ -108,6 +108,8 @@ jobs:
         env:
           TC_RUNTIME_SHA256: ${{ steps.engine.outputs.sha }}
           TC_RUNTIME_SIZE: ${{ steps.engine.outputs.size }}
+          # guide de publication Raidcore : runtime C++ lié en statique, la DLL ne dépend plus de VCRUNTIME140.dll
+          RUSTFLAGS: -C target-feature=+crt-static
         run: |
           cd ingame
           set -o pipefail
